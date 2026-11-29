@@ -8,6 +8,7 @@ import (
 
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/ui/component"
+	"github.com/BlackGiack/kankuro/internal/ui/components"
 	"github.com/BlackGiack/kankuro/internal/ui/messages"
 	"github.com/BlackGiack/kankuro/internal/ui/styles"
 	"github.com/BlackGiack/kankuro/internal/ui/views"
@@ -178,6 +179,7 @@ func (c *Coordinator) Init() tea.Cmd {
 }
 
 func (c *Coordinator) Update(msg tea.Msg) (*Coordinator, tea.Cmd) {
+	defer c.resizeCardEditor()
 	if handled, cmd := c.handleCenter(msg); handled {
 		return c, cmd
 	}
@@ -1016,10 +1018,20 @@ func (c *Coordinator) View() string {
 	if c.tooSmall() {
 		return c.tooSmallView()
 	}
-	if c.err != nil {
-		return styles.ErrorStyle.Render(c.err.Error()) + "\n\n" + c.currentViewView()
+	return c.errorBanner() + c.currentViewView()
+}
+
+func (c *Coordinator) errorBanner() string {
+	if c.err == nil {
+		return ""
 	}
-	return c.currentViewView()
+	message := c.err.Error()
+	if c.currentView == ViewCardEditor && c.width > 0 {
+		// Keep multiline errors within the coordinator's usual allowance,
+		// including the blank row separating the banner from the editor.
+		message = components.ClipBlock(message, c.width, views.CoordinatorRows-1)
+	}
+	return styles.ErrorStyle.Render(message) + "\n\n"
 }
 
 func (c *Coordinator) matchesMCPManagerScope(scope messages.MCPManagerScope) bool {

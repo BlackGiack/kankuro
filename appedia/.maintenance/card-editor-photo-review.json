@@ -1,0 +1,1025 @@
+{
+  "version": 1,
+  "changes": [
+    {
+      "ref": "components.CapabilityList.renderHeader",
+      "status": "changed",
+      "file": "capability_list.go"
+    },
+    {
+      "ref": "views.CardEditor.capabilityGeometry",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.capabilityRowGeometry",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.fieldBlocks",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.formWindow",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.handleReadOnly",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.header",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.innerWidth",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.layout",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.listBlocks",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.outerWidth",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.previewGeometry",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.puppetPreview",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.renderDashboardControlLine",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.renderForm",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.renderSubWorkspacesLine",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.renderWorkspaceLine",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.SetChoices",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.SetDashboardContext",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.SetSize",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.skillLabelsNeedMoreWidth",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.visibleRows",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.focusTargetTable",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.formBlock",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.formLayout",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.listBlock",
+      "status": "removed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.NewCardEditor",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.panesWithGaps",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.skillOptionItem.abbreviatedSuffix",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.skillOptionItem.LabelForWidth",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.skillOptionItem.provenanceLabelWidth",
+      "status": "added",
+      "file": "card_editor.go"
+    }
+  ],
+  "files": [
+    {
+      "file": "go.mod",
+      "status": "changed"
+    },
+    {
+      "file": "go.sum",
+      "status": "changed"
+    },
+    {
+      "file": "internal/ui/components/capability_list_layout_test.go",
+      "status": "changed"
+    },
+    {
+      "file": "internal/ui/components/capability_list.go",
+      "status": "changed"
+    },
+    {
+      "file": "internal/ui/views/card_editor_layout_test.go",
+      "status": "changed"
+    },
+    {
+      "file": "internal/ui/views/card_editor.go",
+      "status": "changed"
+    },
+    {
+      "file": "kankuro_specs.md",
+      "status": "changed"
+    }
+  ],
+  "items": [
+    {
+      "id": "flow:duplicate-skill-labels",
+      "reasons": [
+        "direct reference: views.skillOptionItem.LabelForWidth (changed)",
+        "participant association: components.CapabilityList.renderHeader (changed)",
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "participant association: views.skillOptionItem.LabelForWidth (changed)",
+        "participant association: views.skillOptionItem.abbreviatedSuffix (added)",
+        "participant association: views.skillOptionItem.provenanceLabelWidth (added)",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.skillOptionItem.LabelForWidth (changed)"
+      ],
+      "disposition": "updated",
+      "note": "Preserved duplicate label resolution in the responsive editor. The editor layout documents a dedicated Skills row when the standard pane cannot fit distinguishing source text."
+    },
+    {
+      "id": "flow:editcard",
+      "reasons": [
+        "direct reference: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.fieldBlocks (changed)",
+        "supporting reference: views.focusTargetTable (changed)"
+      ],
+      "disposition": "updated",
+      "note": "Updated the load note and added the framed-editor render step."
+    },
+    {
+      "id": "flow:mcp-card",
+      "reasons": [
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "flow:picker-refresh",
+      "reasons": [
+        "direct reference: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "flow:savecard",
+      "reasons": [
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "flow:settings",
+      "reasons": [
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "flow:skill-filter",
+      "reasons": [
+        "direct reference: components.CapabilityList.renderHeader (changed)",
+        "direct reference: views.CardEditor.SetChoices (changed)",
+        "participant association: components.CapabilityList.renderHeader (changed)",
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "updated",
+      "note": "Documented prioritized search text and the focused legend."
+    },
+    {
+      "id": "flow:sub-clear",
+      "reasons": [
+        "direct reference: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: kankuro_specs.md"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "flow:sub-picker",
+      "reasons": [
+        "direct reference: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "flow:temporary-toggle",
+      "reasons": [
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "flow:workspace-choices-refresh",
+      "reasons": [
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.SetChoices (changed)"
+      ],
+      "disposition": "updated",
+      "note": "Recorded list remeasurement after choice refresh."
+    },
+    {
+      "id": "flow:workspace-sources",
+      "reasons": [
+        "participant association: views.CardEditor.SetChoices (changed)",
+        "participant association: views.CardEditor.SetDashboardContext (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityGeometry (added)",
+        "participant association: views.CardEditor.capabilityRowGeometry (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.formWindow (changed)",
+        "participant association: views.CardEditor.handleReadOnly (changed)",
+        "participant association: views.CardEditor.header (added)",
+        "participant association: views.CardEditor.innerWidth (added)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (changed)",
+        "participant association: views.CardEditor.outerWidth (added)",
+        "participant association: views.CardEditor.previewGeometry (added)",
+        "participant association: views.CardEditor.puppetPreview (added)",
+        "participant association: views.CardEditor.renderDashboardControlLine (changed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "participant association: views.CardEditor.renderSubWorkspacesLine (changed)",
+        "participant association: views.CardEditor.renderWorkspaceLine (changed)",
+        "participant association: views.CardEditor.skillLabelsNeedMoreWidth (added)",
+        "participant association: views.CardEditor.visibleRows (changed)",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.renderWorkspaceLine (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "package:components",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go"
+      ],
+      "disposition": "updated",
+      "note": "Documented responsive capability list use and input boundaries."
+    },
+    {
+      "id": "package:views",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.SetChoices (changed)",
+        "supporting reference: views.CardEditor.SetDashboardContext (changed)",
+        "supporting reference: views.CardEditor.fieldBlocks (changed)",
+        "supporting reference: views.CardEditor.renderDashboardControlLine (changed)",
+        "supporting reference: views.CardEditor.renderWorkspaceLine (changed)",
+        "supporting reference: views.focusTargetTable (changed)"
+      ],
+      "disposition": "updated",
+      "note": "Added the editor frame, photo behavior and focus responsibility."
+    },
+    {
+      "id": "rule:10",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "task:Add a field to ID cards",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "task:Change how duplicate skills are labelled",
+      "reasons": [
+        "direct reference: views.CardEditor.SetChoices (changed)",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "task:Change workspace picking or the selected Skills view",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "supporting reference: views.CardEditor.renderSubWorkspacesLine (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The linked editor or driver is affected by presentation or deployed MCP guidance wording. The action, policy and lifecycle described by this item remain the same."
+    },
+    {
+      "id": "test-feature:application-settings",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-feature:card-editor",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Added portrait and pane layout scenarios and refreshed focused-field evidence from the current Go run."
+    },
+    {
+      "id": "test-feature:card-race",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-feature:card-save",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-feature:dashboard-ownership",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-feature:duplicate-skill-labels",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.SetChoices (changed)"
+      ],
+      "disposition": "updated",
+      "note": "Reran the model-free editor journey on the rebased worktree and replaced the two captures and associated run record."
+    },
+    {
+      "id": "test-feature:edit-effort",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-feature:mcp-registry",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-feature:registry-refresh",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-feature:workspace-feature-dashboard",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-feature:workspace-selection",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: kankuro_specs.md"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:application-settings/settings",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:application-settings/settings-layout",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:card-editor/control-toggle",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:card-editor/focused-field",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Rebound the nominal regression and its source range to the passing current run."
+    },
+    {
+      "id": "test-scenario:card-editor/preserve-fields",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:card-editor/skill-filter",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: components.CapabilityList.renderHeader (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:card-editor/temporary-toggle",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:card-race/assertion",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:card-save/assertion",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:dashboard-ownership/scoped-inventory",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/fit",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.SetChoices (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/interaction",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.SetChoices (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/original-ids",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.SetChoices (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/provenance",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.SetChoices (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/terminal-captures",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.SetChoices (changed)"
+      ],
+      "disposition": "updated",
+      "note": "Reran the model-free editor journey on the rebased worktree and replaced the two captures and associated run record."
+    },
+    {
+      "id": "test-scenario:edit-effort/draft",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:edit-effort/guard",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:edit-effort/save",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:edit-effort/terminal",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:mcp-registry/source-reuse",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:registry-refresh/corrupt-registry",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:registry-refresh/workspace-sources",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:workspace-feature-dashboard/edit",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:workspace-feature-dashboard/minimum",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:workspace-feature-dashboard/refresh",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:workspace-selection/clear-subworkspaces",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: kankuro_specs.md"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:workspace-selection/picker-refresh",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.SetChoices (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "test-scenario:workspace-selection/sub-picker",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The existing assessment concerns draft behavior, source behavior or session handling. The editor changes layout and retained focus, now assessed separately. Historical executions keep their original provenance."
+    },
+    {
+      "id": "uncovered:file:go.mod",
+      "reasons": [
+        "uncovered changed file: changed"
+      ],
+      "disposition": "updated",
+      "note": "Refreshed direct dependency versions and recorded a current coverage run."
+    },
+    {
+      "id": "uncovered:file:go.sum",
+      "reasons": [
+        "uncovered changed file: changed"
+      ],
+      "disposition": "updated",
+      "note": "Regenerated dependency inventory and ran the ordinary Go suite on the prepared module graph."
+    },
+    {
+      "id": "uncovered:file:internal/ui/components/capability_list_layout_test.go",
+      "reasons": [
+        "uncovered changed file: changed"
+      ],
+      "disposition": "updated",
+      "note": "Linked to editor layout as supporting fixed-row assertions."
+    },
+    {
+      "id": "uncovered:views.formBlock",
+      "reasons": [
+        "uncovered symbol: changed"
+      ],
+      "disposition": "updated",
+      "note": "Linked to editor layout and focused row grouping."
+    },
+    {
+      "id": "uncovered:views.formLayout",
+      "reasons": [
+        "uncovered symbol: changed"
+      ],
+      "disposition": "updated",
+      "note": "Linked to editor layout and complete-or-absent photo clipping."
+    },
+    {
+      "id": "uncovered:views.listBlock",
+      "reasons": [
+        "uncovered symbol: removed"
+      ],
+      "disposition": "removed",
+      "note": "Single-list blocks were replaced by responsive list rows in the editor layout flow."
+    },
+    {
+      "id": "uncovered:views.NewCardEditor",
+      "reasons": [
+        "uncovered symbol: changed"
+      ],
+      "disposition": "updated",
+      "note": "Linked to the editor layout, including preview initialization."
+    },
+    {
+      "id": "uncovered:views.panesWithGaps",
+      "reasons": [
+        "uncovered symbol: added"
+      ],
+      "disposition": "updated",
+      "note": "Linked to responsive pane rendering."
+    }
+  ]
+}

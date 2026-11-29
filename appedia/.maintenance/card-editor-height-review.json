@@ -1,0 +1,2719 @@
+{
+  "version": 1,
+  "changes": [
+    {
+      "ref": "code:relations",
+      "status": "changed relations or data flow",
+      "file": ""
+    },
+    {
+      "ref": "components.CapabilityList",
+      "status": "changed",
+      "file": "capability_list.go"
+    },
+    {
+      "ref": "components.CapabilityList.HeightRange",
+      "status": "added",
+      "file": "capability_list.go"
+    },
+    {
+      "ref": "components.CapabilityList.viewSized",
+      "status": "changed",
+      "file": "capability_list.go"
+    },
+    {
+      "ref": "components.CapabilityListConfig",
+      "status": "changed",
+      "file": "capability_list.go"
+    },
+    {
+      "ref": "components.NewCapabilityList",
+      "status": "changed",
+      "file": "capability_list.go"
+    },
+    {
+      "ref": "ui.Coordinator.errorBanner",
+      "status": "added",
+      "file": "coordinator.go"
+    },
+    {
+      "ref": "ui.Coordinator.resizeAll",
+      "status": "changed",
+      "file": "navigation.go"
+    },
+    {
+      "ref": "ui.Coordinator.resizeCardEditor",
+      "status": "added",
+      "file": "navigation.go"
+    },
+    {
+      "ref": "ui.Coordinator.Update",
+      "status": "changed",
+      "file": "coordinator.go"
+    },
+    {
+      "ref": "ui.Coordinator.View",
+      "status": "changed",
+      "file": "coordinator.go"
+    },
+    {
+      "ref": "views.capabilityRow",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.capabilityRow.block",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.capabilityRows",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.fieldBlocks",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.layout",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.listBlocks",
+      "status": "removed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.renderForm",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.CardEditor.SetSize",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.fitCapabilityRows",
+      "status": "added",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.formBlock",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.NewCardEditor",
+      "status": "changed",
+      "file": "card_editor.go"
+    },
+    {
+      "ref": "views.spacedBlock",
+      "status": "added",
+      "file": "card_editor.go"
+    }
+  ],
+  "files": [
+    {
+      "file": "internal/ui/card_editor_async_internal_test.go",
+      "status": "changed"
+    },
+    {
+      "file": "internal/ui/components/capability_list.go",
+      "status": "changed"
+    },
+    {
+      "file": "internal/ui/coordinator.go",
+      "status": "changed"
+    },
+    {
+      "file": "internal/ui/navigation.go",
+      "status": "changed"
+    },
+    {
+      "file": "internal/ui/views/card_editor_layout_test.go",
+      "status": "changed"
+    },
+    {
+      "file": "internal/ui/views/card_editor.go",
+      "status": "changed"
+    },
+    {
+      "file": "kankuro_specs.md",
+      "status": "changed"
+    },
+    {
+      "file": "tests/e2e/duplicate_skills_test.go",
+      "status": "changed"
+    }
+  ],
+  "items": [
+    {
+      "id": "flow:attach",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:attach-disposal",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:card-delete",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:center-recovery",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:center-workspace",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:dashboard-details",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:deleted-session",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:deletion-outcomes",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:duplicate-skill-labels",
+      "reasons": [
+        "participant association: components.CapabilityList (changed)",
+        "participant association: components.CapabilityList.HeightRange (added)",
+        "participant association: components.CapabilityList.viewSized (changed)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:editcard",
+      "reasons": [
+        "direct reference: views.CardEditor.renderForm (changed)",
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.fieldBlocks (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:editor-layout",
+      "reasons": [
+        "direct reference: components.CapabilityList.viewSized (changed)",
+        "direct reference: views.CardEditor.SetSize (changed)",
+        "direct reference: views.CardEditor.fieldBlocks (changed)",
+        "direct reference: views.CardEditor.renderForm (changed)",
+        "participant association: components.CapabilityList (changed)",
+        "participant association: components.CapabilityList.HeightRange (added)",
+        "participant association: components.CapabilityList.viewSized (changed)",
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/card_editor_async_internal_test.go",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go",
+        "supporting reference: views.NewCardEditor (changed)",
+        "supporting reference: views.formBlock (changed)"
+      ],
+      "disposition": "updated",
+      "note": "Shows editor-only banner sizing, optional gap compaction, the ten-entry pane cap, and the pinned legend."
+    },
+    {
+      "id": "flow:ide",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:launch",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:launch-focus",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:launch-workspace-navigation",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:launch-workspace-selection",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:list-errors",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:manual-session",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:mcp",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:mcp-card",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:mcp-delete",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:mcp-open",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:mcp-stale",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:mutation",
+      "reasons": [
+        "direct reference: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:navigation",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "supporting reference: ui.Coordinator.resizeAll (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:picker-refresh",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:preview",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:quit",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:readiness",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:rename-save",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:resize",
+      "reasons": [
+        "direct reference: ui.Coordinator.Update (changed)",
+        "direct reference: ui.Coordinator.View (changed)",
+        "direct reference: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:resume",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:savecard",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:settings",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:settings-edit",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:skill-filter",
+      "reasons": [
+        "participant association: components.CapabilityList (changed)",
+        "participant association: components.CapabilityList.HeightRange (added)",
+        "participant association: components.CapabilityList.viewSized (changed)",
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:startup",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:sub-clear",
+      "reasons": [
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: kankuro_specs.md"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:sub-picker",
+      "reasons": [
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:temporary-toggle",
+      "reasons": [
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:terminal",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:tick",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:workspace-choices-refresh",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:workspace-command-errors",
+      "reasons": [
+        "direct reference: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "flow:workspace-sources",
+      "reasons": [
+        "participant association: ui.Coordinator.Update (changed)",
+        "participant association: ui.Coordinator.View (changed)",
+        "participant association: ui.Coordinator.errorBanner (added)",
+        "participant association: ui.Coordinator.resizeAll (changed)",
+        "participant association: ui.Coordinator.resizeCardEditor (added)",
+        "participant association: views.CardEditor.SetSize (changed)",
+        "participant association: views.CardEditor.capabilityRows (added)",
+        "participant association: views.CardEditor.fieldBlocks (changed)",
+        "participant association: views.CardEditor.layout (changed)",
+        "participant association: views.CardEditor.listBlocks (removed)",
+        "participant association: views.CardEditor.renderForm (changed)",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "package:components",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go"
+      ],
+      "disposition": "unchanged",
+      "note": "The package retains its documented role. The regenerated source model shows the changes to editor sizing and frame rendering."
+    },
+    {
+      "id": "package:ui",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "supporting reference: ui.Coordinator.resizeAll (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The package retains its documented role. The regenerated source model shows the changes to editor sizing and frame rendering."
+    },
+    {
+      "id": "package:views",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "supporting reference: views.CardEditor.fieldBlocks (changed)"
+      ],
+      "disposition": "unchanged",
+      "note": "The package retains its documented role. The regenerated source model shows the changes to editor sizing and frame rendering."
+    },
+    {
+      "id": "rule:1",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "rule:10",
+      "reasons": [
+        "direct reference: components.CapabilityList.viewSized (changed)",
+        "source file changed: internal/ui/components/capability_list.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "rule:2",
+      "reasons": [
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "rule:4",
+      "reasons": [
+        "direct reference: ui.Coordinator.Update (changed)",
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "task:Add a field to ID cards",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "task:Add a message",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "task:Add a screen",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "task:Change how duplicate skills are labelled",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "task:Change workspace picking or the selected Skills view",
+      "reasons": [
+        "direct reference: components.CapabilityList (changed)",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This flow, rule or task describes behavior outside the responsive editor row budget. Its referenced actions and contracts still apply."
+    },
+    {
+      "id": "test-feature:activation-readiness",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:application-settings",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:apply-effort",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:boundary",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:card-editor",
+      "reasons": [
+        "source file changed: internal/ui/card_editor_async_internal_test.go",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Added the responsive-height scenario, terminal captures, and fresh results for the portrait and pane tests."
+    },
+    {
+      "id": "test-feature:card-race",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:card-save",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:center-history",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:center-switch",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:codex-token-free",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:configuration-startup",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:conversation",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:conversation-choice",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:dashboard-context",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:dashboard-management",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:dashboard-ownership",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:delete",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:deletion-recovery",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:duplicate-skill-labels",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Refreshed the model-free terminal evidence from the responsive editor with the previous fixture."
+    },
+    {
+      "id": "test-feature:edit-effort",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:launch-focus",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:luna-model-journey",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:mcp-form",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:mcp-registry",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:mcp-terminal-registry",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:minimum-terminal",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:missing-attach",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:pty-detach",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:pty-split",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:registry-refresh",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:relaunch-mcp",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:runtime-gaps",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:session-actions",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:session-center",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:session-rename",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:shutdown",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:terminal-journeys",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:workspace-commands",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:workspace-feature-dashboard",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:workspace-feature-workspace-state",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:workspace-identity",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-feature:workspace-selection",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: kankuro_specs.md"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:activation-readiness/dashboard-launch",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:activation-readiness/readiness",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:application-settings/settings",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:application-settings/settings-edit",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:application-settings/settings-layout",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:apply-effort/launch-resume-switch",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:apply-effort/native",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:apply-effort/saved-source",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:boundary/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:card-editor/control-toggle",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:card-editor/focused-field",
+      "reasons": [
+        "source file changed: internal/ui/card_editor_async_internal_test.go",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Refreshed the focused-field test excerpt and result at the actual minimum terminal height."
+    },
+    {
+      "id": "test-scenario:card-editor/portrait-resize",
+      "reasons": [
+        "source file changed: internal/ui/card_editor_async_internal_test.go",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Aligned the optional Workspace separator assertion with the available height and retained the intact-photo assertions."
+    },
+    {
+      "id": "test-scenario:card-editor/preserve-fields",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:card-editor/responsive-height",
+      "reasons": [
+        "source file changed: internal/ui/card_editor_async_internal_test.go",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Added assertions for the pane cap, gap ordering, overflow, the error banner, and resizing a populated terminal."
+    },
+    {
+      "id": "test-scenario:card-editor/responsive-panes",
+      "reasons": [
+        "source file changed: internal/ui/card_editor_async_internal_test.go",
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Refreshed the test excerpt and result. The three-column breakpoint and Skills provenance rule still apply."
+    },
+    {
+      "id": "test-scenario:card-editor/skill-filter",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:card-editor/temporary-toggle",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:card-race/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:card-save/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:center-history/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:center-switch/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:codex-token-free/git-refresh",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:codex-token-free/idle-attach",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:codex-token-free/report-relaunch",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:codex-token-free/report-restart",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:codex-token-free/resize",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:codex-token-free/stop-relaunch",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:codex-token-free/workspace-refresh",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:configuration-startup/exclusive-writer",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:configuration-startup/fresh-root",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:configuration-startup/invalid-records",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:configuration-startup/puppet-sync-order",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:conversation-choice/compatible-only",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:conversation/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:dashboard-context/fingerprints",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:dashboard-context/stale-results",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:dashboard-management/dashboard-details",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:dashboard-management/list-errors",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:dashboard-ownership/revalidate-launch",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:dashboard-ownership/scoped-inventory",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:delete/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:deletion-recovery/pending-launch",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/fit",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Refreshed and reran the terminal evidence. Scoped height changes leave both duplicate-source rows legible."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/interaction",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/original-ids",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/provenance",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:duplicate-skill-labels/terminal-captures",
+      "reasons": [
+        "source file changed: internal/ui/components/capability_list.go",
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: tests/e2e/duplicate_skills_test.go"
+      ],
+      "disposition": "updated",
+      "note": "Regenerated both screenshots and the run record with the full-height frame. Both source labels remain visible."
+    },
+    {
+      "id": "test-scenario:edit-effort/draft",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:edit-effort/guard",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:edit-effort/save",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:edit-effort/terminal",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:launch-focus/completion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:launch-focus/epochs",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:launch-focus/ordering",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:launch-focus/scope",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:launch-focus/terminal",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:luna-model-journey/live-report",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:luna-model-journey/recall",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-form/all-fields",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-registry/back",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-registry/bounds",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-registry/delete",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-registry/edit",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-registry/faults",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-registry/policy",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-registry/source-reuse",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-registry/visual",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-terminal-registry/registry-delete",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:mcp-terminal-registry/registry-edit",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:minimum-terminal/drop-input",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:minimum-terminal/explicit-quit",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:minimum-terminal/notice-rectangle",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:missing-attach/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:pty-detach/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:pty-split/assertion",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:registry-refresh/blank-canvas",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:registry-refresh/corrupt-registry",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:registry-refresh/destination-refresh",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:registry-refresh/source-crud",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:registry-refresh/sync-warning",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:registry-refresh/workspace-sources",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:relaunch-mcp/preserve-and-rotate",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:runtime-gaps/platform",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-actions/manual-session",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/author-order",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/bounded-directory",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/closed",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/coalesce",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/failed-read-clock",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/failed-workspace-clock",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/failures",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/fit",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/git-directory",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/git-output",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/git-timeout",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/header-kind",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/helper-cancel",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/helper-isolation",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/helper-output",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/inherited-pipes",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/initial-read",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/inventory-failure",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/linked-worktree",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/live-resize-journey",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/metadata-fallback",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/multiline",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/navigation-isolation",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/navigation-reports",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/navigation-workspace",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/path-rows",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/rearm",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/reload",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/report-scope-signal",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/report-signal-commit",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/report-signal-eviction",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/report-timestamp-fit",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/retry",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/saved-path",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/scope",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/selected-header",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/service-scope",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/split-index",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/symlink-fallback",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/takeover",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/temporary-path",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/workspace-clock",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-center/workspace-freshness",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-rename/blank-name",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-rename/cancel",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-rename/draft-retry",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-rename/launch-naming",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-rename/layout",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-rename/persist-error",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-rename/search",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-rename/stale-result",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:session-rename/success-restart",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:shutdown/copy-boundary",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:shutdown/spawn-boundary",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:terminal-journeys/attachment-handle",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:terminal-journeys/native-agent",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:terminal-journeys/resume-driver",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-commands/ide",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-commands/terminal",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-commands/workspace-command-errors",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-feature-dashboard/confirm",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-feature-dashboard/edit",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-feature-dashboard/escape",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/navigation.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-feature-dashboard/minimum",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-feature-dashboard/refresh",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-feature-workspace-state/restart",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-identity/unavailable-path",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-selection/clear-subworkspaces",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go",
+        "source file changed: kankuro_specs.md"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-selection/picker-refresh",
+      "reasons": [
+        "source file changed: internal/ui/coordinator.go",
+        "source file changed: internal/ui/views/card_editor.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "test-scenario:workspace-selection/sub-picker",
+      "reasons": [
+        "source file changed: internal/ui/views/card_editor.go",
+        "source file changed: internal/ui/views/card_editor_layout_test.go"
+      ],
+      "disposition": "unchanged",
+      "note": "This assessment concerns behavior outside the changed row allocation and banner geometry. Its existing evidence and limits still apply."
+    },
+    {
+      "id": "uncovered:code:relations",
+      "reasons": [
+        "uncovered symbol: changed relations or data flow"
+      ],
+      "disposition": "updated",
+      "note": "The generated source model reflects this symbol or relation. The editor layout flow describes the row budget, with controls verified by Go and terminal tests."
+    },
+    {
+      "id": "uncovered:components.CapabilityListConfig",
+      "reasons": [
+        "uncovered symbol: changed"
+      ],
+      "disposition": "updated",
+      "note": "The generated source model reflects this symbol or relation. The editor layout flow describes the row budget, with controls verified by Go and terminal tests."
+    },
+    {
+      "id": "uncovered:components.NewCapabilityList",
+      "reasons": [
+        "uncovered symbol: changed"
+      ],
+      "disposition": "updated",
+      "note": "The generated source model reflects this symbol or relation. The editor layout flow describes the row budget, with controls verified by Go and terminal tests."
+    },
+    {
+      "id": "uncovered:views.capabilityRow",
+      "reasons": [
+        "uncovered symbol: added"
+      ],
+      "disposition": "updated",
+      "note": "The generated source model reflects this symbol or relation. The editor layout flow describes the row budget, with controls verified by Go and terminal tests."
+    },
+    {
+      "id": "uncovered:views.capabilityRow.block",
+      "reasons": [
+        "uncovered symbol: added"
+      ],
+      "disposition": "updated",
+      "note": "The generated source model reflects this symbol or relation. The editor layout flow describes the row budget, with controls verified by Go and terminal tests."
+    },
+    {
+      "id": "uncovered:views.fitCapabilityRows",
+      "reasons": [
+        "uncovered symbol: added"
+      ],
+      "disposition": "updated",
+      "note": "The generated source model reflects this symbol or relation. The editor layout flow describes the row budget, with controls verified by Go and terminal tests."
+    },
+    {
+      "id": "uncovered:views.spacedBlock",
+      "reasons": [
+        "uncovered symbol: added"
+      ],
+      "disposition": "updated",
+      "note": "The generated source model reflects this symbol or relation. The editor layout flow describes the row budget, with controls verified by Go and terminal tests."
+    },
+    {
+      "id": "content",
+      "reasons": [
+        "appedia content changed since the accepted baseline"
+      ],
+      "disposition": "updated",
+      "note": "Updated the editor flow, linked responsive-height assessments, and refreshed matching coverage and terminal evidence."
+    }
+  ]
+}

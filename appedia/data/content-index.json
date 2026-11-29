@@ -1052,6 +1052,7 @@
         "views.CardEditor.LoadEditor",
         "views.CardEditor.SetChoices",
         "views.CardEditor.fieldBlocks",
+        "views.CardEditor.renderForm",
         "views.Dashboard",
         "views.focusTargetTable"
       ],
@@ -1063,7 +1064,8 @@
         "ui.Coordinator.requestCardEditor",
         "ui.cardEditorLoadCommand",
         "views.CardEditor.LoadEditor",
-        "views.CardEditor.SetChoices"
+        "views.CardEditor.SetChoices",
+        "views.CardEditor.renderForm"
       ],
       "participants": [
         "api.Service",
@@ -1085,7 +1087,74 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "60e9dbd5988147b2c6140dfc7ef58c477bf2a80fdd93b52c0531172372717103"
+      "digest": "e526890e49515fc52b764c017bd62e858c5d080c6137570b71abf0cf490693e6"
+    },
+    {
+      "kind": "flow",
+      "id": "editor-layout",
+      "refs": [
+        "components.CapabilityList",
+        "components.CapabilityList.HeightRange",
+        "components.CapabilityList.viewSized",
+        "ui.Coordinator",
+        "ui.Coordinator.resizeCardEditor",
+        "views.CardEditor",
+        "views.CardEditor.CycleFocus",
+        "views.CardEditor.SetSize",
+        "views.CardEditor.capabilityGeometry",
+        "views.CardEditor.capabilityRowGeometry",
+        "views.CardEditor.capabilityRows",
+        "views.CardEditor.fieldBlocks",
+        "views.CardEditor.puppetPreview",
+        "views.CardEditor.renderForm",
+        "views.CardEditor.skillLabelsNeedMoreWidth",
+        "views.CardEditor.syncScroll",
+        "views.CardEditor.visibleRows",
+        "views.NewCardEditor",
+        "views.fitCapabilityRows",
+        "views.formBlock",
+        "views.formLayout",
+        "views.panesWithGaps"
+      ],
+      "directRefs": [
+        "components.CapabilityList.viewSized",
+        "ui.Coordinator.resizeCardEditor",
+        "views.CardEditor.CycleFocus",
+        "views.CardEditor.SetSize",
+        "views.CardEditor.fieldBlocks",
+        "views.CardEditor.renderForm",
+        "views.CardEditor.syncScroll",
+        "views.CardEditor.visibleRows",
+        "views.fitCapabilityRows"
+      ],
+      "participants": [
+        "components.CapabilityList",
+        "ui.Coordinator",
+        "views.CardEditor"
+      ],
+      "supportingRefs": [
+        "components.CapabilityList.HeightRange",
+        "views.CardEditor.capabilityGeometry",
+        "views.CardEditor.capabilityRowGeometry",
+        "views.CardEditor.capabilityRows",
+        "views.CardEditor.puppetPreview",
+        "views.CardEditor.skillLabelsNeedMoreWidth",
+        "views.NewCardEditor",
+        "views.formBlock",
+        "views.formLayout",
+        "views.panesWithGaps"
+      ],
+      "files": [
+        "internal/ui/card_editor_async_internal_test.go",
+        "internal/ui/components/capability_list.go",
+        "internal/ui/components/capability_list_layout_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/card_editor_layout_test.go",
+        "tests/e2e/duplicate_skills_test.go"
+      ],
+      "digest": "307aaa13c71bf882e711ade515ecc0778ecaf0583019db9d93330f5c6d689d7f"
     },
     {
       "kind": "flow",
@@ -3451,7 +3520,7 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_test.go"
       ],
-      "digest": "7fdb8a481a38055f1cd3d3cd9fa65f2a5810453e1ac37913fdc239719a3b9727"
+      "digest": "cd83ed659ac2e0896b3f4dd83673790a79968f04028d96c633d3a7904a07f4ea"
     },
     {
       "kind": "flow",
@@ -4094,7 +4163,7 @@
         "internal/ui/views/session_launcher.go",
         "internal/ui/views/workspace_fields.go"
       ],
-      "digest": "865551cf96eafcb7da81e323c78ca45744e3bb7033e7211cfb24045ca4947678"
+      "digest": "cfe9a31eb882d7cc6de6c63018e42749f919d681394b0a20125324d483245678"
     },
     {
       "kind": "flow",
@@ -4480,7 +4549,7 @@
         "internal/ui/components/source_list.go",
         "internal/ui/components/text.go"
       ],
-      "digest": "6b4cbca7ee77649e254250e4d423f032c775c746ffb797d31e87d6812292db56"
+      "digest": "ab64e554d0ebd9375dc75dbd0aa84787b71e4acf9445205cad0111a18ba1e9d1"
     },
     {
       "kind": "package",
@@ -5392,7 +5461,7 @@
         "internal/ui/views/workspace_fields.go",
         "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "ed3364263566abe178bcf476ec66ea10526bcc1eed9b931ed054e37881745eb3"
+      "digest": "4e4ada337d00fa8869c9623945dd54cacd4505209d540d6accaf4d13a7fe3823"
     },
     {
       "kind": "rule",
@@ -6952,15 +7021,20 @@
         "internal/config/repository.go",
         "internal/config/types.go",
         "internal/ui/callbacks.go",
+        "internal/ui/card_editor_async_internal_test.go",
         "internal/ui/components/capability_list.go",
+        "internal/ui/components/capability_list_layout_test.go",
         "internal/ui/coordinator.go",
         "internal/ui/navigation.go",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_layout_test.go",
         "internal/ui/views/card_editor_test.go",
-        "internal/ui/views/dashboard.go"
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/artifacts/card-editor-height/card-editor-160x60.png",
+        "tests/e2e/artifacts/card-editor-height/card-editor-80x24.png",
+        "tests/e2e/duplicate_skills_test.go"
       ],
-      "digest": "124844e928e2119f5913f4e9ae6585da06860e5f156d887cec4a6e1bbc9b3b21"
+      "digest": "266273cb97c3b6585120c9ba2c10e788ef333d5a5799304f537a8b16d3a263a7"
     },
     {
       "kind": "test-feature",
@@ -8781,13 +8855,36 @@
         "internal/api/card_editor.go",
         "internal/api/service.go",
         "internal/ui/callbacks.go",
+        "internal/ui/card_editor_async_internal_test.go",
+        "internal/ui/components/capability_list.go",
+        "internal/ui/components/capability_list_layout_test.go",
         "internal/ui/coordinator.go",
         "internal/ui/navigation.go",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_layout_test.go",
-        "internal/ui/views/dashboard.go"
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/duplicate_skills_test.go"
       ],
-      "digest": "340c821079044983c2ee30adc7933e99d693da79a4fa9b6e38bc552775389664"
+      "digest": "6375801e7deb1d6f72bc6437a1cbc1490f2cb3804ca1d136921cb3b7f4837fd4"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-editor/portrait-resize",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/ui/card_editor_async_internal_test.go",
+        "internal/ui/components/capability_list.go",
+        "internal/ui/components/capability_list_layout_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/card_editor_layout_test.go",
+        "tests/e2e/duplicate_skills_test.go"
+      ],
+      "digest": "f0061e3706c72099cec9e586c2e5909bf01ad48e27e14b43b9a44837ec31d621"
     },
     {
       "kind": "test-scenario",
@@ -8811,6 +8908,46 @@
         "internal/ui/views/dashboard.go"
       ],
       "digest": "1aa607bcb931cf6eeac0f34d2fee3534a2b538490da4ca89476f0be3912d744f"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-editor/responsive-height",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/ui/card_editor_async_internal_test.go",
+        "internal/ui/components/capability_list.go",
+        "internal/ui/components/capability_list_layout_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/card_editor_layout_test.go",
+        "tests/e2e/artifacts/card-editor-height/card-editor-160x60.png",
+        "tests/e2e/artifacts/card-editor-height/card-editor-80x24.png",
+        "tests/e2e/duplicate_skills_test.go"
+      ],
+      "digest": "3e736ae21170896b208bbb29eea66a20864417d01cc78575d8c290bb976c0cf6"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-editor/responsive-panes",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/ui/card_editor_async_internal_test.go",
+        "internal/ui/components/capability_list.go",
+        "internal/ui/components/capability_list_layout_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/card_editor_layout_test.go",
+        "tests/e2e/duplicate_skills_test.go"
+      ],
+      "digest": "19116575fa5e7c0066b3cd14fb8f154f04ed08b63711104f83973867e871b4f7"
     },
     {
       "kind": "test-scenario",
@@ -13400,5 +13537,5 @@
       "digest": "9b604ee1f64e13182417327ca84f286cf8e9ea59aabcba4777c111a27287e9ff"
     }
   ],
-  "digest": "160fcf96a5b2c4f4895445b66bafb613abfbd8dd62ed7ebb41c6bb0883abee80"
+  "digest": "41c6cc284f973dec7b25e67902228ca1480f24bb73cf673192aae56900a15708"
 }

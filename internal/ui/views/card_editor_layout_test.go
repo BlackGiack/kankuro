@@ -2,6 +2,8 @@ package views_test
 
 import (
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -9,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/config"
 	"github.com/BlackGiack/kankuro/internal/ui/components"
 	"github.com/BlackGiack/kankuro/internal/ui/uitest"
@@ -22,7 +25,7 @@ import (
 const moreAbove, moreBelow = "↑ more", "↓ more"
 
 // cardEditorMinRows is the editor height on the smallest supported terminal.
-const cardEditorMinRows = views.MinTerminalHeight - views.CoordinatorRows
+const cardEditorMinRows = views.MinTerminalHeight
 
 type layoutItem struct{ label, desc string }
 
@@ -127,7 +130,10 @@ func assertCardEditorShape(t *testing.T, e *views.CardEditor, personas, mcps boo
 	out := e.View()
 	uitest.AssertWithin(t, out, w, h, label)
 	lines := strings.Split(ansi.Strip(out), "\n")
-	if last := lines[len(lines)-1]; last != "Enter=save Tab=next Ctrl+R=reload Esc=cancel" {
+	if len(lines) != h || !strings.HasPrefix(lines[len(lines)-2], "╰") {
+		t.Errorf("%s: frame and legend should fill all %d rows:\n%s", label, h, out)
+	}
+	if last := lines[len(lines)-1]; !strings.HasPrefix(last, "Enter=save Tab=next Ctrl+R=reload Esc=cancel") {
 		t.Errorf("%s: last line is %q, want the help line:\n%s", label, last, ansi.Strip(out))
 	}
 	if strings.Contains(out, moreAbove) || strings.Contains(out, moreBelow) {
@@ -205,7 +211,7 @@ func TestFocusedSubWorkspaceClearHintFitsLongSummaries(t *testing.T) {
 		uitest.AssertWithin(t, out, width, height, fmt.Sprintf("width=%d", width))
 		var field string
 		for line := range strings.SplitSeq(ansi.Strip(out), "\n") {
-			if strings.HasPrefix(line, "> Sub Workspaces: ") {
+			if strings.Contains(line, "> Sub Workspaces: ") {
 				field = line
 				break
 			}
@@ -237,6 +243,8 @@ func focusMarkerLine(focus int) []string {
 		return []string{"Face Style: "}
 	case views.FocusUseTmp:
 		return []string{"Use Tmp Workspace: "}
+	case views.FocusShared:
+		return []string{"> Shared: "}
 	case views.FocusDashboardControl:
 		return []string{"> Dashboard Control: "}
 	case views.FocusWorkspace:
@@ -304,14 +312,14 @@ func TestCardEditorScrollIndicators(t *testing.T) {
 	e := newLayoutEditor(true, true, 40, false)
 	e.SetSize(80, cardEditorMinRows)
 	top := strings.Split(ansi.Strip(e.View()), "\n")
-	if strings.Contains(top[0], moreAbove) || !strings.Contains(top[len(top)-2], moreBelow) {
+	if strings.Contains(strings.Join(top, "\n"), moreAbove) || !strings.Contains(top[len(top)-3], moreBelow) {
 		t.Errorf("at the top want no %q and %q on the row above the help line:\n%s", moreAbove, moreBelow, strings.Join(top, "\n"))
 	}
 	for e.FocusIndex() != views.FocusMCPs {
 		e.CycleFocus(1)
 	}
 	bottom := strings.Split(ansi.Strip(e.View()), "\n")
-	if !strings.Contains(bottom[0], moreAbove) || strings.Contains(bottom[len(bottom)-2], moreBelow) {
+	if !strings.Contains(strings.Join(bottom, "\n"), moreAbove) || strings.Contains(strings.Join(bottom, "\n"), moreBelow) {
 		t.Errorf("at the bottom want %q on top and no %q:\n%s", moreAbove, moreBelow, strings.Join(bottom, "\n"))
 	}
 	if len(bottom) != cardEditorMinRows {
@@ -345,7 +353,7 @@ func TestCardEditorFitsEveryWidth(t *testing.T) {
 // rowOf returns the first row of the plain view that starts with prefix, or -1.
 func rowOf(plain, prefix string) int {
 	for i, line := range strings.Split(plain, "\n") {
-		if strings.HasPrefix(line, prefix) {
+		if strings.Contains(line, prefix) {
 			return i
 		}
 	}
@@ -372,11 +380,7 @@ func pressKey(e *views.CardEditor, code rune, n int) {
 // Seen to fail: scrolling a list into its middle pushed the next header down a
 // row (both "..." rows), and a search matching 1 item or none pulled it up.
 func TestCardEditorListsKeepTheirPlace(t *testing.T) {
-	// 15 rows of fields + 3 lists of 7 rows + 2 separator rows each + the help
-	// line = 41 rows: the form fits without scrolling. (30 terminal rows would
-	// floor the lists at minCapListHeight and scroll.)
-	const terminalRows = 47
-	h := terminalRows - views.CoordinatorRows
+	const terminalRows = 43
 	e := newLayoutEditor(true, true, 0, false)
 	for _, l := range []struct {
 		name string
@@ -388,14 +392,14 @@ func TestCardEditorListsKeepTheirPlace(t *testing.T) {
 		}
 		l.list.SetItems(items)
 	}
-	e.SetSize(80, h)
+	e.SetSize(80, terminalRows)
 
 	places := func() [4]int {
 		plain := ansi.Strip(e.View())
 		if strings.Contains(plain, moreAbove) || strings.Contains(plain, moreBelow) {
 			t.Fatalf("the form scrolls at %d rows; pick a taller terminal:\n%s", terminalRows, plain)
 		}
-		return [4]int{rowOf(plain, "Skills ("), rowOf(plain, "Personas ("), rowOf(plain, "MCPs ("), rowOf(plain, "Enter=save")}
+		return [4]int{rowOf(plain, "Skills"), rowOf(plain, "Personas"), rowOf(plain, "MCPs"), rowOf(plain, "Enter=save")}
 	}
 	base := places()
 	for i, row := range base {
@@ -422,6 +426,11 @@ func TestCardEditorListsKeepTheirPlace(t *testing.T) {
 					target.name, state, got, base, ansi.Strip(e.View()))
 			}
 		}
+		if target.name == "skills" {
+			e.Update(tea.KeyPressMsg{Code: 's', Mod: tea.ModCtrl})
+			check("selected only")
+			e.Update(tea.KeyPressMsg{Code: 's', Mod: tea.ModCtrl})
+		}
 		pressKey(e, tea.KeyDown, 10)
 		check("cursor in the middle")
 		pressKey(e, tea.KeyDown, 10)
@@ -433,5 +442,510 @@ func TestCardEditorListsKeepTheirPlace(t *testing.T) {
 		check("search matching nothing")
 		pressKey(e, tea.KeyBackspace, len("zzz"))
 		check("search cleared")
+	}
+}
+
+func TestCardEditorGrowsCapabilityPanesUpToTwentyItems(t *testing.T) {
+	for _, inventory := range []int{0, 19, 20, 21, 22, 40} {
+		t.Run(strconv.Itoa(inventory), func(t *testing.T) {
+			e := newLayoutEditor(true, true, inventory, false)
+			e.SetSize(80, 24)
+			short := countCapabilityRows(e.SkillList().View())
+			for _, size := range [][2]int{{120, 48}, {160, 60}} {
+				e.SetSize(size[0], size[1])
+				assertCardEditorShape(t, e, true, true, size[0], size[1], "resized")
+				for _, list := range []*components.CapabilityList{e.SkillList(), e.PersonaList(), e.MCPList()} {
+					if got := countCapabilityRows(list.View()); got != min(20, inventory) {
+						t.Errorf("%v: got %d items for inventory %d", size, got, inventory)
+					}
+				}
+			}
+			if inventory > 20 && short != 1 {
+				t.Errorf("short terminal shows %d items per pane, want one", short)
+			}
+		})
+	}
+}
+
+func countCapabilityRows(view string) int {
+	plain := ansi.Strip(view)
+	return strings.Count(plain, "[ ] ") + strings.Count(plain, "[x] ")
+}
+
+func TestCardEditorAlignsShortAndOverflowingLists(t *testing.T) {
+	e := newLayoutEditor(false, true, 0, false)
+	skills := []components.CapabilityItem{layoutItem{label: "first-skill"}}
+	skills = append(skills, layoutItems(20, sweepLabelWidth)...)
+	e.SkillList().SetItems(skills)
+	e.MCPList().SetItems([]components.CapabilityItem{layoutItem{label: "only-mcp"}})
+	e.SetSize(120, 40)
+	view := ansi.Strip(e.View())
+	heading := rowOf(view, "Skills (")
+	if heading < 0 || rowOf(view, "MCPs (") != heading ||
+		rowOf(view, "first-skill") != heading+2 || rowOf(view, "only-mcp") != heading+2 {
+		t.Fatalf("expected both first items on the same row below their headings:\n%s", view)
+	}
+}
+
+func TestCardEditorRemovesGapsBeforeShrinkingCapabilityPanes(t *testing.T) {
+	e := newLayoutEditor(false, false, 40, false)
+	for _, tc := range []struct {
+		height, items                 int
+		beforeWorkspace, beforeSkills bool
+	}{
+		{47, 20, true, true},
+		{46, 20, true, false},
+		{43, 20, false, false},
+		{42, 19, false, false},
+		{47, 20, true, true},
+	} {
+		e.SetSize(80, tc.height)
+		plain := ansi.Strip(e.View())
+		lines := strings.Split(plain, "\n")
+		for _, check := range []struct {
+			label string
+			gap   bool
+		}{{"│ Workspace:", tc.beforeWorkspace}, {"Skills (", tc.beforeSkills}} {
+			row := rowOf(plain, check.label)
+			if row < 1 {
+				t.Fatalf("%d rows: missing %q:\n%s", tc.height, check.label, plain)
+			}
+			blank := strings.Trim(strings.TrimSpace(lines[row-1]), "│ ") == ""
+			if blank != check.gap {
+				t.Errorf("%d rows: blank before %q = %t, want %t", tc.height, check.label, blank, check.gap)
+			}
+		}
+		if got := countCapabilityRows(e.SkillList().View()); got != tc.items {
+			t.Errorf("%d rows: got %d items, want %d", tc.height, got, tc.items)
+		}
+	}
+}
+
+func TestCardEditorFrameAndCapabilityColumns(t *testing.T) {
+	for _, tc := range []struct {
+		width   int
+		sameRow bool
+	}{{115, false}, {116, true}, {120, true}} {
+		e := newLayoutEditor(true, true, 3, false)
+		e.SetSize(tc.width, 40)
+		plain := ansi.Strip(e.View())
+		if !strings.Contains(plain, "╭") || !strings.Contains(plain, "╰") || !strings.HasPrefix(plain, "Edit ID Card\n") {
+			t.Fatalf("width %d: missing frame or external title:\n%s", tc.width, plain)
+		}
+		skills, personas, mcps := rowOf(plain, "Skills"), rowOf(plain, "Personas"), rowOf(plain, "MCPs")
+		if skills < 0 || skills != personas || (skills == mcps) != tc.sameRow {
+			t.Fatalf("width %d: list rows %d, %d, %d", tc.width, skills, personas, mcps)
+		}
+		uitest.AssertWithin(t, e.View(), tc.width, 40, "card frame")
+	}
+}
+
+func TestCardEditorPreviewChoiceAndFallback(t *testing.T) {
+	e := views.NewCardEditor(views.CardEditorCallbacks{})
+	e.SetSize(80, 40)
+	if plain := ansi.Strip(e.View()); strings.Contains(plain, "unavailable") {
+		t.Fatalf("default built-in unavailable: %s", plain)
+	}
+	choices := func(first string) {
+		e.SetChoices(
+			contracts.CardEditorChoices{
+				Puppets: contracts.ReadResult[[]contracts.PuppetChoice]{Attempted: true, Value: []contracts.PuppetChoice{
+					{Name: "first", Lines: []string{first, strings.Repeat("界", 100)}},
+					{Name: "second", Lines: []string{"SECOND ART"}},
+				}},
+			},
+		)
+	}
+	choices("FIRST ART")
+	e.SetPuppet("first")
+	if !strings.Contains(ansi.Strip(e.View()), "FIRST ART") {
+		t.Fatal("custom preview missing")
+	}
+	uitest.AssertWithin(t, e.View(), 80, 40, "wide puppet")
+	for e.FocusIndex() != views.FocusPuppet {
+		e.CycleFocus(1)
+	}
+	e.Update(tea.KeyPressMsg{Code: tea.KeySpace})
+	e.Update(tea.KeyPressMsg{Code: tea.KeyRight})
+	e.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
+	if e.Puppet() != "first" || !strings.Contains(ansi.Strip(e.View()), "FIRST ART") {
+		t.Fatal("cancel changed preview")
+	}
+	e.Update(tea.KeyPressMsg{Code: tea.KeySpace})
+	e.Update(tea.KeyPressMsg{Code: tea.KeyRight})
+	e.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if e.Puppet() != "second" || !strings.Contains(ansi.Strip(e.View()), "SECOND ART") {
+		t.Fatal("confirmation did not change preview")
+	}
+	e.SetPuppet("first")
+	choices("UPDATED")
+	if e.Puppet() != "first" || !strings.Contains(ansi.Strip(e.View()), "UPDATED") {
+		t.Fatal("registry refresh did not update art")
+	}
+	e.SetPuppet("missing")
+	if !strings.Contains(ansi.Strip(e.View()), "missing (unavailable)") {
+		t.Fatal("missing option not indicated")
+	}
+	e.SetPuppet("first")
+	e.CycleFocus(-e.FocusIndex())
+	e.SetSize(45, 40)
+	plain := ansi.Strip(e.View())
+	if !strings.Contains(plain, "first") || strings.Contains(plain, "UPDATED") {
+		t.Fatalf("narrow fallback missing: %s", plain)
+	}
+	uitest.AssertWithin(t, e.View(), 45, 40, "narrow preview")
+	e.SetPuppet("missing")
+	plain = ansi.Strip(e.View())
+	if !strings.Contains(plain, "missing (unavailable)") {
+		t.Fatalf("narrow missing preview: %s", plain)
+	}
+	e.SetSize(35, 40)
+	plain = ansi.Strip(e.View())
+	if !strings.Contains(plain, "missing ?") {
+		t.Fatalf("compact missing preview: %s", plain)
+	}
+	uitest.AssertWithin(t, e.View(), 35, 40, "compact missing preview")
+}
+
+func TestCardEditorTabOrderAndResizePreservesListState(t *testing.T) {
+	e := newLayoutEditor(true, true, 20, false)
+	e.SetDashboardContext("dashboard", false)
+	e.SetSize(80, cardEditorMinRows)
+	order := []int{
+		views.FocusName,
+		views.FocusDriver,
+		views.FocusModel,
+		views.FocusReasoningEffort,
+		views.FocusWorkspace,
+		views.FocusSubWorkspaces,
+		views.FocusUseTmp,
+		views.FocusFaceStyle,
+		views.FocusPuppet,
+		views.FocusShared,
+		views.FocusDashboardControl,
+		views.FocusAgentsMD,
+		views.FocusSkills,
+		views.FocusPersonas,
+		views.FocusMCPs,
+	}
+	for _, want := range order {
+		if e.FocusIndex() != want {
+			t.Fatalf("forward focus = %d, want %d", e.FocusIndex(), want)
+		}
+		assertFocusedVisible(t, e, "forward tab", cardEditorMinRows)
+		e.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	}
+	for _, want := range slices.Backward(order) {
+		e.Update(tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift})
+		if e.FocusIndex() != want {
+			t.Fatalf("backward focus = %d, want %d", e.FocusIndex(), want)
+		}
+	}
+	e.SkillList().Select(e.SkillList().Items()[0].GetID())
+	e.MCPList().SetSearchQuery("0-")
+	e.SetSize(120, 40-views.CoordinatorRows)
+	if e.FocusIndex() != views.FocusName {
+		t.Fatal("resize changed focus")
+	}
+	for e.FocusIndex() != views.FocusMCPs {
+		e.CycleFocus(-1)
+	}
+	e.MCPList().SetSearchQuery("0-")
+	e.SetSize(80, cardEditorMinRows)
+	if e.FocusIndex() != views.FocusMCPs || e.MCPList().SearchQuery != "0-" || len(e.SkillList().AllSelectedIDs()) != 1 {
+		t.Fatal("resize lost focus, query or selection")
+	}
+	assertFocusedVisible(t, e, "resized list", cardEditorMinRows)
+}
+
+func TestCardEditorFrameFieldsAndStatus(t *testing.T) {
+	e := newLayoutEditor(true, true, 0, false)
+	e.SetDashboardContext(strings.Repeat("owner", 30), false)
+	e.SetSize(120, 40)
+	plain := ansi.Strip(e.View())
+	lines := strings.Split(plain, "\n")
+	if !strings.HasPrefix(lines[0], "Edit ID Card") || !strings.HasPrefix(lines[1], "Owner: ") || !strings.HasPrefix(lines[2], "╭") {
+		t.Fatalf("header outside frame: %s", plain)
+	}
+	for _, pair := range [][2]string{{"Use Tmp Workspace:", "Face Style:"}, {"Dashboard Control:", "AGENTS.md:"}} {
+		first, second := rowOf(plain, pair[0]), rowOf(plain, pair[1])
+		if first < 0 || second != first+2 {
+			t.Errorf("missing group separation %q -> %q: %d, %d", pair[0], pair[1], first, second)
+		}
+	}
+	for _, pair := range [][2]string{{"Workspace:", "Sub Workspaces:"}, {"Sub Workspaces:", "Use Tmp Workspace:"}, {"Face Style:", "Puppet:"}, {"Puppet:", "Shared:"}, {"Shared:", "Dashboard Control:"}} {
+		if a, b := rowOf(plain, pair[0]), rowOf(plain, pair[1]); a < 0 || b != a+1 {
+			t.Errorf("wrong field order %q -> %q: %d, %d", pair[0], pair[1], a, b)
+		}
+	}
+	assertEmptyRowBeforeWorkspace(t, plain)
+	uitest.AssertWithin(t, e.View(), 120, 40, "long owner")
+	e.SetSaving(true)
+	if s := ansi.Strip(e.View()); !strings.HasSuffix(s, "Saving...") || !strings.HasPrefix(s, "Edit ID Card") {
+		t.Fatal("saving status not outside frame")
+	}
+	e.SetSaving(false)
+	e.MarkSaveCompleted()
+	if s := ansi.Strip(e.View()); !strings.HasPrefix(s, "Card saved") || !strings.HasSuffix(s, "Saved: Ctrl+R=reload Esc=back") {
+		t.Fatal("saved status not outside frame")
+	}
+	e = newLayoutEditor(true, true, 0, false)
+	e.SetDashboardContext("owner", true)
+	e.SetSize(80, cardEditorMinRows)
+	if s := ansi.Strip(e.View()); !strings.HasPrefix(s, "ID Card (read-only)") || !strings.HasSuffix(s, "Read-only Tab=next Esc=back") {
+		t.Fatal("read-only status not outside frame")
+	}
+}
+
+func assertEmptyRowBeforeWorkspace(t *testing.T, plain string) {
+	t.Helper()
+	lines := strings.Split(plain, "\n")
+	workspace := rowOf(plain, "Workspace:")
+	if workspace < 1 {
+		t.Fatalf("workspace row missing:\n%s", plain)
+	}
+	row := strings.TrimSpace(strings.Trim(strings.TrimSpace(lines[workspace-1]), "│"))
+	if row != "" {
+		t.Errorf("expected empty separator before workspace, got %q:\n%s", row, plain)
+	}
+}
+
+func TestCardEditorPreviewPreservesArtworkAlignment(t *testing.T) {
+	e := views.NewCardEditor(views.CardEditorCallbacks{})
+	e.SetSize(80, 40)
+	if plain := ansi.Strip(e.View()); !strings.Contains(plain, "|| ||") {
+		t.Fatalf("default puppet's last row missing:\n%s", plain)
+	} else {
+		assertEmptyRowBeforeWorkspace(t, plain)
+	}
+	e.SetChoices(
+		contracts.CardEditorChoices{
+			Puppets: contracts.ReadResult[[]contracts.PuppetChoice]{
+				Attempted: true,
+				Value:     []contracts.PuppetChoice{{Name: "custom", Lines: []string{"TOP", "BOTTOM"}}},
+			},
+		},
+	)
+	e.SetPuppet("custom")
+	plain := ansi.Strip(e.View())
+	lines := strings.Split(plain, "\n")
+	top, bottom := rowOf(plain, "TOP"), rowOf(plain, "BOTTOM")
+	if top < 0 || bottom != top+1 {
+		t.Fatalf("custom art rows missing:\n%s", plain)
+	}
+	if a, b := strings.Index(lines[top], "TOP"), strings.Index(lines[bottom], "BOTTOM"); a != b {
+		t.Errorf("custom art starts in different columns: %d and %d:\n%s", a, b, plain)
+	}
+}
+
+func TestCardEditorHiddenInventoryDoesNotChangeFrame(t *testing.T) {
+	for _, hidden := range []string{"personas", "mcps"} {
+		t.Run(hidden, func(t *testing.T) {
+			e := newLayoutEditor(false, false, 0, false)
+			e.SetSize(120, 40)
+			before := ansi.Strip(e.View())
+			options := make([]contracts.EditorOption, 20)
+			for i := range options {
+				options[i] = contracts.EditorOption{ID: strconv.Itoa(i), Name: "hidden"}
+			}
+			choices := contracts.CardEditorChoices{}
+			if hidden == "personas" {
+				choices.Personas = contracts.ReadResult[[]contracts.EditorOption]{Attempted: true, Value: options}
+			} else {
+				choices.MCPs = contracts.ReadResult[[]contracts.EditorOption]{Attempted: true, Value: options}
+			}
+			e.SetChoices(choices)
+			if after := ansi.Strip(e.View()); after != before {
+				t.Fatalf("hidden inventory changed the frame:\nbefore:\n%s\nafter:\n%s", before, after)
+			}
+		})
+	}
+}
+
+func TestCardEditorDashboardControlPrerequisiteFits(t *testing.T) {
+	e := newLayoutEditor(true, true, 0, false)
+	e.SetSize(80, 40)
+	for _, focus := range []int{views.FocusName, views.FocusDashboardControl} {
+		if focus == views.FocusDashboardControl {
+			e.SetSize(80, cardEditorMinRows)
+		}
+		for e.FocusIndex() != focus {
+			e.CycleFocus(1)
+		}
+		plain := ansi.Strip(e.View())
+		if !strings.Contains(plain, "requires Kankuro MCP") {
+			t.Errorf("focus %d: prerequisite clipped:\n%s", focus, plain)
+		}
+		uitest.AssertWithin(t, e.View(), 80, e.Height, "dashboard control")
+	}
+}
+
+func TestCardEditorPreviewResolvesSavedReferences(t *testing.T) {
+	for _, tc := range []struct{ name, reference, artwork string }{
+		{"default", "", "|| ||"},
+		{"custom id", "puppet-123", "CUSTOM ART"},
+		{"custom name", "custom", "CUSTOM ART"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := views.NewCardEditor(views.CardEditorCallbacks{})
+			e.LoadEditor(contracts.CardEditorData{CardID: "card", CanEdit: true, Values: contracts.CardValues{Puppet: tc.reference}})
+			e.SetChoices(
+				contracts.CardEditorChoices{
+					Puppets: contracts.ReadResult[[]contracts.PuppetChoice]{
+						Attempted: true,
+						Value:     []contracts.PuppetChoice{{ID: "puppet-123", Name: "custom", Lines: []string{"CUSTOM ART"}}},
+					},
+				},
+			)
+			e.SetSize(80, cardEditorMinRows)
+			plain := ansi.Strip(e.View())
+			if !strings.Contains(plain, tc.artwork) || strings.Contains(plain, "unavailable") {
+				t.Fatalf("reference %q preview:\n%s", tc.reference, plain)
+			}
+			if got := e.Draft().Values.Puppet; got != tc.reference {
+				t.Errorf("draft puppet %q, want %q", got, tc.reference)
+			}
+			if e.Draft().Changes.Puppet.Present {
+				t.Error("preview resolution changed draft")
+			}
+		})
+	}
+}
+
+func TestCardEditorUnsizedListsRemainVisible(t *testing.T) {
+	e := views.NewCardEditor(views.CardEditorCallbacks{})
+	initial := ansi.Strip(e.View())
+	for _, text := range []string{"Skills", "Personas", "MCPs", "(no matching items)"} {
+		if !strings.Contains(initial, text) {
+			t.Errorf("unsized empty editor missing %q:\n%s", text, initial)
+		}
+	}
+	e.SkillList().SetItems([]components.CapabilityItem{layoutItem{label: "initial-skill"}})
+	e.PersonaList().SetItems([]components.CapabilityItem{layoutItem{label: "initial-persona"}})
+	e.MCPList().SetItems([]components.CapabilityItem{layoutItem{label: "initial-mcp"}})
+	plain := ansi.Strip(e.View())
+	for _, text := range []string{"Skills", "Personas", "MCPs", "initial-skill", "initial-persona", "initial-mcp"} {
+		if !strings.Contains(plain, text) {
+			t.Errorf("unsized editor missing %q:\n%s", text, plain)
+		}
+	}
+}
+
+func TestCardEditorPuppetPhotoFrameOnResize(t *testing.T) {
+	e := views.NewCardEditor(views.CardEditorCallbacks{})
+	e.SetDashboardContext("default", false)
+	for _, size := range [][2]int{{80, cardEditorMinRows}, {120, 40}, {80, cardEditorMinRows}} {
+		e.SetSize(size[0], size[1])
+		plain := ansi.Strip(e.View())
+		lines := strings.Split(plain, "\n")
+		top, bottom := rowOf(plain, "┌────────────┐"), rowOf(plain, "└────────────┘")
+		if top < 0 || bottom-top != 6 {
+			t.Fatalf("%dx%d: photo is not a 14x7 frame:\n%s", size[0], size[1], plain)
+		}
+		if !strings.Contains(plain, "|| ||") {
+			t.Fatalf("%dx%d: portrait clipped:\n%s", size[0], size[1], plain)
+		}
+		for _, line := range lines[top+1 : bottom] {
+			if strings.Count(line, "│") != 4 {
+				t.Fatalf("%dx%d: broken portrait border: %q", size[0], size[1], line)
+			}
+		}
+		if size[1] == 40 {
+			assertEmptyRowBeforeWorkspace(t, plain)
+		}
+		for _, field := range []string{"Workspace:", "Sub Workspaces:", "Use Tmp Workspace:"} {
+			if !strings.Contains(plain, field) {
+				t.Errorf("%dx%d: %s not visible on opening:\n%s", size[0], size[1], field, plain)
+			}
+		}
+		uitest.AssertWithin(t, e.View(), size[0], size[1], "portrait on resize")
+	}
+}
+
+func TestCardEditorPuppetPhotoCentersAndClipsArt(t *testing.T) {
+	e := views.NewCardEditor(views.CardEditorCallbacks{})
+	e.SetChoices(
+		contracts.CardEditorChoices{
+			Puppets: contracts.ReadResult[[]contracts.PuppetChoice]{Attempted: true, Value: []contracts.PuppetChoice{
+				{Name: "dot", Lines: []string{"X"}}, {Name: "wide", Lines: []string{strings.Repeat("界", 20)}},
+			}},
+		},
+	)
+	e.SetPuppet("dot")
+	e.SetSize(120, 40)
+	plain := ansi.Strip(e.View())
+	lines := strings.Split(plain, "\n")
+	top, dot := rowOf(plain, "┌────────────┐"), rowOf(plain, "X")
+	if dot-top != 3 {
+		t.Fatalf("art not vertically centered:\n%s", plain)
+	}
+	photoPrefix, _, photoFound := strings.Cut(lines[top], "┌")
+	dotPrefix, _, dotFound := strings.Cut(lines[dot], "X")
+	if !photoFound || !dotFound {
+		t.Fatal("photo or artwork missing")
+	}
+	photoStart := ansi.StringWidth(photoPrefix)
+	dotColumn := ansi.StringWidth(dotPrefix)
+	if offset := dotColumn - photoStart; offset < 6 || offset > 7 {
+		t.Fatalf("art not horizontally centered (offset %d):\n%s", offset, plain)
+	}
+	e.SetPuppet("wide")
+	plain = ansi.Strip(e.View())
+	if !strings.Contains(plain, strings.Repeat("界", 6)) || strings.Contains(plain, strings.Repeat("界", 7)) {
+		t.Fatalf("wide art not clipped to photo:\n%s", plain)
+	}
+	uitest.AssertWithin(t, e.View(), 120, 40, "wide framed puppet")
+}
+
+func TestCardEditorScrolledResizeKeepsPhotoWhole(t *testing.T) {
+	e := views.NewCardEditor(views.CardEditorCallbacks{})
+	e.LoadEditor(contracts.CardEditorData{CardID: "shared", DashboardID: "owner", CanEdit: true,
+		Values: contracts.CardValues{Puppet: "kankuro", Shared: true}})
+	e.SetSize(120, 44)
+	for e.FocusIndex() != views.FocusDashboardControl {
+		e.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	}
+	e.SetSize(80, cardEditorMinRows)
+	if e.FocusIndex() != views.FocusDashboardControl {
+		t.Fatal("resize changed focus")
+	}
+	assertFocusedVisible(t, e, "dashboard control after resize", cardEditorMinRows)
+	assertPhotoWholeOrAbsent(t, ansi.Strip(e.View()))
+	// Exercise both directions through the scroll boundary, including the row
+	// replaced by the up/down indicators.
+	for _, direction := range []int{1, -1} {
+		for range views.FocusCount * 2 {
+			assertFocusedVisible(t, e, "scrolling through photo", cardEditorMinRows)
+			plain := ansi.Strip(e.View())
+			assertPhotoWholeOrAbsent(t, plain)
+			e.CycleFocus(direction)
+		}
+	}
+	e.SetSize(120, 44)
+	assertEmptyRowBeforeWorkspace(t, ansi.Strip(e.View()))
+}
+
+func assertPhotoWholeOrAbsent(t *testing.T, plain string) {
+	t.Helper()
+	lines := strings.Split(plain, "\n")
+	top, bottom := rowOf(plain, "┌────────────┐"), rowOf(plain, "└────────────┘")
+	if top < 0 && bottom < 0 {
+		if strings.Contains(plain, "|| ||") || strings.Contains(plain, "/|||||\\") {
+			t.Fatalf("partial puppet artwork without photo frame:\n%s", plain)
+		}
+		for _, line := range lines {
+			if strings.Count(line, "│") > 2 {
+				t.Fatalf("partial photo border:\n%s", plain)
+			}
+		}
+		return
+	}
+	if top < 0 || bottom-top != 6 {
+		t.Fatalf("partial photo frame:\n%s", plain)
+	}
+	for _, line := range lines[top+1 : bottom] {
+		if strings.Count(line, "│") != 4 {
+			t.Fatalf("incomplete photo border:\n%s", plain)
+		}
 	}
 }

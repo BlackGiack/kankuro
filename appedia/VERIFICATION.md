@@ -1,3 +1,27 @@
+# Appedia verification for the responsive card editor
+
+The guide describes the feature worktree based on duplicate-skills commit
+`5d564c5`. The [editor layout flow](index.html#flow-editor-layout) shows how
+the frame fills the terminal down to the legend and the lists grow to twenty
+items per pane. At shorter heights the editor removes optional blank lines
+before shrinking the panes or scrolling the form.
+
+- The ordinary Go suite, vet, changed-code lint and module verification passed.
+  The coverage run recorded 10,593 of 13,878 statements (76.33%). Tests → Code coverage
+  contains the matching source fingerprint.
+- The model-free terminal journey checked twenty Skills rows at 160×60, one at
+  80×24, and overflow and selection across resize. Both checkpoints show the
+  frame border directly above the legend on the last row.
+- The duplicate-skill journey passed at 120×40 and 80×24 with both source
+  labels visible. The Go suite checks aligned list starts, all three panes, the error banner,
+  and complete-or-absent rendering of the puppet photo.
+- Appedia finalization includes the full jsdom route check. Historical
+  provider-backed captures retain their earlier provenance.
+
+[Card editor height impact dispositions](.maintenance/card-editor-height-review.json)
+
+---
+
 # Appedia verification for workspace discovery and launch overrides
 
 The source model was refreshed from a clean checkout of `e741572` on the

@@ -69,7 +69,7 @@ window.APPEDIA_CONTENT = {
       "comes back through Bubble Tea's Update"
     ]
   },
-  "snapshot": "Duplicate skill labels in the card editor · source based on b227eaa",
+  "snapshot": "Card editor frame and photo · feature worktree based on 5d564c5",
   "pitch": "Organize agent configurations and sessions into independent dashboards. Share selected cards across dashboards while keeping each session, workspace identity and conversation binding in its creation dashboard.",
   "pitch2": "Bubble Tea uses independent application contracts through focused capabilities. The application service owns membership and operations. The center keeps the selected-session header above authored reports or bounded workspace information. Raw terminal output is available through the human attachment.",
   "concepts": [
@@ -309,7 +309,7 @@ window.APPEDIA_CONTENT = {
     "views": {
       "label": "Terminal views",
       "sub": "forms, lists and modals",
-      "role": "Owns terminal screens and their interaction state. The dashboard preserves launch focus through refreshed naming, filters and session-list rebuilds, and hosts the existing-session rename dialog. The launch form and card editor share workspace rows and pickers. The card editor labels same-name skills with their source folders.",
+      "role": "Owns terminal screens and their interaction state. The dashboard preserves launch focus through refreshed naming, filters and session-list rebuilds, and hosts the existing-session rename dialog. The launch form and card editor share workspace rows and pickers. The card editor labels same-name skills with their source folders. The card editor frames the draft, places the selected puppet in a compact photo box and keeps the focused field visible during resize.",
       "files": {
         "dashboard.go": "Three panes, keys, search, launch-focus reconciliation and existing-session rename modal with pending-save/error handling",
         "card_editor.go": "card fields, one key switch, focused sub workspace clearing, source shortcuts, skills filter",
@@ -540,7 +540,7 @@ window.APPEDIA_CONTENT = {
     "components": {
       "label": "UI components",
       "sub": "lists, text and center",
-      "role": "Reusable terminal widgets; deleted-card sessions remain visible with an explanatory description. The Skills list reuses fitted labels until its items or width change.",
+      "role": "Reusable terminal widgets; deleted-card sessions remain visible with an explanatory description. The Skills list reuses fitted labels until its items or width change. Capability lists provide their own selections, filtering and cursor windows for the editor’s responsive columns.",
       "files": {
         "card_list.go": "ID-card rendering, pills, ClipBlock",
         "session_list.go": "sessions pane list",
@@ -1251,6 +1251,7 @@ window.APPEDIA_CONTENT = {
       "name": "Card editor",
       "flows": [
         "editcard",
+        "editor-layout",
         "temporary-toggle",
         "duplicate-skill-labels",
         "skill-filter",
@@ -2468,7 +2469,7 @@ window.APPEDIA_CONTENT = {
           "ed",
           "call",
           "LoadEditor(data) and choices",
-          "The editable draft loads saved reasoning effort into the row immediately after Model.",
+          "The draft loads saved values, including reasoning effort and the puppet reference. Preview resolution preserves the draft.",
           "views.CardEditor.LoadEditor"
         ],
         [
@@ -2486,6 +2487,14 @@ window.APPEDIA_CONTENT = {
           "Navigate outside view Update",
           "",
           "ui.Coordinator.navigateTo"
+        ],
+        [
+          "c",
+          "ed",
+          "call",
+          "Render the framed editor",
+          "Title and owner sit above the card, with the key legend below it.",
+          "views.CardEditor.renderForm"
         ]
       ],
       "sources": {
@@ -3007,7 +3016,7 @@ window.APPEDIA_CONTENT = {
           "list",
           "self",
           "renderHeader: selected indicator",
-          "The indicator and shortcut are fitted to measured width.",
+          "A query takes precedence in the list header. The editor legend shows the focused list’s shortcuts.",
           "components.CapabilityList.renderHeader"
         ],
         [
@@ -8093,7 +8102,7 @@ window.APPEDIA_CONTENT = {
           "editor",
           "call",
           "Apply editor choices",
-          "Refresh the existing editor and also supply the launcher.",
+          "A successful choice update preserves retained IDs and remeasures the visible editor panes.",
           "ui.Coordinator.applyEditorChoices"
         ],
         [
@@ -8380,6 +8389,122 @@ window.APPEDIA_CONTENT = {
         "files": [
           "internal/ui/views/card_editor_skill_labels_test.go",
           "internal/ui/components/capability_labels_cache_test.go",
+          "tests/e2e/duplicate_skills_test.go"
+        ]
+      }
+    },
+    "editor-layout": {
+      "title": "Resize the editor and keep focus in view",
+      "summary": "The frame fills the terminal down to the legend. Capability panes grow to twenty entries each, and a clipped puppet photo disappears as a unit.",
+      "participants": [
+        [
+          "user",
+          "user"
+        ],
+        [
+          "coord",
+          "ui.Coordinator"
+        ],
+        [
+          "editor",
+          "views.CardEditor"
+        ],
+        [
+          "list",
+          "components.CapabilityList"
+        ]
+      ],
+      "steps": [
+        [
+          "user",
+          "coord",
+          "msg",
+          "Resize the terminal",
+          "The coordinator gives the editor the full terminal height, minus the rows of a visible error banner.",
+          "ui.Coordinator.resizeCardEditor"
+        ],
+        [
+          "coord",
+          "editor",
+          "call",
+          "SetSize",
+          "Size the inputs and modals, then recompute the form and its scroll position.",
+          "views.CardEditor.SetSize"
+        ],
+        [
+          "editor",
+          "editor",
+          "self",
+          "Build the photo and fields",
+          "Center artwork in a 14-column by 7-row border. Mark the blank separator before Workspace as optional.",
+          "views.CardEditor.fieldBlocks"
+        ],
+        [
+          "editor",
+          "editor",
+          "self",
+          "Budget rows for the lists",
+          "Use the full inventories to size visible panes. Remove blank separators first, then shrink pane rows to their usable minimum before scrolling the form.",
+          "views.fitCapabilityRows"
+        ],
+        [
+          "editor",
+          "list",
+          "call",
+          "Render the capability panes",
+          "Show at most twenty entries per pane plus overflow indicators. Filtering keeps the pane geometry stable. The first item aligns across short and overflowing panes.",
+          "components.CapabilityList.viewSized"
+        ],
+        [
+          "user",
+          "editor",
+          "key",
+          "Navigate fields with Tab",
+          "Forward and reverse traversal follow display order and omit hidden sections.",
+          "views.CardEditor.CycleFocus"
+        ],
+        [
+          "editor",
+          "editor",
+          "self",
+          "Keep the focused block visible",
+          "Account for scroll indicators before choosing the visible rows.",
+          "views.CardEditor.syncScroll"
+        ],
+        [
+          "editor",
+          "user",
+          "return",
+          "Show the whole photo or hide it",
+          "Keep the adjacent fields through the photo boundary. Optional separators return when the terminal is tall enough.",
+          "views.CardEditor.visibleRows"
+        ],
+        [
+          "editor",
+          "user",
+          "return",
+          "Draw the frame down to the legend",
+          "Fill any spare rows inside the border once the inventories or the twenty-entry cap prevent the panes from growing further.",
+          "views.CardEditor.renderForm"
+        ]
+      ],
+      "sources": {
+        "refs": [
+          "views.CardEditor.puppetPreview",
+          "views.CardEditor.capabilityGeometry",
+          "views.CardEditor.capabilityRowGeometry",
+          "views.CardEditor.capabilityRows",
+          "views.CardEditor.skillLabelsNeedMoreWidth",
+          "components.CapabilityList.HeightRange",
+          "views.formBlock",
+          "views.formLayout",
+          "views.NewCardEditor",
+          "views.panesWithGaps"
+        ],
+        "files": [
+          "internal/ui/views/card_editor_layout_test.go",
+          "internal/ui/components/capability_list_layout_test.go",
+          "internal/ui/card_editor_async_internal_test.go",
           "tests/e2e/duplicate_skills_test.go"
         ]
       }
@@ -10591,7 +10716,7 @@ window.APPEDIA_CONTENT = {
         "id": "card-editor",
         "title": "Card editor state and focus",
         "area": "UI forms",
-        "summary": "Keep hidden fields and capability selections while supporting explicit controls.",
+        "summary": "Edit a card in a framed form with a puppet photo and responsive lists while retaining saved values and keyboard focus.",
         "scenarios": [
           {
             "id": "preserve-fields",
@@ -10631,7 +10756,8 @@ window.APPEDIA_CONTENT = {
             "summary": "Checks every expected focus target remains visible with optional sections on/off, empty/large lists and minimum-sized form heights.",
             "status": "tested",
             "flows": [
-              "editcard"
+              "editcard",
+              "editor-layout"
             ],
             "evidence": [
               "card-editor-focused-field-always-visible"
@@ -10688,6 +10814,58 @@ window.APPEDIA_CONTENT = {
               ]
             },
             "previousStatus": "tested"
+          },
+          {
+            "id": "portrait-resize",
+            "title": "Keep the puppet photo whole when resizing a scrolled card",
+            "dimension": "layout",
+            "summary": "Checks the compact portrait border, preserved focus, whole-or-absent rendering through the scrolled resize, and the blank separator on the taller terminal.",
+            "status": "tested",
+            "flows": [
+              "editor-layout"
+            ],
+            "evidence": [
+              "editor-photo-scroll",
+              "editor-photo-resize",
+              "editor-photo-art"
+            ],
+            "limit": "Rendered Go view and key messages. No pixel comparison or agent launch."
+          },
+          {
+            "id": "responsive-panes",
+            "title": "Reflow capability lists at the width breakpoint",
+            "dimension": "layout",
+            "summary": "Checks that the list headings use the expected rows before and after the three-column width breakpoint.",
+            "status": "tested",
+            "flows": [
+              "editor-layout"
+            ],
+            "evidence": [
+              "editor-responsive-panes"
+            ],
+            "limit": "Rendered Go view and key messages. No pixel comparison or agent launch."
+          },
+          {
+            "id": "responsive-height",
+            "title": "Fill the terminal and show up to twenty capabilities per pane",
+            "dimension": "layout",
+            "summary": "Checks empty and populated inventories, aligned list starts, the twenty-entry cap, the order in which optional gaps disappear, and the last-row legend with and without error banners. A terminal journey checks a populated Skills inventory, overflow and selection across resize.",
+            "status": "tested",
+            "flows": [
+              "editor-layout"
+            ],
+            "evidence": [
+              "editor-pane-height",
+              "editor-gap-compaction",
+              "editor-height-error-banner",
+              "editor-height-terminal",
+              "editor-aligned-list-starts"
+            ],
+            "captures": [
+              "editor-height-160x60",
+              "editor-height-80x24"
+            ],
+            "limit": "The terminal fixture enables Skills only. Go views cover all three panes and the error banner. No pixel-baseline comparison or model launch."
           }
         ]
       },
@@ -14117,19 +14295,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/card_editor_layout_test.go",
-        "proves": "Checks every expected focus target remains visible with optional sections on/off, empty/large lists and minimum-sized form heights.",
-        "limits": "Rendered text and model focus; no screenshot, native terminal or image baseline.",
-        "reviewedHash": "5d0e2dc83803768c7b520d21f5cb4ff06b25a5743664836064aaea4c05cf88c6",
+        "line": 271,
+        "endLine": 294,
+        "proves": "Checks that focus remains visible at the minimum size with optional sections on and off and with empty and large inventories.",
+        "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
+        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-11-29T22:46:36.618759+00:00",
-          "scope": "Named test in the ordinary Go coverage run",
+          "at": "2026-12-01T23:02:19.420898626Z",
+          "scope": "TestCardEditorFocusedFieldAlwaysVisible",
           "revision": "WORKTREE",
-          "fingerprint": "ec6afd6558f09a4571829004884bc8639f3b59fba895631facbd54a6a99781d9"
-        },
-        "line": 263,
-        "endLine": 286
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        }
       },
       {
         "id": "selected-only-skill-cursor-normalizes-after-registry-refresh",
@@ -17108,18 +17286,18 @@ window.APPEDIA_CONTENT = {
         "kind": "unit",
         "method": "automated",
         "integration": "project",
-        "line": 263,
-        "endLine": 286,
+        "line": 271,
+        "endLine": 294,
         "proves": "Cycles all focus targets and asserts that the focused row stays visible and within the view at 80×24 and the smaller component fixture.",
         "limits": "Measures rendered text in the component.",
-        "reviewedHash": "5d0e2dc83803768c7b520d21f5cb4ff06b25a5743664836064aaea4c05cf88c6",
+        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-11-29T22:46:36.618759+00:00",
-          "scope": "Named test in the ordinary Go coverage run",
+          "at": "2026-12-01T23:02:19.420898626Z",
+          "scope": "TestCardEditorFocusedFieldAlwaysVisible",
           "revision": "WORKTREE",
-          "fingerprint": "ec6afd6558f09a4571829004884bc8639f3b59fba895631facbd54a6a99781d9"
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
         }
       },
       {
@@ -18080,16 +18258,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "kind": "End-to-end terminal test",
         "file": "tests/e2e/duplicate_skills_test.go",
-        "line": 23,
-        "endLine": 69,
-        "reviewedHash": "3b00bb3611f1f6a85ec229a5645065e09413895352594af9da699026577f72ca",
+        "line": 26,
+        "endLine": 45,
+        "reviewedHash": "89a6c83cc9cbf6bc40b3b3bcca75bbda58c7b8f6baed8811a452f0f4df106fb5",
         "result": {
           "status": "passed",
           "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
-          "at": "2026-11-29T12:04:40.584644702Z",
+          "at": "2026-12-01T23:02:17.177073646Z",
           "scope": "Model-free editor capture journey",
           "revision": "WORKTREE",
-          "fingerprint": "ec6afd6558f09a4571829004884bc8639f3b59fba895631facbd54a6a99781d9"
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
         },
         "proves": "Builds and drives the real Kankuro editor, discovers two copies of format, and checks that both source-labelled rows are visible before each screenshot.",
         "limits": "The isolated fixture hides the Personas and MCPs sections. The test exercises opening and resizing the editor without running an agent."
@@ -18101,17 +18279,217 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "kind": "Generated result.json",
         "file": "tests/e2e/artifacts/duplicate-skills/result.json",
-        "reviewedHash": "db4a7ee80571709ff3c86a459890d583bc13d261d2b9b5914a20e99e7df54d51",
+        "reviewedHash": "77716b9d74f7df4175039730fd94865ecf3000b622a8e0ba014d0a9bd0b05222",
         "result": {
           "status": "passed",
           "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
-          "at": "2026-11-29T12:04:40.584644702Z",
+          "at": "2026-12-01T23:02:17.177073646Z",
           "scope": "Model-free editor capture journey",
           "revision": "WORKTREE",
-          "fingerprint": "ec6afd6558f09a4571829004884bc8639f3b59fba895631facbd54a6a99781d9"
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
         },
         "proves": "Records the run command, source fingerprint, timestamps, result, and the two screenshot checkpoints with their terminal sizes and assertions.",
         "limits": "This record covers the model-free duplicate-skills journey. The screenshots document the reached states."
+      },
+      {
+        "id": "editor-photo-scroll",
+        "name": "TestCardEditorScrolledResizeKeepsPhotoWhole",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "line": 900,
+        "endLine": 926,
+        "proves": "Checks the intact or absent photo across a scrolled resize, retained focus, and the separator when the taller size returns.",
+        "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
+        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-01T23:02:22.320745599Z",
+          "scope": "TestCardEditorScrolledResizeKeepsPhotoWhole",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        }
+      },
+      {
+        "id": "editor-photo-resize",
+        "name": "TestCardEditorPuppetPhotoFrameOnResize",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "line": 834,
+        "endLine": 863,
+        "proves": "Checks the complete photo border and Workspace fields across short and tall sizes, and the optional separator at 120×40.",
+        "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
+        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-01T23:02:22.184151999Z",
+          "scope": "TestCardEditorPuppetPhotoFrameOnResize",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        }
+      },
+      {
+        "id": "editor-photo-art",
+        "name": "TestCardEditorPuppetPhotoCentersAndClipsArt",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "line": 865,
+        "endLine": 898,
+        "proves": "Checks that custom art is centered and wide text is clipped inside the frame.",
+        "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
+        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-01T23:02:22.188982119Z",
+          "scope": "TestCardEditorPuppetPhotoCentersAndClipsArt",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        }
+      },
+      {
+        "id": "editor-responsive-panes",
+        "name": "TestCardEditorFrameAndCapabilityColumns",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "line": 524,
+        "endLine": 541,
+        "proves": "Checks frame and capability column placement on both sides of the three-column breakpoint.",
+        "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
+        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-01T23:02:22.115928599Z",
+          "scope": "TestCardEditorFrameAndCapabilityColumns",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        }
+      },
+      {
+        "id": "editor-pane-height",
+        "name": "TestCardEditorGrowsCapabilityPanesUpToTwentyItems",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks that all three panes cap at twenty entries for inventories above twenty, including twenty-one and twenty-two, and that the frame reaches the last-row legend.",
+        "limits": "Asserts the Go view and key messages. The project terminal journey independently checks a populated Skills pane.",
+        "line": 448,
+        "endLine": 468,
+        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-01T23:02:22.093784508Z",
+          "scope": "TestCardEditorGrowsCapabilityPanesUpToTwentyItems",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        }
+      },
+      {
+        "id": "editor-gap-compaction",
+        "name": "TestCardEditorRemovesGapsBeforeShrinkingCapabilityPanes",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks that blank separators disappear from the bottom up before list capacity shrinks, and return on a taller terminal.",
+        "limits": "Asserts the Go view and key messages. The project terminal journey independently checks a populated Skills pane.",
+        "line": 490,
+        "endLine": 522,
+        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-01T23:02:22.105853428Z",
+          "scope": "TestCardEditorRemovesGapsBeforeShrinkingCapabilityPanes",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        }
+      },
+      {
+        "id": "editor-height-error-banner",
+        "name": "TestCardEditorUsesTerminalHeightWithAndWithoutError",
+        "file": "internal/ui/card_editor_async_internal_test.go",
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks that the coordinator reserves the displayed error rows and keeps the editor border and legend at the bottom, including after clearing the error.",
+        "limits": "Asserts the Go view and key messages. The project terminal journey independently checks a populated Skills pane.",
+        "line": 73,
+        "endLine": 94,
+        "reviewedHash": "1f44721ea8fbfabd93157eba9779eace6531bd3d6af3f75ca1f8a8d9ccb9fefa",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-01T23:02:17.158097376Z",
+          "scope": "TestCardEditorUsesTerminalHeightWithAndWithoutError",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        }
+      },
+      {
+        "id": "editor-height-terminal",
+        "name": "TestCardEditorHeightJourney",
+        "file": "tests/e2e/duplicate_skills_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "End-to-end terminal test",
+        "result": {
+          "status": "passed",
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
+          "at": "2026-12-01T23:02:17.556515728Z",
+          "scope": "Model-free responsive card editor terminal journey",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        },
+        "proves": "Checks twenty rows at 160×60 and one at 80×24, the last-row legend and list overflow, and selection past the first twenty rows across resizes.",
+        "limits": "The isolated fixture displays Skills. The run makes no agent or model calls.",
+        "line": 47,
+        "endLine": 71,
+        "reviewedHash": "89a6c83cc9cbf6bc40b3b3bcca75bbda58c7b8f6baed8811a452f0f4df106fb5"
+      },
+      {
+        "id": "editor-height-terminal-record",
+        "name": "Responsive editor run record",
+        "file": "tests/e2e/artifacts/card-editor-height/result.json",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Generated result.json",
+        "result": {
+          "status": "passed",
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
+          "at": "2026-12-01T23:02:17.556515728Z",
+          "scope": "Model-free responsive card editor terminal journey",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        },
+        "reviewedHash": "9dfa267e3a8a914b93596172b5037df51b0693ae59a4173cf7c6daf7df209c71",
+        "proves": "Records the source fingerprint, execution result, and terminal dimensions and assertions for both captures.",
+        "limits": "The rendered snapshots are recorded separately."
+      },
+      {
+        "id": "editor-aligned-list-starts",
+        "name": "TestCardEditorAlignsShortAndOverflowingLists",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks that the first item of an overflowing Skills pane lines up with a single MCP item.",
+        "limits": "Measures rows of the rendered Go view.",
+        "line": 475,
+        "endLine": 488,
+        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-01T23:02:22.097078969Z",
+          "scope": "TestCardEditorAlignsShortAndOverflowingLists",
+          "revision": "WORKTREE",
+          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+        }
       }
     ],
     "captures": [
@@ -19091,7 +19469,7 @@ window.APPEDIA_CONTENT = {
         "state": "Card editor Skills list with both format entries visible",
         "observation": "The two checkbox rows read format (team-skills) and format (local-skills). Both source names are legible.",
         "assertions": "Both format rows and their distinct team-skills and local-skills source labels are visible.",
-        "at": "2026-11-29T12:04:40.403524883Z",
+        "at": "2026-12-01T23:02:16.864196685Z",
         "environment": "Kankuro executable driven by tui-test in an isolated model-free fixture",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
         "limits": "The fixture hides the optional Personas and MCPs sections. The journey asserts terminal rows, with no pixel-baseline comparison.",
@@ -19112,7 +19490,7 @@ window.APPEDIA_CONTENT = {
         "state": "Card editor Skills list with both format entries visible",
         "observation": "The two checkbox rows read format (team-skills) and format (local-skills). Both source names are legible.",
         "assertions": "Both format rows and their distinct team-skills and local-skills source labels are visible.",
-        "at": "2026-11-29T12:04:40.418986964Z",
+        "at": "2026-12-01T23:02:16.883971465Z",
         "environment": "Kankuro executable driven by tui-test in an isolated model-free fixture",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
         "limits": "The fixture hides the optional Personas and MCPs sections. The journey asserts terminal rows, with no pixel-baseline comparison.",
@@ -19120,6 +19498,48 @@ window.APPEDIA_CONTENT = {
           "duplicate-skills-duplicate-skill-e2e",
           "duplicate-skills-duplicate-skill-run-record"
         ]
+      },
+      {
+        "id": "editor-height-160x60",
+        "title": "Card editor at 160×60",
+        "file": "tests/e2e/artifacts/card-editor-height/card-editor-160x60.png",
+        "size": [
+          160,
+          60
+        ],
+        "unit": "cells",
+        "state": "Editor with 20 visible skills and more available by keyboard.",
+        "assertions": "Shows 20 skill rows, overflow, and the frame border immediately above the legend on the last row.",
+        "at": "2026-12-01T23:02:17.009798236Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
+        "environment": "Kankuro executable driven by the tui-test Go binding in an isolated Linux terminal.",
+        "limits": "Terminal cell assertions. The fixture enables Skills only.",
+        "evidence": [
+          "editor-height-terminal",
+          "editor-height-terminal-record"
+        ],
+        "observation": "Twenty Skills rows and a lower overflow marker are visible above the frame border and the legend."
+      },
+      {
+        "id": "editor-height-80x24",
+        "title": "Card editor at 80×24",
+        "file": "tests/e2e/artifacts/card-editor-height/card-editor-80x24.png",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "state": "Editor with 1 visible skills and more available by keyboard.",
+        "assertions": "Shows 1 skill rows, overflow, and the frame border immediately above the legend on the last row.",
+        "at": "2026-12-01T23:02:17.370358797Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
+        "environment": "Kankuro executable driven by the tui-test Go binding in an isolated Linux terminal.",
+        "limits": "Terminal cell assertions. The fixture enables Skills only.",
+        "evidence": [
+          "editor-height-terminal",
+          "editor-height-terminal-record"
+        ],
+        "observation": "One selected skill sits between the overflow markers. The form scroll marker appears at the top and the legend sits directly below the frame."
       }
     ]
   }

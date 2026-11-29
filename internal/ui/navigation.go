@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"strings"
+
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/BlackGiack/kankuro/internal/ui/component"
@@ -152,11 +154,29 @@ func (c *Coordinator) navigateToView(vt ViewType) tea.Cmd {
 
 func (c *Coordinator) resizeAll() {
 	for viewType, view := range c.views {
+		if viewType == ViewCardEditor {
+			continue
+		}
 		height := c.height - views.CoordinatorRows
 		if viewType == ViewDashboardList {
 			height = c.height
 		}
 		view.SetSize(c.width, height)
+	}
+	c.resizeCardEditor()
+}
+
+func (c *Coordinator) resizeCardEditor() {
+	editor, ok := c.views[ViewCardEditor].(*views.CardEditor)
+	if !ok {
+		return
+	}
+	height := c.height
+	if c.currentView == ViewCardEditor {
+		height -= strings.Count(c.errorBanner(), "\n")
+	}
+	if editor.Width != c.width || editor.Height != height {
+		editor.SetSize(c.width, height)
 	}
 }
 

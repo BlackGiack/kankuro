@@ -329,9 +329,17 @@ details must remain inspectable without hiding activation controls or the footer
 
 ### 4.5 Card editor
 
-- Tab cycles through Name, Driver, Model, Reasoning effort, Workspace, Sub Workspaces, Face, Tmp,
-  Shared, Dashboard Control, AgentsMD and capability lists. Hidden optional
+- Tab cycles through Name, Driver, Model, Reasoning effort, Workspace, Sub Workspaces, Use Tmp Workspace, Face Style, Puppet,
+  Shared, Dashboard Control, AGENTS.md and capability lists. Hidden optional
   sections are removed from focus order.
+- Title and ownership appear above a rounded card frame that extends to the
+  legend at the bottom of the terminal. The selected puppet appears in a
+  square photo frame at the upper right. Capability lists use responsive
+  columns and show up to twenty entries per pane as vertical space allows.
+  The editor removes optional blank lines first on shorter terminals, then
+  shrinks the lists to at least one entry or an empty state before scrolling
+  the form. List overflow indicators and form scroll indicators appear inside
+  the frame.
 - Space on Workspace opens its searchable picker; on toggles it changes their
   value; on capability lists it toggles the highlighted selection.
 - Shared controls cross-dashboard availability subject to the reference rules

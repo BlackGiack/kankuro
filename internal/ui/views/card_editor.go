@@ -28,9 +28,9 @@ const (
 	FocusReasoningEffort
 	FocusWorkspace
 	FocusSubWorkspaces
+	FocusUseTmp
 	FocusFaceStyle
 	FocusPuppet
-	FocusUseTmp
 	FocusShared
 	FocusDashboardControl
 	FocusAgentsMD
@@ -85,9 +85,9 @@ func focusTargetTable() []focusTarget {
 		{focus: FocusReasoningEffort, inputIdx: reasoningEffortInputIdx, placeholder: "Reasoning effort (CLI-specific)..."},
 		{focus: FocusWorkspace, inputIdx: notAnInput},
 		{focus: FocusSubWorkspaces, inputIdx: notAnInput},
+		{focus: FocusUseTmp, inputIdx: notAnInput},
 		{focus: FocusFaceStyle, inputIdx: faceStyleInputIdx, placeholder: "Face style..."},
 		{focus: FocusPuppet, inputIdx: notAnInput},
-		{focus: FocusUseTmp, inputIdx: notAnInput},
 		{focus: FocusShared, inputIdx: notAnInput},
 		{focus: FocusDashboardControl, inputIdx: notAnInput},
 		{focus: FocusAgentsMD, inputIdx: notAnInput},
@@ -174,7 +174,8 @@ type AgentsMDState struct {
 }
 
 const (
-	maxVisibleCaps = 5
+	maxUnsizedCaps = 5
+	maxVisibleCaps = 20
 	summaryLimit   = 27
 )
 
@@ -193,21 +194,27 @@ func NewCardEditor(callbacks CardEditorCallbacks) *CardEditor {
 
 	// Initialize capability lists
 	skillList := components.NewCapabilityList(components.CapabilityListConfig{
-		Title:      "Skills",
-		SourceHint: "ctrl+e=sources ctrl+s=selected",
-		MaxVisible: maxVisibleCaps,
+		Title:                  "Skills",
+		SourceHint:             "ctrl+e=sources ctrl+s=selected",
+		MaxVisible:             maxUnsizedCaps,
+		MaxSizedItems:          maxVisibleCaps,
+		ReserveTopIndicatorRow: true,
 	})
 
 	personaList := components.NewCapabilityList(components.CapabilityListConfig{
-		Title:      "Personas",
-		SourceHint: "ctrl+e=sources",
-		MaxVisible: maxVisibleCaps,
+		Title:                  "Personas",
+		SourceHint:             "ctrl+e=sources",
+		MaxVisible:             maxUnsizedCaps,
+		MaxSizedItems:          maxVisibleCaps,
+		ReserveTopIndicatorRow: true,
 	})
 
 	mcpList := components.NewCapabilityList(components.CapabilityListConfig{
-		Title:      "MCPs",
-		SourceHint: "ctrl+e=add",
-		MaxVisible: maxVisibleCaps,
+		Title:                  "MCPs",
+		SourceHint:             "ctrl+e=add",
+		MaxVisible:             maxUnsizedCaps,
+		MaxSizedItems:          maxVisibleCaps,
+		ReserveTopIndicatorRow: true,
 	})
 
 	return &CardEditor{
@@ -219,6 +226,7 @@ func NewCardEditor(callbacks CardEditorCallbacks) *CardEditor {
 		puppetSelector:  NewPuppetSelectorModal(),
 		agentsMDEditor:  NewAgentsMDEditorModal(),
 		puppet:          "kankuro",
+		puppets:         builtinPuppetOptions(),
 		settings:        models.EditorSettings{ShowPersonas: true, ShowMCPs: true},
 		callbacks:       callbacks,
 	}
@@ -297,6 +305,9 @@ func (e *CardEditor) SetDashboardContext(dashboardID string, readOnly bool) {
 	if !e.isFocusVisible(e.focusIndex) {
 		e.setFocus(FocusName)
 	}
+	if e.Width > 0 && e.Height > 0 {
+		e.SetSize(e.Width, e.Height)
+	}
 }
 
 // Reset clears the form for creating a new card.
@@ -365,6 +376,9 @@ func (e *CardEditor) SetChoices(choices contracts.CardEditorChoices) {
 			e.puppets = append(e.puppets, models.PuppetOption{ID: v.ID, Name: v.Name, Lines: slices.Clone(v.Lines), Builtin: v.Builtin})
 		}
 		e.puppetSelector.SetPuppets(e.puppets)
+	}
+	if e.Width > 0 && e.Height > 0 {
+		e.SetSize(e.Width, e.Height)
 	}
 }
 func skillItems(options []contracts.SkillOption) []components.CapabilityItem {
@@ -550,20 +564,34 @@ type skillOptionItem struct {
 	ordinal                           int
 }
 
+const minSkillNameWidth = 8
+
+func (i skillOptionItem) abbreviatedSuffix(suffix string) string {
+	if i.source == "" || i.shortSource == "" {
+		return suffix
+	}
+	return strings.Replace(suffix, " ("+i.source+")", " ("+i.shortSource+")", 1)
+}
+
+func (i skillOptionItem) provenanceLabelWidth() int {
+	if i.suffix == "" {
+		return 0
+	}
+	suffix := min(lipgloss.Width(i.suffix), lipgloss.Width(i.abbreviatedSuffix(i.suffix)))
+	return min(minSkillNameWidth, lipgloss.Width(i.name)) + suffix
+}
+
 func (i skillOptionItem) LabelForWidth(width int) string {
 	name, suffix := components.DisplayText(i.name), components.DisplayText(i.suffix)
 	if lipgloss.Width(name+suffix) <= width {
 		return name + suffix
 	}
 	budget := max(0, width*2/3)
-	if lipgloss.Width(suffix) > budget && i.source != "" {
-		if i.shortSource != "" {
-			suffix = strings.Replace(suffix, " ("+i.source+")", " ("+i.shortSource+")", 1)
-		}
+	if lipgloss.Width(suffix) > budget {
+		suffix = i.abbreviatedSuffix(suffix)
 	}
 	// Preserve the source when it fits alongside a recognizable name prefix.
-	const minNameWidth = 8
-	budget = max(0, width-min(minNameWidth, lipgloss.Width(name)))
+	budget = max(0, width-min(minSkillNameWidth, lipgloss.Width(name)))
 	if lipgloss.Width(suffix) > budget {
 		marker := " [" + strconv.Itoa(i.ordinal) + "]"
 		suffix = components.TruncateTail(suffix, max(0, budget-lipgloss.Width(marker))) + marker
@@ -691,6 +719,10 @@ func (e *CardEditor) Update(msg tea.Msg) (component.Model, tea.Cmd) {
 func (e *CardEditor) handleReadOnly(msg tea.Msg) tea.Cmd {
 	key, ok := msg.(tea.KeyPressMsg)
 	if !ok {
+		return nil
+	}
+	if editorKeyIdentity(key) == keyShiftTab {
+		e.CycleFocus(-1)
 		return nil
 	}
 	switch key.Code {
@@ -1220,8 +1252,10 @@ func (e *CardEditor) View() string {
 // focus target the block contains, so the editor can keep the focused block on
 // screen when the form is taller than its box.
 type formBlock struct {
-	focus int
-	lines []string
+	focus   int
+	focuses []int
+	lines   []string
+	gap     bool // optional blank line after the block
 }
 
 // blockOf splits text (every block ends with a newline; capability lists end
@@ -1230,10 +1264,32 @@ func blockOf(focus int, text string) formBlock {
 	return formBlock{focus: focus, lines: strings.Split(strings.TrimSuffix(text, "\n"), "\n")}
 }
 
-// fieldBlocks returns the blocks above the capability lists: one per field
-// line and one for the AGENTS.md row. The title belongs to the first block so
-// that scrolling to the first field scrolls all the way to the top.
-func (e *CardEditor) fieldBlocks() []formBlock {
+func spacedBlock(focus int, text string) formBlock {
+	block := blockOf(focus, text)
+	block.gap = true
+	return block
+}
+
+const (
+	editorHeaderMaxRows            = 3
+	editorFrameChrome              = 4 // Two borders and one space of padding on each side.
+	previewArtMinInnerWidth        = 50
+	previewAreaWidth               = 22
+	previewTextMinWidth            = 20
+	previewInputRows               = 4
+	previewPhotoWidth              = 14 // Terminal cells are roughly twice as tall as they are wide.
+	previewPhotoHeight             = 7
+	previewPhotoBorderCells        = 2
+	compactUnavailableSuffix       = " ?"
+	capabilityMinPaneWidth         = 36
+	capabilityPaneGap              = 2
+	preferredInputMinWidth         = 40
+	preferredInputWidthNumerator   = 3
+	preferredInputWidthDenominator = 5
+)
+
+// header remains visible while the form body scrolls.
+func (e *CardEditor) header() string {
 	title := "New ID Card"
 	if e.loaded.CardID != "" {
 		title = "Edit ID Card"
@@ -1254,25 +1310,110 @@ func (e *CardEditor) fieldBlocks() []formBlock {
 			title += "\nShared card edits affect every dashboard."
 		}
 	}
+	return styles.TitleStyle.Render(components.ClipBlock(title, e.outerWidth(), editorHeaderMaxRows))
+}
 
+func (e *CardEditor) outerWidth() int {
+	if e.Width <= 0 {
+		return MinTerminalWidth
+	}
+	return e.Width
+}
+
+// previewGeometry reserves space for art when there is room for usable inputs.
+// Narrow editors show the name instead, using a smaller area.
+func (e *CardEditor) previewGeometry() (int, bool) {
+	if e.innerWidth() >= previewArtMinInnerWidth {
+		return previewAreaWidth, true
+	}
+	return min(previewAreaWidth, max(0, e.innerWidth()-previewTextMinWidth)), false
+}
+
+func (e *CardEditor) innerWidth() int {
+	if e.Width <= 0 {
+		return MinTerminalWidth - editorFrameChrome
+	}
+	return max(1, e.Width-editorFrameChrome)
+}
+
+func (e *CardEditor) fieldBlocks() ([]formBlock, int) {
 	blocks := []formBlock{
-		blockOf(FocusName, styles.TitleStyle.Render(title)+"\n\n"+"Name: "+e.inputs[nameInputIdx].View()+"\n"),
-		blockOf(FocusDriver, "Driver: "+e.inputs[driverInputIdx].View()+"\n"),
-		blockOf(FocusModel, "Model: "+e.inputs[modelInputIdx].View()+"\n"),
-		blockOf(FocusReasoningEffort, "Reasoning effort: "+e.inputs[reasoningEffortInputIdx].View()+"\n"),
-		blockOf(FocusWorkspace, e.renderWorkspaceLine()+"\n"),
-		blockOf(FocusSubWorkspaces, e.renderSubWorkspacesLine()+"\n"),
-		blockOf(FocusFaceStyle, "Face Style: "+e.inputs[faceStyleInputIdx].View()+"\n"),
-		blockOf(FocusPuppet, e.renderPuppetLine()+"\n"),
-		blockOf(FocusUseTmp, e.renderTmpWorkspaceLine()+"\n\n"),
+		blockOf(FocusName, "Name: "+e.inputs[nameInputIdx].View()),
+		blockOf(FocusDriver, "Driver: "+e.inputs[driverInputIdx].View()),
+		blockOf(FocusModel, "Model: "+e.inputs[modelInputIdx].View()),
+		spacedBlock(FocusReasoningEffort, "Reasoning effort: "+e.inputs[reasoningEffortInputIdx].View()),
+		blockOf(FocusWorkspace, e.renderWorkspaceLine()),
+		blockOf(FocusSubWorkspaces, e.renderSubWorkspacesLine()),
+		spacedBlock(FocusUseTmp, e.renderTmpWorkspaceLine()),
+		blockOf(FocusFaceStyle, "Face Style: "+e.inputs[faceStyleInputIdx].View()),
+		blockOf(FocusPuppet, e.renderPuppetLine()),
 	}
+	// The preview shares the four input rows and, when needed, extra rows.
+	// Position its bounding block once to preserve internal alignment.
+	previewWidth, art := e.previewGeometry()
+	previewRows := 0
+	if previewWidth > 0 {
+		preview := e.puppetPreview(previewWidth, art)
+		lines := strings.Split(preview, "\n")
+		previewRows = len(lines)
+		artWidth := lipgloss.Width(preview)
+		for i, line := range lines {
+			blockIndex, lineIndex := min(i, previewInputRows-1), max(0, i-(previewInputRows-1))
+			for len(blocks[blockIndex].lines) <= lineIndex {
+				blocks[blockIndex].lines = append(blocks[blockIndex].lines, "")
+			}
+			left := components.ClipBlock(blocks[blockIndex].lines[lineIndex], max(0, e.innerWidth()-previewWidth-1), 1)
+			blocks[blockIndex].lines[lineIndex] = left + strings.Repeat(" ", max(1, e.innerWidth()-artWidth-lipgloss.Width(left))) + line
+		}
+	}
+
 	if e.sharingEnabled {
-		blocks = append(blocks, blockOf(FocusShared, e.renderSharedLine()+"\n"))
+		blocks = append(blocks, blockOf(FocusShared, e.renderSharedLine()))
 	}
-	return append(blocks,
-		blockOf(FocusDashboardControl, e.renderDashboardControlLine()+"\n"),
-		blockOf(FocusAgentsMD, "AGENTS.md:\n"+e.renderAgentsMDRow()+"\n\n"),
-	)
+	return append(
+		blocks,
+		spacedBlock(FocusDashboardControl, e.renderDashboardControlLine()),
+		spacedBlock(FocusAgentsMD, "AGENTS.md:\n"+e.renderAgentsMDRow()),
+	), previewRows
+}
+
+func (e *CardEditor) puppetPreview(width int, art bool) string {
+	reference := e.puppet
+	if reference == "" {
+		reference = "kankuro"
+	}
+	var selected *models.PuppetOption
+	options := e.puppets
+	// An empty saved reference always means the built-in default.
+	if e.puppet == "" {
+		options = builtinPuppetOptions()
+	}
+	for i := range options {
+		p := &options[i]
+		if p.Name == reference || (p.ID != "" && p.ID == reference) {
+			selected = p
+		}
+	}
+
+	if selected != nil {
+		if art {
+			photoInnerWidth := previewPhotoWidth - previewPhotoBorderCells
+			photoInnerHeight := previewPhotoHeight - previewPhotoBorderCells
+			artwork := components.ClipBlock(puppetArt(*selected), photoInnerWidth, photoInnerHeight)
+			artwork = padBlock(artwork, lipgloss.Width(artwork), lipgloss.Height(artwork))
+			centered := lipgloss.Place(photoInnerWidth, photoInnerHeight, lipgloss.Center, lipgloss.Center, artwork)
+			return lipgloss.NewStyle().Border(lipgloss.NormalBorder()).BorderForeground(styles.HighlightColor).Render(centered)
+		}
+		return components.TruncateTail(components.DisplayText(selected.Name), width)
+	}
+	const unavailable = " (unavailable)"
+	if width <= len(unavailable) {
+		return components.TruncateHead(
+			components.DisplayText(reference),
+			max(0, width-len(compactUnavailableSuffix)),
+		) + compactUnavailableSuffix
+	}
+	return components.TruncateHead(components.DisplayText(reference), width-len(unavailable)) + unavailable
 }
 
 func (e *CardEditor) renderSharedLine() string {
@@ -1287,56 +1428,169 @@ func (e *CardEditor) renderSharedLine() string {
 	return line
 }
 
-// listBlock is a capability list followed by the blank rows that separate it
-// from what is below. A sized list renders exactly its height with no trailing
-// newline; an unsized one ends with one.
-func listBlock(focus int, l *components.CapabilityList) formBlock {
-	view := l.View()
-	if l.Height <= 0 {
-		// Only the unsized list's newline is a terminator. A sized list's last
-		// row may itself be blank and must stay.
-		view = strings.TrimSuffix(view, "\n")
-	}
-	return blockOf(focus, view+"\n\n\n")
+func (e *CardEditor) capabilityGeometry(count int) (int, int) {
+	columns := min(count, max(1, (e.innerWidth()+capabilityPaneGap)/(capabilityMinPaneWidth+capabilityPaneGap)))
+	width := max(1, (e.innerWidth()-capabilityPaneGap*(columns-1))/columns)
+	return columns, width
 }
 
-// listBlocks returns one block per visible capability list.
-func (e *CardEditor) listBlocks() []formBlock {
-	blocks := []formBlock{listBlock(FocusSkills, e.skillList)}
+func (e *CardEditor) capabilityRowGeometry(start, count int) (int, int) {
+	columns, width := e.capabilityGeometry(count)
+	if start == 0 && columns > 1 && e.skillLabelsNeedMoreWidth(width) {
+		return 1, e.innerWidth()
+	}
+	return min(start+columns, count), width
+}
+
+// Check the full Skills inventory so filtering cannot change pane geometry.
+func (e *CardEditor) skillLabelsNeedMoreWidth(paneWidth int) bool {
+	labelWidth := paneWidth - len(focusMarker) - len("[x] ")
+	for _, item := range e.skillList.Items() {
+		if skill, ok := item.(skillOptionItem); ok && skill.provenanceLabelWidth() > labelWidth {
+			return true
+		}
+	}
+	return false
+}
+
+type capabilityRow struct {
+	lists             []*components.CapabilityList
+	focuses           []int
+	width             int
+	height, preferred int
+}
+
+// capabilityRows groups visible lists and sets their initial height to the
+// tallest minimum in each row.
+func (e *CardEditor) capabilityRows() []capabilityRow {
+	lists := []*components.CapabilityList{e.skillList}
+	focuses := []int{FocusSkills}
 	if e.settings.ShowPersonas {
-		blocks = append(blocks, listBlock(FocusPersonas, e.personaList))
+		lists = append(lists, e.personaList)
+		focuses = append(focuses, FocusPersonas)
 	}
 	if e.settings.ShowMCPs {
-		blocks = append(blocks, listBlock(FocusMCPs, e.mcpList))
+		lists = append(lists, e.mcpList)
+		focuses = append(focuses, FocusMCPs)
 	}
-	return blocks
+	var rows []capabilityRow
+	for start := 0; start < len(lists); {
+		end, width := e.capabilityRowGeometry(start, len(lists))
+		row := capabilityRow{lists: lists[start:end], focuses: focuses[start:end], width: width}
+		for _, list := range row.lists {
+			minimum, preferred := list.HeightRange()
+			row.height = max(row.height, minimum)
+			row.preferred = max(row.preferred, preferred)
+		}
+		rows = append(rows, row)
+		start = end
+	}
+	return rows
+}
+
+func (row capabilityRow) block(sized bool) formBlock {
+	panes := make([]string, 0, len(row.lists))
+	for _, list := range row.lists {
+		height := row.height
+		if !sized {
+			height = 0
+		}
+		list.SetSize(row.width, height)
+		view := list.View()
+		if !sized {
+			view = strings.TrimSuffix(view, "\n")
+			height = lipgloss.Height(view)
+		}
+		panes = append(panes, padBlock(components.ClipBlock(view, row.width, height), row.width, height))
+	}
+	block := blockOf(-1, lipgloss.JoinHorizontal(lipgloss.Top, panesWithGaps(panes)...))
+	block.focuses = row.focuses
+	return block
+}
+
+// fitCapabilityRows removes optional gaps before shrinking lists. List rows
+// share the remaining space and keep their minima when the form must scroll.
+func fitCapabilityRows(fields []formBlock, rows []capabilityRow, window int) {
+	fieldHeight, gapCount := 0, 0
+	for _, field := range fields {
+		fieldHeight += len(field.lines)
+		if field.gap {
+			gapCount++
+		}
+	}
+	preferred := fieldHeight + gapCount
+	for _, row := range rows {
+		preferred += row.preferred
+	}
+	for i := len(fields) - 1; i >= 0 && preferred > window; i-- {
+		if fields[i].gap {
+			fields[i].gap = false
+			gapCount--
+			preferred--
+		}
+	}
+
+	remaining := window - fieldHeight - gapCount
+	for _, row := range rows {
+		remaining -= row.height
+	}
+	for remaining > 0 {
+		before := remaining
+		for i := range rows {
+			if remaining > 0 && rows[i].height < rows[i].preferred {
+				rows[i].height++
+				remaining--
+			}
+		}
+		if remaining == before {
+			break
+		}
+	}
+}
+
+func panesWithGaps(panes []string) []string {
+	var result []string
+	for i, pane := range panes {
+		if i > 0 {
+			result = append(result, strings.Repeat(" ", capabilityPaneGap))
+		}
+		result = append(result, pane)
+	}
+	return result
 }
 
 // formLayout is the whole form as lines, with where the focused block sits.
 type formLayout struct {
-	rows       []string
-	focusStart int // first line of the focused block
-	focusEnd   int // one past its last non-blank line
+	rows        []string
+	focusStart  int // first line of the focused block
+	focusEnd    int // one past its last non-blank line
+	previewRows int // leading rows occupied by the preview
 }
 
-// layout flattens the blocks. When the form is taller than win the blank
-// lines that trail it are dropped: they would only be scrolled to.
+// layout budgets the field and list rows in the form window before rendering.
 func (e *CardEditor) layout(win int) formLayout {
 	var l formLayout
-	for _, b := range append(e.fieldBlocks(), e.listBlocks()...) {
+	fields, previewRows := e.fieldBlocks()
+	l.previewRows = previewRows
+	rows := e.capabilityRows()
+	if win > 0 {
+		fitCapabilityRows(fields, rows, win)
+	}
+	for _, row := range rows {
+		fields = append(fields, row.block(win > 0))
+	}
+	for _, b := range fields {
 		start := len(l.rows)
 		l.rows = append(l.rows, b.lines...)
-		if b.focus == e.focusIndex {
+		if b.focus == e.focusIndex || slices.Contains(b.focuses, e.focusIndex) {
 			l.focusStart = start
 			l.focusEnd = start + len(b.lines)
 			for l.focusEnd > l.focusStart+1 && b.lines[l.focusEnd-start-1] == "" {
 				l.focusEnd--
 			}
 		}
-	}
-	if win > 0 && len(l.rows) > win {
-		for len(l.rows) > win && l.rows[len(l.rows)-1] == "" {
-			l.rows = l.rows[:len(l.rows)-1]
+		if b.gap {
+			l.rows = append(l.rows, "")
 		}
 	}
 	return l
@@ -1348,7 +1602,7 @@ func (e *CardEditor) formWindow() int {
 	if e.Height <= 0 {
 		return 0
 	}
-	return max(e.Height-helpLineHeight, 1)
+	return max(e.Height-helpLineHeight-2-lipgloss.Height(e.header()), 1)
 }
 
 // minIndicatorWindow is the smallest window that can spare two rows for the
@@ -1409,13 +1663,28 @@ func (e *CardEditor) renderForm() string {
 	if e.saving {
 		help = "Saving..."
 	}
+	if !e.readOnly && !e.saving && !e.saveCompleted {
+		switch e.focusIndex {
+		case FocusSkills:
+			help += " | ctrl+e=sources ctrl+s=selected"
+		case FocusPersonas:
+			help += " | ctrl+e=sources"
+		case FocusMCPs:
+			help += " | ctrl+e=add"
+		}
+	}
 
 	l, win := e.syncScroll()
 	rows := e.visibleRows(l, win)
 	if len(rows) == 0 {
 		return help
 	}
-	return strings.Join(rows, "\n") + "\n" + help
+	body := components.ClipBlock(strings.Join(rows, "\n"), e.innerWidth(), len(rows))
+	frame := lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(styles.PrimaryColor).
+		Render(lipgloss.NewStyle().Padding(0, 1).Render(padBlock(body, e.innerWidth(), max(len(rows), win))))
+	return e.header() + "\n" + frame + "\n" + components.TruncateHead(help, e.outerWidth())
 }
 
 // visibleRows is the slice of the form shown in the window, with the dim
@@ -1425,6 +1694,26 @@ func (e *CardEditor) visibleRows(l formLayout, win int) []string {
 		return l.rows
 	}
 	rows := slices.Clone(l.rows[e.scrollOffset:min(e.scrollOffset+win, len(l.rows))])
+	// The scroll indicators replace rows as well. If any part of the preview
+	// is clipped, remove it as a unit while preserving the fields beside it.
+	visibleStart, visibleEnd := e.scrollOffset, e.scrollOffset+len(rows)
+	if win >= minIndicatorWindow {
+		if e.scrollOffset > 0 {
+			visibleStart++
+		}
+		if e.scrollOffset+win < len(l.rows) {
+			visibleEnd--
+		}
+	}
+	if visibleStart > 0 || visibleEnd < l.previewRows {
+		previewWidth, _ := e.previewGeometry()
+		fieldWidth := max(0, e.innerWidth()-previewWidth-1)
+		for i := range rows {
+			if e.scrollOffset+i < l.previewRows {
+				rows[i] = components.ClipBlock(rows[i], fieldWidth, 1)
+			}
+		}
+	}
 	if win < minIndicatorWindow {
 		return rows
 	}
@@ -1457,7 +1746,7 @@ const (
 
 // renderWorkspaceLine renders the workspace picker line.
 func (e *CardEditor) renderWorkspaceLine() string {
-	return e.workspaceFields.renderWorkspaceLine(e.Width, e.focusIndex == FocusWorkspace)
+	return e.workspaceFields.renderWorkspaceLine(e.innerWidth(), e.focusIndex == FocusWorkspace)
 }
 
 func (e *CardEditor) renderTmpWorkspaceLine() string {
@@ -1478,7 +1767,7 @@ func (e *CardEditor) renderDashboardControlLine() string {
 	if e.dashboardControl {
 		mark = checkedMark
 	}
-	line := "Dashboard Control: " + mark + " (linked-dashboard session access; requires Kankuro MCP)"
+	line := "Dashboard Control: " + mark + " (dashboard session access; requires Kankuro MCP)"
 	if e.focusIndex == FocusDashboardControl {
 		line = focusMarker + line
 		return lipgloss.NewStyle().Foreground(styles.HighlightColor).Bold(true).Render(line)
@@ -1487,7 +1776,7 @@ func (e *CardEditor) renderDashboardControlLine() string {
 }
 
 func (e *CardEditor) renderSubWorkspacesLine() string {
-	return e.workspaceFields.renderSubWorkspacesLine(e.Width, e.focusIndex == FocusSubWorkspaces)
+	return e.workspaceFields.renderSubWorkspacesLine(e.innerWidth(), e.focusIndex == FocusSubWorkspaces)
 }
 
 // WorkspaceSummary returns the selected workspace name or ID.
@@ -1548,38 +1837,12 @@ func (e *CardEditor) renderWithOverlay(modalContent string) string {
 }
 
 const (
-	helpLineHeight    = 1
-	listSeparatorRows = 2
-	minCapListHeight  = 2
+	helpLineHeight = 1
 )
 
 // SetSize implements component.Model.
 func (e *CardEditor) SetSize(width, height int) {
 	e.Base.SetSize(width, height)
-
-	headerHeight := 0
-	for _, b := range e.fieldBlocks() {
-		headerHeight += len(b.lines)
-	}
-
-	part := 1
-	if e.settings.ShowPersonas {
-		part++
-	}
-	if e.settings.ShowMCPs {
-		part++
-	}
-
-	separatorsAndHelp := (part * listSeparatorRows) + helpLineHeight
-	available := height - headerHeight - separatorsAndHelp
-
-	// Floored: when the lists do not fit, the form scrolls instead of
-	// squeezing them further.
-	capListHeight := max(minCapListHeight, available/part)
-
-	e.skillList.SetSize(width, capListHeight)
-	e.personaList.SetSize(width, capListHeight)
-	e.mcpList.SetSize(width, capListHeight)
 
 	// Give modals full dimensions
 	e.workspacePicker.SetSize(width, height)
@@ -1588,12 +1851,17 @@ func (e *CardEditor) SetSize(width, height int) {
 
 	// Update input widths. A text input draws its prompt and cursor on top of
 	// the width it is given, and sits after the widest label.
+	previewWidth, _ := e.previewGeometry()
 	calculatedWidth := min(
-		width-widestInputLabel-inputChrome,
-		max(40, width*3/5), //nolint:mnd // responsive sizing
+		e.innerWidth()-previewWidth-1-widestInputLabel-inputChrome,
+		max(preferredInputMinWidth, width*preferredInputWidthNumerator/preferredInputWidthDenominator),
 	)
 	for i := range e.inputs {
-		e.inputs[i].SetWidth(max(1, calculatedWidth))
+		inputWidth := calculatedWidth
+		if i == faceStyleInputIdx {
+			inputWidth = e.innerWidth() - widestInputLabel - inputChrome
+		}
+		e.inputs[i].SetWidth(max(1, inputWidth))
 	}
 
 	e.syncScroll()

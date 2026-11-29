@@ -20,7 +20,8 @@ const (
 
 	// minIndicatorSlots is the smallest body that can spare two rows for the
 	// "..." indicators and still show an item.
-	minIndicatorSlots = 3
+	indicatorRows     = 2
+	minIndicatorSlots = 1 + indicatorRows
 )
 
 // CapabilityItem represents an item in a capability list.
@@ -34,18 +35,25 @@ type CapabilityItem interface {
 type CapabilityListConfig struct {
 	Title      string
 	SourceHint string // e.g., "ctrl+e=sources"
-	// MaxVisible is how many items an unsized list shows. Once the list has a
-	// height (SetSize) the height decides.
+	// MaxVisible is how many items an unsized list shows.
 	MaxVisible int
+	// MaxSizedItems caps the number of items shown after sizing. Zero leaves
+	// the count up to the available height.
+	MaxSizedItems int
+	// ReserveTopIndicatorRow aligns items across sized lists even when some
+	// lists fit entirely in their panes.
+	ReserveTopIndicatorRow bool
 }
 
 // CapabilityList is a selectable list of capabilities.
 type CapabilityList struct {
 	component.Base
 
-	title      string
-	sourceHint string
-	maxVisible int
+	title                  string
+	sourceHint             string
+	maxVisible             int
+	maxSizedItems          int
+	reserveTopIndicatorRow bool
 
 	items          []CapabilityItem
 	renderedLabels map[string]string
@@ -61,14 +69,29 @@ type CapabilityList struct {
 // NewCapabilityList creates a new capability list.
 func NewCapabilityList(config CapabilityListConfig) *CapabilityList {
 	return &CapabilityList{
-		title:      config.Title,
-		sourceHint: config.SourceHint,
-		maxVisible: max(1, config.MaxVisible),
-		selected:   make(map[string]bool),
+		title:                  config.Title,
+		sourceHint:             config.SourceHint,
+		maxVisible:             max(1, config.MaxVisible),
+		maxSizedItems:          config.MaxSizedItems,
+		reserveTopIndicatorRow: config.ReserveTopIndicatorRow,
+		selected:               make(map[string]bool),
 	}
 }
 
 func (c *CapabilityList) Items() []CapabilityItem { return c.items }
+
+// HeightRange returns the minimum usable and preferred height for the full
+// inventory, with room for an empty state or overflow indicators as needed.
+func (c *CapabilityList) HeightRange() (int, int) {
+	items := max(1, len(c.items))
+	preferred := 1 + items
+	if c.maxSizedItems > 0 && items > c.maxSizedItems {
+		preferred = 1 + c.maxSizedItems + indicatorRows
+	} else if c.reserveTopIndicatorRow {
+		preferred++
+	}
+	return min(preferred, 1+minIndicatorSlots), preferred
+}
 
 // SetItems updates the list items.
 func (c *CapabilityList) SetItems(items []CapabilityItem) {
@@ -271,20 +294,17 @@ func (c *CapabilityList) renderHeader() string {
 	if c.selectedOnly {
 		header += " [selected]"
 	}
-	if c.sourceHint != "" {
-		header += " (" + c.sourceHint + ")"
-	}
-	header = c.fit(header, 0)
 	if c.SearchQuery != "" {
-		// The end of the query is where the user is typing, so clip its head.
 		const label = " | Search: "
 		query := DisplayText(c.SearchQuery)
 		if c.Width > 0 {
 			query = TruncateTail(query, c.Width-lipgloss.Width(header)-len(label))
 		}
 		header += label + query
-		header = c.fit(header, 0)
+	} else if c.sourceHint != "" {
+		header += " (" + c.sourceHint + ")"
 	}
+	header = c.fit(header, 0)
 	return lipgloss.NewStyle().Foreground(styles.Gray).Render(header)
 }
 
@@ -407,11 +427,9 @@ func (c *CapabilityList) viewUnsized() string {
 //	row 0   the header
 //	rows 1+ the body, Height-1 rows
 //
-// The body layout is decided from the unfiltered item count. When every item
-// fits, items start on row 1. When they do not (and the body has room for
-// them), the first and last body rows belong to the "..." indicators and are
-// blank when nothing is cut off on that side. Rows the filtered items do not
-// fill are plain empty lines.
+// The unfiltered inventory determines whether to reserve the first and last
+// body rows for overflow indicators. Aligned lists also reserve the first
+// body row when the full inventory fits. Unused rows stay blank.
 func (c *CapabilityList) viewSized() string {
 	lines := make([]string, c.Height)
 	lines[0] = c.renderHeader()
@@ -421,9 +439,21 @@ func (c *CapabilityList) viewSized() string {
 		return lines[0]
 	}
 
-	itemRows, firstItem, indicators := slots, 1, false
-	if len(c.items) > slots && slots >= minIndicatorSlots {
-		itemRows, firstItem, indicators = slots-2, 2, true //nolint:mnd // one indicator row on each side
+	itemRows := slots
+	reserveTop := c.reserveTopIndicatorRow && slots > 1
+	if reserveTop {
+		itemRows--
+	}
+	if c.maxSizedItems > 0 {
+		itemRows = min(itemRows, c.maxSizedItems)
+	}
+	indicators := len(c.items) > itemRows && slots >= minIndicatorSlots
+	if indicators {
+		itemRows = min(itemRows, slots-indicatorRows)
+	}
+	firstItem := 1
+	if indicators || reserveTop {
+		firstItem++
 	}
 
 	filtered := c.FilteredItems()

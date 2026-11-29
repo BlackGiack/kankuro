@@ -1,6 +1,10 @@
 # KANKURO Appedia
 
-Open [index.html](index.html) directly in a browser. This snapshot includes duplicate skill labels in the card editor, based on `b227eaa`.
+Open [index.html](index.html) directly in a browser. This snapshot covers the
+responsive card editor on duplicate-skills base `5d564c5`. The
+[editor layout flow](index.html#flow-editor-layout) traces pane sizing and the
+pinned legend. The [card editor tests](index.html#tests-card-editor) include
+terminal captures at 160×60 and 80×24.
 
 Follow [workspace selection](index.html#flow-launch-workspace-selection) for the
 dashboard launch form. [MCP workspace discovery](index.html#flow-mcp-workspace-discovery)
