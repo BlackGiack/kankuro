@@ -85,9 +85,9 @@ func setEditorData(e *views.CardEditor, d editorTestData) {
 	}
 	if d.Skills != nil {
 		c.Skills.Attempted = true
-		c.Skills.Value = make([]contracts.EditorOption, 0, len(d.Skills))
+		c.Skills.Value = make([]contracts.SkillOption, 0, len(d.Skills))
 		for _, v := range d.Skills {
-			c.Skills.Value = append(c.Skills.Value, contracts.EditorOption{ID: v.ID, Name: v.Name, Description: v.Description})
+			c.Skills.Value = append(c.Skills.Value, contracts.SkillOption{ID: v.ID, Name: v.Name, Description: v.Description})
 		}
 	}
 	if d.Personas != nil {

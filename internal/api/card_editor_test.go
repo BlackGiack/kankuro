@@ -8,6 +8,7 @@ import (
 
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/config"
+	"github.com/BlackGiack/kankuro/internal/ui/views"
 )
 
 func TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision(t *testing.T) {
@@ -225,5 +226,54 @@ func TestEditorSaveResultRevisionMatchesPersistedCard(t *testing.T) {
 	)
 	if err != nil {
 		t.Fatalf("second update using returned revision: %v", err)
+	}
+}
+
+func TestEditorSavesDuplicateSkillIDsAndCanonicalNames(t *testing.T) {
+	service, repo, _, _, workspaceID := newServiceFixture(t)
+	skills := []config.Skill{{ID: "skill-a", Name: "format", Source: "/team/format"}, {ID: "skill-b", Name: "format", Source: "/local/format"}}
+	if err := repo.WriteSkillsFile(config.SkillsFile{SchemaVersion: config.SchemaVersion, Skills: skills}); err != nil {
+		t.Fatal(err)
+	}
+	e := views.NewCardEditor(views.CardEditorCallbacks{})
+	e.LoadEditor(contracts.CardEditorData{CanEdit: true, Values: contracts.CardValues{Name: "card", Driver: "cat", WorkspaceID: workspaceID}})
+	e.SetChoices(service.ReadCardEditorChoices())
+	e.SkillList().Select("skill-a")
+	e.SkillList().Select("skill-b")
+	result, err := service.CreateEditorCard(contracts.CreateCardInput{DashboardID: "default", Values: e.Draft().Values})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cards, err := repo.ListIDCards()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, card := range cards {
+		if card.ID == result.CardID {
+			found = true
+			if !reflect.DeepEqual(card.SkillIDs, []string{"skill-a", "skill-b"}) {
+				t.Fatalf("saved IDs: %v", card.SkillIDs)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("saved card missing")
+	}
+	read, err := repo.ListSkills()
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for _, skill := range read {
+		if skill.ID == "skill-a" || skill.ID == "skill-b" {
+			count++
+			if skill.Name != "format" {
+				t.Fatalf("modified name: %+v", skill)
+			}
+		}
+	}
+	if count != 2 {
+		t.Fatalf("skills found: %d", count)
 	}
 }

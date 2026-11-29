@@ -1,7 +1,9 @@
 package views
 
 import (
+	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -343,8 +345,11 @@ func (e *CardEditor) MarkSaveCompleted() {
 func (e *CardEditor) SetChoices(choices contracts.CardEditorChoices) {
 	e.workspaceFields.setChoices(choices.Workspaces)
 	if choices.Skills.Attempted && choices.Skills.Err == nil {
-		e.skills = editorOptions(choices.Skills.Value)
-		e.skillList.SetItems(capabilityItems(e.skills))
+		e.skills = make([]models.EditorOption, 0, len(choices.Skills.Value))
+		for _, v := range choices.Skills.Value {
+			e.skills = append(e.skills, models.EditorOption{ID: v.ID, Name: v.Name, Description: v.Description})
+		}
+		e.skillList.SetItems(skillItems(choices.Skills.Value))
 	}
 	if choices.Personas.Attempted && choices.Personas.Err == nil {
 		e.personas = editorOptions(choices.Personas.Value)
@@ -362,6 +367,160 @@ func (e *CardEditor) SetChoices(choices contracts.CardEditorChoices) {
 		e.puppetSelector.SetPuppets(e.puppets)
 	}
 }
+func skillItems(options []contracts.SkillOption) []components.CapabilityItem {
+	groups := make(map[string]map[string]bool)
+	ids := make([]string, 0, len(options))
+	for _, v := range options {
+		if groups[v.Name] == nil {
+			groups[v.Name] = make(map[string]bool)
+		}
+		groups[v.Name][v.ID] = true
+		if !slices.Contains(ids, v.ID) {
+			ids = append(ids, v.ID)
+		}
+	}
+	slices.Sort(ids)
+	raw := make([]string, len(options))
+	visible := make([]string, len(options))
+	displaySources := make([]string, len(options))
+	shortSources := make([]string, len(options))
+	for i, v := range options {
+		raw[i], visible[i] = v.Name, components.DisplayText(v.Name)
+		if len(groups[v.Name]) < 2 {
+			continue
+		}
+		source := skillSource(v)
+		displaySource := source
+		if !v.Builtin && v.SourceRoot != "" {
+			for _, other := range options {
+				if other.Name == v.Name && other.ID != v.ID && !other.Builtin && other.SourceRoot != "" && other.SourceRoot != v.SourceRoot && filepath.Base(other.SourceRoot) == source {
+					source = v.SourceRoot
+					displaySource = shortestSkillSource(v, options)
+					break
+				}
+			}
+		}
+		raw[i] += " (" + source + ")"
+		displaySources[i] = components.DisplayText(displaySource)
+		shortSources[i] = abbreviatedSkillSource(v, displaySource, options)
+		visible[i] += " (" + displaySources[i] + ")"
+	}
+	// Reserve every sanitized base label before allocating compact markers, so
+	// generated labels cannot collide with another skill's literal name.
+	occupied := make(map[string]bool, len(visible))
+	collisions := make([]bool, len(options))
+	for i := range visible {
+		occupied[visible[i]] = true
+	}
+	for i := range options {
+		for j := i + 1; j < len(options); j++ {
+			if options[i].ID != options[j].ID && visible[i] == visible[j] {
+				collisions[i], collisions[j] = true, true
+			}
+		}
+	}
+	for _, id := range ids {
+		for i, v := range options {
+			if !collisions[i] || v.ID != id {
+				continue
+			}
+			base := visible[i]
+			for n := slices.Index(ids, id) + 1; ; n++ {
+				candidate := base + " [" + strconv.Itoa(n) + "]"
+				if occupied[candidate] {
+					continue
+				}
+				visible[i] = candidate
+				occupied[candidate] = true
+				break
+			}
+			raw[i] += " (" + id + ")"
+		}
+	}
+
+	items := make([]components.CapabilityItem, 0, len(options))
+	for i, v := range options {
+		option := models.EditorOption{ID: v.ID, Name: raw[i], Description: v.Description}
+		displayName := components.DisplayText(v.Name)
+		items = append(items, skillOptionItem{editorOptionItem: editorOptionItem{option}, name: displayName, suffix: strings.TrimPrefix(visible[i], displayName), source: displaySources[i], shortSource: shortSources[i], ordinal: slices.Index(ids, v.ID) + 1})
+	}
+	return items
+}
+
+// shortestSkillSource retains enough trailing path components to distinguish
+// this root from other roots with the same skill name.
+func shortestSkillSource(skill contracts.SkillOption, options []contracts.SkillOption) string {
+	root := filepath.Clean(skill.SourceRoot)
+	candidate := filepath.Base(root)
+	parent := filepath.Dir(root)
+	for {
+		unique := true
+		for _, other := range options {
+			if other.Name != skill.Name || other.ID == skill.ID || other.Builtin || other.SourceRoot == "" || filepath.Clean(other.SourceRoot) == root {
+				continue
+			}
+			otherRoot := filepath.Clean(other.SourceRoot)
+			if otherRoot == candidate || strings.HasSuffix(otherRoot, string(filepath.Separator)+candidate) {
+				unique = false
+				break
+			}
+		}
+		if unique || parent == "." || parent == string(filepath.Separator) {
+			return candidate
+		}
+		candidate = filepath.Join(filepath.Base(parent), candidate)
+		parent = filepath.Dir(parent)
+	}
+}
+
+// abbreviatedSkillSource keeps the path components that differ from another
+// same-name source with the same folder basename, eliding common runs while
+// retaining the source folder.
+func abbreviatedSkillSource(skill contracts.SkillOption, source string, options []contracts.SkillOption) string {
+	parts := strings.Split(source, string(filepath.Separator))
+	if len(parts) <= 2 {
+		return components.DisplayText(source)
+	}
+	keep := make([]bool, len(parts))
+	keep[0], keep[len(parts)-1] = true, true
+	for _, other := range options {
+		if other.ID == skill.ID || other.Name != skill.Name || other.Builtin || other.SourceRoot == "" || filepath.Base(other.SourceRoot) != filepath.Base(skill.SourceRoot) {
+			continue
+		}
+		theirs := strings.Split(filepath.Clean(other.SourceRoot), string(filepath.Separator))
+		for i, part := range parts {
+			offset := len(parts) - i
+			if offset > len(theirs) || theirs[len(theirs)-offset] != part {
+				keep[i] = true
+			}
+		}
+	}
+	out := make([]string, 0, len(parts))
+	omitted := false
+	for i, part := range parts {
+		if !keep[i] {
+			omitted = true
+			continue
+		}
+		if omitted {
+			out = append(out, "…")
+			omitted = false
+		}
+		out = append(out, part)
+	}
+	return components.DisplayText(strings.Join(out, string(filepath.Separator)))
+}
+
+func skillSource(v contracts.SkillOption) string {
+	if v.Builtin {
+		return "built-in"
+	}
+	if v.SourceRoot == "" {
+		return "unknown source"
+	}
+	return filepath.Base(v.SourceRoot)
+}
+
 func editorOptions(values []contracts.EditorOption) []models.EditorOption {
 	out := make([]models.EditorOption, 0, len(values))
 	for _, v := range values {
@@ -382,6 +541,35 @@ type editorOptionItem struct{ option models.EditorOption }
 func (i editorOptionItem) GetID() string          { return i.option.ID }
 func (i editorOptionItem) GetLabel() string       { return i.option.Name }
 func (i editorOptionItem) GetDescription() string { return i.option.Description }
+
+// skillOptionItem reserves room for provenance when the name is long. When
+// provenance itself must be clipped, a stable number keeps rows distinct.
+type skillOptionItem struct {
+	editorOptionItem
+	name, suffix, source, shortSource string
+	ordinal                           int
+}
+
+func (i skillOptionItem) LabelForWidth(width int) string {
+	name, suffix := components.DisplayText(i.name), components.DisplayText(i.suffix)
+	if lipgloss.Width(name+suffix) <= width {
+		return name + suffix
+	}
+	budget := max(0, width*2/3)
+	if lipgloss.Width(suffix) > budget && i.source != "" {
+		if i.shortSource != "" {
+			suffix = strings.Replace(suffix, " ("+i.source+")", " ("+i.shortSource+")", 1)
+		}
+	}
+	// Preserve the source when it fits alongside a recognizable name prefix.
+	const minNameWidth = 8
+	budget = max(0, width-min(minNameWidth, lipgloss.Width(name)))
+	if lipgloss.Width(suffix) > budget {
+		marker := " [" + strconv.Itoa(i.ordinal) + "]"
+		suffix = components.TruncateTail(suffix, max(0, budget-lipgloss.Width(marker))) + marker
+	}
+	return components.TruncateHead(name, max(0, width-lipgloss.Width(suffix))) + suffix
+}
 
 // Draft captures detached editable values and explicit changes.
 func (e *CardEditor) Draft() models.CardEditorDraft {

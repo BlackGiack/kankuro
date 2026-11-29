@@ -1,7 +1,6 @@
 # KANKURO Appedia
 
-Open [index.html](index.html) directly in a browser. This snapshot covers the
-workspace feature source at `e741572` on the rebased frontend boundary roadmap.
+Open [index.html](index.html) directly in a browser. This snapshot includes duplicate skill labels in the card editor, based on `b227eaa`.
 
 Follow [workspace selection](index.html#flow-launch-workspace-selection) for the
 dashboard launch form. [MCP workspace discovery](index.html#flow-mcp-workspace-discovery)
@@ -26,6 +25,11 @@ The Tests tab links inspected assertions and recorded runs. Historical coverage
 and terminal captures keep their original provenance. Live model recall, the
 combined all-failure terminal recovery journey, and non-Linux terminal behavior
 remain open.
+
+The [duplicate skill labels flow](index.html#flow-duplicate-skill-labels) shows
+how the editor formats source provenance and preserves skill IDs. The
+[Tests assessment](index.html#tests-duplicate-skill-labels) includes real editor
+captures at 120×40 and 80×24 and the recorded model-free run.
 
 ## Updating the snapshot
 

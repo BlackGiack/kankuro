@@ -255,3 +255,48 @@ func TestSourceWriteFailureNeverClaimsSaved(t *testing.T) {
 		})
 	}
 }
+
+func TestCardEditorChoicesSkillSources(t *testing.T) {
+	repo, err := config.NewFileRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots := []string{t.TempDir(), t.TempDir()}
+	for _, root := range roots {
+		dir := filepath.Join(root, "format")
+		if err = os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(filepath.Join(dir, "SKILL.md"), []byte("---\nname: format\ndescription: formatting\n---\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err = repo.SaveSkillSources(roots); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SyncSkillsFromSources(); err != nil {
+		t.Fatal(err)
+	}
+	choices := api.New(repo, nil).ReadCardEditorChoices().Skills
+	if choices.Err != nil {
+		t.Fatal(choices.Err)
+	}
+	found := map[string]bool{}
+	builtin := false
+	for _, skill := range choices.Value {
+		if skill.Builtin {
+			builtin = true
+		}
+		for _, root := range roots {
+			if skill.ID == config.SkillIDFromSource(filepath.Join(root, "format")) {
+				if skill.Name != "format" || skill.Description != "" || skill.SourceRoot != root {
+					t.Fatalf("skill: %+v", skill)
+				}
+				found[root] = true
+			}
+		}
+	}
+	if len(found) != 2 || !builtin {
+		t.Fatalf("found %v, builtin %v", found, builtin)
+	}
+}

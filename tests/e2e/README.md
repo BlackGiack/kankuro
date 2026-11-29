@@ -80,3 +80,20 @@ records command, WORKTREE fingerprint, actual status/timestamps and reached
 capture checkpoints with terminal sizes and assertions. A failed run can leave
 `failure.png`; missing checkpoints are not passes or reusable old images.
 Collect these captures and the result explicitly when refreshing Appediff/Appedia.
+
+## Duplicate skill labels (no model calls)
+
+`TestDuplicateSkillLabelsJourney` seeds two source folders with a `format`
+skill, opens the real card editor, and asserts that both distinct source-labelled
+rows are visible before capturing them at 120×40 and 80×24. The isolated
+fixture hides the optional Personas and MCPs sections to make room for both
+rows at the minimum size. No agent or model is started.
+
+```sh
+go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v
+```
+
+The PNGs and `result.json` are written to
+`tests/e2e/artifacts/duplicate-skills/` (gitignored). Set
+`KANKURO_SKILL_E2E_ARTIFACT_DIR` to override that directory. Runs sharing a
+directory must be serialized; each removes only its known artifact names.

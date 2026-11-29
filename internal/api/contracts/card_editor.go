@@ -58,9 +58,14 @@ type CardSaveResult struct {
 
 // EditorOption excludes registry execution settings and secrets.
 type EditorOption struct{ ID, Name, Description string }
+type SkillOption struct {
+	ID, Name, Description, SourceRoot string
+	Builtin                           bool
+}
 type WorkspaceOption struct{ ID, Name, Path string }
 type CardEditorChoices struct {
-	Workspaces             ReadResult[[]WorkspaceOption]
-	Skills, Personas, MCPs ReadResult[[]EditorOption]
-	Puppets                ReadResult[[]PuppetChoice]
+	Workspaces     ReadResult[[]WorkspaceOption]
+	Skills         ReadResult[[]SkillOption]
+	Personas, MCPs ReadResult[[]EditorOption]
+	Puppets        ReadResult[[]PuppetChoice]
 }
