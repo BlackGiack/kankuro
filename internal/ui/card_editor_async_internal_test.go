@@ -2,11 +2,14 @@ package ui
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
+	"github.com/BlackGiack/kankuro/internal/ui/messages"
 	"github.com/BlackGiack/kankuro/internal/ui/models"
 	"github.com/BlackGiack/kankuro/internal/ui/views"
 )
@@ -65,6 +68,29 @@ func TestCardEditorAsyncRejectsOldLoadsAndFailedReloadRetainsDraft(t *testing.T)
 	if e.Draft().Values.Name != "unsaved" || c.editorRevision != "revision-second" || c.err == nil {
 		t.Fatalf("failed reload lost draft or revision: %+v", e.Draft())
 	}
+}
+
+func TestCardEditorUsesTerminalHeightWithAndWithoutError(t *testing.T) {
+	c, _, _ := newCountingCoordinator(t)
+	c.editor = &fakeCardEditorPort{}
+	c.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+	c.Update(c.requestCardEditor("card")())
+	assertFrame := func(bannerRows int) {
+		t.Helper()
+		view := ansi.Strip(c.View())
+		lines := strings.Split(view, "\n")
+		if len(lines) != 24 || !strings.HasPrefix(lines[22], "╰") ||
+			!strings.HasPrefix(lines[23], "Enter=save") || !strings.HasPrefix(lines[bannerRows], "Edit ID Card") {
+			t.Fatalf("frame and legend did not fill 24 rows with a %d-row banner:\n%s", bannerRows, view)
+		}
+	}
+	assertFrame(0)
+	c.Update(messages.ErrorMsg{Err: errors.New("reload failed")})
+	assertFrame(2)
+	c.Update(messages.ErrorMsg{Err: errors.New("reload failed\nline two\nline three\nline four")})
+	assertFrame(4)
+	c.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	assertFrame(0)
 }
 
 func TestCardEditorSaveCapturesDraftAndPreventsDuplicateCreation(t *testing.T) {

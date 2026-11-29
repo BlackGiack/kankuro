@@ -15,7 +15,7 @@
     "go": "go version go1.27.3 linux/amd64"
   },
   "git": {
-    "commit": "b227eaa2469f57fe6829512cf58869f7985bc7c9",
+    "commit": "5d564c55c1b662d3241e7ef59182f01a3ea09562",
     "dirty": true
   },
   "files": {
@@ -55,8 +55,8 @@
     "docs/frontend-boundary.md": "aa36344ceb732e60244724b411c5c9801e8da938aa045fab824b7c5d70bf7404",
     "docs/screenshots/dashboard.png": "148224fd01aa8ece2224376864bfaa1d89357cd2068ea49a7df9a054af729f0b",
     "docs/screenshots/native-codex.png": "df216dd168b11adb22f06ae0acec5e5b6ef5ddb3f8bbf880bef8a3841c824a5f",
-    "go.mod": "1529be8d1822376f0235be244043eef5ccaf4ca3d1bf890e18674a73b275108b",
-    "go.sum": "678d38b810a710a7122448b098865c0178ebaf2e52cd779c5aac940fbca85246",
+    "go.mod": "fd389c1255237cc82bdcb153f1b225d96ffbf59e507b08b7b0b77ed671f3fad7",
+    "go.sum": "08f497083180660fd189ead2225e5495e6a68097a4946e8f509182055062aa02",
     "internal/api/attachment_test.go": "303a4cd5797b143da24464df00fd9d4c59049a5fc6255869d813501233027e4a",
     "internal/api/attachment.go": "9e88ea74509764a5f63ac6fb5acdc5f9d5ee6ba18cdfdf5b199d6e8ae8bcf9fa",
     "internal/api/card_cleanup_internal_test.go": "d9286cfb104e002db652973ffe28a6085d9b023f762c4ad4a983146bca3157f7",
@@ -264,7 +264,7 @@
     "internal/ui/callbacks.go": "842e6b9ccded6ce85e485fd7cfd82804d720838f5326bcf45559675be87ba1c4",
     "internal/ui/capabilities_external_test.go": "aee7a6f4d1c9c30feecbdfb14f41fd8d0b71c875cfb4d53dc3d078539c42cc21",
     "internal/ui/capabilities_internal_test.go": "ca40a9869497919d0cedb0901dc1eacc17e2be46c155ba5b5fb42f5005ce48d3",
-    "internal/ui/card_editor_async_internal_test.go": "9af789497c547e6867d2f2402756bd49cfb0fdf38e276a58d68afec1685fb42b",
+    "internal/ui/card_editor_async_internal_test.go": "1f44721ea8fbfabd93157eba9779eace6531bd3d6af3f75ca1f8a8d9ccb9fefa",
     "internal/ui/center_integration_internal_test.go": "6f5ad56984d7167bf861bb7b3ff437e1defad2c43b52799d0007756372ac631a",
     "internal/ui/center_internal_test.go": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
     "internal/ui/center_ports.go": "7662db27f6e0d0da66309d005756e933c4544c0278876266e3cfd19aea49b558",
@@ -272,8 +272,8 @@
     "internal/ui/command_race_internal_test.go": "a5166b5f2612e0713cb1a81cd76384595f561d0e8da9f86b028a9b5c79988634",
     "internal/ui/component/component.go": "06040a51dc26589cf10e64f0cb07298355cf2f7f8a1b801f860bf9a30091f13a",
     "internal/ui/components/capability_labels_cache_test.go": "458471ef2afeef0cf32b2b3320efb73ebd220a8fe7a7002d38327882ce3ea223",
-    "internal/ui/components/capability_list_layout_test.go": "40133fe14e1572df3a2462ead9ff801abfb778db46081ec23b758994c130ad71",
-    "internal/ui/components/capability_list.go": "681fc988fda37325b79afa4e3b7411efe4ba6c085eda62ce2da296c83e5c34a0",
+    "internal/ui/components/capability_list_layout_test.go": "8e12f971e0712d6ea16462ab0fdebe127e0c0900010e78859afa4390ec9467e7",
+    "internal/ui/components/capability_list.go": "aaf60e725c84bbf5831e835ab4caff9ce239d697ce6712f030359251e042076a",
     "internal/ui/components/card_list_test.go": "4dc92a23faba4e5eec562b1b455ca34c895b866f08d078881d2b92a9fdbef6a6",
     "internal/ui/components/card_list.go": "0a961cf6873b45d897f7642d699d39a76e0b4f1fde359d853d8971d534b7d23e",
     "internal/ui/components/card_render_layout_test.go": "ca9cea2e9e9f6d5725516653ed41b5b5097d33ccc0acb1760f6ac2bc0db5614b",
@@ -300,7 +300,7 @@
     "internal/ui/configuration_ports.go": "d94dbd6e27787967c0fe50cfaf0278d86cdac9fccaf7ca2eba4ba44bfcedf32f",
     "internal/ui/conversation_choice_internal_test.go": "c6b88eca5d671c38045f954c978691060fd92cafa6e039641e8af01734cd0a94",
     "internal/ui/coordinator_test.go": "83e747f2a8fc41eb74b90f99a8b0b06065d0efc551a48c2fb4d766604d86055c",
-    "internal/ui/coordinator.go": "e5be170f189470610a18b4d361f8b3c09c2ee1ca16c38f774198a012b47ae7ad",
+    "internal/ui/coordinator.go": "19b5de810ba7461d40471d0c7ff8f2843657de116329b44b1c6501a8027d01c1",
     "internal/ui/current_fixture_external_test.go": "38e06c4ca04377eae664149d61e66b1ef44bc288c4b42fe7110583a3238bc0f9",
     "internal/ui/dashboard_list_keys_test.go": "bf4a7614f4eabbcc3f4871f1baa0fb1bceaa11a211b6a1af3dc8e25c11a552ec",
     "internal/ui/dashboard_list.go": "c97745d8da51d9fc903729655c49e1536122dbb3c01fc81e2ad9a0aa71657b2a",
@@ -330,7 +330,7 @@
     "internal/ui/models/session_center.go": "49402589170bbb2d79f613c5c289f987578cb5257aa79363ceac1bb8eb7f8e85",
     "internal/ui/multi_dashboard_internal_test.go": "7749e986fb4965d6a54c9b4ec20cedf1b4fb4a725b5a8604c85a1c90ac011ccb",
     "internal/ui/navigation_test.go": "9fa0fed09a03953dbb6e6fefe0bea9efb4a9106d62f33f92cd956280309652c7",
-    "internal/ui/navigation.go": "cb6360449fc62fb33768aea546b83a2e69d2111f371761bc1d9d002d58386521",
+    "internal/ui/navigation.go": "9b81787ef698f04fbe1260553ccf41f62ee360dcc453a5b72658b292396a4752",
     "internal/ui/read_ports.go": "e5a05e5ca13577bc34e55134ab1d8b169a816b3a570d2c3b1e628ef0a6864e76",
     "internal/ui/refresh_cadence_internal_test.go": "afde45f722205d5aefb659b9755f98ae98b0d562fd12fc339b266aef4d0be0df",
     "internal/ui/refresh_certification_internal_test.go": "3f8d69d3a93233374abe267c1fdd44aa4c276723ab0dc922b1872cb87f140d56",
@@ -362,11 +362,11 @@
     "internal/ui/views/agentsmd_editor_modal.go": "c43a1cab9a4a30019c3e7f03ab79c2b155a44732f2a68b4101afca88c2c5bff9",
     "internal/ui/views/card_editor_draft_test.go": "f0ebd5bd16ae25ef8ac2e6d57a1b65265a5e15ce0a43f5a3b0a1f88eeb505f7c",
     "internal/ui/views/card_editor_internal_test.go": "05e1a707460eef235486e53cc6fa403716396e09156729a403db43c89b137ab8",
-    "internal/ui/views/card_editor_layout_test.go": "5d0e2dc83803768c7b520d21f5cb4ff06b25a5743664836064aaea4c05cf88c6",
+    "internal/ui/views/card_editor_layout_test.go": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
     "internal/ui/views/card_editor_setsize_test.go": "1a52e717d61c927ebf093a03d9cf76f6c92816eef31b343122f222053567437a",
     "internal/ui/views/card_editor_skill_labels_test.go": "9213715863fc155ac7ce4d5cd375a17fb5d2b459434ac95b5fb2309aaf701be2",
     "internal/ui/views/card_editor_test.go": "ea3731dd18253155280647a4c78b98ef9b808b9de498ca3f60f679aa78fdc0e2",
-    "internal/ui/views/card_editor.go": "0dcb8509bcb51d194f2aeb58b7f95ce2adca872b648ab9abd88e1e48da3b3691",
+    "internal/ui/views/card_editor.go": "54311ed9593d4e307821a0abd576424b7e72d0699fe1d6f30715176c453058d0",
     "internal/ui/views/constants.go": "b362c2e4564b36abf6a35bd9771073dfa14a27e3f0f47ee96be43f40bd40de99",
     "internal/ui/views/conversation_choice_test.go": "25b6007a9cf9c40c53533ee110c55be6998e8805429d0566031858bc55dc2091",
     "internal/ui/views/conversation_choice.go": "d2d8e89f26290359c72385fb427350bcc818d83d0cbc12a5aac3b8e8f4c63a5b",
@@ -400,7 +400,7 @@
     "internal/ui/views/workspace_picker_test.go": "2b3e2e4efc955282f3e19101aa8d0a0576dd8a48c9488d80067e56e1cab7c9b2",
     "kankuro_skills/kankuro-puppet/SKILL.md": "486563c679bfbd005f37c624c9d97f1d362ac1560204603536f6a114fd4b944e",
     "kankuro_skills/mcp-cli/SKILL.md": "f564262e1e11dfc51c0fc392b374faa0f9d82e44a69d659b18591f135de0d347",
-    "kankuro_specs.md": "b0edde7ccdfcbe31e84898a6bb15b581d8b8563e2a33031e15df2b5b46197344",
+    "kankuro_specs.md": "e6f131e55694559f6d9b7940ad98f57ce9e6391c29bf9ee3a6183207439d740d",
     "main_test.go": "a7d91caf10f7521dc017c9a9317d878331cf2ebe5dfdc853fea56bbe5ec70b5a",
     "main.go": "f441f8eb6d54deb49c219f7e2572044a2c3e2d273ec43d900127ba2a50ea4fee",
     "project.md": "50bce74745e92b2cc32ff80608b0d0403d1f3762e830a6bf9eca9e98d5794395",
@@ -409,7 +409,7 @@
     "tests/e2e/capture_test.go": "ffa002eb159ea6d7df4ab880987d48b76d9e2f5005983c0b2824f073d1227019",
     "tests/e2e/codex_offline_test.go": "86f758dde6cd5f32afdf4c6985b3cc65d73b23ce15c5fc287775fff5e82599ad",
     "tests/e2e/codex_token_usage_test.go": "32d2db4028633b144215cd8e07c54073a63aca29dce22d8d0f1c5495728d9292",
-    "tests/e2e/duplicate_skills_test.go": "3b00bb3611f1f6a85ec229a5645065e09413895352594af9da699026577f72ca",
+    "tests/e2e/duplicate_skills_test.go": "89a6c83cc9cbf6bc40b3b3bcca75bbda58c7b8f6baed8811a452f0f4df106fb5",
     "tests/e2e/environment_test.go": "cbdfafdec83c7e38a5c254ca25e25494e43c4b35bb9099b1409e429cdb3d7566",
     "tests/e2e/launch_focus_test.go": "b3322556b2918002831d1c7c5b35f9616ad746410f268d53a633f8d6ad461edb",
     "tests/e2e/mcp_manager_test.go": "0b63e84ab8c3c871017132e66b9a9c3866d6d83d517e59ca1d71a3710a4b92bf",
@@ -419,10 +419,10 @@
     "tests/e2e/README.md": "abfdc651cbecc0a7d1a58bd1a46b7a4cf69938f805de7d06af60276dc84cb7b9",
     "tests/e2e/run": "862a25c674c7d91f86cc86870735f51d4362ae03f24de60583dfa300a63d8029"
   },
-  "contentDigest": "aee6fab827fbaa07114d4b8bc6c00c09db3ba3a8974b2404907f06f687343374",
+  "contentDigest": "cb831eb4263b65fe755146bf27138542186734640e7a05b8de1485ad05bd3c86",
   "models": {
     "code": "baseline-model.json",
     "infra": null
   },
-  "acceptedAt": "2026-11-29T22:49:36.041Z"
+  "acceptedAt": "2026-12-01T23:04:22.093Z"
 }

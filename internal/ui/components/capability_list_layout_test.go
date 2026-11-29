@@ -84,7 +84,7 @@ func assertRowsInPlace(t *testing.T, lines []string, height, firstItem int, over
 	if len(lines) != height {
 		t.Fatalf("%s: %d lines, want %d", label, len(lines), height)
 	}
-	if !strings.HasPrefix(lines[0], "Skills (hint)") {
+	if !strings.HasPrefix(lines[0], "Skills") {
 		t.Errorf("%s: row 0 is %q, want the header", label, lines[0])
 	}
 	if !isCapItemRow(lines[firstItem]) {
