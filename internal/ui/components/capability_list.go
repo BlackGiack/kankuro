@@ -2,6 +2,7 @@ package components
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -46,13 +47,15 @@ type CapabilityList struct {
 	sourceHint string
 	maxVisible int
 
-	items         []CapabilityItem
-	cursor        int
-	selected      map[string]bool
-	selectedOrder []string
-	SearchQuery   string
-	focused       bool
-	selectedOnly  bool
+	items          []CapabilityItem
+	renderedLabels map[string]string
+	renderedWidth  int
+	cursor         int
+	selected       map[string]bool
+	selectedOrder  []string
+	SearchQuery    string
+	focused        bool
+	selectedOnly   bool
 }
 
 // NewCapabilityList creates a new capability list.
@@ -70,6 +73,7 @@ func (c *CapabilityList) Items() []CapabilityItem { return c.items }
 // SetItems updates the list items.
 func (c *CapabilityList) SetItems(items []CapabilityItem) {
 	c.items = items
+	c.renderedLabels = nil
 	c.normalizeCursor()
 }
 
@@ -304,13 +308,71 @@ func (c *CapabilityList) renderItem(i int, item CapabilityItem) string {
 	}
 
 	// The prefix and the "[x] " box are fixed; the label gets what is left.
-	label := c.fit(item.GetLabel(), len(prefix)+len("[x] "))
+	label := c.renderedLabel(item, c.Width-len(prefix)-len("[x] "))
 	line := fmt.Sprintf("%s[%s] %s", prefix, mark, label)
 
 	if c.focused && i == c.cursor {
 		line = lipgloss.NewStyle().Foreground(styles.HighlightColor).Render(line)
 	}
 	return line
+}
+
+// renderedLabel compares fitted labels across the full inventory, including
+// filtered-out items, so filtering never changes a row's identity.
+func (c *CapabilityList) renderedLabel(item CapabilityItem, width int) string {
+	if _, ok := item.(interface{ LabelForWidth(int) string }); !ok || c.Width <= 0 {
+		return c.fit(item.GetLabel(), len(focusPrefix)+len("[x] "))
+	}
+	if c.renderedLabels == nil || c.renderedWidth != width {
+		c.resolveRenderedLabels(width)
+	}
+	return c.renderedLabels[item.GetID()]
+}
+
+func (c *CapabilityList) resolveRenderedLabels(width int) {
+	fit := func(item CapabilityItem, available int) string {
+		if r, ok := item.(interface{ LabelForWidth(int) string }); ok {
+			return TruncateHead(DisplayText(r.LabelForWidth(available)), available)
+		}
+		return TruncateHead(DisplayText(item.GetLabel()), available)
+	}
+	labels := make(map[string]string, len(c.items))
+	items := make(map[string]CapabilityItem, len(c.items))
+	counts := make(map[string]int, len(c.items))
+	occupied := make(map[string]bool, len(c.items))
+	ids := make([]string, 0, len(c.items))
+	for _, item := range c.items {
+		id := item.GetID()
+		if _, exists := items[id]; exists {
+			continue
+		}
+		label := fit(item, width)
+		ids = append(ids, id)
+		items[id] = item
+		labels[id] = label
+		counts[label]++
+		occupied[label] = true
+	}
+	slices.Sort(ids)
+	for index, id := range ids {
+		if counts[labels[id]] < 2 {
+			continue
+		}
+		for n := index + 1; ; n++ {
+			marker := fmt.Sprintf(" [%d]", n)
+			if lipgloss.Width(marker) >= width {
+				break
+			}
+			candidate := fit(items[id], width-lipgloss.Width(marker)) + marker
+			if occupied[candidate] {
+				continue
+			}
+			occupied[candidate] = true
+			labels[id] = candidate
+			break
+		}
+	}
+	c.renderedWidth, c.renderedLabels = width, labels
 }
 
 // viewUnsized is the layout of a list that has no height: the header, a

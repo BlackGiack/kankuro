@@ -2,7 +2,9 @@ package api
 
 import (
 	"errors"
+	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/config"
@@ -184,9 +186,13 @@ func (s *Service) ReadCardEditorChoices() contracts.CardEditorChoices {
 	skills, err := s.repo.ListSkills()
 	result.Skills.Err = err
 	if err == nil {
-		result.Skills.Value = make([]contracts.EditorOption, 0, len(skills))
+		result.Skills.Value = make([]contracts.SkillOption, 0, len(skills))
 		for _, v := range skills {
-			result.Skills.Value = append(result.Skills.Value, contracts.EditorOption{ID: v.ID, Name: v.Name, Description: v.Description})
+			root := ""
+			if source := strings.TrimSpace(v.Source); source != "" && filepath.Clean(source) != "." && filepath.Clean(source) != string(filepath.Separator) && filepath.Dir(filepath.Clean(source)) != "." {
+				root = filepath.Dir(filepath.Clean(source))
+			}
+			result.Skills.Value = append(result.Skills.Value, contracts.SkillOption{ID: v.ID, Name: v.Name, Description: v.Description, SourceRoot: root, Builtin: v.Builtin})
 		}
 	}
 	result.Personas.Attempted = true

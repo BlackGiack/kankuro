@@ -26,15 +26,15 @@ func TestCardEditorRetainsMissingSelectionsAcrossChoiceReads(t *testing.T) {
 	)
 	e.SetChoices(
 		contracts.CardEditorChoices{
-			Skills: contracts.ReadResult[[]contracts.EditorOption]{Attempted: true, Value: []contracts.EditorOption{{ID: "known"}}},
+			Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{{ID: "known"}}},
 		},
 	)
 	e.SetChoices(
-		contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.EditorOption]{Attempted: true, Err: errors.New("failed")}},
+		contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Err: errors.New("failed")}},
 	)
 	e.SetChoices(
 		contracts.CardEditorChoices{
-			Skills: contracts.ReadResult[[]contracts.EditorOption]{Attempted: true, Value: []contracts.EditorOption{}},
+			Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{}},
 		},
 	)
 	d := e.Draft()
@@ -45,9 +45,9 @@ func TestCardEditorRetainsMissingSelectionsAcrossChoiceReads(t *testing.T) {
 	}
 	e.SetChoices(
 		contracts.CardEditorChoices{
-			Skills: contracts.ReadResult[[]contracts.EditorOption]{
+			Skills: contracts.ReadResult[[]contracts.SkillOption]{
 				Attempted: true,
-				Value:     []contracts.EditorOption{{ID: "missing"}, {ID: "known"}},
+				Value:     []contracts.SkillOption{{ID: "missing"}, {ID: "known"}},
 			},
 		},
 	)
