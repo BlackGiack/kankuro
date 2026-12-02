@@ -162,6 +162,17 @@ type SubmissionEvidence struct {
 	BytesWritten int             `json:"bytes_written"`
 }
 
+// ManagedAgentDirectories returns all built-in deployment directories plus the active driver's directory.
+func ManagedAgentDirectories(d AgentDriver) []string {
+	directories := []string{NewGenericCLIDriver().GetAgentFolder(), NewClaudeCodeDriver().GetAgentFolder()}
+	for _, dir := range directories {
+		if dir == d.GetAgentFolder() {
+			return directories
+		}
+	}
+	return append(directories, d.GetAgentFolder())
+}
+
 func (d *GenericCLIDriver) GetAgentFolder() string         { return ".agents" }
 func (d *GenericCLIDriver) GetInstructionFileName() string { return "AGENTS.md" }
 
@@ -194,7 +205,7 @@ func (d *ClaudeCodeDriver) SetReasoningEffort(effort string) []string {
 	return effortFlagArgs(effort)
 }
 
-// SetSession passes a saved conversation ID to Claude Code's session-id option.
+// SetSession passes a saved conversation ID to Claude Code's resume option.
 func (d *ClaudeCodeDriver) SetSession(conversationID string) []string {
 	if conversationID == "" {
 		return nil
@@ -264,18 +275,26 @@ func (d *CodexCLIDriver) SubmitPrompt(
 	return d.GenericCLIDriver.submitPrompt(ctx, prompt, promptEnterPause)
 }
 
-// AntigravityCLIDriver specializes reasoning effort arguments for the agy CLI.
+// AntigravityCLIDriver specializes workspace trust and arguments for the agy CLI.
 type AntigravityCLIDriver struct {
 	*GenericCLIDriver
 }
 
-// NewAntigravityCLIDriver returns the Antigravity CLI driver with generic workspace behavior.
+// NewAntigravityCLIDriver returns the Antigravity CLI driver with Agy workspace behavior.
 func NewAntigravityCLIDriver() *AntigravityCLIDriver {
 	return &AntigravityCLIDriver{GenericCLIDriver: NewGenericCLIDriver()}
 }
 
 func (d *AntigravityCLIDriver) SetReasoningEffort(effort string) []string {
 	return effortFlagArgs(effort)
+}
+
+// SetSession passes a saved native conversation ID to Agy's resume option.
+func (d *AntigravityCLIDriver) SetSession(conversationID string) []string {
+	if conversationID == "" {
+		return nil
+	}
+	return []string{"--resume", conversationID}
 }
 
 func syncInstructionFile(

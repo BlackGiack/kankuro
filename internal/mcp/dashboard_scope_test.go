@@ -88,7 +88,7 @@ func TestDashboardScopeOverHTTP(t *testing.T) {
 		}
 		ownedCards[dashboard] = owned.ID
 	}
-	manager := session.NewManager(root, repo, session.WithStartupDelay(0))
+	manager := session.NewManager(root, repo, session.Option{ImmediateStartup: true})
 	t.Cleanup(func() { manager.Shutdown() })
 	service := api.New(repo, manager)
 	runtime, err := mcp.Start(service)

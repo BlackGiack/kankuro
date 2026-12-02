@@ -106,7 +106,7 @@ func newServiceFixture(t *testing.T, managerOptions ...session.Option) (*Service
 		t.Fatalf("list workspaces: %v (%d)", err, len(workspaces))
 	}
 	repo := &testRepository{FileRepository: base}
-	sessions := session.NewManager(repoDir, repo, append(managerOptions, session.WithStartupDelay(0))...)
+	sessions := session.NewManager(repoDir, repo, append(managerOptions, session.Option{ImmediateStartup: true})...)
 	t.Cleanup(func() { sessions.Shutdown() })
 	return New(repo, sessions), repo, sessions, workspace, workspaces[0].ID
 }
@@ -602,7 +602,7 @@ func TestRunnerCancellationDuringTemporaryWorkspaceCopyReleasesActivation(t *tes
 		}
 		return os.MkdirAll(destination, 0o700)
 	})
-	service, repo, manager, workspace, workspaceID := newServiceFixture(t, session.WithWorkspaceCopier(copier))
+	service, repo, manager, workspace, workspaceID := newServiceFixture(t, session.Option{WorkspaceCopier: copier})
 	uiService := New(repo, manager)
 	manager.SetMCPEndpoint("http://127.0.0.1:12345/mcp")
 	callerCard := saveCard(t, repo.FileRepository, config.IDCard{
@@ -716,11 +716,13 @@ func TestRunnerCancellationDuringTemporaryWorkspaceCopyReleasesActivation(t *tes
 	if _, statErr := os.Stat(filepath.Join(os.Getenv("KANKURO_TMP_DIR"), secondOperation.TargetSession)); !os.IsNotExist(statErr) {
 		t.Fatalf("caller-revoked activation left a temporary copy: %v", statErr)
 	}
-	if _, retryErr := service.launchDashboardWithID(
+	if _, retryErr := service.launchDashboardWithIDEvidence(
 		context.Background(),
 		DefaultDashboardID,
 		targetCard.ID,
 		operation.TargetSession,
+		nil,
+		nil,
 		nil,
 	); retryErr != nil {
 		t.Fatalf("activation reservation was not released after cancellation: %v", retryErr)
@@ -758,7 +760,7 @@ func TestCardDeletionCancelsCrossServiceMCPCreate(t *testing.T) {
 		}
 		return os.MkdirAll(destination, 0o700)
 	})
-	service, repo, manager, workspace, workspaceID := newServiceFixture(t, session.WithWorkspaceCopier(copier))
+	service, repo, manager, workspace, workspaceID := newServiceFixture(t, session.Option{WorkspaceCopier: copier})
 	uiService := New(repo, manager) // A second frontend service shares the manager and repository.
 	manager.SetMCPEndpoint("http://127.0.0.1:12345/mcp")
 	callerCard := saveCard(t, repo.FileRepository, config.IDCard{
@@ -1314,7 +1316,7 @@ func TestResolveCapabilitiesPropagatesEachRegistryFailure(t *testing.T) {
 				repo.mcpsErr = want
 			}
 			// Inspect the wrapped backend error before the frontend projects it to a diagnostic.
-			_, err := api.launchDashboardWithID(t.Context(), saved.DashboardID, saved.ID, uuid.NewString(), nil)
+			_, err := api.launchDashboardWithIDEvidence(t.Context(), saved.DashboardID, saved.ID, uuid.NewString(), nil, nil, nil)
 			if !errors.Is(err, want) || err == nil || !strings.HasPrefix(err.Error(), tc.context) {
 				t.Fatalf("resolve error = %v, want wrapped %q failure", err, tc.context)
 			}
@@ -1626,7 +1628,7 @@ func TestServiceActivationPersistenceFailuresKeepSessionsUsable(t *testing.T) {
 			var err error
 			if operation == "launch" {
 				// Exercise the typed persistence error shared by activation paths.
-				sid, err = api.launchDashboardWithID(t.Context(), card.DashboardID, card.ID, uuid.NewString(), nil)
+				sid, err = api.launchDashboardWithIDEvidence(t.Context(), card.DashboardID, card.ID, uuid.NewString(), nil, nil, nil)
 			}
 			if operation == "relaunch" {
 				err = relaunchCardTest(api, sid)

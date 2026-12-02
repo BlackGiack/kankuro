@@ -76,15 +76,23 @@ func (d *Data) restore() *Session {
 // loadSessions reads every persisted session file in dir. Unreadable or
 // unparseable files are skipped rather than aborting the whole load (one bad
 // file must not block startup), but every skip is recorded and returned as a
-// joined error so the caller can surface it once.
+// joined error so the caller can surface it once. Failure to enumerate the
+// directory is reported; a missing directory represents an empty inventory.
 func loadSessions(dir string) ([]*Data, error) {
-	matches, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("read sessions directory %s: %w", dir, err)
 	}
 	var out []*Data
 	var errs []error
-	for _, path := range matches {
+	for _, entry := range entries {
+		if !strings.HasSuffix(entry.Name(), ".json") {
+			continue
+		}
+		path := filepath.Join(dir, entry.Name())
 		fileData, errRead := os.ReadFile(path)
 		if errRead != nil {
 			errs = append(errs, fmt.Errorf("read session file %s: %w", path, errRead))

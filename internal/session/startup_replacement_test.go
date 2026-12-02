@@ -36,7 +36,7 @@ func newReplacementFixture(t *testing.T) replacementFixture {
 	if err != nil || len(workspaces) != 1 {
 		t.Fatalf("workspaces: %v, %v", workspaces, err)
 	}
-	manager := NewManager(repo.Dir(), repo, WithStartupDelay(0))
+	manager := NewManager(repo.Dir(), repo, Option{ImmediateStartup: true})
 	manager.SetMCPEndpoint("http://127.0.0.1:12345/mcp")
 	t.Cleanup(func() { manager.Shutdown() })
 	sender := config.IDCard{ID: "sender", Name: "sender", Driver: "cat", WorkspaceID: workspaces[0].ID, DashboardControl: true}

@@ -172,7 +172,7 @@ func TestRemoveWorkspaceTrust(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	workspace := t.TempDir()
-	if err := RemoveWorkspaceTrust(context.Background(), workspace); err != nil {
+	if err := RemoveWorkspaceTrust(context.Background(), workspace, nil); err != nil {
 		t.Fatal(err)
 	}
 	entries, err := os.ReadDir(home)
@@ -199,7 +199,7 @@ func TestRemoveWorkspaceTrust(t *testing.T) {
 		t.Fatal(err)
 	}
 	for range 2 {
-		if err := RemoveWorkspaceTrust(context.Background(), workspace); err != nil {
+		if err := RemoveWorkspaceTrust(context.Background(), workspace, nil); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -252,7 +252,7 @@ func TestRemoveTrustWriteFailurePreservesConfiguration(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chmod(dir, 0700) })
-	if err := RemoveWorkspaceTrust(context.Background(), workspace); err == nil {
+	if err := RemoveWorkspaceTrust(context.Background(), workspace, nil); err == nil {
 		t.Fatal("expected write failure")
 	}
 	after, err := os.ReadFile(path)
@@ -293,7 +293,7 @@ func TestClaudeTrustCreationAndLegacyFileIsolation(t *testing.T) {
 	if err != nil || info.Mode().Perm() != 0600 {
 		t.Fatalf("new config permissions: %v %v", info, err)
 	}
-	if err = RemoveWorkspaceTrust(context.Background(), workspace); err != nil {
+	if err = RemoveWorkspaceTrust(context.Background(), workspace, nil); err != nil {
 		t.Fatal(err)
 	}
 	legacyData, err := os.ReadFile(legacy)
@@ -347,14 +347,14 @@ func TestClaudeTrustPreservesValuesAndAvoidsUnnecessaryWrites(t *testing.T) {
 	if err != nil || info.Mode().Perm() != 0640 {
 		t.Fatalf("permissions: %v %v", info, err)
 	}
-	if err = RemoveWorkspaceTrust(context.Background(), workspace); err != nil {
+	if err = RemoveWorkspaceTrust(context.Background(), workspace, nil); err != nil {
 		t.Fatal(err)
 	}
 	removed, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = RemoveWorkspaceTrust(context.Background(), workspace); err != nil {
+	if err = RemoveWorkspaceTrust(context.Background(), workspace, nil); err != nil {
 		t.Fatal(err)
 	}
 	repeated, err := os.ReadFile(path)
@@ -391,7 +391,7 @@ func TestClaudeTrustRejectsInvalidObjectsWithoutRewriting(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, remove := range []bool{false, true} {
-				if err := updateTrust(context.Background(), "/target", ".claude.json", false, remove); err == nil {
+				if err := updateTrust(context.Background(), "/target", ".claude.json", updateClaudeTrust, remove); err == nil {
 					t.Fatalf("remove=%v accepted invalid configuration", remove)
 				}
 				got, err := os.ReadFile(path)
@@ -408,7 +408,7 @@ func TestClaudeTrustAbsentCleanupAndCancellation(t *testing.T) {
 	t.Setenv("HOME", home)
 	path := filepath.Join(home, ".claude.json")
 	workspace := t.TempDir()
-	if err := RemoveWorkspaceTrust(context.Background(), workspace); err != nil {
+	if err := RemoveWorkspaceTrust(context.Background(), workspace, nil); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
@@ -418,7 +418,7 @@ func TestClaudeTrustAbsentCleanupAndCancellation(t *testing.T) {
 		if err := os.WriteFile(path, []byte(content), 0600); err != nil {
 			t.Fatal(err)
 		}
-		if err := RemoveWorkspaceTrust(context.Background(), workspace); err != nil {
+		if err := RemoveWorkspaceTrust(context.Background(), workspace, nil); err != nil {
 			t.Fatal(err)
 		}
 		got, err := os.ReadFile(path)
@@ -525,11 +525,90 @@ func TestClaudeTrustCleanupWriteFailurePreservesOriginal(t *testing.T) {
 			t.Errorf("restore home permissions: %v", restoreErr)
 		}
 	})
-	if err = RemoveWorkspaceTrust(context.Background(), workspace); err == nil {
+	if err = RemoveWorkspaceTrust(context.Background(), workspace, nil); err == nil {
 		t.Fatal("expected cleanup write failure")
 	}
 	after, err := os.ReadFile(path)
 	if err != nil || !bytes.Equal(before, after) {
 		t.Fatalf("failed cleanup changed config: %v", err)
+	}
+}
+
+func TestAgyTrustInvalid(t *testing.T) {
+	for _, input := range []string{"", "{", "null", "[]", `{"trustedWorkspaces":null}`, `{"trustedWorkspaces":{}}`, `{"trustedWorkspaces":[null]}`, `{"trustedWorkspaces":[1]}`} {
+		t.Run(input, func(t *testing.T) {
+			home := t.TempDir()
+			t.Setenv("HOME", home)
+			path := filepath.Join(home, ".gemini/antigravity-cli/settings.json")
+			if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(input), 0600); err != nil {
+				t.Fatal(err)
+			}
+			assertAgyInvalidUnchanged(t, path, input)
+		})
+	}
+}
+
+func assertAgyInvalidUnchanged(t *testing.T, path, input string) {
+	t.Helper()
+	for _, remove := range []bool{false, true} {
+		err := updateTrust(context.Background(), "/x", ".gemini/antigravity-cli/settings.json", updateAgyTrust, remove)
+		if err == nil {
+			t.Fatalf("accepted invalid input, remove=%v", remove)
+		}
+		b, readErr := os.ReadFile(path)
+		if readErr != nil {
+			t.Fatal(readErr)
+		}
+		if string(b) != input {
+			t.Fatal("invalid input changed")
+		}
+	}
+}
+
+func TestAtomicTrustRenameFailureIsUncertain(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings")
+	if err := os.Mkdir(path, 0700); err != nil {
+		t.Fatal(err)
+	}
+	err := atomicTrustWrite(path, []byte("{}"))
+	if !errors.Is(err, errTrustWriteUncertain) {
+		t.Fatalf("rename failure not marked uncertain: %v", err)
+	}
+	info, statErr := os.Stat(path)
+	if statErr != nil || !info.IsDir() {
+		t.Fatalf("destination directory changed: %v", statErr)
+	}
+}
+
+func TestTrustDriversReportKnownNoWrite(t *testing.T) {
+	for _, tc := range []struct {
+		name, path, data string
+		prepare          func(context.Context, string) error
+	}{
+		{"codex", ".codex/config.toml", "[broken", NewCodexCLIDriver().PrepareWorkspace},
+		{"claude", ".claude.json", "{", NewClaudeCodeDriver().PrepareWorkspace},
+		{"agy", ".gemini/antigravity-cli/settings.json", "{", NewAntigravityCLIDriver().PrepareWorkspace},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			home := t.TempDir()
+			t.Setenv("HOME", home)
+			path := filepath.Join(home, tc.path)
+			if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(tc.data), 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := tc.prepare(context.Background(), "/target"); !errors.Is(err, ErrWorkspaceTrustNotWritten) {
+				t.Fatalf("known no-write not reported: %v", err)
+			}
+			got, err := os.ReadFile(path)
+			if err != nil || string(got) != tc.data {
+				t.Fatalf("original configuration changed: %q %v", got, err)
+			}
+		})
 	}
 }

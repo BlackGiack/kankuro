@@ -63,9 +63,8 @@ func TestActivationPublishedBeforeStartupDelay(t *testing.T) {
 		repo.Dir(),
 		repo,
 		session.WithDriverRegistry(registry),
-		session.WithStartupClock(clock),
-		session.WithStartupDelay(10*time.Second),
 	)
+	manager.SetStartupTimingForTest(clock, 10*time.Second)
 	id := uuid.NewString()
 	_, err := testLaunchWithIDContext(manager,
 		context.Background(),

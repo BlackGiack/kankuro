@@ -386,7 +386,7 @@
         "internal/ui/coordinator.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "422aee491f7ba9f2478c5510880fdd6deceeafc2fc657d8aa09f6cfacb2ad1fc"
+      "digest": "1748b52aa3b4c3be93302216995f80a9b0c7048732ba8ca0cb8f1fb89716b346"
     },
     {
       "kind": "flow",
@@ -419,6 +419,7 @@
         "session.Manager.CancelPendingCardReferences",
         "session.Manager.RemoveResidual",
         "session.Manager.ReserveCardDeletion",
+        "session.Manager.RetireCompletedWorkspaceTrust",
         "session.Manager.WaitCardReferences"
       ],
       "directRefs": [
@@ -429,6 +430,7 @@
         "session.Manager.CancelPendingCardReferences",
         "session.Manager.RemoveResidual",
         "session.Manager.ReserveCardDeletion",
+        "session.Manager.RetireCompletedWorkspaceTrust",
         "session.Manager.WaitCardReferences"
       ],
       "participants": [
@@ -468,9 +470,10 @@
         "internal/session/card_references.go",
         "internal/session/dashboard_admission.go",
         "internal/session/manager.go",
-        "internal/session/residual_cleanup.go"
+        "internal/session/residual_cleanup.go",
+        "internal/session/workspace_trust.go"
       ],
-      "digest": "e287440eb450aaeb83f56921646c2dcfccd134167077c2739580a6a1d0709059"
+      "digest": "a7f0bc9f4c339ed99ffee7215ea0183200e8ae7e8622e1ebdab892c1af899a08"
     },
     {
       "kind": "flow",
@@ -485,6 +488,7 @@
         "api.Service.dashboardDeletion",
         "api.Service.deleteDashboardCard",
         "api.Service.removeDashboardSession",
+        "api.Service.retireDashboardTrust",
         "api.Service.runDashboardDeletion",
         "api.dashboardDeletionWriter",
         "config.DashboardDeletion",
@@ -506,7 +510,7 @@
         "config.validTemporaryIdentity",
         "config.validateDashboardDeletion",
         "session.Manager",
-        "session.Manager.RemoveDetailed",
+        "session.Manager.RemoveDetailedForCascade",
         "session.Manager.RemoveResidual",
         "session.MessageStore",
         "session.MessageStore.DeleteDashboard",
@@ -518,9 +522,10 @@
         "api.Service.RetryDashboardDeletion",
         "api.Service.deleteDashboardCard",
         "api.Service.removeDashboardSession",
+        "api.Service.retireDashboardTrust",
         "config.FileRepository.FinalizeDashboardDeletion",
         "config.FileRepository.SaveDashboardDeletion",
-        "session.Manager.RemoveDetailed",
+        "session.Manager.RemoveDetailedForCascade",
         "session.Manager.RemoveResidual",
         "session.MessageStore.DeleteDashboard",
         "views.DashboardList.Update",
@@ -574,7 +579,7 @@
         "internal/session/residual_cleanup.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "74d78b369650b53f4f1e0a7a72b418317c2d3cbafb467dffaca45f08dce6f441"
+      "digest": "1d11a680f7d2d94777a6d4301b1edb7aff5c87319a361d7d46a60b428286c2a6"
     },
     {
       "kind": "flow",
@@ -895,7 +900,7 @@
         "internal/ui/dashboard_list.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "044c30897b684f95e074038105479c150c38422023acfe3c67a7c77d2b863239"
+      "digest": "7a84dbb16a0a5b435e4bfe262afd8a1b778ee2f709c812428b54df0212dc89d1"
     },
     {
       "kind": "flow",
@@ -981,7 +986,7 @@
         "internal/ui/coordinator.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "a67cd5be114b91a8e845e798f0f53b259b2fe62f3851b80a634c79133fe71e4d"
+      "digest": "87d83ac9e7c6ac695e6555e67b91121521d27e9af36545079e5599e2411aa4bd"
     },
     {
       "kind": "flow",
@@ -1231,6 +1236,7 @@
         "session.Manager.WithCardReferencesAndSnapshot",
         "session.Manager.bindPendingWorkspace",
         "session.Manager.cardReferencesLocked",
+        "session.Manager.initializeWorkspaceTrust",
         "session.Manager.listLocked",
         "session.Manager.notifyCardReferencesLocked",
         "session.Manager.reserveCardReference",
@@ -1262,6 +1268,7 @@
         "session.Manager.LaunchInDashboardWithIDResult",
         "session.Manager.ReserveCardReferenceForDashboardWithCancel",
         "session.Manager.bindPendingWorkspace",
+        "session.Manager.initializeWorkspaceTrust",
         "session.Manager.startSession",
         "session.Session.data",
         "ui.Coordinator.handleSessionMessages",
@@ -1322,6 +1329,7 @@
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/components/session_list.go",
         "internal/ui/components/session_list_test.go",
         "internal/ui/coordinator.go",
@@ -1333,7 +1341,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "9dfe536aba9ef8d6ba9f081b0ad4a878052bb5eb7dfdd78b1ec8fbc0ea57ad29"
+      "digest": "4f3b5ac5c5af39482260d6779110bfe5c27b80eef72a3f36bc04b6738b4afc81"
     },
     {
       "kind": "flow",
@@ -2034,7 +2042,6 @@
         "api.Service",
         "api.Service.CreateSessionWithOptions",
         "api.Service.cardWithWorkspaceOverrides",
-        "api.Service.launchDashboardWithID",
         "api.Service.launchDashboardWithIDEvidence",
         "api.firstName",
         "mcp.Runtime",
@@ -2057,7 +2064,7 @@
         "session.Manager"
       ],
       "supportingRefs": [
-        "api.Service.launchDashboardWithID",
+        "api.Service.launchDashboardWithIDEvidence",
         "api.firstName"
       ],
       "files": [
@@ -2067,7 +2074,7 @@
         "internal/mcp/server.go",
         "internal/session/manager.go"
       ],
-      "digest": "1984ba993d3fde915b92987ca3d26a7da31e919c454f1056b18d268d64de1401"
+      "digest": "4570a8b0de48ab5a69bb392a105ac76e95682dfa1fd1e399047048c3987f3139"
     },
     {
       "kind": "flow",
@@ -3197,6 +3204,7 @@
         "api.Service.ReadConversationPreparationResult",
         "api.Service.SwitchSession",
         "driver.AgentDriver",
+        "driver.AntigravityCLIDriver.SetSession",
         "driver.ClaudeCodeDriver.SetSession",
         "driver.CodexCLIDriver.SetSession",
         "driver.GenericCLIDriver.SetSession",
@@ -3223,6 +3231,7 @@
       "directRefs": [
         "api.Service.ReadConversationPreparationResult",
         "api.Service.SwitchSession",
+        "driver.AntigravityCLIDriver.SetSession",
         "driver.ClaudeCodeDriver.SetSession",
         "driver.CodexCLIDriver.SetSession",
         "driver.GenericCLIDriver.SetSession",
@@ -3263,7 +3272,7 @@
         "internal/ui/views/agent_switch.go",
         "internal/ui/views/conversation_choice.go"
       ],
-      "digest": "f95ec3d8433e73b2eba44bae5667edfe32aca5e113ad8493a3e530b161188ecf"
+      "digest": "775c2a13a3916035348af319b9ed84b3689cdf7fac6f378bbec97c6b886d695d"
     },
     {
       "kind": "flow",
@@ -3711,7 +3720,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "d33b70dc4ff07f88ca30fb76c79fbf093beb62cbbc352c90feab31abebe7d9a5"
+      "digest": "a3baeb2d4cb5902ef791a39079e53a5cdc28ebf621d5f468f1f9254d9426e10d"
     },
     {
       "kind": "flow",
@@ -3754,7 +3763,7 @@
         "internal/session/manager.go",
         "internal/session/messaging.go"
       ],
-      "digest": "80e7115804b7a7d65d4913bbbf8aced36195ad1b9759eac7f013eddb9547cdb0"
+      "digest": "1e02268627605b2d246494ffa6005606bbd99e91e3cc10ee4016dc752fdf13d6"
     },
     {
       "kind": "flow",
@@ -3986,46 +3995,158 @@
       "kind": "flow",
       "id": "trust",
       "refs": [
-        "driver.AgentDriver",
+        "driver.AntigravityCLIDriver",
+        "driver.AntigravityCLIDriver.PrepareWorkspace",
+        "driver.AntigravityCLIDriver.WorkspaceTrustID",
         "driver.ClaudeCodeDriver.PrepareWorkspace",
+        "driver.ClaudeCodeDriver.WorkspaceTrustID",
         "driver.CodexCLIDriver.PrepareWorkspace",
-        "driver.GenericCLIDriver.PrepareWorkspace",
+        "driver.CodexCLIDriver.WorkspaceTrustID",
+        "driver.GenericCLIDriver",
+        "driver.GenericCLIDriver.Spawn",
         "driver.RemoveWorkspaceTrust",
         "driver.atomicTrustWrite",
-        "driver.trustJSONObject",
-        "driver.updateClaudeTrust",
-        "driver.updateCodexTrust",
-        "driver.updateTrust",
+        "driver.prepareTrust",
+        "driver.resolveAgySettingsPath",
+        "driver.updateAgyTrust",
         "session.Manager",
-        "session.Manager.RemoveDetailed",
-        "session.Manager.startSession"
+        "session.Manager.initializeWorkspaceTrust",
+        "session.Manager.markWorkspaceTrust",
+        "session.Manager.removeTemporaryWorkspaceTrust",
+        "session.Manager.startSessionCore",
+        "session.Manager.writeWorkspaceTrust",
+        "session.workspaceTrustCapability",
+        "session.workspaceTrustRecord"
       ],
       "directRefs": [
-        "driver.ClaudeCodeDriver.PrepareWorkspace",
-        "driver.CodexCLIDriver.PrepareWorkspace",
+        "driver.AntigravityCLIDriver.PrepareWorkspace",
+        "driver.GenericCLIDriver.Spawn",
         "driver.RemoveWorkspaceTrust",
-        "driver.atomicTrustWrite",
-        "driver.updateTrust",
-        "session.Manager.RemoveDetailed",
-        "session.Manager.startSession"
+        "driver.updateAgyTrust",
+        "session.Manager.initializeWorkspaceTrust",
+        "session.Manager.markWorkspaceTrust",
+        "session.Manager.removeTemporaryWorkspaceTrust",
+        "session.Manager.startSessionCore"
       ],
       "participants": [
-        "driver.AgentDriver",
+        "driver.AntigravityCLIDriver",
+        "driver.GenericCLIDriver",
         "session.Manager"
       ],
       "supportingRefs": [
-        "driver.GenericCLIDriver.PrepareWorkspace",
-        "driver.trustJSONObject",
-        "driver.updateClaudeTrust",
-        "driver.updateCodexTrust"
+        "driver.AntigravityCLIDriver.WorkspaceTrustID",
+        "driver.ClaudeCodeDriver.PrepareWorkspace",
+        "driver.ClaudeCodeDriver.WorkspaceTrustID",
+        "driver.CodexCLIDriver.PrepareWorkspace",
+        "driver.CodexCLIDriver.WorkspaceTrustID",
+        "driver.atomicTrustWrite",
+        "driver.prepareTrust",
+        "driver.resolveAgySettingsPath",
+        "session.Manager.writeWorkspaceTrust",
+        "session.workspaceTrustCapability",
+        "session.workspaceTrustRecord"
       ],
       "files": [
         "internal/driver/driver.go",
         "internal/driver/trust.go",
         "internal/session/lifecycle.go",
-        "internal/session/manager.go"
+        "internal/session/manager.go",
+        "internal/session/workspace_trust.go"
       ],
-      "digest": "d2884cd81ffd277d3404fa3131a38b541e26848b205d776864980508fe1aadc9"
+      "digest": "eae6aa4045e7031bca4d86e5c05d9e0cb9106a52f7438898b90caf554acf2664"
+    },
+    {
+      "kind": "flow",
+      "id": "trust-reclamation",
+      "refs": [
+        "api.Service",
+        "api.Service.runDashboardDeletion",
+        "api.finalizedDashboardTrustError",
+        "session.Manager",
+        "session.Manager.ReclaimCompletedWorkspaceTrustBestEffort",
+        "session.Manager.RetireCompletedWorkspaceTrust",
+        "session.Manager.hasPendingTrustReference",
+        "session.Manager.reclaimWorkspaceTrustByIDLocked",
+        "session.Manager.reclaimWorkspaceTrustLocked",
+        "session.NewManager",
+        "session.cardTrustReferenced",
+        "session.dashboardTrustReferenced",
+        "session.loadSessions",
+        "session.trustDeletionInventory"
+      ],
+      "directRefs": [
+        "api.Service.runDashboardDeletion",
+        "session.Manager.ReclaimCompletedWorkspaceTrustBestEffort",
+        "session.Manager.RetireCompletedWorkspaceTrust",
+        "session.Manager.reclaimWorkspaceTrustLocked",
+        "session.NewManager",
+        "session.loadSessions"
+      ],
+      "participants": [
+        "api.Service",
+        "session.Manager"
+      ],
+      "supportingRefs": [
+        "api.finalizedDashboardTrustError",
+        "session.Manager.hasPendingTrustReference",
+        "session.Manager.reclaimWorkspaceTrustByIDLocked",
+        "session.cardTrustReferenced",
+        "session.dashboardTrustReferenced",
+        "session.trustDeletionInventory"
+      ],
+      "files": [
+        "internal/api/dashboard_deletion.go",
+        "internal/api/service.go",
+        "internal/session/manager.go",
+        "internal/session/storage.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_startup_internal_test.go"
+      ],
+      "digest": "719eedbceeb255f6690c35cc75d3fe7e8cae89b505c455462d0744f1b9875ec3"
+    },
+    {
+      "kind": "flow",
+      "id": "trust-rollback",
+      "refs": [
+        "driver.AntigravityCLIDriver",
+        "driver.prepareTrust",
+        "session.Manager",
+        "session.Manager.cleanupNewTemporaryWorkspace",
+        "session.Manager.cleanupTrackedWorkspaceTrust",
+        "session.Manager.completeWorkspaceTrust",
+        "session.Manager.markWorkspaceTrust",
+        "session.Manager.startSessionCore",
+        "session.Manager.unmarkWorkspaceTrust",
+        "session.TemporaryTrustCleanupError.Error",
+        "session.failedTrustRollback"
+      ],
+      "directRefs": [
+        "driver.prepareTrust",
+        "session.Manager.cleanupNewTemporaryWorkspace",
+        "session.Manager.cleanupTrackedWorkspaceTrust",
+        "session.Manager.completeWorkspaceTrust",
+        "session.Manager.markWorkspaceTrust",
+        "session.Manager.startSessionCore",
+        "session.Manager.unmarkWorkspaceTrust"
+      ],
+      "participants": [
+        "driver.AntigravityCLIDriver",
+        "session.Manager"
+      ],
+      "supportingRefs": [
+        "session.TemporaryTrustCleanupError.Error",
+        "session.failedTrustRollback"
+      ],
+      "files": [
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_rollback_test.go",
+        "internal/session/workspace_trust_rollback_unix_internal_test.go"
+      ],
+      "digest": "28fbf79d8a2c33d62322ac23bd3938e77ba14315f4a71bdeb5a33dbfd40c22ab"
     },
     {
       "kind": "flow",
@@ -4118,7 +4239,7 @@
         "internal/session/sub_workspaces.go",
         "internal/session/workspace.go"
       ],
-      "digest": "c38eae39f9df633ca84bce87c4f3ddde63badceb1431b9fb01cdbc7870912a7b"
+      "digest": "6d90a574d6dc87e01dfcb6cf61e839932a8055ffe17a29b0804fb6140e6934ff"
     },
     {
       "kind": "flow",
@@ -4296,7 +4417,7 @@
         "api.Service.deleteDashboardCard",
         "api.Service.deletedCardIDs",
         "api.Service.inspectionFromScopedSnapshot",
-        "api.Service.launchDashboardWithID",
+        "api.Service.launchDashboardWithIDEvidence",
         "api.Service.listCardTombstones",
         "api.Service.listCardsForCaller",
         "api.Service.loadMembershipInventory",
@@ -4378,7 +4499,7 @@
         "api.Service.deleteDashboardCard",
         "api.Service.deletedCardIDs",
         "api.Service.inspectionFromScopedSnapshot",
-        "api.Service.launchDashboardWithID",
+        "api.Service.launchDashboardWithIDEvidence",
         "api.Service.listCardTombstones",
         "api.Service.listCardsForCaller",
         "api.Service.loadMembershipInventory",
@@ -4437,7 +4558,7 @@
         "internal/api/service.go",
         "internal/api/session_actions.go"
       ],
-      "digest": "54fcf0e6b36690cca434fe98566a972f9d56321a44c4a009f19d35aa7384ab0f"
+      "digest": "4a31b1f95c76f9ab80852ddf50940c849c943810a65a32c9799cab19a66fff85"
     },
     {
       "kind": "package",
@@ -4808,7 +4929,7 @@
         "internal/driver/registry.go",
         "internal/driver/trust.go"
       ],
-      "digest": "3b28fb691b32e30fbe718ffef7172d02250ba5f03ba1155e606e52d1d09e442b"
+      "digest": "f81b081b919bc394dbb84efcbde661e9e087b7be5bd33e786ff52f670bf327fa"
     },
     {
       "kind": "package",
@@ -5061,9 +5182,10 @@
         "internal/session/sub_workspaces.go",
         "internal/session/watch.go",
         "internal/session/workspace.go",
-        "internal/session/workspace_launcher.go"
+        "internal/session/workspace_launcher.go",
+        "internal/session/workspace_trust.go"
       ],
-      "digest": "c7e5245a7f68eaab142e5b0ea9caf911a6818e5def023a10b51904dc76872ae2"
+      "digest": "4d9e9355b9db81c04e8b3f9228d143dea324adff41603f2518d43cb140db05b4"
     },
     {
       "kind": "package",
@@ -5629,7 +5751,7 @@
       "files": [
         "internal/api/card_confirmation.go"
       ],
-      "digest": "dd875ee03938f7604bd0952d3711c486029472c119280c37ca3d61bdd18e0873"
+      "digest": "83c43609889a2fa9767decc143ca4565a1041aeec749e09cae3d435679e455bd"
     },
     {
       "kind": "rule",
@@ -5709,7 +5831,7 @@
       "files": [
         "internal/api/dashboard_deletion.go"
       ],
-      "digest": "91ae1eeec9b0da4099d34a88f5efa4222e8d0bdf41b699c2c3340429926e1791"
+      "digest": "6ef8ef7e40d178852c96e6b3d3c5a14f58678096cce50d30dc34e80be9f07dd4"
     },
     {
       "kind": "rule",
@@ -5930,6 +6052,22 @@
     },
     {
       "kind": "rule",
+      "id": "34",
+      "refs": [
+        "session.Manager.markWorkspaceTrust"
+      ],
+      "directRefs": [
+        "session.Manager.markWorkspaceTrust"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/session/workspace_trust.go"
+      ],
+      "digest": "561c1ca3b7c518ca7ae24be0806ab30af35525da6236d523d410078e6d5d9c53"
+    },
+    {
+      "kind": "rule",
       "id": "4",
       "refs": [
         "ui.Coordinator.Update",
@@ -6096,22 +6234,27 @@
       "refs": [
         "driver.AgentDriver",
         "driver.AntigravityCLIDriver",
+        "driver.AntigravityCLIDriver.WorkspaceTrustID",
         "driver.GenericCLIDriver",
-        "driver.NewBuiltinRegistry"
+        "driver.NewBuiltinRegistry",
+        "driver.RemoveWorkspaceTrust"
       ],
       "directRefs": [
         "driver.AgentDriver",
         "driver.AntigravityCLIDriver",
+        "driver.AntigravityCLIDriver.WorkspaceTrustID",
         "driver.GenericCLIDriver",
-        "driver.NewBuiltinRegistry"
+        "driver.NewBuiltinRegistry",
+        "driver.RemoveWorkspaceTrust"
       ],
       "participants": [],
       "supportingRefs": [],
       "files": [
         "internal/driver/driver.go",
-        "internal/driver/registry.go"
+        "internal/driver/registry.go",
+        "internal/driver/trust.go"
       ],
-      "digest": "2f13cb849b9e5af2d8d7e1607435a61971c73a4b6bd0810fd46e586919fbc986"
+      "digest": "410dfc1181912c93b2265be72baf67cdcd8509b09971c2a5a2c6012f68c7c4ae"
     },
     {
       "kind": "task",
@@ -6204,11 +6347,15 @@
       "refs": [
         "api.Service.ConfirmCardDeletion",
         "api.Service.runDashboardDeletion",
+        "session.Manager.RemoveResidual",
+        "session.Manager.RetireCompletedWorkspaceTrust",
         "views.DashboardList.retryDeletion"
       ],
       "directRefs": [
         "api.Service.ConfirmCardDeletion",
         "api.Service.runDashboardDeletion",
+        "session.Manager.RemoveResidual",
+        "session.Manager.RetireCompletedWorkspaceTrust",
         "views.DashboardList.retryDeletion"
       ],
       "participants": [],
@@ -6216,9 +6363,11 @@
       "files": [
         "internal/api/card_confirmation.go",
         "internal/api/dashboard_deletion.go",
+        "internal/session/residual_cleanup.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "553ac5e830d63425d3ef661323c04b63a20b53818b6acbc8f54460d890cb35b3"
+      "digest": "b42ec1626e0d7e73b747ca419efcc32d5aa7f27a0c48b6a2244b3693f44093ef"
     },
     {
       "kind": "task",
@@ -6430,12 +6579,14 @@
       "kind": "task",
       "id": "Change native conversation registration or resume",
       "refs": [
+        "driver.AntigravityCLIDriver.SetSession",
         "driver.ClaudeCodeDriver.SetSession",
         "session.Manager.RegisterConversation",
         "session.validateConversationChoice",
         "views.ConversationChoiceView"
       ],
       "directRefs": [
+        "driver.AntigravityCLIDriver.SetSession",
         "driver.ClaudeCodeDriver.SetSession",
         "session.Manager.RegisterConversation",
         "session.validateConversationChoice",
@@ -6449,7 +6600,7 @@
         "internal/session/lifecycle.go",
         "internal/ui/views/conversation_choice.go"
       ],
-      "digest": "9375208bc37c9aba298ca7050e21f23a0ee30174d0858e4d3b36ecfbafd52ea8"
+      "digest": "9df2cda3f8653007b7338d0e779e3532887876bf9e4fddb84d6b012a56e16def"
     },
     {
       "kind": "task",
@@ -6625,15 +6776,21 @@
       "kind": "task",
       "id": "Change startup delay or workspace trust",
       "refs": [
+        "driver.RemoveWorkspaceTrust",
         "driver.updateTrust",
+        "session.Manager.ReclaimCompletedWorkspaceTrust",
         "session.Manager.RemoveDetailed",
         "session.Manager.deliveryAvailableLocked",
+        "session.Manager.markWorkspaceTrust",
         "session.Manager.startStartupLocked"
       ],
       "directRefs": [
+        "driver.RemoveWorkspaceTrust",
         "driver.updateTrust",
+        "session.Manager.ReclaimCompletedWorkspaceTrust",
         "session.Manager.RemoveDetailed",
         "session.Manager.deliveryAvailableLocked",
+        "session.Manager.markWorkspaceTrust",
         "session.Manager.startStartupLocked"
       ],
       "participants": [],
@@ -6641,9 +6798,10 @@
       "files": [
         "internal/driver/trust.go",
         "internal/session/lifecycle.go",
-        "internal/session/manager.go"
+        "internal/session/manager.go",
+        "internal/session/workspace_trust.go"
       ],
-      "digest": "f77eabbc54feb0bc6be80363e5169674c39a006666a07d53cf5ccacf7b00bce9"
+      "digest": "f1af02d07aed981cde8e8184954a2d089a3ee272cc07b4954d3a1c0f99e6591f"
     },
     {
       "kind": "task",
@@ -6866,6 +7024,7 @@
         "internal/session/startup_boundary_test.go",
         "internal/session/startup_integration_test.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/components/session_list.go",
         "internal/ui/components/session_list_test.go",
         "internal/ui/coordinator.go",
@@ -6878,7 +7037,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "572f5bd1217989283027fa5b083c7b63f2e61bcbd4b6cc7bdc19b28cac3e3d95"
+      "digest": "785913fad05536a0214fe7936bfa338a0eece9569241e1f30450ed46658771dd"
     },
     {
       "kind": "test-feature",
@@ -6934,6 +7093,7 @@
         "internal/session/manager.go",
         "internal/session/reasoning_effort_test.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/session_list.go",
         "internal/ui/components/session_list_test.go",
@@ -6949,7 +7109,7 @@
         "tests/e2e/launch_focus_test.go",
         "tmp/appediff/runs/codex/attached.png"
       ],
-      "digest": "448b4220a3cabb0d43f682e74363b2194b320f6e73a9193a37ff9607091242f2"
+      "digest": "c3a45d6faa88db987f1fc1403166a759542589bfb021ca66a487375083258232"
     },
     {
       "kind": "test-feature",
@@ -7258,7 +7418,9 @@
       "files": [
         "internal/api/conversation_actions.go",
         "internal/api/service.go",
+        "internal/driver/agy_test.go",
         "internal/driver/driver.go",
+        "internal/session/agy_resume_test.go",
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/ui/callbacks.go",
@@ -7267,7 +7429,7 @@
         "internal/ui/views/conversation_choice.go",
         "internal/ui/views/conversation_choice_test.go"
       ],
-      "digest": "b1313b390f3ad97823d8b671da65176d5a6acb22603a1c8d2ef6719d37220d70"
+      "digest": "1fa9cc17253d6ff502a5d66c676874396681afe72a73ab536024fa68ce8606e7"
     },
     {
       "kind": "test-feature",
@@ -7379,6 +7541,7 @@
         "internal/session/manager.go",
         "internal/session/storage.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_list.go",
@@ -7393,7 +7556,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "941de4e2b7b3b1bbaa179678a408c105220c5724aca2433e8f38b3aea03cc291"
+      "digest": "862aad598ebc8032d7c25df494f227281245b48c7227ae9ea801908f04c579d5"
     },
     {
       "kind": "test-feature",
@@ -7434,18 +7597,24 @@
         "internal/config/dashboard_deletions.go",
         "internal/config/dashboard_tombstones.go",
         "internal/config/repository.go",
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
         "internal/session/card_references.go",
         "internal/session/dashboard_admission.go",
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/session/messaging.go",
         "internal/session/residual_cleanup.go",
+        "internal/session/storage.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_review_test.go",
+        "internal/session/workspace_trust_startup_internal_test.go",
         "internal/ui/coordinator.go",
         "internal/ui/dashboard_list.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "8990f48071c744dc99d03f2e99947297e9546b93d003218b6f22f6142b553725"
+      "digest": "795c6f3d40c9b591ec7daddf7e9107eea9ab162a2244e5ad2ae4c395e7dbae02"
     },
     {
       "kind": "test-feature",
@@ -8114,6 +8283,7 @@
         "internal/session/lifecycle_test.go",
         "internal/session/manager.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/modal.go",
         "internal/ui/components/session_list.go",
@@ -8131,7 +8301,7 @@
         "internal/ui/views/session_launcher_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "da429b5092c8e854ad0fba8dad0a729bdc4e37b45288143842e4f9dc11080ada"
+      "digest": "11e83090a8c1359bbc721c6b9f6ba7f896f7229ee8e4e713d405b8a3a2507dbd"
     },
     {
       "kind": "test-feature",
@@ -8215,6 +8385,7 @@
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/attach.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/session_list.go",
@@ -8240,7 +8411,7 @@
         "tests/e2e/opencode_test.go",
         "tests/e2e/provenance_test.go"
       ],
-      "digest": "d15d2906658fbc75122d563dc0e8fc6555161edb0dfc866784040795655bae32"
+      "digest": "89b573ac73f2bd47ac20da3ce0f65d64a025f7810e264f436a8ced3f80c800c5"
     },
     {
       "kind": "test-feature",
@@ -8420,13 +8591,21 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/api/dashboard_deletion_internal_test.go",
+        "internal/driver/agy_test.go",
         "internal/driver/driver.go",
         "internal/driver/trust.go",
         "internal/driver/trust_test.go",
+        "internal/session/agy_resume_test.go",
         "internal/session/lifecycle.go",
-        "internal/session/manager.go"
+        "internal/session/manager.go",
+        "internal/session/trust_removal_test.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_review_test.go",
+        "internal/session/workspace_trust_rollback_test.go",
+        "internal/session/workspace_trust_rollback_unix_internal_test.go"
       ],
-      "digest": "c5c00192d5ed33b5209d1c429cce3ced7db07183ca962ecd51815d17d70a2dac"
+      "digest": "2bfa4d55fd6366d574c947cc8245039967d5077dde9e20a9f2c5d9b4c4f3a527"
     },
     {
       "kind": "test-scenario",
@@ -8445,6 +8624,7 @@
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/components/session_list.go",
         "internal/ui/components/session_list_test.go",
         "internal/ui/coordinator.go",
@@ -8457,7 +8637,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "4c1ad707d9471574925530206b61e326c90afb0aee292a9fd94d34269599ab3c"
+      "digest": "9aebf811e17fc5f3e20092396c502961263a90a62c6bb0e860d2b3864c190bb3"
     },
     {
       "kind": "test-scenario",
@@ -8641,6 +8821,7 @@
         "internal/session/manager.go",
         "internal/session/reasoning_effort_test.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/session_list.go",
         "internal/ui/components/session_list_test.go",
@@ -8655,7 +8836,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "220eb0f7c46ac1b8a82cf631490574e5b8e007052fd8299d058cc35ddb3a8e49"
+      "digest": "1823d08ab9db382e7bf1eda086a1512331b45266e7759c9678e6954fb75500bc"
     },
     {
       "kind": "test-scenario",
@@ -8717,6 +8898,7 @@
         "internal/session/manager.go",
         "internal/session/reasoning_effort_test.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/session_list.go",
         "internal/ui/components/session_list_test.go",
@@ -8731,7 +8913,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "408a91fe9ae8acb58cf68e0b3f59409ec690962540c0537d4fbfce1e04d183bf"
+      "digest": "b554b9c941df9d184a14c4ad7ce04c6621ca239cc08b085f401b26d06d7cac5e"
     },
     {
       "kind": "test-scenario",
@@ -9389,6 +9571,28 @@
     },
     {
       "kind": "test-scenario",
+      "id": "conversation-choice/agy-trust-resume",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/conversation_actions.go",
+        "internal/api/service.go",
+        "internal/driver/agy_test.go",
+        "internal/driver/driver.go",
+        "internal/session/agy_resume_test.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/views/agent_switch.go",
+        "internal/ui/views/conversation_choice.go"
+      ],
+      "digest": "0904ce276252539c944336c7d33246fb66236c652bf28504de801cecabba9e70"
+    },
+    {
+      "kind": "test-scenario",
       "id": "conversation-choice/compatible-only",
       "refs": [],
       "directRefs": [],
@@ -9594,6 +9798,7 @@
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/components/session_list.go",
         "internal/ui/components/session_list_test.go",
         "internal/ui/coordinator.go",
@@ -9605,7 +9810,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "6609a453530ee7931ae6a110cf83bd794920ec620fdd71314d6bfc9fba2de235"
+      "digest": "1b21b9a6f962f64b7abd6dc1cb6722639c95d6c9d3f48c4ba44635ac1dbf5c48"
     },
     {
       "kind": "test-scenario",
@@ -9665,6 +9870,47 @@
     },
     {
       "kind": "test-scenario",
+      "id": "deletion-recovery/agy-trust-overlap",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_cleanup_internal_test.go",
+        "internal/api/dashboard_deletion.go",
+        "internal/api/dashboard_deletion_internal_test.go",
+        "internal/api/service.go",
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/storage.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_review_test.go",
+        "internal/session/workspace_trust_startup_internal_test.go"
+      ],
+      "digest": "b09cdd0ee2ddab431ef68cc1f9f9bcf973e5ab7aff3ce408f037f38d89303868"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "deletion-recovery/agy-trust-startup",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/dashboard_deletion.go",
+        "internal/api/dashboard_deletion_internal_test.go",
+        "internal/api/service.go",
+        "internal/session/manager.go",
+        "internal/session/storage.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_startup_internal_test.go"
+      ],
+      "digest": "d07a48897a8146e6226db5d54ad67d229259bf7725f1daf4da6e6641bac9ed12"
+    },
+    {
+      "kind": "test-scenario",
       "id": "deletion-recovery/card-recovery",
       "refs": [
         "api.Service.cleanupCardPending",
@@ -9691,9 +9937,10 @@
         "internal/session/card_references.go",
         "internal/session/dashboard_admission.go",
         "internal/session/manager.go",
-        "internal/session/residual_cleanup.go"
+        "internal/session/residual_cleanup.go",
+        "internal/session/workspace_trust.go"
       ],
-      "digest": "d2c143e0bae3c19382ea29fabd2f5a6ec14bb0d42fc7b310045564f3be9e91ce"
+      "digest": "dca6329020a4f758e24cff941b78b1d54a12bbec21dddd3f627bb66e1a213e50"
     },
     {
       "kind": "test-scenario",
@@ -12692,6 +12939,7 @@
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/session_list.go",
         "internal/ui/components/session_list_test.go",
@@ -12705,7 +12953,7 @@
         "internal/ui/views/session_launcher_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "23c99a1fb92f03d8414d3272f4bdf028ee21d413505ddaf95c4d3646d5170cc7"
+      "digest": "4df412a1d079f71468b9fddeeaf210b0e45f73d8c43abf106fd7bb1ad2eb7ec7"
     },
     {
       "kind": "test-scenario",
@@ -12987,6 +13235,7 @@
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
         "internal/ui/attach.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/session_list.go",
@@ -13012,7 +13261,7 @@
         "tests/e2e/opencode_test.go",
         "tests/e2e/provenance_test.go"
       ],
-      "digest": "994d1af28a58609b24d44fb875b4bc7295d7a99dd016d3c24d286b04dcbeec99"
+      "digest": "818362dcdcca2c4e30c7b5cc9d10db0c41c7ef679b4ecc61eaa986c967013c79"
     },
     {
       "kind": "test-scenario",
@@ -13522,6 +13771,134 @@
     },
     {
       "kind": "test-scenario",
+      "id": "workspace-trust/agy-trust-failure",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/trust_removal_test.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_review_test.go",
+        "internal/session/workspace_trust_rollback_test.go",
+        "internal/session/workspace_trust_rollback_unix_internal_test.go"
+      ],
+      "digest": "71d1a79680568b4c02a1856bab151e839910bfe2e38addba0642ab3b72aaeb21"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "workspace-trust/agy-trust-grant",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/driver/agy_test.go",
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
+        "internal/driver/trust_test.go",
+        "internal/session/agy_resume_test.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/workspace_trust.go"
+      ],
+      "digest": "136532844e4c07827d39b51ee39e047f21c9e4b0b012f428f9d1e8858ffe32c2"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "workspace-trust/agy-trust-legacy",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/dashboard_deletion_internal_test.go",
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_review_test.go"
+      ],
+      "digest": "6467bd1258576b19fac63068542e76f17196d397e7ae9dca4323eb69bbca7bcc"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "workspace-trust/agy-trust-original",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/trust_removal_test.go",
+        "internal/session/workspace_trust.go"
+      ],
+      "digest": "949d1f7c1a3714fff5a75190c6621f7082f3b0b10d365f15b48dffe67f3d353b"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "workspace-trust/agy-trust-records",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_rollback_test.go",
+        "internal/session/workspace_trust_rollback_unix_internal_test.go"
+      ],
+      "digest": "6cf299ee400166caa21cea1a996b9d01ae2d2a75026a1d27ee6ff8583f06a578"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "workspace-trust/agy-trust-scope",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_rollback_test.go",
+        "internal/session/workspace_trust_rollback_unix_internal_test.go"
+      ],
+      "digest": "08b9baba3627413880e034e60e095ab991ce2b56876ec5ded3b79ae9ab979555"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "workspace-trust/agy-trust-tracked",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/driver/driver.go",
+        "internal/driver/trust.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/trust_removal_test.go",
+        "internal/session/workspace_trust.go",
+        "internal/session/workspace_trust_review_test.go"
+      ],
+      "digest": "9592edb5fa42ec14cc57855adb90ddc1c7f0c88e62a091dc468beab2117cb18a"
+    },
+    {
+      "kind": "test-scenario",
       "id": "workspace-trust/preserve-invalid",
       "refs": [],
       "directRefs": [],
@@ -13532,10 +13909,11 @@
         "internal/driver/trust.go",
         "internal/driver/trust_test.go",
         "internal/session/lifecycle.go",
-        "internal/session/manager.go"
+        "internal/session/manager.go",
+        "internal/session/workspace_trust.go"
       ],
-      "digest": "9b604ee1f64e13182417327ca84f286cf8e9ea59aabcba4777c111a27287e9ff"
+      "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "41c6cc284f973dec7b25e67902228ca1480f24bb73cf673192aae56900a15708"
+  "digest": "3350f023e80f58e2cfd91e8fed2c606930c0d08c87f9d4524f23b59164d607af"
 }

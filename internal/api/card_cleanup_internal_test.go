@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -31,7 +32,7 @@ func TestCardDeletionRetriesPendingWorkspaceCleanupAfterRestart(t *testing.T) {
 		<-ctx.Done()
 		return ctx.Err()
 	})
-	service, repo, manager, originalWorkspace, workspaceID := newServiceFixture(t, session.WithWorkspaceCopier(copier))
+	service, repo, manager, originalWorkspace, workspaceID := newServiceFixture(t, session.Option{WorkspaceCopier: copier})
 	dashboards := "schema_version: 1\ndashboards:\n  - {id: a, name: A, state: active}\n  - {id: b, name: B, state: active}\n"
 	if err := os.WriteFile(filepath.Join(repo.Dir(), config.DashboardsFilename), []byte(dashboards), 0o600); err != nil {
 		t.Fatal(err)
@@ -143,7 +144,7 @@ func TestCardDeletionRetriesPendingWorkspaceCleanupAfterRestart(t *testing.T) {
 	if errAt127 := os.Chmod(root, 0o700); errAt127 != nil {
 		t.Fatal(errAt127)
 	}
-	restarted := session.NewManager(repo.Dir(), repo, session.WithStartupDelay(0))
+	restarted := session.NewManager(repo.Dir(), repo, session.Option{ImmediateStartup: true})
 	t.Cleanup(func() { restarted.Shutdown() })
 	if errAt132 := restarted.LoadErrors(); errAt132 != nil {
 		t.Fatal(errAt132)
@@ -163,5 +164,131 @@ func TestCardDeletionRetriesPendingWorkspaceCleanupAfterRestart(t *testing.T) {
 	}
 	if _, ok := restarted.GetSession(survivingID); !ok {
 		t.Fatal("foreign session was not preserved after restart")
+	}
+}
+
+type failingCardPendingRepository struct {
+	*testRepository
+
+	fail bool
+}
+
+func (r *failingCardPendingRepository) SaveCardDeletionPending(id string, pending config.CardDeletionPending) error {
+	if r.fail && pending.Cleaned {
+		return errors.New("injected pending checkpoint failure")
+	}
+	return r.FileRepository.SaveCardDeletionPending(id, pending)
+}
+
+//nolint:govet // The fixture checks the cleanup and manifest retry boundaries together.
+func TestCardPendingCleanupRetryKeepsTrustCheckpoint(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	entered := make(chan struct{})
+	copier := session.WorkspaceCopier(func(ctx context.Context, _, _ string) error { close(entered); <-ctx.Done(); return ctx.Err() })
+	_, repo, manager, _, workspaceID := newServiceFixture(t, session.Option{WorkspaceCopier: copier})
+	card := saveCard(t, repo.FileRepository, config.IDCard{
+		Name: "card", Driver: "cat", WorkspaceID: workspaceID, DashboardID: "default", UseTmpWorkspace: true,
+	})
+	failing := &failingCardPendingRepository{testRepository: repo, fail: true}
+	service := New(failing, manager)
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	launch := make(chan error, 1)
+	go func() { _, err := launchSessionForTest(ctx, service, "default", card.ID); launch <- err }()
+	select {
+	case <-entered:
+	case <-ctx.Done():
+		t.Fatal("pending copy did not start")
+	}
+	preflight, err := service.PreflightCardDeletion("default", card.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := service.ConfirmCardDeletion(ctx, "default", card.ID, preflight.Token, false)
+	if err == nil || result.State != config.CardDeleting {
+		t.Fatalf("expected checkpoint failure: %+v %v", result, err)
+	}
+	if err := <-launch; err == nil {
+		t.Fatal("pending launch succeeded")
+	}
+	if err := os.WriteFile(filepath.Join(home, ".claude.json"), []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	failing.fail = false
+	result, err = service.RetryCardDeletion(context.Background(), "default", card.ID)
+	if err != nil || result.State != config.CardDeleted {
+		t.Fatalf("retry: %+v %v", result, err)
+	}
+}
+
+//nolint:govet // A dashboard and a card intent share one pending launch.
+func TestDashboardAndCardCascadesSharePendingTrustCheckpoint(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	entered := make(chan struct{})
+	copier := session.WorkspaceCopier(func(ctx context.Context, _, _ string) error { close(entered); <-ctx.Done(); return ctx.Err() })
+	service, repo, manager, _, workspaceID := newServiceFixture(t, session.Option{WorkspaceCopier: copier})
+	dashboards := "schema_version: 1\ndashboards:\n  - {id: a, name: A, state: active}\n  - {id: b, name: B, state: active}\n"
+	if err := os.WriteFile(filepath.Join(repo.Dir(), config.DashboardsFilename), []byte(dashboards), 0600); err != nil {
+		t.Fatal(err)
+	}
+	card := saveCard(t, repo.FileRepository, config.IDCard{
+		Name: "shared", Driver: "cat", WorkspaceID: workspaceID, DashboardID: "b", Shared: true, UseTmpWorkspace: true,
+	})
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	launch := make(chan error, 1)
+	go func() { _, err := launchSessionForTest(ctx, service, "a", card.ID); launch <- err }()
+	select {
+	case <-entered:
+	case <-ctx.Done():
+		t.Fatal("copy did not start")
+	}
+	preflight, err := service.PreflightDashboardDeletion("a")
+	if err != nil || len(preflight.Manifest.Pending) != 1 {
+		t.Fatalf("preflight: %+v %v", preflight, err)
+	}
+	pending := preflight.Manifest.Pending[0]
+	if err := repo.BeginDashboardDeletion(preflight.Manifest); err != nil {
+		t.Fatal(err)
+	}
+	cardPending := []config.CardDeletionPending{{
+		DashboardID: pending.DashboardID, SessionID: pending.SessionID,
+		WorkingDir: pending.WorkingDir, TemporaryRoot: pending.TemporaryRoot,
+	}}
+	if err := repo.BeginCardDeletionWithPending(card, cardPending); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(home, ".claude.json"), []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	dashboard, err := service.RetryDashboardDeletion(ctx, "a")
+	if err != nil || dashboard.State != config.CardDeleted {
+		t.Fatalf("dashboard cascade: %+v %v", dashboard, err)
+	}
+	marker := filepath.Join(repo.Dir(), "workspace-trust", pending.SessionID+".json")
+	if _, err := os.Stat(marker); err != nil {
+		t.Fatalf("card checkpoint lost: %v", err)
+	}
+	manager.Shutdown()
+	manager = session.NewManager(repo.Dir(), repo, session.Option{ImmediateStartup: true})
+	t.Cleanup(func() { manager.Shutdown() })
+	if loadErr := manager.LoadErrors(); loadErr != nil {
+		t.Fatal(loadErr)
+	}
+	if _, statErr := os.Stat(marker); statErr != nil {
+		t.Fatalf("startup reclaimed card-referenced checkpoint: %v", statErr)
+	}
+	service = New(repo, manager)
+	result, err := service.RetryCardDeletion(ctx, "b", card.ID)
+	if err != nil || result.State != config.CardDeleted {
+		t.Fatalf("card cascade: %+v %v", result, err)
+	}
+	if err := <-launch; err == nil {
+		t.Fatal("launch succeeded")
+	}
+	if _, err := os.Stat(marker); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("checkpoint not reclaimed: %v", err)
 	}
 }

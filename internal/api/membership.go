@@ -221,10 +221,6 @@ func hasForeignCardReferences(impact session.CardReferenceImpact, ownerID string
 	return false
 }
 
-func (s *Service) launchDashboardWithID(ctx context.Context, dashboardID, cardID, sessionID string, name *string) (string, error) {
-	return s.launchDashboardWithIDEvidence(ctx, dashboardID, cardID, sessionID, name, nil, nil)
-}
-
 func (s *Service) launchDashboardWithIDEvidence(
 	ctx context.Context,
 	dashboardID, cardID, sessionID string,

@@ -212,6 +212,7 @@ type Manager struct {
 	workspaceCopier            WorkspaceCopier
 	drivers                    driver.Registry
 	loadErr                    error
+	sessionLoadErr             error
 	logger                     *slog.Logger
 	messages                   *MessageStore
 
@@ -248,16 +249,16 @@ type Manager struct {
 	mcpEndpoint       string
 }
 
-// Option configures the Manager.
-type Option func(*Manager)
-
 // WorkspaceCopier prepares a temporary main-workspace copy. It receives the
 // activation context so cancellation can interrupt preparation.
 type WorkspaceCopier func(ctx context.Context, source, destination string) error
 
-// WithWorkspaceCopier injects the temporary-workspace copy operation.
-func WithWorkspaceCopier(copier WorkspaceCopier) Option {
-	return func(manager *Manager) { manager.workspaceCopier = copier }
+// Option overrides manager runtime defaults. Zero values leave defaults in place.
+type Option struct {
+	DriverRegistry   driver.Registry
+	Logger           *slog.Logger
+	WorkspaceCopier  WorkspaceCopier
+	ImmediateStartup bool
 }
 
 // StartupTimer and StartupClock permit deterministic startup transition tests.
@@ -278,19 +279,9 @@ func (realStartupClock) NewTimer(d time.Duration) StartupTimer {
 }
 func (t realStartupTimer) C() <-chan time.Time { return t.Timer.C }
 
-// WithStartupClock overrides the runtime clock for startup admission.
-func WithStartupClock(clock StartupClock) Option { return func(m *Manager) { m.startupClock = clock } }
-
-// WithStartupDelay sets the admission delay; zero is useful for tests.
-func WithStartupDelay(delay time.Duration) Option {
-	return func(m *Manager) { m.startupDelay = delay }
-}
-
 // WithDriverRegistry sets a custom driver registry.
 func WithDriverRegistry(reg driver.Registry) Option {
-	return func(m *Manager) {
-		m.drivers = reg
-	}
+	return Option{DriverRegistry: reg}
 }
 
 // WithLogger sets the logger used for background failures that have no
@@ -298,11 +289,7 @@ func WithDriverRegistry(reg driver.Registry) Option {
 // Defaults to a discarding logger, so callers that don't care about this
 // need not wire anything up.
 func WithLogger(logger *slog.Logger) Option {
-	return func(m *Manager) {
-		if logger != nil {
-			m.logger = logger
-		}
-	}
+	return Option{Logger: logger}
 }
 
 // NewManager creates a session registry and loads persisted sessions.
@@ -329,12 +316,24 @@ func NewManager(configDir string, repo WorkspaceReader, opts ...Option) *Manager
 		messageAdmissions:          make(map[*MessageAdmission]struct{}),
 	}
 	for _, opt := range opts {
-		opt(m)
+		if opt.DriverRegistry != nil {
+			m.drivers = opt.DriverRegistry
+		}
+		if opt.Logger != nil {
+			m.logger = opt.Logger
+		}
+		if opt.WorkspaceCopier != nil {
+			m.workspaceCopier = opt.WorkspaceCopier
+		}
+		if opt.ImmediateStartup {
+			m.startupDelay = 0
+		}
 	}
 
 	sessionsDir := filepath.Join(configDir, "sessions")
 	loaded, loadErr := loadSessions(sessionsDir)
 	m.loadErr = loadErr
+	m.sessionLoadErr = loadErr
 
 	for _, d := range loaded {
 		m.sessions[d.ID] = d.restore()
@@ -349,6 +348,12 @@ func NewManager(configDir string, repo WorkspaceReader, opts ...Option) *Manager
 		}
 	}
 
+	// Incomplete session loading prevents proving that a checkpoint has no live owner.
+	if loadErr == nil {
+		if reclaimErr := m.ReclaimCompletedWorkspaceTrust(); reclaimErr != nil {
+			m.loadErr = errors.Join(m.loadErr, fmt.Errorf("reclaim completed workspace trust checkpoints: %w", reclaimErr))
+		}
+	}
 	return m
 }
 
@@ -365,9 +370,8 @@ func (m *Manager) SetMCPEndpoint(endpoint string) {
 	m.mcpEndpoint = endpoint
 }
 
-// LoadErrors returns any error encountered while hydrating persisted
-// sessions at startup (corrupt or unreadable session files are skipped, not
-// fatal). Callers should surface this once at startup.
+// LoadErrors returns errors encountered while restoring sessions and reclaiming
+// completed trust checkpoints at startup. Callers should surface this once.
 //
 // m.loadErr is intentionally read without m.mu: it is written exactly once,
 // in NewManager, before the Manager is returned to (and can escape to) any
