@@ -37,7 +37,10 @@ func (m *Manager) prepareWorkspace(
 		return wd, nil
 	}
 
-	sessionRoot := filepath.Join(m.tmpRoot(), sid)
+	sessionRoot, absErr := filepath.Abs(filepath.Join(m.tmpRoot(), sid))
+	if absErr != nil {
+		return "", absErr
+	}
 	targetDir := filepath.Join(sessionRoot, filepath.Base(wd))
 
 	if isNew {

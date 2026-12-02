@@ -42,7 +42,7 @@ func TestMain(m *testing.M) {
 // watcher can write into it afterwards.
 func newTestManager(t testing.TB, configDir string, repo session.WorkspaceReader) *session.Manager {
 	t.Helper()
-	sm := session.NewManager(configDir, repo, session.WithStartupDelay(0))
+	sm := session.NewManager(configDir, repo, session.Option{ImmediateStartup: true})
 	t.Cleanup(func() { sm.Shutdown() })
 	return sm
 }

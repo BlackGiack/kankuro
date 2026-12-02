@@ -453,6 +453,10 @@ func TestDeleteSessionReportsTrustCleanupWarningAndAllowsRetry(t *testing.T) {
 	if err := h.manager.Kill(id); err != nil {
 		t.Fatal(err)
 	}
+	// Legacy sessions lack a tracking record and conservatively sweep all drivers.
+	if err := os.Remove(filepath.Join(h.repo.Dir(), "workspace-trust", id+".json")); err != nil {
+		t.Fatal(err)
+	}
 	path := filepath.Join(home, ".claude.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		t.Fatal(err)

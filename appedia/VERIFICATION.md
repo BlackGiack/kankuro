@@ -1,3 +1,14 @@
+# Appedia verification for AGY workspace trust and resume
+
+The guide was refreshed from the clean `41c581e` source snapshot before squashing the documentation into the feature commit.
+
+- The trust and resume flows cover AGY settings, native arguments, rollback, and driver-scoped temporary cleanup. The recovery flows show retention across overlapping deletion cascades and retirement after restart.
+- The full Go coverage run passed and executed **10,869 of 14,249 statements (76.28%)**. Tests → Code coverage records the source fingerprint and command.
+- The new functional assessments use isolated Go fixtures and simulated agent processes. Native AGY compatibility was outside this run. Historical captures retain their original evidence and provenance.
+- Appedia finalization includes the coverage-required route smoke test.
+
+---
+
 # Appedia verification for the responsive card editor
 
 The guide describes the feature worktree based on duplicate-skills commit

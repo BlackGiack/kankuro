@@ -47,7 +47,7 @@ type TemporaryTrustCleanupError struct {
 
 func (e *TemporaryTrustCleanupError) Error() string {
 	return fmt.Sprintf(
-		"remove trust for failed temporary workspace %q; fix the CLI configuration and remove this path manually: %v",
+		"trust cleanup for failed temporary workspace %q is incomplete; fix the trust configuration or tracking record and remove this path manually: %v",
 		e.WorkingDir,
 		e.Err,
 	)
@@ -66,10 +66,7 @@ func (m *Manager) syncDriverFiles(
 	instructionMode driver.InstructionSyncMode,
 ) (driver.AgentDriver, bool, error) {
 	if clearTmp {
-		agentDirs := []string{".agents", ".claude"}
-		if d.GetAgentFolder() != agentDirs[0] && d.GetAgentFolder() != agentDirs[1] {
-			agentDirs = append(agentDirs, d.GetAgentFolder())
-		}
+		agentDirs := driver.ManagedAgentDirectories(d)
 		for _, agentDir := range agentDirs {
 			// Clear existing .agents directories in tmp workspace
 			skillsDir := filepath.Join(workingDir, agentDir, "skills")
@@ -508,7 +505,14 @@ func (m *Manager) switchAgentWithChoiceCore(
 	if ctxErr := ctx.Err(); ctxErr != nil {
 		return ctxErr
 	}
+	newMarker, markerErr := m.markWorkspaceTrust(id, finalWD, snap.UseTmpWorkspace, false, d)
+	if markerErr != nil {
+		return markerErr
+	}
 	if prepareErr := d.PrepareWorkspace(ctx, finalWD); prepareErr != nil {
+		if newMarker != "" && errors.Is(prepareErr, driver.ErrWorkspaceTrustNotWritten) {
+			return errors.Join(prepareErr, m.unmarkWorkspaceTrust(id, finalWD, newMarker))
+		}
 		return prepareErr
 	}
 	if ctxErr := ctx.Err(); ctxErr != nil {
@@ -712,7 +716,8 @@ func (m *Manager) startSessionCore(
 	if evidence == nil {
 		evidence = &ActivationResult{}
 	}
-	var wd, finalWD string
+	var wd, finalWD, expectedWD string
+	trustAttempted := false
 	//nolint:nestif // Resolve and reserve the workspace before any launch effects.
 	if isNew {
 		var err error
@@ -720,13 +725,30 @@ func (m *Manager) startSessionCore(
 		if err != nil {
 			return err
 		}
+		if card.UseTmpWorkspace {
+			pendingDir, pathErr := filepath.Abs(filepath.Join(m.tmpRoot(), sid, filepath.Base(wd)))
+			if pathErr != nil {
+				return pathErr
+			}
+			expectedWD = pendingDir
+			if trustErr := m.initializeWorkspaceTrust(sid, pendingDir); trustErr != nil {
+				return trustErr
+			}
+		}
 		if err = m.bindPendingWorkspace(ctx, card.ID, sid, wd, card.UseTmpWorkspace, publicationCheck); err != nil {
+			if card.UseTmpWorkspace {
+				pendingDir, pathErr := filepath.Abs(filepath.Join(m.tmpRoot(), sid, filepath.Base(wd)))
+				if pathErr != nil {
+					return errors.Join(err, pathErr)
+				}
+				return errors.Join(err, m.completeWorkspaceTrust(sid, pendingDir))
+			}
 			return err
 		}
 		var errPrep error
 		finalWD, errPrep = m.prepareWorkspace(ctx, sid, card, wd, true)
 		if errPrep != nil {
-			return m.cleanupNewTemporaryWorkspace(sid, card, true, errPrep)
+			return m.cleanupNewTemporaryWorkspace(sid, card, true, expectedWD, trustAttempted, errPrep)
 		}
 	} else {
 		wd, finalWD = originalOverride, workspaceOverride
@@ -744,12 +766,12 @@ func (m *Manager) startSessionCore(
 		var prepareErr error
 		deployedSubWorkspaces, subWorkspaceMetadataAvailable, prepareErr = m.prepareSubWorkspacesSnapshot(ctx, card, finalWD)
 		if prepareErr != nil {
-			return m.cleanupNewTemporaryWorkspace(sid, card, true, prepareErr)
+			return m.cleanupNewTemporaryWorkspace(sid, card, true, expectedWD, trustAttempted, prepareErr)
 		}
 		var rollback func() error
 		instructionsManaged, rollback, prepareErr = m.prepareNewSessionFiles(d, card, skills, personas, mcps, finalWD)
 		if prepareErr != nil {
-			return m.cleanupNewTemporaryWorkspace(sid, card, true, prepareErr)
+			return m.cleanupNewTemporaryWorkspace(sid, card, true, expectedWD, trustAttempted, prepareErr)
 		}
 		defer func() {
 			if !committedInstructions && evidence.Effect != ActivationUncertain {
@@ -758,12 +780,12 @@ func (m *Manager) startSessionCore(
 		}()
 	}
 	if ctxErr := ctx.Err(); ctxErr != nil {
-		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, ctxErr)
+		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, expectedWD, trustAttempted, ctxErr)
 	}
 
 	token, tokenErr := m.prepareActivationMCPConfig(sid, dashboardID, card, d, mcps, conversationID, finalWD, !isNew)
 	if tokenErr != nil {
-		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, tokenErr)
+		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, expectedWD, trustAttempted, tokenErr)
 	}
 	published := false
 	defer func() {
@@ -772,23 +794,22 @@ func (m *Manager) startSessionCore(
 		}
 	}()
 	if ctxErr := ctx.Err(); ctxErr != nil {
-		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, ctxErr)
+		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, expectedWD, trustAttempted, ctxErr)
 	}
-	if err := d.PrepareWorkspace(ctx, finalWD); err != nil {
-		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, err)
+	newMarker, markerErr := m.markWorkspaceTrust(sid, finalWD, card.UseTmpWorkspace, isNew, d)
+	if markerErr != nil {
+		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, expectedWD, trustAttempted, markerErr)
 	}
-	if isNew && card.UseTmpWorkspace {
-		defer func() {
-			if !committedInstructions && evidence.Effect != ActivationUncertain {
-				if trustErr := driver.RemoveWorkspaceTrust(context.Background(), finalWD); trustErr != nil {
-					returnErr = errors.Join(returnErr, &TemporaryTrustCleanupError{WorkingDir: finalWD, Err: trustErr})
-				}
-			}
-		}()
+	trustAttempted = true
+	if prepareErr := d.PrepareWorkspace(ctx, finalWD); prepareErr != nil {
+		if newMarker != "" && errors.Is(prepareErr, driver.ErrWorkspaceTrustNotWritten) {
+			prepareErr = errors.Join(prepareErr, m.unmarkWorkspaceTrust(sid, finalWD, newMarker))
+		}
+		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, expectedWD, trustAttempted, prepareErr)
 	}
 	args := activationArgs(d, card, conversationID)
 	if ctxErr := ctx.Err(); ctxErr != nil {
-		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, ctxErr)
+		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, expectedWD, trustAttempted, ctxErr)
 	}
 	h, errSpawn := d.Spawn(driver.AgentConfig{
 		Driver:            card.Driver,
@@ -804,16 +825,16 @@ func (m *Manager) startSessionCore(
 			if evidence.Effect == ActivationUncertain {
 				return cause
 			}
-			return m.cleanupNewTemporaryWorkspace(sid, card, isNew, cause)
+			return m.cleanupNewTemporaryWorkspace(sid, card, isNew, expectedWD, trustAttempted, cause)
 		}
-		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, errSpawn)
+		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, expectedWD, trustAttempted, errSpawn)
 	}
 	cleanupSpawn := func(cause error) error {
 		cause = teardownActivation(d, h, evidence, sid, finalWD, cause)
 		if evidence.Effect == ActivationUncertain {
 			return cause
 		}
-		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, cause)
+		return m.cleanupNewTemporaryWorkspace(sid, card, isNew, expectedWD, trustAttempted, cause)
 	}
 
 	deadline := m.startupClock.Now().Add(m.startupDelay)
@@ -956,11 +977,44 @@ func activationEnv(cardEnv map[string]string) map[string]string {
 	return env
 }
 
-func (m *Manager) cleanupNewTemporaryWorkspace(sid string, card config.IDCard, isNew bool, cause error) error {
+func (m *Manager) cleanupNewTemporaryWorkspace(
+	sid string, card config.IDCard, isNew bool, expectedWD string, trustAttempted bool, cause error,
+) error {
 	if !isNew || !card.UseTmpWorkspace {
 		return cause
 	}
-	return errors.Join(cause, os.RemoveAll(filepath.Join(m.tmpRoot(), sid)))
+	root, err := savedTemporaryRoot(sid, expectedWD)
+	if err != nil {
+		return failedTrustRollback(expectedWD, cause, err)
+	}
+	expectedRoot, err := filepath.Abs(filepath.Join(m.tmpRoot(), sid))
+	if err != nil || root != expectedRoot {
+		return failedTrustRollback(expectedWD, cause, errors.New("invalid expected temporary workspace"))
+	}
+	record, err := m.readWorkspaceTrust(sid, expectedWD)
+	if err != nil {
+		return failedTrustRollback(expectedWD, cause, err)
+	}
+	if record == nil {
+		if trustAttempted {
+			return failedTrustRollback(expectedWD, cause, errors.New("workspace trust record is missing after preparation"))
+		}
+		if initErr := m.initializeWorkspaceTrust(sid, expectedWD); initErr != nil {
+			return failedTrustRollback(expectedWD, cause, initErr)
+		}
+		record = &workspaceTrustRecord{WorkingDir: expectedWD, Drivers: []string{}}
+	}
+	if cleanupErr := m.cleanupTrackedWorkspaceTrust(context.Background(), sid, expectedWD, record.Drivers); cleanupErr != nil {
+		return failedTrustRollback(expectedWD, cause, cleanupErr)
+	}
+	if removeErr := os.RemoveAll(root); removeErr != nil {
+		return errors.Join(cause, removeErr)
+	}
+	return errors.Join(cause, m.completeWorkspaceTrust(sid, expectedWD))
+}
+
+func failedTrustRollback(workingDir string, cause, cleanupErr error) error {
+	return errors.Join(cause, &TemporaryTrustCleanupError{WorkingDir: workingDir, Err: cleanupErr})
 }
 
 func (m *Manager) activateSessionLocked(
@@ -1142,7 +1196,7 @@ type RemovalResult struct {
 
 // RemoveDetailed reports each deletion effect independently.
 func (m *Manager) RemoveDetailed(id string) (RemovalResult, error) {
-	return m.removeDetailedChecked(id, nil)
+	return m.removeDetailedChecked(id, nil, false)
 }
 
 // RemoveDetailedChecked validates scope at the deletion reservation boundary.
@@ -1150,11 +1204,16 @@ func (m *Manager) RemoveDetailedChecked(id string, check func([]Snapshot) error)
 	if check == nil {
 		return RemovalResult{}, errors.New("remove scope check is required")
 	}
-	return m.removeDetailedChecked(id, check)
+	return m.removeDetailedChecked(id, check, false)
+}
+
+// RemoveDetailedForCascade keeps the trust checkpoint until the cascade completes.
+func (m *Manager) RemoveDetailedForCascade(id string) (RemovalResult, error) {
+	return m.removeDetailedChecked(id, nil, true)
 }
 
 //nolint:funlen,gocognit // Reservation, retryable cleanup, and deletion form one transaction.
-func (m *Manager) removeDetailedChecked(id string, check func([]Snapshot) error) (RemovalResult, error) {
+func (m *Manager) removeDetailedChecked(id string, check func([]Snapshot) error, retainTrust bool) (RemovalResult, error) {
 	m.mu.Lock()
 	if check != nil {
 		if m.closed {
@@ -1211,7 +1270,7 @@ func (m *Manager) removeDetailedChecked(id string, check func([]Snapshot) error)
 			m.mu.Unlock()
 			return RemovalResult{}, pathErr
 		}
-		if trustErr := driver.RemoveWorkspaceTrust(context.Background(), workingDir); trustErr != nil {
+		if trustErr := m.removeTemporaryWorkspaceTrust(context.Background(), id, workingDir); trustErr != nil {
 			m.mu.Lock()
 			s.deleting = false
 			m.mu.Unlock()
@@ -1260,6 +1319,15 @@ func (m *Manager) removeDetailedChecked(id string, check func([]Snapshot) error)
 	if len(errs) == 0 && m.messages != nil {
 		if messageErr := m.messages.DeleteRecipient(id); messageErr != nil {
 			errs = append(errs, fmt.Errorf("delete recipient message history: %w", messageErr))
+		}
+	}
+	if len(errs) == 0 && tmp {
+		if completeErr := m.completeWorkspaceTrust(id, workingDir); completeErr != nil {
+			errs = append(errs, fmt.Errorf("complete workspace trust record: %w", completeErr))
+		} else if !retainTrust {
+			if retireErr := m.RetireCompletedWorkspaceTrust(id, workingDir); retireErr != nil {
+				errs = append(errs, fmt.Errorf("retire workspace trust record: %w", retireErr))
+			}
 		}
 	}
 	return RemovalResult{InMemoryRemoved: true, SessionRecordDeleted: deleteErr == nil,

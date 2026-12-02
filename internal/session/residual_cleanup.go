@@ -6,15 +6,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-
-	"github.com/BlackGiack/kankuro/internal/driver"
 )
 
-// RemoveResidual retries disk, workspace and history cleanup after a session row
-// has already disappeared. The identity must come from a durable deletion manifest.
+// RemoveResidual retries disk, workspace and history cleanup using the identity
+// in a durable deletion manifest. It retains the trust checkpoint for cascade retries.
 //
 //nolint:gocognit // Report each independent residual cleanup effect.
-func (m *Manager) RemoveResidual(ctx context.Context, id, workingDir, temporaryRoot string, useTmp bool) (RemovalResult, error) {
+func (m *Manager) RemoveResidual(
+	ctx context.Context, id, workingDir, temporaryRoot string, useTmp bool,
+) (RemovalResult, error) {
 	if id == "" || id == "." || id == ".." || filepath.Base(id) != id {
 		return RemovalResult{}, errors.New("invalid session identity")
 	}
@@ -46,9 +46,14 @@ func (m *Manager) RemoveResidual(ctx context.Context, id, workingDir, temporaryR
 	m.launching[id] = struct{}{}
 	m.activations.Add(1)
 	m.mu.Unlock()
-	defer func() { m.mu.Lock(); delete(m.launching, id); m.mu.Unlock(); m.activations.Done() }()
+	defer func() {
+		m.mu.Lock()
+		delete(m.launching, id)
+		m.mu.Unlock()
+		m.activations.Done()
+	}()
 	if useTmp {
-		if err := driver.RemoveWorkspaceTrust(ctx, workingDir); err != nil {
+		if err := m.removeTemporaryWorkspaceTrust(ctx, id, workingDir); err != nil {
 			return RemovalResult{}, fmt.Errorf("%w: %w", ErrTrustCleanup, err)
 		}
 	}
@@ -72,6 +77,11 @@ func (m *Manager) RemoveResidual(ctx context.Context, id, workingDir, temporaryR
 	if m.messages != nil {
 		if err := m.messages.DeleteRecipient(id); err != nil {
 			return RemovalResult{SessionRecordDeleted: true, TemporaryWorkspaceRemoved: useTmp}, err
+		}
+	}
+	if useTmp {
+		if err := m.completeWorkspaceTrust(id, workingDir); err != nil {
+			return RemovalResult{InMemoryRemoved: true, SessionRecordDeleted: true, TemporaryWorkspaceRemoved: true}, err
 		}
 	}
 	return RemovalResult{InMemoryRemoved: true, SessionRecordDeleted: true, TemporaryWorkspaceRemoved: useTmp}, nil

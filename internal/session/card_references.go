@@ -89,6 +89,14 @@ func (m *Manager) reserveCardReference(
 			m.mu.Lock()
 			defer m.mu.Unlock()
 			m.cardReferenceRevision++
+			pending := m.pendingCardDetails[cardID][reservation]
+			defer func() {
+				if pending.SessionID != "" {
+					if reclaimErr := m.reclaimWorkspaceTrustByIDLocked(pending.SessionID); reclaimErr != nil {
+						m.logger.Warn("workspace trust checkpoint reclamation failed", "session_id", pending.SessionID, "error", reclaimErr)
+					}
+				}
+			}()
 			delete(m.pendingCardDetails[cardID], reservation)
 			if len(m.pendingCardDetails[cardID]) == 0 {
 				delete(m.pendingCardDetails, cardID)

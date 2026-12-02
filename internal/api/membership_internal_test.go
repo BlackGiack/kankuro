@@ -412,7 +412,7 @@ func TestScopedLaunchRevalidatesChangedCardBeforePublication(t *testing.T) {
 		}
 		return os.MkdirAll(destination, 0o700)
 	})
-	service, repo, manager, _, workspaceID := newServiceFixture(t, session.WithWorkspaceCopier(copier))
+	service, repo, manager, _, workspaceID := newServiceFixture(t, session.Option{WorkspaceCopier: copier})
 	dashboards := "schema_version: 1\ndashboards:\n  - {id: a, name: A, state: active}\n  - {id: b, name: B, state: active}\n"
 	if err := os.WriteFile(filepath.Join(repo.Dir(), config.DashboardsFilename), []byte(dashboards), 0o600); err != nil {
 		t.Fatal(err)
@@ -465,7 +465,7 @@ func TestConfirmedCardDeletionCancelsForeignPendingLaunch(t *testing.T) {
 		<-ctx.Done()
 		return ctx.Err()
 	})
-	service, repo, manager, _, workspaceID := newServiceFixture(t, session.WithWorkspaceCopier(copier))
+	service, repo, manager, _, workspaceID := newServiceFixture(t, session.Option{WorkspaceCopier: copier})
 	dashboards := "schema_version: 1\ndashboards:\n  - {id: a, name: A, state: active}\n  - {id: b, name: B, state: active}\n"
 	if err := os.WriteFile(filepath.Join(repo.Dir(), config.DashboardsFilename), []byte(dashboards), 0o600); err != nil {
 		t.Fatal(err)

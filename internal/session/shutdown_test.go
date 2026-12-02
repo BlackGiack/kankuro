@@ -247,11 +247,11 @@ func TestShutdownWaitsForTemporaryWorkspacePreparation(t *testing.T) {
 		t.Fatalf("list workspace: %v", listErr)
 	}
 	copyEntered, releaseCopy := make(chan struct{}), make(chan struct{})
-	manager := newTestManager(t, configDir, repo, session.WithWorkspaceCopier(func(_ context.Context, _, destination string) error {
+	manager := newTestManager(t, configDir, repo, session.Option{WorkspaceCopier: func(_ context.Context, _, destination string) error {
 		close(copyEntered)
 		<-releaseCopy
 		return os.MkdirAll(destination, 0o700)
-	}))
+	}})
 	release := onceCloser(t, releaseCopy)
 	card := config.IDCard{ID: "copy-cancel", Name: "copy cancellation", Driver: "cat",
 		WorkspaceID: workspaces[0].ID, UseTmpWorkspace: true}

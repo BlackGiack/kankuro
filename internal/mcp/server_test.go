@@ -418,7 +418,7 @@ func TestRealServiceLifecycleResultsOverMCP(t *testing.T) {
 		t.Fatalf("workspace %q not found in %#v", path, workspaces)
 		return ""
 	}
-	manager := session.NewManager(configDir, repository, session.WithStartupDelay(0))
+	manager := session.NewManager(configDir, repository, session.Option{ImmediateStartup: true})
 	t.Cleanup(func() { manager.Shutdown() })
 	service := api.New(repository, manager)
 	runner := api.NewOperationRunner(configDir, service)

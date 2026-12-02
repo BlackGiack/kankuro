@@ -142,6 +142,8 @@ func (s *Service) ConfirmCardDeletion(
 }
 
 // RetryCardDeletion resumes an existing durable intent; it never creates one.
+//
+//nolint:gocognit // Finalization and checkpoint cleanup follow the admission and recovery stages.
 func (s *Service) RetryCardDeletion(ctx context.Context, ownerID, cardID string) (CardDeletionResult, error) {
 	writer, ok := s.repo.(tombstoneWriter)
 	if !ok {
@@ -172,6 +174,17 @@ func (s *Service) RetryCardDeletion(ctx context.Context, ownerID, cardID string)
 	if errAt162 := s.cleanupCardPending(workerCtx, writer, ownerID, cardID); errAt162 != nil {
 		return result, errAt162
 	}
+	tombstones, listErr := s.repo.ListCardTombstones()
+	if listErr != nil {
+		return result, listErr
+	}
+	var pendingCleanup []config.CardDeletionPending
+	for _, tombstone := range tombstones {
+		if tombstone.ID == cardID && tombstone.DashboardID == ownerID {
+			pendingCleanup = tombstone.Pending
+			break
+		}
+	}
 	err = s.sessions.WithCardReferencesAndSnapshot(cardID, func(impact session.CardReferenceImpact, sessions []session.Snapshot) error {
 		if len(impact.PendingByDashboard) != 0 {
 			return errors.New("card activations are still pending")
@@ -185,7 +198,15 @@ func (s *Service) RetryCardDeletion(ctx context.Context, ownerID, cardID string)
 		return result, err
 	}
 	result.State = config.CardDeleted
-	return result, nil
+	var cleanupErrors []error
+	for _, pending := range pendingCleanup {
+		if pending.Cleaned {
+			if cleanupErr := s.sessions.RetireCompletedWorkspaceTrust(pending.SessionID, pending.WorkingDir); cleanupErr != nil {
+				cleanupErrors = append(cleanupErrors, cleanupErr)
+			}
+		}
+	}
+	return result, errors.Join(cleanupErrors...)
 }
 
 // cardPendingCleanup records only new temporary workspaces; pending switches or

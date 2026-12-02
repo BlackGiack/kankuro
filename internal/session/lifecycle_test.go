@@ -256,7 +256,8 @@ func TestLaunchWrapsErrPersistFailedButSessionStaysUsable(t *testing.T) {
 	defer os.Chmod(sessionsDir, 0o700)
 
 	clock := &testStartupClock{timer: &testStartupTimer{ready: make(chan time.Time, 1)}, entered: make(chan struct{})}
-	sm := newTestManager(t, repo.Dir(), repo, session.WithStartupClock(clock), session.WithStartupDelay(10*time.Second))
+	sm := newTestManager(t, repo.Dir(), repo)
+	sm.SetStartupTimingForTest(clock, 10*time.Second)
 	card := config.IDCard{
 		ID:          "card-persist-fail",
 		Name:        "persist-fail",

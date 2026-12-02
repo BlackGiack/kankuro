@@ -124,7 +124,7 @@ func (s *Service) removeDashboardSession(
 		if err := writer.SaveDashboardDeletion(*manifest); err != nil {
 			return err
 		}
-		removed, err := s.sessions.RemoveDetailed(item.ID)
+		removed, err := s.sessions.RemoveDetailedForCascade(item.ID)
 		item.RecordDeleted = removed.SessionRecordDeleted
 		item.TemporaryRemoved = !item.UseTmpWorkspace || removed.TemporaryWorkspaceRemoved
 		if err != nil {
@@ -178,6 +178,7 @@ func (s *Service) RetryDashboardDeletion(ctx context.Context, dashboardID string
 			return DashboardDeletionResult{}, checkErr
 		}
 		if deleted {
+			s.sessions.ReclaimCompletedWorkspaceTrustBestEffort()
 			return DashboardDeletionResult{State: config.CardDeleted}, nil
 		}
 		return DashboardDeletionResult{}, err
@@ -185,6 +186,9 @@ func (s *Service) RetryDashboardDeletion(ctx context.Context, dashboardID string
 	result := DashboardDeletionResult{State: config.CardDeleting, Manifest: manifest}
 	err = s.runDashboardDeletion(workerCtx, writer, &result.Manifest)
 	if err != nil {
+		if _, finalized := errors.AsType[*finalizedDashboardTrustError](err); finalized {
+			result.State = config.CardDeleted
+		}
 		return result, err
 	}
 	result.State = config.CardDeleted
@@ -236,7 +240,7 @@ func (s *Service) GetDashboardDeletion(id string) (config.DashboardDeletion, err
 	return s.dashboardDeletion(id)
 }
 
-//nolint:gocognit // Each irreversible effect is checkpointed before proceeding.
+//nolint:gocognit,funlen // Each irreversible effect is checkpointed before proceeding.
 func (s *Service) runDashboardDeletion(ctx context.Context, writer dashboardDeletionWriter, manifest *config.DashboardDeletion) error {
 	ownedCards := make(map[string]bool, len(manifest.Cards))
 	for _, card := range manifest.Cards {
@@ -281,7 +285,9 @@ func (s *Service) runDashboardDeletion(ctx context.Context, writer dashboardDele
 			if _, exists := s.sessions.GetSession(item.ID); exists {
 				return errors.New("removed dashboard session unexpectedly reappeared")
 			}
-			if _, err := s.sessions.RemoveResidual(ctx, item.ID, item.WorkingDir, item.TemporaryRoot, item.UseTmpWorkspace); err != nil {
+			if _, err := s.sessions.RemoveResidual(
+				ctx, item.ID, item.WorkingDir, item.TemporaryRoot, item.UseTmpWorkspace,
+			); err != nil {
 				item.Error = err.Error()
 				return errors.Join(err, writer.SaveDashboardDeletion(*manifest))
 			}
@@ -315,7 +321,39 @@ func (s *Service) runDashboardDeletion(ctx context.Context, writer dashboardDele
 			return err
 		}
 	}
-	return writer.FinalizeDashboardDeletion(manifest.DashboardID)
+	if err := writer.FinalizeDashboardDeletion(manifest.DashboardID); err != nil {
+		return err
+	}
+	if err := s.retireDashboardTrust(manifest); err != nil {
+		return &finalizedDashboardTrustError{err: err}
+	}
+	return nil
+}
+
+type finalizedDashboardTrustError struct{ err error }
+
+func (e *finalizedDashboardTrustError) Error() string {
+	return fmt.Sprintf("dashboard deleted; retire trust checkpoints: %v", e.err)
+}
+func (e *finalizedDashboardTrustError) Unwrap() error { return e.err }
+
+func (s *Service) retireDashboardTrust(manifest *config.DashboardDeletion) error {
+	var cleanupErrors []error
+	for _, pending := range manifest.Pending {
+		if pending.TemporaryRoot != "" {
+			if err := s.sessions.RetireCompletedWorkspaceTrust(pending.SessionID, pending.WorkingDir); err != nil {
+				cleanupErrors = append(cleanupErrors, err)
+			}
+		}
+	}
+	for _, item := range manifest.Sessions {
+		if item.UseTmpWorkspace {
+			if err := s.sessions.RetireCompletedWorkspaceTrust(item.ID, item.WorkingDir); err != nil {
+				cleanupErrors = append(cleanupErrors, err)
+			}
+		}
+	}
+	return errors.Join(cleanupErrors...)
 }
 
 func (s *Service) deleteDashboardCard(ownerID string, item *config.DashboardDeletionCard) error {
