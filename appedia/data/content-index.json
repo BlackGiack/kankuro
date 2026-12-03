@@ -676,7 +676,7 @@
         "internal/ui/components/session_center.go",
         "internal/ui/coordinator.go"
       ],
-      "digest": "bc25c654ae31c63144bf2e852ee8814582d4be945e05fb9836cd0d988107dade"
+      "digest": "6af91436a71404265074323c7cdcf1e9653e76d32d5612b454d44eb6e27db523"
     },
     {
       "kind": "flow",
@@ -758,7 +758,7 @@
         "internal/ui/components/session_list.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "dc048c90b7674275d62750a588cf2efbbd54f3db9f0c06b6e1ed7c15a9bc5fe3"
+      "digest": "b13310d9ab74fcc05663ca6d560542b493afbd9faffb0ebd3515ffb4df8e7d0c"
     },
     {
       "kind": "flow",
@@ -2151,6 +2151,7 @@
         "api.firstName",
         "mcp.Runtime",
         "mcp.addLifecycleTools",
+        "mcp.lifecycleResponse",
         "mcp.workspaceIDs.UnmarshalJSON",
         "session.Manager"
       ],
@@ -2160,6 +2161,7 @@
         "api.Service.cardWithWorkspaceOverrides",
         "api.Service.launchDashboardWithIDEvidence",
         "mcp.addLifecycleTools",
+        "mcp.lifecycleResponse",
         "mcp.workspaceIDs.UnmarshalJSON"
       ],
       "participants": [
@@ -2179,7 +2181,7 @@
         "internal/mcp/server.go",
         "internal/session/manager.go"
       ],
-      "digest": "4570a8b0de48ab5a69bb392a105ac76e95682dfa1fd1e399047048c3987f3139"
+      "digest": "faf8fe9c3bfcbf80af67456000c5f73f563e22c29958a4484ff13ac830c98a2d"
     },
     {
       "kind": "flow",
@@ -2737,7 +2739,12 @@
         "components.SessionCenter.SetSession",
         "components.SessionCenter.View",
         "components.SessionCenter.headerRows",
+        "components.SessionCenter.reportAuthor",
         "components.centerReportHeader",
+        "components.centerReportMetadataFits",
+        "components.centerReportPreview",
+        "components.centerSplitReportHeader",
+        "components.centerSplitReportMetadata",
         "models.CloneSessionRow",
         "session.MessageStore",
         "session.MessageStore.RecentAuthoredReports",
@@ -2758,6 +2765,8 @@
         "api.watchReportChanges",
         "components.SessionCenter.SetSession",
         "components.SessionCenter.View",
+        "components.SessionCenter.reportAuthor",
+        "components.centerReportPreview",
         "session.MessageStore.RecentAuthoredReports",
         "ui.Coordinator.centerRead",
         "ui.Coordinator.centerSubscribe",
@@ -2779,6 +2788,9 @@
         "components.SessionCenter.ReportLimit",
         "components.SessionCenter.headerRows",
         "components.centerReportHeader",
+        "components.centerReportMetadataFits",
+        "components.centerSplitReportHeader",
+        "components.centerSplitReportMetadata",
         "models.CloneSessionRow",
         "session.MessageStore.ReportScopeChanged",
         "session.MessageStore.ReportsChanged",
@@ -2795,9 +2807,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "2329f9d0b73814f4c861c9d121432e0eff9fb8c61a6ed2d2c5b1d6677a04bcaf"
+      "digest": "77e09193120e4db41db85c1fbe7e50977865f3e9d12cdc95d6a53dbeaeebddd3"
     },
     {
       "kind": "flow",
@@ -3208,6 +3221,7 @@
         "api.Service",
         "api.Service.ReportReply",
         "mcp.addMessagingTools",
+        "mcp.messageError",
         "session.Manager",
         "session.Manager.ReportMessage",
         "session.MessageReply",
@@ -3222,6 +3236,7 @@
       "directRefs": [
         "api.Service.ReportReply",
         "mcp.addMessagingTools",
+        "mcp.messageError",
         "session.Manager.ReportMessage",
         "session.MessageStore.Notifications",
         "session.MessageStore.RecordReply",
@@ -3251,7 +3266,7 @@
         "internal/session/messaging_test.go",
         "kankuro_skills/kankuro-puppet/SKILL.md"
       ],
-      "digest": "2ad7793caaa7a1d14a28e9188cf94aa33f54cba5512bde36487b037daaf3d83d"
+      "digest": "1fa2449bf5e49b57001d9f8d6dfd83409e1d89082fc814093fe028eac82dd226"
     },
     {
       "kind": "flow",
@@ -4663,7 +4678,7 @@
         "internal/api/service.go",
         "internal/api/session_actions.go"
       ],
-      "digest": "2c2433bd3b7b777a9932ecd790a8b1a8389f475643d34e44e637d67ce0bb74d2"
+      "digest": "2469d21860418458f941f632534adbd9132bdd3b09b873e3f46c589019ea77fa"
     },
     {
       "kind": "package",
@@ -4775,7 +4790,7 @@
         "internal/ui/components/source_list.go",
         "internal/ui/components/text.go"
       ],
-      "digest": "ab64e554d0ebd9375dc75dbd0aa84787b71e4acf9445205cad0111a18ba1e9d1"
+      "digest": "537f31d97d74ec0faa53b837ac519215eb726480c66c6d4be3fd051322af8127"
     },
     {
       "kind": "package",
@@ -5071,7 +5086,7 @@
       "files": [
         "internal/mcp/server.go"
       ],
-      "digest": "cd500909efce1ce1aede92ad268fc306d13b5e1f26a7e1fc55b158b212655981"
+      "digest": "bb0fbf43a6cdc7bd1216c19f132527db55eb1aa7107ea6bda13dff736cc6e3a3"
     },
     {
       "kind": "package",
@@ -5306,7 +5321,7 @@
       "files": [
         "internal/ui/styles/styles.go"
       ],
-      "digest": "595d658cb615c50720a017b2c942b933aa482344d48e863a5ec17700447e8081"
+      "digest": "da49301c194daff90d4f6cc619a60bb8403ec8f98e0bd6466fe3ca3c0eab1482"
     },
     {
       "kind": "package",
@@ -7412,9 +7427,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "08cd8844ec3dd38f1c9ee2619b4ad420715a70cb6c6b0e992d84bdb960053038"
+      "digest": "8ffb0bff429ae1f3aeca73b2c9b4438ddae9f4d550342cec18d1ca93d95098ab"
     },
     {
       "kind": "test-feature",
@@ -7493,6 +7509,7 @@
         "internal/ui/navigation.go",
         "internal/ui/refresh.go",
         "internal/ui/size_guard.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/terminal/attach.go",
         "internal/ui/ui.go",
         "internal/ui/views/agent_switch.go",
@@ -7505,7 +7522,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "1c5542a1a04720200caba0b263e7c75e8856f66e709f9dbbcd373b3a6f78fa5e"
+      "digest": "83ef50317820b744717323bd35e74181e28a77a7c714a125e00fb78d1c5a3836"
     },
     {
       "kind": "test-feature",
@@ -7618,11 +7635,12 @@
         "internal/ui/refresh_cadence_internal_test.go",
         "internal/ui/scoped_refresh.go",
         "internal/ui/size_guard.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/terminal/attach.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "1b4d09f4528bde777829c576e32fdfdcfc2990c912871a46335e0fd0d0694fc1"
+      "digest": "6f3ee9f6ca83939b99bfebed2aa3f17aab63715cbedffba3b348b9ed09670fd7"
     },
     {
       "kind": "test-feature",
@@ -7931,6 +7949,7 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/terminal/attach.go",
         "internal/ui/views/agent_switch.go",
         "internal/ui/views/conversation_choice.go",
@@ -7940,7 +7959,7 @@
         "tmp/appediff/tui-evidence/project-luna-60k/live-report.png",
         "tmp/appediff/tui-evidence/project-luna-60k/workspace-before-report.png"
       ],
-      "digest": "38bb90b4d685b12ecd63fd7bd48de19a050c36fccfaa8401383a6f55a9622577"
+      "digest": "731cb4be55604758639176bcc6156c9a6d20cec35b0ba0cb732f98f15a380c24"
     },
     {
       "kind": "test-feature",
@@ -8221,13 +8240,14 @@
         "internal/ui/scoped_refresh.go",
         "internal/ui/source_save_test.go",
         "internal/ui/source_sync_warning_test.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/terminal_launch_test.go",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/source_manager.go",
         "internal/ui/views/source_manager_test.go"
       ],
-      "digest": "8373cf426dc91ef548b8e762ff95ac50b151020c9c6a019f7df2b65ec27d351c"
+      "digest": "dde7dc3fbbbea311ecf235b6bcc55fe7d4a30bb87e57b1ee004ee205eba1cf95"
     },
     {
       "kind": "test-feature",
@@ -8384,6 +8404,7 @@
         "internal/ui/navigation.go",
         "internal/ui/refresh.go",
         "internal/ui/size_guard.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/ui.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_layout_test.go",
@@ -8393,7 +8414,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "3bab0f09db60ec37959d05979146a2a1ea68aa2dfc65be35a1cf3b171d702682"
+      "digest": "f3b955e0e981438a4f9469c4701e97e6eefaceced710bf1efce86af0a3751f29"
     },
     {
       "kind": "test-feature",
@@ -9539,9 +9560,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "31a24aa18bd4eb99c4d6ac1fa7024c0be429fa3d0a32b93b4836cdcb81dc99bf"
+      "digest": "970cd83ec04bf760d646b811a5bad99a866b9b53e88656201b534fb8fdbf5778"
     },
     {
       "kind": "test-scenario",
@@ -9583,7 +9605,7 @@
         "internal/ui/coordinator.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "733cf55c60aa59e2f733344d84f442f4383998bb5576ee5c52e80ed06dcffb41"
+      "digest": "326b1f37af4065433d6677b735b5d21441787579ce7d23b5be88c99fb7fe7041"
     },
     {
       "kind": "test-scenario",
@@ -9645,12 +9667,13 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/agent_switch.go",
         "internal/ui/views/conversation_choice.go",
         "internal/ui/views/dashboard.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "868003c84f7c1bf58f7203af9e73bd11582fe06a2418759e91a41cbd3d776472"
+      "digest": "3f5b2c0af8dcd879a2c7580b2968acfae094495199a6db1cbafc083fb34c31e7"
     },
     {
       "kind": "test-scenario",
@@ -9673,11 +9696,12 @@
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
         "internal/ui/navigation.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/ui.go",
         "internal/ui/views/dashboard.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "944a0ca7e7cabbc46ced965ca4cfbad5668e9c2a2932fcc40c4ee172be2944d8"
+      "digest": "1a858aef3d7009f25faf8a53d092878a7797568ab1724566c4f1341f91543e4d"
     },
     {
       "kind": "test-scenario",
@@ -9981,11 +10005,12 @@
         "internal/ui/refresh.go",
         "internal/ui/scoped_refresh.go",
         "internal/ui/size_guard.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/terminal/attach.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "309869894707f92d0aa05f8fae101353cdc4fc47f6fac27b0863640fb21d29e5"
+      "digest": "354fb4674a380fd8d379a76517e682b53069aaee45bbc70fd4d9524b65349507"
     },
     {
       "kind": "test-scenario",
@@ -10790,12 +10815,13 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go",
         "tests/e2e/codex_token_usage_test.go",
         "tmp/appediff/tui-evidence/project-luna-60k/live-report.png",
         "tmp/appediff/tui-evidence/project-luna-60k/workspace-before-report.png"
       ],
-      "digest": "847239db6ec0c0e7e1c1f4157c5a858bc1d5e211343c60899ecb1af70a09bc9d"
+      "digest": "e472c9f1e606a1b26617092f7973a3627f1dfb34b8976cd1cbac2df7da63dd98"
     },
     {
       "kind": "test-scenario",
@@ -11448,9 +11474,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "dff600b49b3d370bce6607462af02d5b5ab5163be970125e819a7d40a7cd3b98"
+      "digest": "7706d493f5c5caac5c51db257a8a119c7afa7f1bdafc1a93206cb244a6e89dd1"
     },
     {
       "kind": "test-scenario",
@@ -11752,6 +11779,102 @@
     },
     {
       "kind": "test-scenario",
+      "id": "session-center/agent-card-breakpoint",
+      "refs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "files": [
+        "internal/api/center.go",
+        "internal/api/service.go",
+        "internal/session/authored_reports.go",
+        "internal/session/messaging.go",
+        "internal/ui/center.go",
+        "internal/ui/components/renderer.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_center_header.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go"
+      ],
+      "digest": "2f454d24e78c82993d030997c61b84ac002dc4b54d303f7f5c52cde56ebd494d"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "session-center/agent-card-header",
+      "refs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "files": [
+        "internal/api/center.go",
+        "internal/api/service.go",
+        "internal/session/authored_reports.go",
+        "internal/session/messaging.go",
+        "internal/ui/center.go",
+        "internal/ui/components/renderer.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_center_header.go",
+        "internal/ui/components/session_center_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "75ec38712ad16a8e6b6e0610a4d4bcc153318e8630b7441dcce30af3a8bd5c53"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "session-center/agent-card-warning-preview",
+      "refs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "files": [
+        "internal/api/center.go",
+        "internal/api/service.go",
+        "internal/session/authored_reports.go",
+        "internal/session/messaging.go",
+        "internal/ui/center.go",
+        "internal/ui/components/renderer.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_center_header.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go"
+      ],
+      "digest": "f95ae465176555608f2e4667f209be420c13dc68e72a1a2411791ebb8738d49d"
+    },
+    {
+      "kind": "test-scenario",
       "id": "session-center/author-order",
       "refs": [
         "api.Service.ReadSessionReports",
@@ -11777,9 +11900,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "78b361ce62af5e6835caf0c7b8154bd7e3b639292aae50522e2f8d004d279476"
+      "digest": "e2111b94b12b6f56db2040d4e878af5ba7183b3b1774e729aef8e42cf77986c4"
     },
     {
       "kind": "test-scenario",
@@ -11867,10 +11991,11 @@
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
         "internal/ui/navigation.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/ui.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "bf6713860f6f36c0288fed42e526b47fd60f1ab139ac782d0a9677a00714f574"
+      "digest": "1ef5b4e26a0c88b9e77d6c180ba3bc0c35d620531ed2023dc13d2498256d9453"
     },
     {
       "kind": "test-scenario",
@@ -11967,10 +12092,11 @@
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
         "internal/ui/navigation.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/ui.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "1f070e41a3537b211c3949594f7a5c8f87b4d272f70f5787f4654f5d7a83f676"
+      "digest": "b436d4db656c93e79841b6bdc09056c30ac0e845149e99b61dfb7df105de0451"
     },
     {
       "kind": "test-scenario",
@@ -11999,9 +12125,10 @@
         "internal/ui/components/session_center_test.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "93d7e42930f8f38e01e60ddd07d7f0bfa971a55460b216ddcf1a78d77c10c6af"
+      "digest": "86e30ec60068f47e641af683da69fca88a894dadb7b0b2b63c8fc65d05d7551e"
     },
     {
       "kind": "test-scenario",
@@ -12032,7 +12159,7 @@
         "internal/ui/components/session_center.go",
         "internal/ui/coordinator.go"
       ],
-      "digest": "e80d50015d921cc246259b41b49897e0d6777a949b52ab823af00779daff4cc9"
+      "digest": "318842e998f8369653d791e6cf0a712969a9b0317642a37e78f83bc7a8450e91"
     },
     {
       "kind": "test-scenario",
@@ -12123,9 +12250,10 @@
         "internal/ui/components/session_center_test.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "a05f669b8a6af1dd47538df93ff0710e7ed7c19452f2fc3fd2dc79c66b3e5ae6"
+      "digest": "53438e6ca6eb0a31ab7c6a4a4cdccade1c64fd4f15d9c0d32a3dd37c709a4769"
     },
     {
       "kind": "test-scenario",
@@ -12279,10 +12407,11 @@
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
         "internal/ui/navigation.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/ui.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "ebd756db695b690c79187227f489671175f7e58208f73ffbaab20528a76f6802"
+      "digest": "a9e89243419d2313b4fc0cc8f55eb727aef57107f85ac01897943070eea7a9a4"
     },
     {
       "kind": "test-scenario",
@@ -12311,9 +12440,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "1e288f6574c0437da37574e81f14580e4ea42df2c0acc0157c6218486ed2e7c9"
+      "digest": "af3245af0b695a3dd629911f366effe4ae79615a5d7e4e977c8abb09a9aef310"
     },
     {
       "kind": "test-scenario",
@@ -12379,10 +12509,11 @@
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
         "internal/ui/navigation.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/ui.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "75326273f63591f504be73aec1c2a24bf7bacb93afcd9164fe233563a6b647b0"
+      "digest": "25624be783805d094ac8fd8407aec2882799280748d2bf78730e1dd6199434fa"
     },
     {
       "kind": "test-scenario",
@@ -12442,9 +12573,10 @@
         "internal/ui/components/session_center_test.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "6654dd3fd8a90b928d91ad39b37cb2965e01fd7db9b8b51fbd911d4f74a51149"
+      "digest": "d88158935d38aea490fa6fd4a8cd0cd745a567d59bd7af9e32f93ed41832a02d"
     },
     {
       "kind": "test-scenario",
@@ -12501,10 +12633,11 @@
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
         "internal/ui/navigation.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/ui.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "4310ff3d11c735a31244139f26a9fda29418de812978926427ad97811bbf2440"
+      "digest": "15065edee5043a4923a344f00e51418e237875442a7d27fa116f51f0e8273b0c"
     },
     {
       "kind": "test-scenario",
@@ -12598,9 +12731,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "577f3610e4346cfd719708b5bf99f9cea80f079e7ec5e7c5414afdc1cfdf28b4"
+      "digest": "f4e914d7f7ef32e120abadfc3d563ed31c93789bb270635d142ca210e0b3334d"
     },
     {
       "kind": "test-scenario",
@@ -12629,9 +12763,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "1ff4b251b8b77afa29a2d29b6ff1eacf062a5d9751e78b47af8aa62ca870eb45"
+      "digest": "ce97c6ffd2ae7a574deb2164e5ecd2843d4ef884a53cafd57964509a8c55a03b"
     },
     {
       "kind": "test-scenario",
@@ -12687,9 +12822,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "afd348c2b1a3f3bc13b858df81611cf7aa88c8f5164439523206bf7d89c2b48f"
+      "digest": "3c5dbcbd84f1ff6ed809cc548ffa4f0bcc761bcfd223466d61a1f1f36b1e10eb"
     },
     {
       "kind": "test-scenario",
@@ -12718,9 +12854,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "8345082c1ef5e15271f781d48552f6ad110ad5471ee23142a6659edd0e9adb5f"
+      "digest": "61aab20c20ba3fdd212b008664cb9708059c1f28c3c4c7ea04b148572619fa91"
     },
     {
       "kind": "test-scenario",
@@ -12749,9 +12886,10 @@
         "internal/ui/components/session_center_test.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "8d8ca7e6539717bad1a6420c922c3a1edf91251de35538f59821f51d23f7c102"
+      "digest": "30110ed61b80554e5bfaf4e40616ccf9d25f47bf36fc8f74221b2d119f520830"
     },
     {
       "kind": "test-scenario",
@@ -12886,6 +13024,7 @@
         "internal/ui/navigation.go",
         "internal/ui/refresh.go",
         "internal/ui/size_guard.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_layout_test.go",
         "internal/ui/views/session_launcher.go",
@@ -12894,7 +13033,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "a062ae4e6919fca9013e48658abf4ea493bf9cd21f77742181e30c3e546c7209"
+      "digest": "4907bd4aa859f821c5c7aaecaef11828182c0cebc0bb3125a73e8147d55a3bf5"
     },
     {
       "kind": "test-scenario",
@@ -12923,9 +13062,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "ae964fe9496d781dac91e1d3e7a766325ae8fa956e23f67ca914731485d204b6"
+      "digest": "bdd1d12d62b19de9de5ae9e6cf6dfbb8833248708aeb898b06ed329480a0fcb9"
     },
     {
       "kind": "test-scenario",
@@ -13022,9 +13162,10 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "2bf38d9b37f4af92808bfae921d3868b46426a69a435f15c4f60655af2f21ce1"
+      "digest": "a337ad8b6c3d70d1709a3fceae20417febb65cacd8e9ffc4bec5562e2eeb8c3c"
     },
     {
       "kind": "test-scenario",
@@ -13056,6 +13197,37 @@
         "internal/ui/coordinator.go"
       ],
       "digest": "376acf1f78afb6c27b5c3d9d56204ab2466c6e096b275f30d83ca2d2181d7074"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "session-center/untracked-linked-worktree",
+      "refs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "files": [
+        "internal/api/center.go",
+        "internal/api/center_git.go",
+        "internal/api/center_process_other.go",
+        "internal/api/center_process_unix.go",
+        "internal/api/center_workspace.go",
+        "internal/api/center_workspace_linux.go",
+        "internal/api/center_workspace_other.go",
+        "internal/api/center_workspace_test.go",
+        "internal/api/service.go",
+        "internal/ui/center.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/coordinator.go"
+      ],
+      "digest": "9fbca0983f609c007355ec9385e5c2047db33b534c68202ab08d4b7666f46c5d"
     },
     {
       "kind": "test-scenario",
@@ -14212,5 +14384,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "0b34f5a26d98e18e147ce1e7f51681043b0a5b07d4a007132c91de11ae8ab895"
+  "digest": "9d18ad98408314898aace7d20816f8d3ddc707c7942ed6f50854048cbef8726b"
 }

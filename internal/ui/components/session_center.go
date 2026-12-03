@@ -10,6 +10,7 @@ import (
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/ui/component"
 	"github.com/BlackGiack/kankuro/internal/ui/models"
+	"github.com/BlackGiack/kankuro/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -87,6 +88,9 @@ func (p *SessionCenter) View() string {
 
 //nolint:gocognit,mnd // Rendering preserves bounded, warning-aware panel layout.
 func (p *SessionCenter) bodyRows(height int) []string {
+	if height <= 0 {
+		return nil
+	}
 	var lines []string
 	add := func(s string) {
 		if len(lines) >= height {
@@ -101,9 +105,26 @@ func (p *SessionCenter) bodyRows(height int) []string {
 	for _, warning := range p.data.Warnings {
 		add("Warning: " + centerSafePath(warning))
 	}
-	// Keep at least one row for the newest report when warnings are long.
-	if len(p.data.Reports) > 0 && len(lines) >= height {
-		lines = lines[:height-1]
+	// Retain the stale marker and a warning while reserving report rows.
+	if len(p.data.Reports) > 0 {
+		visibleWarnings := 0
+		if p.data.Stale {
+			visibleWarnings++
+		}
+		if len(p.data.Warnings) > 0 {
+			visibleWarnings++
+		}
+		reserved := 1
+		report := p.data.Reports[0]
+		author := p.reportAuthor(report)
+		preview := ansi.Strip(centerReportPreview(author, report, p.Width, false))
+		metadata := author + " " + report.CreatedAt.Local().Format("15:04")
+		body := strings.TrimSpace(strings.TrimPrefix(preview, metadata))
+		if author == "" || !strings.HasPrefix(preview, metadata) ||
+			(strings.TrimSpace(DisplayText(report.Text)) != "" && body == "") {
+			reserved = min(centerMinBodyRows, height-min(visibleWarnings, height-1))
+		}
+		lines = lines[:min(len(lines), height-reserved)]
 	} else if p.data.Workspace != nil && len(lines) > max(0, height-2) {
 		lines = lines[:max(0, height-2)]
 	}
@@ -111,14 +132,27 @@ func (p *SessionCenter) bodyRows(height int) []string {
 	case len(p.data.Reports) > 0:
 		for index, report := range p.data.Reports {
 			remaining := height - len(lines)
+			author := p.reportAuthor(report)
+			suffixWidth := ansi.StringWidth(" [" + DisplayText(report.Kind) + "] · " + report.CreatedAt.Local().Format("15:04"))
+			if remaining >= 2 && ansi.StringWidth(author)+suffixWidth > p.Width {
+				kindOnMetadata := remaining >= 3 && centerReportMetadataFits(report, p.Width)
+				header, hasKind := centerSplitReportHeader(author, report, p.Width, !kindOnMetadata)
+				lines = append(lines, header)
+				if remaining >= 3 {
+					lines = append(lines, centerSplitReportMetadata(report, p.Width))
+					add(report.Text)
+				} else {
+					lines = append(lines, centerReportPreview("", report, p.Width, !hasKind))
+				}
+				continue
+			}
 			if remaining < centerMinBodyRows {
 				if index == 0 && remaining == 1 {
-					stamp := report.CreatedAt.Local().Format("15:04")
-					add(TruncateHead(stamp+" "+DisplayText(report.Text), p.Width))
+					lines = append(lines, centerReportPreview(author, report, p.Width, false))
 				}
 				break
 			}
-			add(centerReportHeader(report, p.Width))
+			lines = append(lines, styles.ReportHeaderStyle.Render(centerReportHeader(author, report, p.Width)))
 			add(report.Text)
 		}
 		if p.data.Omitted > 0 && len(lines) < height {
@@ -134,14 +168,89 @@ func (p *SessionCenter) bodyRows(height int) []string {
 	return lines
 }
 
-func centerReportHeader(report contracts.SessionReport, width int) string {
-	at := report.CreatedAt.Local()
-	kind := " [" + DisplayText(report.Kind) + "]"
-	header := at.Format("2006-01-02 15:04") + kind
-	if ansi.StringWidth(header) > width {
-		header = at.Format("15:04") + kind
+func centerSplitReportHeader(author string, report contracts.SessionReport, width int, includeKind bool) (string, bool) {
+	hasKind := false
+	if includeKind {
+		withKind := author + " [" + DisplayText(report.Kind) + "]"
+		if ansi.StringWidth(withKind) <= width {
+			author = withKind
+			hasKind = true
+		}
 	}
-	return TruncateHead(header, width)
+	return styles.ReportHeaderStyle.Render(TruncateHead(author, width)), hasKind
+}
+
+func centerSplitReportMetadata(report contracts.SessionReport, width int) string {
+	stamp := report.CreatedAt.Local().Format("15:04")
+	metadata := stamp + " [" + DisplayText(report.Kind) + "]"
+	if ansi.StringWidth(metadata) > width {
+		metadata = stamp
+	}
+	return styles.ReportHeaderStyle.Render(TruncateHead(metadata, width))
+}
+
+func centerReportMetadataFits(report contracts.SessionReport, width int) bool {
+	return ansi.StringWidth(report.CreatedAt.Local().Format("15:04")+" ["+DisplayText(report.Kind)+"]") <= width
+}
+
+func centerReportPreview(author string, report contracts.SessionReport, width int, includeKind bool) string {
+	const minimumBodyWidth, preferredBodyWidth, separatorWidth = 4, 7, 2
+	stamp := report.CreatedAt.Local().Format("15:04")
+	preview := DisplayText(report.Text)
+	metadata := stamp
+	available := width - ansi.StringWidth(stamp) - separatorWidth - min(preferredBodyWidth, ansi.StringWidth(preview))
+	if ansi.StringWidth(author) <= width-ansi.StringWidth(stamp)-separatorWidth-min(1, ansi.StringWidth(preview)) {
+		available = ansi.StringWidth(author)
+	}
+	if author != "" && available >= min(minimumBodyWidth, ansi.StringWidth(author)) {
+		metadata = TruncateHead(author, available) + " " + stamp
+	}
+	if includeKind {
+		withKind := metadata + " [" + DisplayText(report.Kind) + "]"
+		if ansi.StringWidth(withKind)+1+ansi.StringWidth(preview) <= width {
+			metadata = withKind
+		}
+	}
+	metadata = TruncateHead(metadata, width)
+	bodyWidth := width - ansi.StringWidth(metadata) - 1
+	body := TruncateHead(preview, bodyWidth)
+	if ansi.StringWidth(preview) > bodyWidth && strings.HasSuffix(body, "...") &&
+		strings.TrimSpace(strings.TrimSuffix(body, "...")) == "" {
+		body = ansi.Truncate(preview, max(0, bodyWidth), "")
+		for ansi.StringWidth(body) > bodyWidth && bodyWidth > 0 {
+			bodyWidth--
+			body = ansi.Truncate(preview, bodyWidth, "")
+		}
+	}
+	line := styles.ReportHeaderStyle.Render(metadata)
+	if body != "" {
+		line += " " + body
+	}
+	return line
+}
+
+func (p *SessionCenter) reportAuthor(report contracts.SessionReport) string {
+	if report.AuthorSessionID != "" && report.AuthorSessionID == p.session.ID {
+		if name := strings.TrimSpace(DisplayText(p.session.CardName)); name != "" {
+			return name
+		}
+		if id := strings.TrimSpace(DisplayText(p.session.CardID)); id != "" {
+			return id
+		}
+	}
+	return "Unknown agent"
+}
+
+func centerReportHeader(author string, report contracts.SessionReport, width int) string {
+	at := report.CreatedAt.Local()
+	suffix := " [" + DisplayText(report.Kind) + "] · " + at.Format("2006-01-02 15:04")
+	if ansi.StringWidth(author+suffix) > width {
+		suffix = " [" + DisplayText(report.Kind) + "] · " + at.Format("15:04")
+	}
+	if ansi.StringWidth(suffix) >= width {
+		return TruncateHead(strings.TrimSpace(suffix), width)
+	}
+	return TruncateHead(author, width-ansi.StringWidth(suffix)) + suffix
 }
 
 //nolint:gocognit,nestif // Workspace rows preserve detailed metadata at small widths.
@@ -152,7 +261,7 @@ func (p *SessionCenter) renderWorkspace(w *contracts.SessionWorkspaceResult, add
 			add("… Git status truncated")
 		}
 		if len(w.GitEntries) == 0 {
-			add("Working tree clean")
+			add("No tracked changes")
 		}
 		for _, e := range w.GitEntries {
 			s := fmt.Sprintf("%c%c %s", e.IndexStatus, e.WorktreeStatus, centerSafePath(e.Path))

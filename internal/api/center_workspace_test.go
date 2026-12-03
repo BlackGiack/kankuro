@@ -56,12 +56,11 @@ func TestCenterWorkspaceGitAndDirectory(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := inspectWorkspace(context.Background(), filepath.Join(dir, "sub"))
-	if err != nil || got.Kind != contracts.WorkspaceGit || got.RepositoryRoot != dir || len(got.GitEntries) != 2 {
+	if err != nil || got.Kind != contracts.WorkspaceGit || got.RepositoryRoot != dir || len(got.GitEntries) != 1 {
 		t.Fatalf("git = %#v, %v", got, err)
 	}
 	if got.GitEntries[0].Path != "new name" || got.GitEntries[0].OriginalPath != "old name" || got.GitEntries[0].IndexStatus != 'R' ||
-		got.GitEntries[0].WorktreeStatus != 'M' ||
-		got.GitEntries[1].Path != "untracked\nfile" {
+		got.GitEntries[0].WorktreeStatus != 'M' {
 		t.Fatalf("paths = %#v", got.GitEntries)
 	}
 }
@@ -281,7 +280,7 @@ func TestCenterWorkspaceLinkedWorktreeStatus(t *testing.T) {
 	}
 	got, err := inspectWorkspace(t.Context(), worktree)
 	if err != nil || got.Kind != contracts.WorkspaceGit || got.RepositoryRoot != worktree ||
-		len(got.GitEntries) != 1 || got.GitEntries[0].Path != "untracked" {
+		len(got.GitEntries) != 0 || len(got.Warnings) != 0 {
 		t.Fatalf("linked worktree status: %+v, %v", got, err)
 	}
 }

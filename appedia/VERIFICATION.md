@@ -1,3 +1,15 @@
+# Appedia verification for dashboard report attribution
+
+The guide describes the rebased feature source at `ec86977`, before squashing the Appedia refresh into the feature commit.
+
+- The report flow shows the agent card name, themed header and compact report preview. Retained reports use the session’s current card association. The workspace flow documents tracked-only Git status, and the MCP flows show structured tool rejections with Go SDK 1.9.0.
+- The ordinary Go coverage run passed and executed **10,961 of 14,348 statements (76.39%)**. Tests → Code coverage records the run and its source fingerprint.
+- Both model-free workspace journeys passed. The Git journey observed the staged addition after refresh and checked that the untracked file stayed hidden. The restart capture shows `Focus E2E [progress]` in the report header and `Older session` in the session summary.
+- The captured Codex journeys used a disposable local configuration and no model prompts. Historical evidence for other journeys retains its original run provenance.
+- Appedia finalization includes the coverage-required route smoke test.
+
+---
+
 # Appedia verification for dashboard card duplication
 
 The guide was refreshed from the clean `fbe253b` source snapshot before squashing the Appedia update into the feature branch.

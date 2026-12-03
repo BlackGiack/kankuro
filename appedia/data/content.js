@@ -552,7 +552,7 @@ window.APPEDIA_CONTENT = {
     "components": {
       "label": "UI components",
       "sub": "lists, text and center",
-      "role": "Reusable terminal widgets; deleted-card sessions remain visible with an explanatory description. The Skills list reuses fitted labels until its items or width change. Capability lists provide their own selections, filtering and cursor windows for the editor’s responsive columns.",
+      "role": "Reusable terminal widgets; deleted-card sessions remain visible with an explanatory description. The Skills list reuses fitted labels until its items or width change. Capability lists provide their own selections, filtering and cursor windows for the editor’s responsive columns. The center uses the agent card name in a report header and adapts to narrow panes.",
       "files": {
         "card_list.go": "ID-card rendering, pills, ClipBlock",
         "session_list.go": "sessions pane list",
@@ -613,7 +613,7 @@ window.APPEDIA_CONTENT = {
     "styles": {
       "label": "Terminal theme",
       "sub": "colours and spacing",
-      "role": "Defines shared terminal styling without domain state.",
+      "role": "Defines shared terminal styling without domain state. ReportHeaderStyle uses the shared highlight foreground.",
       "files": {
         "styles.go": "colours and styles"
       },
@@ -882,7 +882,7 @@ window.APPEDIA_CONTENT = {
     "api": {
       "label": "Application service",
       "sub": "membership and operations",
-      "role": "Coordinates scoped session operations, messaging and recoverable card and dashboard deletion. Cascades preserve temporary trust checkpoints across progress writes and overlapping retries. Card duplication shares the editor visibility check and projects a writable new-card draft.",
+      "role": "Coordinates scoped session operations, messaging and recoverable card and dashboard deletion. Cascades preserve temporary trust checkpoints across progress writes and overlapping retries. Card duplication shares the editor visibility check and projects a writable new-card draft. Workspace inspection reports tracked Git changes for the selected session.",
       "key": [
         "Service",
         "membershipInventory",
@@ -986,7 +986,7 @@ window.APPEDIA_CONTENT = {
     "mcp": {
       "label": "MCP transport",
       "sub": "loopback tools",
-      "role": "Authenticated loopback tools. Report input and reply wrapper stay compatible; tool descriptions explain wake-ups and additive delivery status. Agents use list_workspaces to discover IDs for create_session.",
+      "role": "Authenticated loopback tools. Report input and reply wrapper stay compatible; tool descriptions explain wake-ups and additive delivery status. Agents use list_workspaces to discover IDs for create_session. Tool rejections put their stable error payload in the result’s structured content with MCP Go SDK 1.9.",
       "key": [],
       "files": {
         "server.go": "registration, discovery, lifecycle and message tools"
@@ -2199,7 +2199,7 @@ window.APPEDIA_CONTENT = {
     },
     "preview": {
       "title": "Selected-session reports in the center",
-      "summary": "Authored reports span activations. Subscribe before reading; coalesce changes during reads. Healthy report discovery remains immediate, while failed reads wait for timed recovery.",
+      "summary": "Authored reports span activations. The dashboard subscribes before reading and coalesces changes during reads. The center displays the current agent card name, kind and local time.",
       "participants": [
         [
           "dash",
@@ -2312,8 +2312,24 @@ window.APPEDIA_CONTENT = {
           "panel",
           "self",
           "Render reports beneath the session header",
-          "Keep timestamps on visible reports. Omit older entries that cannot fit a timestamp and body, and compact the newest report into one row when needed.",
+          "Render beneath the selected-session summary. Use the shared report-header foreground and adapt the metadata and body to the available display cells.",
           "components.SessionCenter.View"
+        ],
+        [
+          "panel",
+          "panel",
+          "self",
+          "Resolve the report’s agent card",
+          "Use the current card name for the matching author session ID. Fall back to the card ID or Unknown agent. A session rename has no effect on attribution.",
+          "components.SessionCenter.reportAuthor"
+        ],
+        [
+          "panel",
+          "panel",
+          "self",
+          "Fit the report header and preview",
+          "Split metadata when needed, keep room for report text beneath warnings, and retain visible Unicode characters when truncating a compact preview.",
+          "components.centerReportPreview"
         ]
       ],
       "sources": {
@@ -2322,7 +2338,8 @@ window.APPEDIA_CONTENT = {
           "internal/session/authored_reports.go",
           "internal/ui/center.go",
           "internal/ui/components/session_center.go",
-          "internal/session/messaging.go"
+          "internal/session/messaging.go",
+          "internal/ui/styles/styles.go"
         ],
         "refs": [
           "components.SessionCenter.headerRows",
@@ -2332,7 +2349,10 @@ window.APPEDIA_CONTENT = {
           "session.MessageStore.ReportsChanged",
           "session.MessageStore.ReportScopeChanged",
           "session.MessageStore.signalRecordedReportLocked",
-          "components.centerReportHeader"
+          "components.centerReportHeader",
+          "components.centerReportMetadataFits",
+          "components.centerSplitReportHeader",
+          "components.centerSplitReportMetadata"
         ]
       }
     },
@@ -4421,6 +4441,14 @@ window.APPEDIA_CONTENT = {
           "session.Manager.ReportMessage"
         ],
         [
+          "svc",
+          "w",
+          "return",
+          "Return a structured rejection on error",
+          "A rejected report returns stable error details in structured content, plus the text payload.",
+          "mcp.messageError"
+        ],
+        [
           "mgr",
           "s",
           "io",
@@ -4893,7 +4921,7 @@ window.APPEDIA_CONTENT = {
           "panel",
           "self",
           "Render reports or workspace facts in available area",
-          "Warnings, timestamps and display-column wrapping are presentation concerns.",
+          "Report headers show the agent card name. Without reports, the body displays tracked Git changes or directory facts.",
           "components.SessionCenter.View"
         ],
         [
@@ -7607,7 +7635,7 @@ window.APPEDIA_CONTENT = {
           "svc",
           "io",
           "Discover Git paths and inspect with isolated configuration",
-          "Build a private Git directory from selected data, including the active split index when present. Disable fsmonitor and hooks. Configured clean filters and repositories with submodules use a labelled directory fallback.",
+          "Build a private Git directory from selected data, including the active split index when present. Disable fsmonitor and hooks. Configured clean filters and repositories with submodules use a labelled directory fallback. Porcelain v2 uses --untracked-files=no.",
           "api.inspectGitWorkspace"
         ],
         [
@@ -7639,7 +7667,7 @@ window.APPEDIA_CONTENT = {
           "panel",
           "call",
           "Render Git or directory information beneath the header",
-          "Render root-relative Git entries or directory metadata; sanitize each name, rename origin and symlink target independently from multiline reports. The header stays visible when a report takes over the body.",
+          "Render root-relative tracked changes, or No tracked changes when the Git list is empty. Directory fallback lists immediate children. Sanitize each path and rename origin independently of report text.",
           "components.SessionCenter.renderWorkspace"
         ]
       ],
@@ -8359,6 +8387,14 @@ window.APPEDIA_CONTENT = {
           "CreateSessionWithOptions()",
           "Capture the name and ordered workspace IDs before queuing work.",
           "api.Service.CreateSessionWithOptions"
+        ],
+        [
+          "mcp",
+          "client",
+          "return",
+          "Return a structured rejection on error",
+          "An admission error returns a stable code and safe message in structured content, plus the text payload.",
+          "mcp.lifecycleResponse"
         ],
         [
           "api",
@@ -10729,7 +10765,7 @@ window.APPEDIA_CONTENT = {
             "id": "report-restart",
             "title": "Reconstruct the selected session’s authored report",
             "dimension": "behavior",
-            "summary": "The selected author has a seeded report after Codex relaunch and Kankuro restart.",
+            "summary": "A retained report remains visible after relaunch. Restarting Kankuro restores the body and displays the agent card name in the header.",
             "status": "tested",
             "flows": [
               "preview",
@@ -10746,9 +10782,9 @@ window.APPEDIA_CONTENT = {
           },
           {
             "id": "git-refresh",
-            "title": "Refresh clean and changed Git state",
+            "title": "Refresh the tracked Git preview",
             "dimension": "behavior",
-            "summary": "The center shows a clean tree, then an untracked file after it is created.",
+            "summary": "The center starts at No tracked changes. A staged path becomes visible on background refresh and a separate untracked path stays hidden.",
             "status": "tested",
             "flows": [
               "center-workspace"
@@ -10760,13 +10796,13 @@ window.APPEDIA_CONTENT = {
               "tui-codex-git-workspace-initial",
               "tui-codex-git-workspace-updated"
             ],
-            "limit": "The live terminal checks an untracked file. Rename and malformed Git parsing remain backend assertions."
+            "limit": "Checks a staged addition through the real dashboard. Rename and malformed status parsing have separate backend assertions."
           },
           {
             "id": "report-relaunch",
             "title": "Preserve reports through Codex relaunch",
             "dimension": "behavior",
-            "summary": "The same stopped report author starts a new Codex process. Its existing report remains visible after detach and Kankuro restart.",
+            "summary": "A retained report remains visible after relaunch. Restarting Kankuro restores the body and displays the agent card name in the header.",
             "status": "tested",
             "flows": [
               "preview",
@@ -13426,9 +13462,9 @@ window.APPEDIA_CONTENT = {
           },
           {
             "id": "git-directory",
-            "title": "Clean, non-Git and full-repository changes",
+            "title": "Show tracked changes from the repository root",
             "dimension": "behavior",
-            "summary": "Checks clean Git vs non-Git, staged rename plus unstaged modification and newline untracked path while reading from a subdirectory.",
+            "summary": "Finds the repository from a subdirectory, preserves a staged rename and worktree edit, and omits the untracked path.",
             "status": "tested",
             "flows": [
               "center-workspace"
@@ -13964,6 +14000,82 @@ window.APPEDIA_CONTENT = {
                 "internal/ui/components/session_center_test.go"
               ]
             }
+          },
+          {
+            "id": "agent-card-header",
+            "title": "Show the agent card name in the report header",
+            "dimension": "layout",
+            "summary": "Checks the theme style, current card name, independence from session renames, and fallback labels.",
+            "status": "tested",
+            "flows": [
+              "preview"
+            ],
+            "evidence": [
+              "agent-card-header"
+            ],
+            "limit": "Uses a rendered component with retained report data.",
+            "sources": {
+              "files": [
+                "internal/ui/components/session_center_test.go"
+              ]
+            }
+          },
+          {
+            "id": "agent-card-breakpoint",
+            "title": "Keep card attribution in a two-row report",
+            "dimension": "layout",
+            "summary": "At 96×24 and 97×24, the agent card name remains above the older report’s timestamp and preview.",
+            "status": "tested",
+            "flows": [
+              "preview"
+            ],
+            "evidence": [
+              "agent-card-breakpoint"
+            ],
+            "limit": "Checks the center region with a Unicode name and two reports.",
+            "sources": {
+              "files": [
+                "internal/ui/views/dashboard_layout_test.go"
+              ]
+            }
+          },
+          {
+            "id": "agent-card-warning-preview",
+            "title": "Keep body characters beneath warnings",
+            "dimension": "layout",
+            "summary": "Checks that warnings leave room for the card name, timestamp and a real Unicode body excerpt.",
+            "status": "tested",
+            "flows": [
+              "preview"
+            ],
+            "evidence": [
+              "agent-card-warning-preview"
+            ],
+            "limit": "Uses fixed terminal sizes and a synthetic long warning.",
+            "sources": {
+              "files": [
+                "internal/ui/views/dashboard_layout_test.go"
+              ]
+            }
+          },
+          {
+            "id": "untracked-linked-worktree",
+            "title": "Ignore untracked files in a linked worktree",
+            "dimension": "behavior",
+            "summary": "An untracked-only linked worktree has an empty Git result and no warning.",
+            "status": "tested",
+            "flows": [
+              "center-workspace"
+            ],
+            "evidence": [
+              "untracked-linked-worktree"
+            ],
+            "limit": "Checks one disposable linked Git worktree.",
+            "sources": {
+              "files": [
+                "internal/api/center_workspace_test.go"
+              ]
+            }
           }
         ]
       },
@@ -14319,10 +14431,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFrontendBoundary",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14339,10 +14451,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:27.225456528Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14359,10 +14471,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:27.229990998Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestEditorConcurrentSavesOnlyOneSucceeds",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14379,10 +14491,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSourceIdentityRejectsReorderAndAddressesDuplicates",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14399,10 +14511,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionContractsRevalidateScopeAndChoice",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14419,10 +14531,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterReportSurvivesBackendReconstruction",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14439,10 +14551,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterSwitchWhileReadInFlight",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14459,10 +14571,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestTerminalPTYDetachAndRestoration",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14479,10 +14591,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestInputDecoderSplitDetach",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14499,10 +14611,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMissingSessionClosesQueuedAttachment",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14519,10 +14631,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardScopeOverHTTP",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14539,10 +14651,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardExecutionProgressSurvivesStatusReadFailure",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14552,19 +14664,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "tests/e2e/codex_offline_test.go",
-        "proves": "Launches, names, detaches, reattaches, stops and relaunches idle Codex against a directory workspace. Checks refresh, size recovery, report retention and Kankuro restart.",
+        "proves": "Starts idle Codex and checks directory refresh, resize and retained report text. After restart the report shows the agent card name.",
         "limits": "Linux only. The report is seeded through the real store. Codex receives no model prompts.",
-        "reviewedHash": "86f758dde6cd5f32afdf4c6985b3cc65d73b23ce15c5fc287775fff5e82599ad",
+        "reviewedHash": "30990b2e24aa0850f652e53794576b7e3c4c1aba5a6c90d7ebfce7b499b94cd6",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-          "at": "2026-11-19T21:26:35.969656818Z",
-          "scope": "Launches, names, detaches, reattaches, stops and relaunches idle Codex against a directory workspace. Checks refresh, size recovery, report retention and Kankuro restart.",
-          "revision": "WORKTREE",
-          "fingerprint": "1594c215e9ef7de8ae058411320bd1b0ffc6420de9a370d636424f33cb67a9ce"
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+          "at": "2026-12-05T11:34:17.606696445Z",
+          "scope": "Starts idle Codex and checks directory refresh, resize and retained report text. After restart the report shows the agent card name.",
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
-        "line": 19,
-        "endLine": 31
+        "line": 20,
+        "endLine": 74
       },
       {
         "id": "tui-launch-focus",
@@ -14594,19 +14706,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "tests/e2e/codex_offline_test.go",
-        "proves": "Launches, names, detaches, reattaches, stops and relaunches idle Codex against a git workspace. Checks refresh, size recovery, report retention and Kankuro restart.",
+        "proves": "Starts idle Codex and checks the Git empty state, the staged addition after refresh, and exclusion of the untracked sentinel. After restart the report shows the agent card name.",
         "limits": "Linux only. The report is seeded through the real store. Codex receives no model prompts.",
-        "reviewedHash": "86f758dde6cd5f32afdf4c6985b3cc65d73b23ce15c5fc287775fff5e82599ad",
+        "reviewedHash": "30990b2e24aa0850f652e53794576b7e3c4c1aba5a6c90d7ebfce7b499b94cd6",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-          "at": "2026-11-19T21:27:11.45966887Z",
-          "scope": "Launches, names, detaches, reattaches, stops and relaunches idle Codex against a git workspace. Checks refresh, size recovery, report retention and Kankuro restart.",
-          "revision": "WORKTREE",
-          "fingerprint": "1594c215e9ef7de8ae058411320bd1b0ffc6420de9a370d636424f33cb67a9ce"
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+          "at": "2026-12-05T11:34:53.111971733Z",
+          "scope": "Starts idle Codex and checks the Git empty state, the staged addition after refresh, and exclusion of the untracked sentinel. After restart the report shows the agent card name.",
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
-        "line": 19,
-        "endLine": 31
+        "line": 20,
+        "endLine": 74
       },
       {
         "id": "tui-mcp",
@@ -14664,10 +14776,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFreshInitializationAndPartialRoot",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14684,10 +14796,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestValidateLayoutRejectsInvalidRecordsWithoutRewriting",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14704,10 +14816,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestExclusiveLock",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14722,10 +14834,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardListCreatesNamedDashboard",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 171,
         "endLine": 190
@@ -14742,10 +14854,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardDetailsThroughService",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 348,
         "endLine": 369
@@ -14762,10 +14874,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardListShowsDeletionPreparationAndStatusErrors",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 28,
         "endLine": 69
@@ -14782,10 +14894,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardListBoundsLongDeletionErrorWhenListBecomesEmpty",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 82,
         "endLine": 94
@@ -14802,10 +14914,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestReadDashboardDataScopesCardsAndSessions",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 139,
         "endLine": 308
@@ -14822,10 +14934,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestScopedLaunchRevalidatesChangedCardBeforePublication",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 403,
         "endLine": 458
@@ -14844,10 +14956,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardScopeOverHTTP",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14864,10 +14976,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestOperationRunnerCreatesOnceAndReplaysRequest",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14884,10 +14996,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestUnauthenticatedDiscoveryIsDenied",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14902,10 +15014,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestConfirmedCardDeletionCancelsForeignPendingLaunch",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 461,
         "endLine": 501
@@ -14924,10 +15036,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardCascadeResumesAfterRestart",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -14942,10 +15054,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardDeletionRetriesPendingWorkspaceCleanupAfterRestart",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 17,
         "endLine": 168
@@ -14962,10 +15074,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMultiDashboardDiscardsStaleResultsAndPreservesViews",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 20,
         "endLine": 111
@@ -14982,10 +15094,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMaybeRefreshConfigSkipsUnchangedRegistry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 67,
         "endLine": 94
@@ -15004,10 +15116,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCoordinatorTooSmallScreenIsExact",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15024,10 +15136,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCoordinatorDropsKeysWhenTooSmall",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15044,10 +15156,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardListRequiresExplicitQuit",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15062,10 +15174,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:27.225456528Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 14,
         "endLine": 73
@@ -15103,10 +15215,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorFocusedFieldAlwaysVisible",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15121,10 +15233,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSelectedOnlySkillCursorNormalizesAfterRegistryRefresh",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 138,
         "endLine": 158
@@ -15142,10 +15254,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestTemporaryWorkspaceSpaceAndSave",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 581,
         "endLine": 618
@@ -15162,10 +15274,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCtrlXClearsOnlySubWorkspaceSelection",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 160,
         "endLine": 211
@@ -15182,10 +15294,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSubWorkspacePickerMultipleUnresolvedAndMainModes",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 77,
         "endLine": 129
@@ -15202,10 +15314,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSubWorkspaceNewSelectionSurvivesRegistryRefresh",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 131,
         "endLine": 178
@@ -15260,10 +15372,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSourceMutationAbortsOnMalformedRegistry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 15,
         "endLine": 65
@@ -15280,10 +15392,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSourceMutationAbortsOnMalformedRegistry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 15,
         "endLine": 65
@@ -15321,10 +15433,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSourceList_HandleDelete_CallbackError",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 285,
         "endLine": 307
@@ -15361,10 +15473,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSourceManagementFlow",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 214,
         "endLine": 254,
@@ -15383,10 +15495,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCoordinatorDataPropagation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 500,
         "endLine": 537
@@ -15406,10 +15518,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestValidateCardRegistryIntegrity",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15427,10 +15539,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCanvasCreation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15445,10 +15557,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSettingsView_SaveInEditMode",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 57,
         "endLine": 79
@@ -15465,10 +15577,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSettingsView_TerminalCommandFocusSaveAndCancel",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 137,
         "endLine": 164
@@ -15485,10 +15597,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSettingsView_ToggleRows",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 81,
         "endLine": 102
@@ -15507,10 +15619,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestAppSettingsPersistence",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15547,10 +15659,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSettingsSaveFailureRemainsVisible",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15565,10 +15677,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSettingsView_LongCommandsStayWithinSize",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 166,
         "endLine": 176
@@ -15603,10 +15715,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:41.427319301Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboard_LaunchTerminalRouting",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 493,
         "endLine": 541,
@@ -15626,10 +15738,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchWorkspaceCommandExecutesInWorkspace",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15665,10 +15777,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchWorkspaceCommandErrors",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15704,10 +15816,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestActivationPublishedBeforeStartupDelay",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15724,10 +15836,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestStartupAdmissionAndRegistrationAreIndependent",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15744,10 +15856,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestInspectionConversionPreservesActivationSnapshot",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15784,10 +15896,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestActivationRejectsUnavailableSavedWorkspace",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15804,10 +15916,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestReadSubWorkspaceDescriptorsDoesNotPrepareWorkspace",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15824,10 +15936,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestRelaunchRefreshesOnlyKankuroMCPAfterRestart",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15844,10 +15956,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestTrustInvalidConfigurationPreserved",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15864,10 +15976,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestResolveCapabilitiesAddsMCPAccessSkillOnlyWhenKankuroMCPSelected",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15884,10 +15996,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestEmbeddedMCPCLISkillDeploysThroughConfig",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15904,10 +16016,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestEmbeddedKankuroPuppetSkillDeploysThroughConfig",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15924,10 +16036,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionAttachReplay",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15944,10 +16056,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestServiceRemoveSessionDelegatesGuardsCleanupAndManagerErrors",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -15961,10 +16073,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionLauncherWaitsForNameResultAndAllowsRetry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 136,
         "endLine": 161,
@@ -15984,10 +16096,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSetNamePropagatesPersistFailure",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16021,10 +16133,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:41.421908332Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboard_RenameSessionDiscardsDraftWithoutSaving",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 438,
         "endLine": 442
@@ -16043,10 +16155,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMessagingOperationsPinActivationsAndPersistExplicitReports",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16063,10 +16175,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFinalJournalWriteFailureReturnsOutcomeAndRecoversInterrupted",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16083,10 +16195,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestOperationQueueBoundAndDisconnectedWaitReturnPromptly",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16103,10 +16215,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestOperationJournalRecoversInterruptedAndFailsClosedOnCorruption",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16123,10 +16235,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestShutdownDuringSpawnKillsTheNewProcess",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16143,10 +16255,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestShutdownWaitsForTemporaryWorkspacePreparation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16163,10 +16275,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDataRoundTripCopiesEveryField",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16183,10 +16295,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestOrdinaryMessageJournalRejectionRollsBackHistoryAndRetries",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16203,10 +16315,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestOrdinaryMessageQueueRejectionReleasesReservationAndPreservesReplay",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16223,10 +16335,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestReportNotificationInitialStateIsDurableAndIdempotent",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16243,10 +16355,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestProgressRepliesPersistBeforeCompletion",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16263,10 +16375,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestRestartMarksAdmittedNotificationUncertain",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16283,10 +16395,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestReportAutomaticallyNotifiesOriginalController",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16303,10 +16415,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSavedNotificationSurvivesReporterStopping",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16323,10 +16435,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestStoppedOriginalActivationMakesNotificationUnavailable",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16343,10 +16455,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestNotificationRetriesAfterQueueCapacityReturns",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16363,10 +16475,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestNotificationReconciliationUsesDeliveryEvidence",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16383,10 +16495,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestConcurrentNotificationDispatchAdmitsOneAttempt",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16403,10 +16515,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestNotificationSchedulingPreservesRecipientOrderAndFairness",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16423,10 +16535,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestQueuedDeliveryCancellationReleasesReservationWithoutSubmitting",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16443,10 +16555,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDeletingReportHistoryCancelsAdmittedNotification",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16463,10 +16575,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestQueuedMessageReservationsCannotDeadlockStopWorkersOrShutdown",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16502,10 +16614,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMCPCLIRegistersConversationForLiveActivation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16522,10 +16634,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestClaudeResumeLifecycleUsesSelectedNativeID",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16539,10 +16651,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:41.415068922Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboard_RenameSession",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 363,
         "endLine": 410,
@@ -16559,10 +16671,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:41.417206072Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboard_RenameSessionEmptyUsesIDAndNoSelectionIsNoop",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 412,
         "endLine": 436,
@@ -16595,17 +16707,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_layout_test.go",
         "proves": "Long error bounds at 80×24 and 120×40, visible save/cancel controls and scoped rename footer.",
         "limits": "String and cell bounds, not a native terminal screenshot or pixel comparison.",
-        "reviewedHash": "34242af9c0592577eeee58c84686ed8d3399ce6110722c11838c87111097c43d",
+        "reviewedHash": "c00fda0dc88a0bd7ecb98413672efe8443ff0ddd70f90f04e5845f0d5dba85f2",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardRenameLayoutAndScopedFooter",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
-        "line": 149,
-        "endLine": 174
+        "line": 150,
+        "endLine": 175
       },
       {
         "id": "rename-search",
@@ -16619,10 +16731,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:41.412842702Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboard_Search",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 316,
         "endLine": 348
@@ -16641,10 +16753,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSetNamePropagatesPersistFailure",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16658,10 +16770,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionLauncherWaitsForNameResultAndAllowsRetry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 136,
         "endLine": 161,
@@ -16679,10 +16791,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMCPManagerNestedNavigation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 112,
         "endLine": 137
@@ -16737,10 +16849,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMCPManagerCrossDashboardSaveResults",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 176,
         "endLine": 182
@@ -16757,10 +16869,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMCPManagerWriteFailuresRetainDataAndAllowRetry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 268,
         "endLine": 274
@@ -16836,10 +16948,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMCPManagerCrossDashboardRequests",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 135,
         "endLine": 141
@@ -16856,10 +16968,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMCPManagerCrossDashboardDeleteResults",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 224,
         "endLine": 230
@@ -16916,10 +17028,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestKankuroMCPIsOfferedOnceAndProtected",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -16953,10 +17065,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSourceList_Navigation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 106,
         "endLine": 138
@@ -16972,10 +17084,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchFocusSnapshotBeforeCompletion",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 97,
         "endLine": 104,
@@ -16992,10 +17104,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:41.410851382Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboard_FocusSessionWaitsForDataAndClearsOnlySessionSearch",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 233,
         "endLine": 270,
@@ -17012,10 +17124,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchFocusRejectsRefreshStartedBeforeLaunchAndName",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 106,
         "endLine": 142,
@@ -17051,10 +17163,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchFocusPersistenceWarningStillSelectsSession",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 164,
         "endLine": 176,
@@ -17071,10 +17183,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchFocusIgnoresStaleResults",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 178,
         "endLine": 204,
@@ -17091,10 +17203,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchFocusPendingRequestIsCancelledOnDashboardExit",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         },
         "line": 206,
         "endLine": 225,
@@ -17154,10 +17266,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestRecentAuthoredReports",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17174,10 +17286,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestRecentAuthoredReportsBoundsAndReload",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17194,10 +17306,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterReportTakesOverAndRejectsLateWorkspace",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17214,10 +17326,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterCoalescesAndReleasesStaleSetup",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17234,10 +17346,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterScopeFailureClearsCachedReports",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17254,10 +17366,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterRetryClockIsNonOverlappingAndCanceled",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17274,10 +17386,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterFailurePolicyRetainsOnlySameSessionData",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17294,10 +17406,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterClosedSubscriptionUsesRetry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17306,18 +17418,18 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/components/session_center_test.go",
         "method": "automated",
         "integration": "project",
-        "line": 14,
-        "endLine": 48,
+        "line": 15,
+        "endLine": 49,
         "proves": "ANSI stripped; report text retained within 20×4; changing session clears it; zero size is safe.",
         "limits": "One explicit size plus zero-size boundary; no pixel comparison or complete resize/refetch journey.",
-        "reviewedHash": "12aa0d07db33ff7d1122a48372e2d09222ba950c4a3fa4d12c8927ae466c86b6",
+        "reviewedHash": "04e652d648803f9d9766ccb343163f3eb1e5ee1f67efb05ce7ce3a035adb4785",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionCenterReportsFitAndSanitize",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17334,10 +17446,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterReportsSubscriptionAndScope",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17354,10 +17466,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterReportsChangeBeforeInitialReadAndStop",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17374,10 +17486,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterReportChangeDuringRearm",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17394,10 +17506,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceUsesSavedSessionDirectory",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17414,10 +17526,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceUsesTemporaryCopy",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17434,10 +17546,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterReportsInventoryFailureIsNotEmptyHistory",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17445,119 +17557,119 @@ window.APPEDIA_CONTENT = {
         "name": "TestCenterWorkspaceGitAndDirectory",
         "file": "internal/api/center_workspace_test.go",
         "line": 32,
-        "endLine": 67,
+        "endLine": 66,
         "method": "automated",
         "integration": "project",
-        "proves": "Checks clean Git vs non-Git, staged rename plus unstaged modification and newline untracked path while reading from a subdirectory.",
+        "proves": "Checks clean Git vs non-Git, root-relative status, and a staged rename with a worktree edit while omitting untracked paths.",
         "limits": "Temporary real Git fixture; conflict/submodule variants not asserted here.",
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceGitAndDirectory",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
         "id": "center-bounded-directory",
         "name": "TestCenterWorkspaceBoundedListingAndErrors",
         "file": "internal/api/center_workspace_test.go",
-        "line": 68,
-        "endLine": 98,
+        "line": 67,
+        "endLine": 97,
         "method": "automated",
         "integration": "project",
         "proves": "More than 1,000 entries truncates; missing path and canceled inspection error; malformed/partial Git records rejected.",
         "limits": "Metadata access error combinations are not exhaustive.",
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceBoundedListingAndErrors",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
         "id": "center-symlink-fallback",
         "name": "TestCenterWorkspaceSymlinkAndMissingGit",
         "file": "internal/api/center_workspace_test.go",
-        "line": 100,
-        "endLine": 126,
+        "line": 99,
+        "endLine": 125,
         "method": "automated",
         "integration": "project",
         "proves": "Immediate hidden/symlink rows retain link target; unavailable Git yields warned directory fallback.",
         "limits": "Unix fixture, not cross-platform owner/group verification.",
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceSymlinkAndMissingGit",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
         "id": "center-linked-worktree",
         "name": "TestCenterWorkspaceLinkedWorktree",
         "file": "internal/api/center_workspace_test.go",
-        "line": 128,
-        "endLine": 146,
+        "line": 127,
+        "endLine": 145,
         "method": "automated",
         "integration": "project",
         "proves": "Real linked worktree is classified as Git and reports its modified tracked file.",
         "limits": "Single worktree and tracked-path example.",
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceLinkedWorktree",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
         "id": "center-git-timeout",
         "name": "TestCenterWorkspaceGitTimeoutAndTruncation",
         "file": "internal/api/center_workspace_test.go",
-        "line": 148,
-        "endLine": 167,
+        "line": 147,
+        "endLine": 166,
         "method": "automated",
         "integration": "project",
         "proves": "Status entries cap at 1,000; a busy fake Git is canceled by an explicit short deadline.",
         "limits": "Does not wait out the production ten-second timeout.",
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceGitTimeoutAndTruncation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
         "id": "center-git-output",
         "name": "TestCenterWorkspaceKillsGitOnOutputLimit",
         "file": "internal/api/center_workspace_test.go",
-        "line": 169,
-        "endLine": 182,
+        "line": 168,
+        "endLine": 181,
         "method": "automated",
         "integration": "project",
         "proves": "Unbounded fake Git output fails on output budget before outer context expires.",
         "limits": "Checks stdout budget, not every stderr variant.",
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceKillsGitOnOutputLimit",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17574,10 +17686,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterFailedReadCoalescesChangesUntilRetry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17594,10 +17706,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterChangesDoNotRestartWorkspace",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17614,10 +17726,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterFailedWorkspaceWithoutCacheWaitsForTimer",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17634,10 +17746,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceStaleUntilSuccessfulWorkspaceOrReport",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17648,16 +17760,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Fake Git starts a pipe-holding descendant; both deadline and output-limit paths finish before the child normal exit, using bounded WaitDelay.",
         "limits": "Unix shell/helper fixture with elapsed-time tolerance; not a process-tree termination guarantee.",
-        "line": 184,
-        "endLine": 216,
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "line": 183,
+        "endLine": 215,
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceBoundsInheritedPipes",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17668,16 +17780,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Git current/original paths, directory names and symlink targets flatten control whitespace; assertions reject forged status/warning rows and check display width.",
         "limits": "200-column renderer fixture; not pixel comparison.",
-        "line": 150,
-        "endLine": 203,
-        "reviewedHash": "12aa0d07db33ff7d1122a48372e2d09222ba950c4a3fa4d12c8927ae466c86b6",
+        "line": 269,
+        "endLine": 322,
+        "reviewedHash": "04e652d648803f9d9766ccb343163f3eb1e5ee1f67efb05ce7ce3a035adb4785",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionCenterWorkspaceNamesCannotForgeRows",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17688,16 +17800,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Report first/second lines retain their newline after introducing path-specific sanitization.",
         "limits": "Component render at 80×8, no native terminal.",
-        "line": 205,
-        "endLine": 215,
-        "reviewedHash": "12aa0d07db33ff7d1122a48372e2d09222ba950c4a3fa4d12c8927ae466c86b6",
+        "line": 324,
+        "endLine": 334,
+        "reviewedHash": "04e652d648803f9d9766ccb343163f3eb1e5ee1f67efb05ce7ce3a035adb4785",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionCenterPreservesMultilineReport",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17714,10 +17826,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterNavigationRestoresSameSessionAndClearsOnEmpty",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17734,10 +17846,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterNavigationCacheNeverMovesToAnotherSelection",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17754,10 +17866,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterNavigationRestoresWorkspaceAndClearsOnScopeLoss",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17774,10 +17886,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceCancellationKillsGitHelpers",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17794,10 +17906,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceOutputLimitKillsGitHelpers",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17806,18 +17918,18 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/components/session_center_test.go",
         "method": "automated",
         "integration": "project",
-        "proves": "80×2 keeps full date/time, blocked kind and body; 20×2 uses compact time while retaining kind and body.",
+        "proves": "Checks that the card, kind, timestamp, and body are readable with the full or compact header in the available width.",
         "limits": "Two explicit widths; does not assert every kind/width combination or screenshot comparison.",
-        "line": 217,
-        "endLine": 238,
-        "reviewedHash": "12aa0d07db33ff7d1122a48372e2d09222ba950c4a3fa4d12c8927ae466c86b6",
+        "line": 336,
+        "endLine": 362,
+        "reviewedHash": "04e652d648803f9d9766ccb343163f3eb1e5ee1f67efb05ce7ce3a035adb4785",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionCenterReportHeaderKeepsKindWhenItFits",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17828,16 +17940,16 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/components/session_center_test.go",
         "proves": "Verifies the legacy metadata order and artwork, live refresh of the same row, workspace-to-report takeover beneath the header, and rejection of old-session data.",
         "limits": "Component output and selection assertions. No pixel baseline comparison.",
-        "reviewedHash": "12aa0d07db33ff7d1122a48372e2d09222ba950c4a3fa4d12c8927ae466c86b6",
-        "line": 50,
-        "endLine": 111,
+        "reviewedHash": "04e652d648803f9d9766ccb343163f3eb1e5ee1f67efb05ce7ce3a035adb4785",
+        "line": 169,
+        "endLine": 230,
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionCenterKeepsSessionHeaderAboveBody",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17848,16 +17960,16 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/components/session_center_test.go",
         "proves": "Checks bounded rows and columns, workspace-tail truncation, optional art and the body-derived report limit across sizes.",
         "limits": "Component dimensions. The separate E2E screenshot shows the 80×24 dashboard.",
-        "reviewedHash": "12aa0d07db33ff7d1122a48372e2d09222ba950c4a3fa4d12c8927ae466c86b6",
-        "line": 113,
-        "endLine": 147,
+        "reviewedHash": "04e652d648803f9d9766ccb343163f3eb1e5ee1f67efb05ce7ce3a035adb4785",
+        "line": 232,
+        "endLine": 266,
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionCenterReservesSpaceForBody",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17874,10 +17986,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCoordinatorStartupReadsRegistriesWithoutResyncingPuppets",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17894,10 +18006,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestRefreshTokenCertificationFailuresRetryAndKeepInventory",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17930,16 +18042,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Both ordinary and linked worktrees using split indexes return the modified tracked file as Git status.",
         "limits": "Real local Git on Linux.",
-        "line": 289,
-        "endLine": 314,
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "line": 288,
+        "endLine": 313,
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceSplitIndexStatus",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17950,16 +18062,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "A split-index repository reports clean status with fsmonitor disabled. Configured clean filters trigger the labelled fallback without executing the sentinel helper.",
         "limits": "Covers fsmonitor and the configured clean-filter fallback.",
-        "line": 218,
-        "endLine": 250,
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "line": 217,
+        "endLine": 249,
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceIgnoresConfiguredGitHelpers",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17970,16 +18082,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "A failing metadata probe yields a warning and preserves a readable file in the directory listing.",
         "limits": "A symlink loop triggers the metadata error.",
-        "line": 252,
-        "endLine": 271,
-        "reviewedHash": "e40352e1edec3c9bd82223668bf76eed046bc407c10d343fe0bb862e700ab60f",
+        "line": 251,
+        "endLine": 270,
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterWorkspaceFallsBackAfterMetadataProbeFailure",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -17996,10 +18108,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestReportSignalTracksDeliveryEvictionOfLegacyReplies",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18016,10 +18128,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestReportSignalSkipsReplayAndFailedWrite",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18036,10 +18148,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCenterReportScopeLossWithoutReportChanges",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18050,16 +18162,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "When an older report cannot fit with its timestamp, omit it. A newest report can use a compact one-row timestamp.",
         "limits": "Component assertions at bounded sizes.",
-        "line": 240,
-        "endLine": 269,
-        "reviewedHash": "12aa0d07db33ff7d1122a48372e2d09222ba950c4a3fa4d12c8927ae466c86b6",
+        "line": 364,
+        "endLine": 393,
+        "reviewedHash": "04e652d648803f9d9766ccb343163f3eb1e5ee1f67efb05ce7ce3a035adb4785",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionCenterOmitsUntimestampedReport",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18077,10 +18189,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditor_Card",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18098,10 +18210,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorFocusedFieldAlwaysVisible",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18119,10 +18231,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:27.254576377Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestEditorSaveResultRevisionMatchesPersistedCard",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18140,10 +18252,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:27.225456528Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18161,10 +18273,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:27.247168408Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestEditorExplicitClearAndHiddenFieldConflict",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18182,10 +18294,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:34.962302911Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorSharedAndConsumerReadOnly",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18224,10 +18336,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestReasoningEffortRegistry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18245,10 +18357,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestClaudeResumeLifecycleUsesSelectedNativeID",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18266,10 +18378,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCodexResumeEffortOrdering",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18287,10 +18399,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestServiceLaunchResolvesCurrentSavedCard",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18308,10 +18420,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestServiceRelaunchAndSwitchResolveLatestSavedCards",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18349,10 +18461,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchUsesDisplayedWorkspaceAfterCardEdit",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18369,10 +18481,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchPreparationWorkspaceErrorKeepsCachedChoices",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18389,10 +18501,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestWorkspaceDraftCancelBlocksQueuedEnter",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18409,10 +18521,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestWorkspaceSourcesNavigationIsScopedToDraft",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18429,10 +18541,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestWorkspaceSourcesNavigationRejectedAfterSubmission",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18449,10 +18561,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestWorkspaceDraftCtrlCQuits",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18469,10 +18581,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionLauncherWorkspaceDraft",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18489,10 +18601,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionLauncherPromotesSubWorkspace",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18509,10 +18621,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorPromotesSubWorkspace",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18529,10 +18641,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestWorkspacePickerCtrlCMatchesEditor",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18549,10 +18661,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestWorkspacePicker_EscapeBehavior",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18569,10 +18681,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestWorkspacePicker_SmallTerminal",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18589,10 +18701,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestRealServiceLifecycleResultsOverMCP",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18609,10 +18721,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestOperationRunnerCreatesOnceAndReplaysRequest",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18629,10 +18741,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestScopedLaunchRevalidatesChangedCardBeforePublication",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18649,10 +18761,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSharedWorkspaceLaunchMetadataTracksSelection",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18669,10 +18781,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchCopiesSubWorkspaceAndRetainsManagedEdits",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18689,10 +18801,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFailedTemporaryLaunchRemovesSessionRoot",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18709,10 +18821,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLaunchWorkspaceOverridesDoNotChangeCard",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18729,10 +18841,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestServiceRelaunchPreservesSavedWorkspaceIdentity",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18749,10 +18861,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFullSessionLaunchFlow",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18769,10 +18881,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSessionLauncher_PersistFailureStillOffersAttach",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18789,10 +18901,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestListWorkspacesAuthorizationAndRegistry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18809,10 +18921,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardScopeOverHTTP",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18829,10 +18941,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMCPRegistersLifecycleAndDiscoveryTools",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18849,10 +18961,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestMCPWorkspaceDiscoveryReadFailure",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18869,10 +18981,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorChoicesSkillSources",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18889,10 +19001,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSkillLabelsRemainDistinctWhenRendered",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18909,10 +19021,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSkillLabelsDistinguishSanitizedSources",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18929,10 +19041,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDiscoveredDeepSourcesKeepDistinguishingComponents",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18949,10 +19061,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFittedSkillCollisionsRemainDistinctWhileFiltered",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18969,10 +19081,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorSkillLabelsAndSelections",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -18989,10 +19101,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestSelectedOnlySkillCursorNormalizesAfterRegistryRefresh",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19009,10 +19121,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFittedLabelsCachedAcrossRedraws",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19029,10 +19141,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:27.259572377Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestEditorSavesDuplicateSkillIDsAndCanonicalNames",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19049,10 +19161,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDecoratedMCPCLIAutoSelection",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19109,10 +19221,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorScrolledResizeKeepsPhotoWhole",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19129,10 +19241,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorPuppetPhotoFrameOnResize",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19149,10 +19261,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorPuppetPhotoCentersAndClipsArt",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19169,10 +19281,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorFrameAndCapabilityColumns",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19189,10 +19301,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorGrowsCapabilityPanesUpToTwentyItems",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19209,10 +19321,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorRemovesGapsBeforeShrinkingCapabilityPanes",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19229,10 +19341,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:29.475109275Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorUsesTerminalHeightWithAndWithoutError",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19289,10 +19401,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorAlignsShortAndOverflowingLists",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19309,10 +19421,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestAgyResumeRegistry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19329,10 +19441,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestAgyTrustPreservesSettingsAndRemovesExactPaths",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19349,10 +19461,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestAgyTrustInvalid",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19369,10 +19481,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestAgyTrustUpdatesSettingsSymlinkTarget",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19389,10 +19501,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestAgyResumeLifecycleUsesSelectedNativeID",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19409,10 +19521,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestTemporarySessionTrustCleanupSurvivesRestartAndCanRetry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19429,10 +19541,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestNonTemporarySessionDeletionPreservesTrust",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19449,10 +19561,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestTemporaryGenericTrustIgnoresAllMalformedSettings",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19469,10 +19581,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestLegacyTrustSweepAfterSwitchContinuesPastErrors",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19489,10 +19601,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFailedLaunchUsesValidatedTrustWhenRecordDisappears",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19509,10 +19621,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestNewLaunchRestoresMissingTrustRecordBeforePreparation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19529,10 +19641,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFailedLaunchRejectsSiblingTrustRecord",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19549,10 +19661,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestFailedLaunchRetainsWorkspaceWhenTrustRecordDisappearsAfterPreparation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19569,10 +19681,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestAgyPreRenameFailurePreservesOnlyEarlierTrust",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19589,10 +19701,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestUncertainPreparationKeepsTrustObligation",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19609,10 +19721,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestTrustCleanupCheckpointSurvivesResidualRetry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19629,10 +19741,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestOverlappingDashboardCascadesRetainSharedCheckpoints",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19649,10 +19761,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardAndCardCascadesSharePendingTrustCheckpoint",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19669,10 +19781,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardFinalizedCheckpointRetirementCanRetry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19689,10 +19801,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardLegacyRelativeWorkspaceRetry",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19709,10 +19821,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestUnreadableSessionsDirectoryPreservesCheckpoint",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19729,10 +19841,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestIncompleteInventoryDoesNotFailTargetedDeletion",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19749,10 +19861,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:27.265891277Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDuplicateCardDraftCreatesIndependentCard",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19769,10 +19881,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:27.271096947Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDuplicateSharedForeignCardBelongsToCurrentDashboard",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19789,10 +19901,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:29.544407082Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDuplicateCardEditorUsesCreateAndRejectsStaleLoad",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19809,10 +19921,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:29.564435812Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDuplicateEditorReloadPreservesSourceAndCreatePath",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19829,30 +19941,30 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:41.441853881Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestDashboardDuplicateShortcut",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
         "id": "duplicate-guide-footer-back",
         "file": "internal/ui/views/dashboard_layout_test.go",
         "name": "TestScopedDashboardFooterKeepsBackNavigationAtMinimumWidth",
-        "line": 586,
-        "endLine": 599,
+        "line": 836,
+        "endLine": 849,
         "method": "automated",
         "integration": "project",
         "proves": "Checks Esc and quit in both panes. The unchanged assertion passed at both endpoints.",
         "limits": "Checks render text. The new shortcut test checks Duplicate specifically.",
-        "reviewedHash": "34242af9c0592577eeee58c84686ed8d3399ce6110722c11838c87111097c43d",
+        "reviewedHash": "c00fda0dc88a0bd7ecb98413672efe8443ff0ddd70f90f04e5845f0d5dba85f2",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:41.231069308Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestScopedDashboardFooterKeepsBackNavigationAtMinimumWidth",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       },
       {
@@ -19869,10 +19981,90 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-05T11:24:29.450003476Z",
+          "at": "2026-12-05T11:34:09.216995+00:00",
           "scope": "TestCardEditorAsyncRejectsOldLoadsAndFailedReloadRetainsDraft",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
+        }
+      },
+      {
+        "id": "agent-card-header",
+        "name": "TestSessionCenterReportAttribution",
+        "file": "internal/ui/components/session_center_test.go",
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks the theme style, current card name, independence from session renames, and fallback labels.",
+        "limits": "Uses a rendered component with retained report data.",
+        "line": 51,
+        "endLine": 99,
+        "reviewedHash": "04e652d648803f9d9766ccb343163f3eb1e5ee1f67efb05ce7ce3a035adb4785",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:34:09.216995+00:00",
+          "scope": "TestSessionCenterReportAttribution",
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
+        }
+      },
+      {
+        "id": "agent-card-breakpoint",
+        "name": "TestDashboardOlderReportAtHeaderBreakpoint",
+        "file": "internal/ui/views/dashboard_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "proves": "At 96×24 and 97×24, the agent card name remains above the older report’s timestamp and preview.",
+        "limits": "Checks the center region with a Unicode name and two reports.",
+        "line": 381,
+        "endLine": 416,
+        "reviewedHash": "c00fda0dc88a0bd7ecb98413672efe8443ff0ddd70f90f04e5845f0d5dba85f2",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:34:09.216995+00:00",
+          "scope": "TestDashboardOlderReportAtHeaderBreakpoint",
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
+        }
+      },
+      {
+        "id": "agent-card-warning-preview",
+        "name": "TestDashboardCompactWideReportPreview",
+        "file": "internal/ui/views/dashboard_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks that warnings leave room for the card name, timestamp and a real Unicode body excerpt.",
+        "limits": "Uses fixed terminal sizes and a synthetic long warning.",
+        "line": 540,
+        "endLine": 568,
+        "reviewedHash": "c00fda0dc88a0bd7ecb98413672efe8443ff0ddd70f90f04e5845f0d5dba85f2",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:34:09.216995+00:00",
+          "scope": "TestDashboardCompactWideReportPreview",
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
+        }
+      },
+      {
+        "id": "untracked-linked-worktree",
+        "name": "TestCenterWorkspaceLinkedWorktreeStatus",
+        "file": "internal/api/center_workspace_test.go",
+        "method": "automated",
+        "integration": "project",
+        "proves": "An untracked-only linked worktree has an empty Git result and no warning.",
+        "limits": "Checks one disposable linked Git worktree.",
+        "line": 272,
+        "endLine": 286,
+        "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:34:09.216995+00:00",
+          "scope": "TestCenterWorkspaceLinkedWorktreeStatus",
+          "revision": "ec869779454d09946fdcdc86592c1aa820458338",
+          "fingerprint": "d0afd56f11e5a16e0b8ff5f1c7fa05d75b41d245f1d773bf0e36034f8e411a62"
         }
       }
     ],
@@ -20010,8 +20202,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:33:44.937Z",
         "evidence": [
           "tui-codex"
         ],
@@ -20030,8 +20222,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:33:45.133Z",
         "evidence": [
           "tui-codex"
         ],
@@ -20050,8 +20242,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:33:45.372Z",
         "evidence": [
           "tui-codex"
         ],
@@ -20070,8 +20262,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:33:45.498Z",
         "evidence": [
           "tui-codex"
         ],
@@ -20090,8 +20282,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:15.281Z",
         "evidence": [
           "tui-codex"
         ],
@@ -20110,8 +20302,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:15.426Z",
         "evidence": [
           "tui-codex"
         ],
@@ -20130,8 +20322,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:15.636Z",
         "evidence": [
           "tui-codex"
         ],
@@ -20150,8 +20342,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:16.298Z",
         "evidence": [
           "tui-codex"
         ],
@@ -20170,8 +20362,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:17.060Z",
         "evidence": [
           "tui-codex"
         ],
@@ -20179,10 +20371,10 @@ window.APPEDIA_CONTENT = {
       },
       {
         "id": "tui-codex-restart-report",
-        "title": "Restart report",
+        "title": "Agent card name after restart",
         "file": "appedia/evidence/current/codex/directory/restart-report.png",
-        "state": "Kankuro reconstructs the selected session’s persisted report after restart.",
-        "observation": "Kankuro reconstructs the selected session’s persisted report after restart.",
+        "state": "A retained report after restarting Kankuro",
+        "observation": "Older session is the session label and Focus E2E is the agent card name in the report header.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
         "size": [
           120,
@@ -20190,12 +20382,12 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:17.307Z",
         "evidence": [
           "tui-codex"
         ],
-        "assertions": "Kankuro reconstructs the selected session’s persisted report after restart."
+        "assertions": "Matches the retained report body and Focus E2E [progress] in the header."
       },
       {
         "id": "tui-codex-git-attached",
@@ -20210,8 +20402,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:20.723Z",
         "evidence": [
           "tui-codex-git"
         ],
@@ -20230,8 +20422,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:20.813Z",
         "evidence": [
           "tui-codex-git"
         ],
@@ -20250,8 +20442,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:21.008Z",
         "evidence": [
           "tui-codex-git"
         ],
@@ -20261,8 +20453,8 @@ window.APPEDIA_CONTENT = {
         "id": "tui-codex-git-workspace-initial",
         "title": "Workspace initial",
         "file": "appedia/evidence/current/codex/git/workspace-initial.png",
-        "state": "The center displays Working tree clean for the selected idle Codex workspace.",
-        "observation": "The center displays Working tree clean for the selected idle Codex workspace.",
+        "state": "The selected session’s Git pane displays No tracked changes.",
+        "observation": "The selected session’s Git pane displays No tracked changes.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
         "size": [
           120,
@@ -20270,19 +20462,19 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:21.097Z",
         "evidence": [
           "tui-codex-git"
         ],
-        "assertions": "The center displays Working tree clean for the selected idle Codex workspace."
+        "assertions": "The selected session’s Git pane displays No tracked changes."
       },
       {
         "id": "tui-codex-git-workspace-updated",
         "title": "Workspace updated",
         "file": "appedia/evidence/current/codex/git/workspace-updated.png",
-        "state": "The live workspace refresh displays the new file.",
-        "observation": "The live workspace refresh displays the new file.",
+        "state": "Git workspace after the background refresh",
+        "observation": "The staged addition appears as A. refresh-check.txt.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
         "size": [
           120,
@@ -20290,12 +20482,12 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:50.945Z",
         "evidence": [
           "tui-codex-git"
         ],
-        "assertions": "The live workspace refresh displays the new file."
+        "assertions": "The staged addition is visible and untracked-only.txt is absent."
       },
       {
         "id": "tui-codex-git-minimum-size",
@@ -20310,8 +20502,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:51.007Z",
         "evidence": [
           "tui-codex-git"
         ],
@@ -20330,8 +20522,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:51.198Z",
         "evidence": [
           "tui-codex-git"
         ],
@@ -20350,8 +20542,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:51.756Z",
         "evidence": [
           "tui-codex-git"
         ],
@@ -20370,8 +20562,8 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:52.464Z",
         "evidence": [
           "tui-codex-git"
         ],
@@ -20379,10 +20571,10 @@ window.APPEDIA_CONTENT = {
       },
       {
         "id": "tui-codex-git-restart-report",
-        "title": "Restart report",
+        "title": "Agent card name after restart",
         "file": "appedia/evidence/current/codex/git/restart-report.png",
-        "state": "Kankuro reconstructs the selected session’s persisted report after restart.",
-        "observation": "Kankuro reconstructs the selected session’s persisted report after restart.",
+        "state": "A retained report after restarting Kankuro",
+        "observation": "Older session is the session label and Focus E2E is the agent card name in the report header.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
         "size": [
           120,
@@ -20390,12 +20582,12 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Linux, Codex CLI, tui-test Go binding",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/git$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:27:11.45966887Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:52.714Z",
         "evidence": [
           "tui-codex-git"
         ],
-        "assertions": "Kankuro reconstructs the selected session’s persisted report after restart."
+        "assertions": "Matches the retained report body and Focus E2E [progress] in the header."
       },
       {
         "id": "tui-luna-launched",
@@ -20744,8 +20936,8 @@ window.APPEDIA_CONTENT = {
           "tui-codex"
         ],
         "file": "appedia/evidence/current/codex/directory/supported-minimum.png",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/directory$' -count=1 -timeout=3m -v",
-        "at": "2026-11-19T21:26:35.969656818Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "at": "2026-12-05T11:34:15.359Z",
         "size": [
           80,
           24
