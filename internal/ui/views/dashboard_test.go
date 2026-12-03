@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/config"
@@ -758,5 +759,66 @@ func TestDashboard_View(t *testing.T) {
 	}
 	if !strings.Contains(view, "Active Sessions") {
 		t.Error("View should contain sessions pane title")
+	}
+}
+
+func TestDashboardDuplicateShortcut(t *testing.T) {
+	var selected string
+	d := views.NewDashboard(views.DashboardCallbacks{OnDuplicateCard: func(id string) tea.Cmd { selected = id; return nil }})
+	d.SetDashboardScope("default", 1)
+	d.SetSize(80, 24)
+	set := func(cards []contracts.CardSummary) {
+		d.SetInventory(
+			contracts.ReadResult[contracts.DashboardInventory]{
+				Attempted: true,
+				Value: contracts.DashboardInventory{
+					Cards:    cards,
+					Sessions: []contracts.SessionSummary{{ID: "session", Name: "session"}},
+				},
+			},
+			contracts.DisplayChoicesResult{},
+		)
+	}
+	set([]contracts.CardSummary{})
+	if strings.Contains(d.View(), "d=Duplicate") {
+		t.Fatal("empty list offers duplicate")
+	}
+	set(
+		[]contracts.CardSummary{
+			{ID: "first", Name: "alpha", Inspect: contracts.Availability{Enabled: true}},
+			{ID: "second", Name: "delta", Inspect: contracts.Availability{Enabled: true}},
+		},
+	)
+	lines := strings.Split(ansi.Strip(d.View()), "\n")
+	footer := lines[len(lines)-1]
+	for _, hint := range []string{"Tab", "Esc=Dashboards", "n=New", "e=Edit", "d=Duplicate", "q=Quit"} {
+		if !strings.Contains(footer, hint) {
+			t.Errorf("%s shortcut missing from 80-column footer %q", hint, footer)
+		}
+	}
+	d.Update(tea.KeyPressMsg{Text: "/"})
+	d.Update(tea.KeyPressMsg{Text: "d"})
+	if selected != "" || d.Search().CardsQuery != "d" {
+		t.Fatal("search input invoked duplicate")
+	}
+	d.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	d.Update(tea.KeyPressMsg{Text: "d"})
+	if selected != "second" {
+		t.Fatalf("filtered selection = %q", selected)
+	}
+	selected = ""
+	d.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	d.Update(tea.KeyPressMsg{Text: "d"})
+	if selected != "" {
+		t.Fatal("sessions pane invoked duplicate")
+	}
+	d.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	set([]contracts.CardSummary{{ID: "deleted", Name: "deleted", Retry: contracts.Availability{Enabled: true}}})
+	if strings.Contains(d.View(), "d=Duplicate") || !strings.Contains(d.View(), "r=Retry deletion") {
+		t.Fatal("unavailable row has incorrect footer")
+	}
+	d.Update(tea.KeyPressMsg{Text: "d"})
+	if selected != "" {
+		t.Fatal("unavailable card invoked duplicate")
 	}
 }

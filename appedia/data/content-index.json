@@ -735,6 +735,7 @@
         "components.SessionListItem.Description",
         "views.Dashboard",
         "views.Dashboard.SetInventory",
+        "views.Dashboard.footerText",
         "views.Dashboard.renderCenterPane",
         "views.Dashboard.syncCenterSelection"
       ],
@@ -742,6 +743,7 @@
         "components.SessionCenter.View",
         "components.SessionListItem.Description",
         "views.Dashboard.SetInventory",
+        "views.Dashboard.footerText",
         "views.Dashboard.renderCenterPane",
         "views.Dashboard.syncCenterSelection"
       ],
@@ -756,7 +758,7 @@
         "internal/ui/components/session_list.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "1766a8e359bd011ed72efa2b0dd9451abec7066dad8b35f389d98b41b4c5874d"
+      "digest": "dc048c90b7674275d62750a588cf2efbbd54f3db9f0c06b6e1ed7c15a9bc5fe3"
     },
     {
       "kind": "flow",
@@ -990,6 +992,107 @@
     },
     {
       "kind": "flow",
+      "id": "duplicate-card",
+      "refs": [
+        "api.Service",
+        "api.Service.NewCardEditorFromCard",
+        "api.Service.dashboardEditorCard",
+        "api.cardValues",
+        "ui.Coordinator",
+        "ui.Coordinator.dashboardCallbacks",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.requestDuplicateCardEditor",
+        "ui.cardEditorLoadCommand",
+        "ui.cardEditorPort",
+        "views.CardEditor",
+        "views.CardEditor.LoadEditor",
+        "views.Dashboard",
+        "views.Dashboard.duplicableCard",
+        "views.Dashboard.footerText",
+        "views.Dashboard.handleDuplicateCard",
+        "views.Dashboard.handleKey",
+        "views.DashboardCallbacks"
+      ],
+      "directRefs": [
+        "api.Service.NewCardEditorFromCard",
+        "api.Service.dashboardEditorCard",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.requestDuplicateCardEditor",
+        "ui.cardEditorLoadCommand",
+        "views.CardEditor.LoadEditor",
+        "views.Dashboard.duplicableCard",
+        "views.Dashboard.footerText",
+        "views.Dashboard.handleDuplicateCard",
+        "views.Dashboard.handleKey"
+      ],
+      "participants": [
+        "api.Service",
+        "ui.Coordinator",
+        "views.CardEditor",
+        "views.Dashboard"
+      ],
+      "supportingRefs": [
+        "api.cardValues",
+        "ui.Coordinator.dashboardCallbacks",
+        "ui.cardEditorPort",
+        "views.DashboardCallbacks"
+      ],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/service.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/read_ports.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/dashboard.go",
+        "kankuro_specs.md",
+        "project.md"
+      ],
+      "digest": "492727a2bce909143739d03c777d1863c7d6961cfc8ab4be1f9b09048f17ee9e"
+    },
+    {
+      "kind": "flow",
+      "id": "duplicate-card-save",
+      "refs": [
+        "api.Service",
+        "api.Service.CreateEditorCard",
+        "api.Service.NewCardEditorFromCard",
+        "config.FileRepository",
+        "config.FileRepository.CreateIDCard",
+        "ui.Coordinator",
+        "ui.Coordinator.cardEditorCallbacks",
+        "ui.Coordinator.handleSpecialMessages",
+        "views.CardEditor",
+        "views.CardEditor.handleKey"
+      ],
+      "directRefs": [
+        "api.Service.CreateEditorCard",
+        "api.Service.NewCardEditorFromCard",
+        "config.FileRepository.CreateIDCard",
+        "ui.Coordinator.cardEditorCallbacks",
+        "ui.Coordinator.handleSpecialMessages",
+        "views.CardEditor.handleKey"
+      ],
+      "participants": [
+        "api.Service",
+        "config.FileRepository",
+        "ui.Coordinator",
+        "views.CardEditor"
+      ],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/service.go",
+        "internal/config/id_cards.go",
+        "internal/config/repository.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/views/card_editor.go"
+      ],
+      "digest": "69c326bef7ea70122741bb5612371b54afacf59f183e4ae9046987f2be35acf1"
+    },
+    {
+      "kind": "flow",
       "id": "duplicate-skill-labels",
       "refs": [
         "components.CapabilityList",
@@ -1047,6 +1150,7 @@
         "api.Service",
         "api.Service.LoadCardEditor",
         "api.Service.ReadCardEditorChoices",
+        "api.Service.dashboardEditorCard",
         "api.cardValues",
         "ui.Coordinator",
         "ui.Coordinator.handleSpecialMessages",
@@ -1064,6 +1168,7 @@
       "directRefs": [
         "api.Service.LoadCardEditor",
         "api.Service.ReadCardEditorChoices",
+        "api.Service.dashboardEditorCard",
         "ui.Coordinator.handleSpecialMessages",
         "ui.Coordinator.navigateTo",
         "ui.Coordinator.requestCardEditor",
@@ -1092,7 +1197,7 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "e526890e49515fc52b764c017bd62e858c5d080c6137570b71abf0cf490693e6"
+      "digest": "71d59b3bbea5f34cd606043e677aaa1258353e91903b96b15accf5edfa43e1ab"
     },
     {
       "kind": "flow",
@@ -4558,7 +4663,7 @@
         "internal/api/service.go",
         "internal/api/session_actions.go"
       ],
-      "digest": "4a31b1f95c76f9ab80852ddf50940c849c943810a65a32c9799cab19a66fff85"
+      "digest": "2c2433bd3b7b777a9932ecd790a8b1a8389f475643d34e44e637d67ce0bb74d2"
     },
     {
       "kind": "package",
@@ -5381,7 +5486,7 @@
         "internal/ui/session_ports.go",
         "internal/ui/size_guard.go"
       ],
-      "digest": "ccd4c084ea03273676049b68e025393d617b4a8a9dd547e290d2fc65f66f00df"
+      "digest": "52b8a0cc58185d76ca6c5f9da26f2109fb05e27e885ca19ba01a760c39a0a19d"
     },
     {
       "kind": "package",
@@ -5583,7 +5688,7 @@
         "internal/ui/views/workspace_fields.go",
         "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "4e4ada337d00fa8869c9623945dd54cacd4505209d540d6accaf4d13a7fe3823"
+      "digest": "1f607a11d01adff6848ee3bb836d4f1687d85c1afeec664415520fd9c2ef8f2a"
     },
     {
       "kind": "rule",
@@ -6417,6 +6522,7 @@
       "kind": "task",
       "id": "Change dashboard layout or keys",
       "refs": [
+        "views.Dashboard.duplicableCard",
         "views.Dashboard.footerText",
         "views.Dashboard.handleKey",
         "views.Dashboard.updateRename",
@@ -6425,6 +6531,7 @@
         "views.dashboardModalInputWidth"
       ],
       "directRefs": [
+        "views.Dashboard.duplicableCard",
         "views.Dashboard.footerText",
         "views.Dashboard.handleKey",
         "views.Dashboard.updateRename",
@@ -6440,7 +6547,7 @@
         "internal/ui/views/dashboard_list.go",
         "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "6403c122d33c3c7ab071304f476a797d29c568a53e4fe60339bf3f12a7c02483"
+      "digest": "28ae31e2a715a46b77812fe7ad19472ce7a0eba54d0b23bb591562ad209bb24a"
     },
     {
       "kind": "task",
@@ -6985,6 +7092,28 @@
     },
     {
       "kind": "task",
+      "id": "Duplicate an agent card",
+      "refs": [
+        "api.Service.NewCardEditorFromCard",
+        "ui.Coordinator.cardEditorCallbacks",
+        "views.Dashboard.handleDuplicateCard"
+      ],
+      "directRefs": [
+        "api.Service.NewCardEditorFromCard",
+        "ui.Coordinator.cardEditorCallbacks",
+        "views.Dashboard.handleDuplicateCard"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "85727d60e2526c487bc344d7dccc6522c8ff89f9818901193b677778f5d43fe1"
+    },
+    {
+      "kind": "task",
       "id": "Put user text into a fixed-width slot",
       "refs": [
         "components.DisplayText",
@@ -7167,6 +7296,32 @@
     },
     {
       "kind": "test-feature",
+      "id": "card-duplication",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/card_editor_test.go",
+        "internal/api/service.go",
+        "internal/config/id_cards.go",
+        "internal/config/repository.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/card_editor_async_internal_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/read_ports.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go",
+        "internal/ui/views/dashboard_test.go",
+        "kankuro_specs.md",
+        "project.md"
+      ],
+      "digest": "4245dcfd45cd83dc58adc273609edaff4294175ad537b56d0251338a76e84abf"
+    },
+    {
+      "kind": "test-feature",
       "id": "card-editor",
       "refs": [],
       "directRefs": [],
@@ -7190,11 +7345,11 @@
         "internal/ui/views/card_editor_layout_test.go",
         "internal/ui/views/card_editor_test.go",
         "internal/ui/views/dashboard.go",
-        "tests/e2e/artifacts/card-editor-height/card-editor-160x60.png",
-        "tests/e2e/artifacts/card-editor-height/card-editor-80x24.png",
-        "tests/e2e/duplicate_skills_test.go"
+        "tests/e2e/duplicate_skills_test.go",
+        "tmp/terminal-evidence/skills/card-editor-height/card-editor-160x60.png",
+        "tmp/terminal-evidence/skills/card-editor-height/card-editor-80x24.png"
       ],
-      "digest": "266273cb97c3b6585120c9ba2c10e788ef333d5a5799304f537a8b16d3a263a7"
+      "digest": "f23c6e356c880107e3c273a3d484e59f0235630e9fd7d35c11d05165a7b35a24"
     },
     {
       "kind": "test-feature",
@@ -7651,12 +7806,12 @@
         "internal/ui/views/card_editor_skill_labels_test.go",
         "internal/ui/views/card_editor_test.go",
         "internal/ui/views/dashboard.go",
-        "tests/e2e/artifacts/duplicate-skills/duplicate-skills-120x40.png",
-        "tests/e2e/artifacts/duplicate-skills/duplicate-skills-80x24.png",
-        "tests/e2e/artifacts/duplicate-skills/result.json",
-        "tests/e2e/duplicate_skills_test.go"
+        "tests/e2e/duplicate_skills_test.go",
+        "tmp/terminal-evidence/skills/duplicate-skills-120x40.png",
+        "tmp/terminal-evidence/skills/duplicate-skills-80x24.png",
+        "tmp/terminal-evidence/skills/result.json"
       ],
-      "digest": "ff29b6dc74284704b0e3ef07b76ddab2142d4d0fd8d534b4d201b906f896297c"
+      "digest": "52d8c46810ffa293c6e0ade6f9a93994165dc01102bca18984c00a1348be256e"
     },
     {
       "kind": "test-feature",
@@ -7704,9 +7859,9 @@
         "internal/ui/views/card_editor_test.go",
         "internal/ui/views/dashboard.go",
         "tests/e2e/launch_focus_test.go",
-        "tmp/appediff/runs/codex/card-effort-reopened.png"
+        "tmp/terminal-evidence/native/card-effort-reopened.png"
       ],
-      "digest": "d03c6e756f3c141986c43832469420dd44034e432a768a4aa033cb66ddcb8bdd"
+      "digest": "38bcd5e56304e90f24685155161427309e6bf34d5976ac82c4e5e28b3ea69fde"
     },
     {
       "kind": "test-feature",
@@ -9007,6 +9162,91 @@
     },
     {
       "kind": "test-scenario",
+      "id": "card-duplication/footer",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/service.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/read_ports.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go",
+        "internal/ui/views/dashboard_test.go",
+        "kankuro_specs.md",
+        "project.md"
+      ],
+      "digest": "f421b6d6f18ccae7e99c4f44d719cf30ebc632de55293ce39265ffd7044892e6"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-duplication/keys",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/service.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/read_ports.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_test.go",
+        "kankuro_specs.md",
+        "project.md"
+      ],
+      "digest": "f1b79bb87839a183c84056d4491358ba9923f142e90bc5dc4c62e519c78a56f1"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-duplication/ownership",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/card_editor_test.go",
+        "internal/api/service.go",
+        "internal/config/id_cards.go",
+        "internal/config/repository.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/views/card_editor.go"
+      ],
+      "digest": "54e253e6afeca7995c0f918aa876ed0d1eeea3d789e2a23d841c0cd074ff8d51"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-duplication/reload",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/service.go",
+        "internal/config/id_cards.go",
+        "internal/config/repository.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/card_editor_async_internal_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/read_ports.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/dashboard.go",
+        "kankuro_specs.md",
+        "project.md"
+      ],
+      "digest": "e56a9b37360bffdd467d40dfd1fdc5b44cf7ff175f5f8b552c9387e02e948abe"
+    },
+    {
+      "kind": "test-scenario",
       "id": "card-editor/control-toggle",
       "refs": [],
       "directRefs": [],
@@ -9025,6 +9265,63 @@
         "internal/ui/views/card_editor_test.go"
       ],
       "digest": "5cfa89568495df2a1761092328b3f03447bc62a15ffcd787307fe317856d7b97"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-editor/existing-read-only",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/service.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/card_editor_test.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "565c77902c60f3811ffee576b6b25697198cf7b3cb10b3b05f4d6ae41e2f80c9"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-editor/existing-revision",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/card_editor_test.go",
+        "internal/api/service.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "3e2cd4e1f6bfb15299a5fae36ead76602faa6483e1f077d7ecd05f1f252ea2e3"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-editor/existing-stale-results",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/service.go",
+        "internal/ui/callbacks.go",
+        "internal/ui/card_editor_async_internal_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "af26c7fde100ffc19e8742bf587c40fe35af9cc8e7a3e027f136bf42dee94352"
     },
     {
       "kind": "test-scenario",
@@ -9106,11 +9403,11 @@
         "internal/ui/navigation.go",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_layout_test.go",
-        "tests/e2e/artifacts/card-editor-height/card-editor-160x60.png",
-        "tests/e2e/artifacts/card-editor-height/card-editor-80x24.png",
-        "tests/e2e/duplicate_skills_test.go"
+        "tests/e2e/duplicate_skills_test.go",
+        "tmp/terminal-evidence/skills/card-editor-height/card-editor-160x60.png",
+        "tmp/terminal-evidence/skills/card-editor-height/card-editor-80x24.png"
       ],
-      "digest": "3e736ae21170896b208bbb29eea66a20864417d01cc78575d8c290bb976c0cf6"
+      "digest": "25100029cc93455a8a4e3bfd7fd3d4673de93ba12f88b35d7d221623bace5b98"
     },
     {
       "kind": "test-scenario",
@@ -10143,12 +10440,12 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_skill_labels_test.go",
         "internal/ui/views/dashboard.go",
-        "tests/e2e/artifacts/duplicate-skills/duplicate-skills-120x40.png",
-        "tests/e2e/artifacts/duplicate-skills/duplicate-skills-80x24.png",
-        "tests/e2e/artifacts/duplicate-skills/result.json",
-        "tests/e2e/duplicate_skills_test.go"
+        "tests/e2e/duplicate_skills_test.go",
+        "tmp/terminal-evidence/skills/duplicate-skills-120x40.png",
+        "tmp/terminal-evidence/skills/duplicate-skills-80x24.png",
+        "tmp/terminal-evidence/skills/result.json"
       ],
-      "digest": "d04ee54d7a5c5a51f3f091cfda0f5446e4a2c208c19f79840dccc3b84e7352ec"
+      "digest": "df8211d9bd7345375e85757c1773f1d51bf6dadcbeab1869ee1f3c46579226ba"
     },
     {
       "kind": "test-scenario",
@@ -10295,9 +10592,9 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go",
         "tests/e2e/launch_focus_test.go",
-        "tmp/appediff/runs/codex/card-effort-reopened.png"
+        "tmp/terminal-evidence/native/card-effort-reopened.png"
       ],
-      "digest": "dd25a4cbbb07a37e404ff6c97c7c2521df75c95d012385aeeb9c89c238fbd928"
+      "digest": "7728b13eb604378aaed96b7bf93a74a912465465ab1ee09fc0a0ed5c61471eef"
     },
     {
       "kind": "test-scenario",
@@ -13915,5 +14212,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "3350f023e80f58e2cfd91e8fed2c606930c0d08c87f9d4524f23b59164d607af"
+  "digest": "0b34f5a26d98e18e147ce1e7f51681043b0a5b07d4a007132c91de11ae8ab895"
 }

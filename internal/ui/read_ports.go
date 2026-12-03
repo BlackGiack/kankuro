@@ -18,6 +18,7 @@ type dashboardInventoryReader interface {
 type cardEditorPort interface {
 	LoadCardEditor(string, string) (contracts.CardEditorData, error)
 	NewCardEditor(string) (contracts.CardEditorData, error)
+	NewCardEditorFromCard(string, string) (contracts.CardEditorData, error)
 	ReadCardEditorChoices() contracts.CardEditorChoices
 	CreateEditorCard(contracts.CreateCardInput) (contracts.CardSaveResult, error)
 	UpdateEditorCard(contracts.UpdateCardInput) (contracts.CardSaveResult, error)
