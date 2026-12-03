@@ -29,6 +29,9 @@ func (c *Coordinator) dashboardCallbacks() views.DashboardCallbacks {
 				return messages.DashboardListRequestedMsg{DashboardID: dashboardID, Generation: generation}
 			}
 		},
+		OnDuplicateCard: func(cardID string) tea.Cmd {
+			return c.requestDuplicateCardEditor(cardID)
+		},
 		OnEditCard: func(cardID string) tea.Cmd {
 			return c.requestCardEditor(cardID)
 		},
@@ -178,16 +181,28 @@ func (c *Coordinator) requestCardEditor(cardID string) tea.Cmd {
 	c.editorEpoch++
 	c.editorRequest++
 	c.editorCardID, c.editorRevision, c.editorSaving, c.editorCompleted = cardID, "", false, false
-	return cardEditorLoadCommand(c.editor, c.activeDashboard, cardID, c.viewGeneration, c.editorEpoch, c.editorRequest)
+	c.editorSourceID = ""
+	return cardEditorLoadCommand(c.editor, c.activeDashboard, cardID, "", c.viewGeneration, c.editorEpoch, c.editorRequest)
 }
 
-func cardEditorLoadCommand(service cardEditorPort, dashboardID, cardID string, generation, epoch, request uint64) tea.Cmd {
+func (c *Coordinator) requestDuplicateCardEditor(sourceID string) tea.Cmd {
+	c.editorEpoch++
+	c.editorRequest++
+	c.editorCardID, c.editorRevision, c.editorSaving, c.editorCompleted = "", "", false, false
+	c.editorSourceID = sourceID
+	return cardEditorLoadCommand(c.editor, c.activeDashboard, "", sourceID, c.viewGeneration, c.editorEpoch, c.editorRequest)
+}
+
+func cardEditorLoadCommand(service cardEditorPort, dashboardID, cardID, sourceID string, generation, epoch, request uint64) tea.Cmd {
 	return func() tea.Msg {
 		var data contracts.CardEditorData
 		var err error
-		if cardID == "" {
+		switch {
+		case sourceID != "":
+			data, err = service.NewCardEditorFromCard(dashboardID, sourceID)
+		case cardID == "":
 			data, err = service.NewCardEditor(dashboardID)
-		} else {
+		default:
 			data, err = service.LoadCardEditor(dashboardID, cardID)
 		}
 		return messages.CardEditorLoadedMsg{
@@ -266,7 +281,15 @@ func (c *Coordinator) cardEditorCallbacks() views.CardEditorCallbacks {
 			}
 			c.editorEpoch++
 			c.editorRequest++
-			return cardEditorLoadCommand(c.editor, c.activeDashboard, c.editorCardID, c.viewGeneration, c.editorEpoch, c.editorRequest)
+			return cardEditorLoadCommand(
+				c.editor,
+				c.activeDashboard,
+				c.editorCardID,
+				c.editorSourceID,
+				c.viewGeneration,
+				c.editorEpoch,
+				c.editorRequest,
+			)
 		},
 		OnCancel: func() tea.Cmd {
 			if c.editorSaving {

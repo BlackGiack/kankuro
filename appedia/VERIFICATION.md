@@ -1,3 +1,15 @@
+# Appedia verification for dashboard card duplication
+
+The guide was refreshed from the clean `fbe253b` source snapshot before squashing the Appedia update into the feature branch.
+
+- The card editor flows show how the dashboard loads a scoped source, opens a new draft, reloads it and creates a separate card on save. The existing editor flow links to revision handling, stale loads and read-only view tests.
+- The ordinary Go coverage run passed and executed **10,912 of 14,278 statements (76.43%)**. Tests → Code coverage records the run and its source fingerprint.
+- `go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json` passed. The guide embeds current captures for reopening an existing card, responsive editor height and duplicate skill labels. The new duplicate-card shortcut is covered by dashboard, coordinator and service assertions.
+- The model-driven `token_usage` journey remains gated by explicit user approval. The terminal E2E run used the model-free `e2e` tag.
+- Appedia finalization includes the coverage-required route smoke test.
+
+---
+
 # Appedia verification for AGY workspace trust and resume
 
 The guide was refreshed from the clean `41c581e` source snapshot before squashing the documentation into the feature commit.

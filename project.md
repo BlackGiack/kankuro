@@ -148,7 +148,7 @@ schemas, retention bounds and retry scheduling details.
 |---|---|
 | Dashboard list | `Enter` opens; `n` creates; `e` edits; Delete/Backspace starts deletion or retries incomplete deletion. `Esc` and Ctrl+C do not quit the list; `q` quits. |
 | Open dashboard | `Esc` returns to the list; pane navigation and `/` search select cards or sessions. `q` quits. |
-| Card/session actions | Enter launches a card or attaches/relaunches a session; `a` attaches, `x` stops, `s` switches a stopped session, Delete/Backspace removes a stopped session. |
+| Card/session actions | Enter launches a card or attaches/relaunches a session; `d` duplicates a selected card; `a` attaches, `x` stops, `s` switches a stopped session, Delete/Backspace removes a stopped session. |
 | Session rename | Focus a selected session and press `e`; Enter saves the name and Esc cancels. |
 | Workspace commands | `o` / `t` open the selected session's actual workspace in the configured IDE / terminal. |
 | Configuration | `m` / `w` / `c` open MCP configuration, workspace sources and settings. |
@@ -292,16 +292,18 @@ installation and PATH setup are documented in `README.md`.
 
 Testing practices:
 
-- Native-agent E2E tests live in `tests/e2e` behind the `e2e` build tag. Before
-  model-driven runs, ask the user which provider/model to use and confirm a
-  total token budget covering the intended runs and retries. Explain estimated
-  input/output usage first, report measured usage when available, and label
-  estimates as estimates. The initial full-journey estimate is 20k–100k input
-  and 1k–5k output tokens per successful run; tool context, resume and retries
-  can change it. A saved default is not standing approval, while an existing
-  explicit approval covering the current scope should be honored. See
-  `tests/e2e/AGENTS.md` and `tests/e2e/README.md`. Ordinary tests and the
-  model-free screenshot preflight do not require model/budget confirmation.
+- Run the relevant terminal E2E journeys when they can verify the change.
+  For an Appediff of a terminal UI or workflow change, run the relevant
+  model-free journeys and include their available captures and assertion
+  results as evidence. Run the model-free suite with
+  `go test -tags=e2e ./tests/e2e -count=1 -timeout=5m` or select scenarios
+  with `-run`. Report any skips or blockers.
+- Agents may run the model-free `e2e` suite on their own judgment. Get the
+  user's explicit approval before enabling the additional `token_usage` tag
+  or invoking `./tests/e2e/run token-usage`. Confirm that approval covers the
+  provider, model, token budget, and number of attempts. Report observed usage
+  when available. See `tests/e2e/README.md` for scenario commands and capture
+  locations.
 - Reuse the package's lifecycle fixtures. Session/app tests provide
   `newTestManager`; API tests provide `newServiceFixture` and messaging fixtures.
   If constructing a manager or runner directly, register shutdown cleanup and

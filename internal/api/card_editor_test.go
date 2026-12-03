@@ -231,12 +231,17 @@ func TestEditorSaveResultRevisionMatchesPersistedCard(t *testing.T) {
 
 func TestEditorSavesDuplicateSkillIDsAndCanonicalNames(t *testing.T) {
 	service, repo, _, _, workspaceID := newServiceFixture(t)
-	skills := []config.Skill{{ID: "skill-a", Name: "format", Source: "/team/format"}, {ID: "skill-b", Name: "format", Source: "/local/format"}}
+	skills := []config.Skill{
+		{ID: "skill-a", Name: "format", Source: "/team/format"},
+		{ID: "skill-b", Name: "format", Source: "/local/format"},
+	}
 	if err := repo.WriteSkillsFile(config.SkillsFile{SchemaVersion: config.SchemaVersion, Skills: skills}); err != nil {
 		t.Fatal(err)
 	}
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
-	e.LoadEditor(contracts.CardEditorData{CanEdit: true, Values: contracts.CardValues{Name: "card", Driver: "cat", WorkspaceID: workspaceID}})
+	e.LoadEditor(
+		contracts.CardEditorData{CanEdit: true, Values: contracts.CardValues{Name: "card", Driver: "cat", WorkspaceID: workspaceID}},
+	)
 	e.SetChoices(service.ReadCardEditorChoices())
 	e.SkillList().Select("skill-a")
 	e.SkillList().Select("skill-b")
@@ -276,4 +281,91 @@ func TestEditorSavesDuplicateSkillIDsAndCanonicalNames(t *testing.T) {
 	if count != 2 {
 		t.Fatalf("skills found: %d", count)
 	}
+}
+
+func TestDuplicateCardDraftCreatesIndependentCard(t *testing.T) {
+	service, repo, _, _, workspaceID := newServiceFixture(t)
+	source := saveCard(
+		t,
+		repo.FileRepository,
+		config.IDCard{
+			DashboardID:       "default",
+			Name:              "source",
+			Driver:            "cat",
+			WorkspaceID:       workspaceID,
+			Shared:            true,
+			DashboardControl:  true,
+			Env:               map[string]string{"secret": "value"},
+			SystemInstruction: "hidden",
+		},
+	)
+	draft, err := service.NewCardEditorFromCard("default", source.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if draft.CardID != "" || draft.Revision != "" || !draft.CanEdit || draft.Values.Name != "source (copy)" || !draft.Values.Shared ||
+		!draft.Values.DashboardControl {
+		t.Fatalf("unexpected draft: %+v", draft)
+	}
+	draft.Values.Name = "changed copy"
+	result, err := service.CreateEditorCard(contracts.CreateCardInput{DashboardID: "default", Values: draft.Values})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cards, err := repo.ListIDCards()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cards) != 2 || result.CardID == source.ID {
+		t.Fatalf("unexpected cards: %+v", cards)
+	}
+	for _, card := range cards {
+		if card.ID == source.ID && (card.Name != "source" || card.SystemInstruction != "hidden") {
+			t.Fatalf("source changed: %+v", card)
+		}
+		if card.ID == result.CardID &&
+			(card.Name != "changed copy" || card.DashboardID != "default" || !card.Shared || len(card.Env) != 0 || card.SystemInstruction != "") {
+			t.Fatalf("unexpected copy: %+v", card)
+		}
+	}
+	if _, missingErr := service.NewCardEditorFromCard("default", "missing"); missingErr == nil {
+		t.Fatal("missing source accepted")
+	}
+}
+
+func TestDuplicateSharedForeignCardBelongsToCurrentDashboard(t *testing.T) {
+	service, repo, _, _, workspaceID := newServiceFixture(t)
+	dashboard, err := repo.CreateDashboard(config.Dashboard{Name: "Consumer"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := saveCard(
+		t,
+		repo.FileRepository,
+		config.IDCard{DashboardID: "default", Name: "shared", Driver: "cat", WorkspaceID: workspaceID, Shared: true},
+	)
+	draft, err := service.NewCardEditorFromCard(dashboard.ID, source.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !draft.CanEdit || !draft.Values.Shared || draft.Values.Name != "shared (copy)" || draft.CardID != "" {
+		t.Fatalf("unexpected draft: %+v", draft)
+	}
+	result, err := service.CreateEditorCard(contracts.CreateCardInput{DashboardID: dashboard.ID, Values: draft.Values})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cards, err := repo.ListIDCards()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, card := range cards {
+		if card.ID == result.CardID {
+			if card.DashboardID != dashboard.ID || !card.Shared || card.ID == source.ID {
+				t.Fatalf("unexpected copy: %+v", card)
+			}
+			return
+		}
+	}
+	t.Fatal("copy missing")
 }

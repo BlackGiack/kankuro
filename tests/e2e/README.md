@@ -1,8 +1,10 @@
 # Terminal E2E tests
 
 These tests drive a real Kankuro executable with `tui-test`. The `e2e` build tag
-enables model-free terminal coverage. The model-driven journey requires the
-additional `token_usage` Go build tag and explicit opt-in.
+enables model-free terminal coverage. Run the relevant journeys and collect
+their captures when preparing an Appediff for terminal UI or workflow changes.
+The model-driven journey has its own runner and the additional `token_usage`
+Go build tag.
 
 ## Offline Codex and workspace journeys
 
@@ -24,9 +26,10 @@ Override the artifact root with `KANKURO_E2E_ARTIFACT_DIR` for isolated runs.
 
 ## GPT-6 Luna journey with token usage
 
-Before running, confirm the provider, model and total token budget in accordance
-with [AGENTS.md](AGENTS.md). The recorded approval for a run governs that run
-only. This runner selects one test and disables test retries.
+Get the user's explicit approval before enabling the `token_usage` tag or
+invoking this runner. Confirm the provider, model, token budget, and number of
+attempts as described in [AGENTS.md](AGENTS.md). The runner selects one test
+and uses one attempt. Report the observed usage when available.
 
 ```sh
 KANKURO_E2E_ARTIFACT_DIR=/tmp/kankuro-luna-e2e ./tests/e2e/run token-usage
@@ -58,8 +61,7 @@ requests. Captures are terminal checkpoints rather than pixel-baseline compariso
 
 `TestMCPManagerJourney` drives the real Kankuro executable using tui-test, with
 an isolated empty configuration and disposable HOME/XDG directories. It never
-launches an agent or contacts a model provider, so no provider or token-budget
-confirmation is required.
+launches an agent or contacts a model provider.
 
 ```sh
 go test -tags=e2e ./tests/e2e -run '^TestMCPManagerJourney$' -count=1 -timeout=3m -v

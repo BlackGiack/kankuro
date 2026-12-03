@@ -15,20 +15,9 @@ var errCardRevisionConflict = errors.New("card changed; reload before saving")
 
 // LoadCardEditor returns only editable values, with an opaque concurrency identity.
 func (s *Service) LoadCardEditor(dashboardID, cardID string) (contracts.CardEditorData, error) {
-	data, err := s.readDashboardData(dashboardID)
+	card, err := s.dashboardEditorCard(dashboardID, cardID)
 	if err != nil {
 		return contracts.CardEditorData{}, err
-	}
-	var card config.IDCard
-	found := false
-	for _, candidate := range data.Cards {
-		if candidate.ID == cardID && candidate.DeletionState == "" {
-			card, found = candidate, true
-			break
-		}
-	}
-	if !found {
-		return contracts.CardEditorData{}, errors.New("card unavailable")
 	}
 	revision, err := cardRevision(card)
 	if err != nil {
@@ -46,6 +35,30 @@ func (s *Service) LoadCardEditor(dashboardID, cardID string) (contracts.CardEdit
 		result.Reason = "Only the owning dashboard can edit this card"
 	}
 	return result, nil
+}
+
+// NewCardEditorFromCard creates an editable snapshot of an available card.
+func (s *Service) NewCardEditorFromCard(dashboardID, sourceCardID string) (contracts.CardEditorData, error) {
+	card, err := s.dashboardEditorCard(dashboardID, sourceCardID)
+	if err != nil {
+		return contracts.CardEditorData{}, err
+	}
+	values := cardValues(card)
+	values.Name += " (copy)"
+	return contracts.CardEditorData{DashboardID: dashboardID, CanEdit: true, Values: values}, nil
+}
+
+func (s *Service) dashboardEditorCard(dashboardID, cardID string) (config.IDCard, error) {
+	data, err := s.readDashboardData(dashboardID)
+	if err != nil {
+		return config.IDCard{}, err
+	}
+	for _, card := range data.Cards {
+		if card.ID == cardID && card.DeletionState == "" {
+			return card, nil
+		}
+	}
+	return config.IDCard{}, errors.New("card unavailable")
 }
 
 func cardValues(card config.IDCard) contracts.CardValues {

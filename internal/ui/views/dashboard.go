@@ -52,6 +52,7 @@ type PendingAction struct {
 type DashboardCallbacks struct {
 	OnBack          func() tea.Cmd
 	OnEditCard      func(cardID string) tea.Cmd
+	OnDuplicateCard func(cardID string) tea.Cmd
 	OnRenameSession func(sessionID, name string) tea.Cmd
 
 	OnLaunchCard func(cardID string) tea.Cmd
@@ -564,6 +565,8 @@ func (d *Dashboard) handleKey(keyMsg tea.KeyPressMsg) (tea.Cmd, bool) {
 			return tea.Quit, true
 		case "n":
 			return d.handleNewCard()
+		case "d":
+			return d.handleDuplicateCard()
 		case "e":
 			return d.handleEdit()
 		case "m":
@@ -598,6 +601,24 @@ func (d *Dashboard) handleNewCard() (tea.Cmd, bool) {
 		return d.callbacks.OnOpenCardEditor(), true
 	}
 	return nil, true
+}
+
+func (d *Dashboard) handleDuplicateCard() (tea.Cmd, bool) {
+	if cardID, ok := d.duplicableCard(); ok && d.callbacks.OnDuplicateCard != nil {
+		return d.callbacks.OnDuplicateCard(cardID), true
+	}
+	return nil, true
+}
+
+func (d *Dashboard) duplicableCard() (string, bool) {
+	if d.focusedPane != PaneCards {
+		return "", false
+	}
+	card, ok := d.cardList.Selected()
+	if !ok || !card.Inspect.Enabled {
+		return "", false
+	}
+	return card.ID, true
 }
 
 func (d *Dashboard) handleEdit() (tea.Cmd, bool) {
@@ -1330,6 +1351,10 @@ const (
 // the focused pane's group - and as a last resort clips the line.
 func (d *Dashboard) footerText(width int) string {
 	pane := footerCards
+	_, canDuplicate := d.duplicableCard()
+	if canDuplicate {
+		pane += " d=Duplicate"
+	}
 	navigation := footerNav
 	if d.dashboardID != "" {
 		navigation = "[Nav] Tab Esc=Dashboards"
@@ -1346,6 +1371,9 @@ func (d *Dashboard) footerText(width int) string {
 	}
 	if d.dashboardID == "" {
 		candidates = append(candidates, []string{pane, footerGlobal}, []string{pane, footerGlobalMinimal})
+	}
+	if canDuplicate {
+		candidates = append(candidates, []string{navigation, pane, "q=Quit"})
 	}
 	if d.focusedPane == PaneSessions {
 		candidates = append(candidates,

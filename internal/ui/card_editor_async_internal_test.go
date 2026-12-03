@@ -32,6 +32,13 @@ func (f *fakeCardEditorPort) LoadCardEditor(dashboard, card string) (contracts.C
 		Values:      contracts.CardValues{Name: card},
 	}, nil
 }
+func (f *fakeCardEditorPort) NewCardEditorFromCard(dashboard, source string) (contracts.CardEditorData, error) {
+	if f.fail {
+		return contracts.CardEditorData{}, errors.New("load failed")
+	}
+	return contracts.CardEditorData{DashboardID: dashboard, CanEdit: true, Values: contracts.CardValues{Name: source + " (copy)"}}, nil
+}
+
 func (f *fakeCardEditorPort) NewCardEditor(dashboard string) (contracts.CardEditorData, error) {
 	return contracts.CardEditorData{DashboardID: dashboard, CanEdit: true}, nil
 }
@@ -270,4 +277,51 @@ func TestCardEditorCancelIsCorrelatedWithEditorEpoch(t *testing.T) {
 			t.Fatalf("completed editor cancel left view %v", c.currentView)
 		}
 	})
+}
+
+func TestDuplicateCardEditorUsesCreateAndRejectsStaleLoad(t *testing.T) {
+	c, _, _ := newCountingCoordinator(t)
+	fake := &fakeCardEditorPort{}
+	c.editor = fake
+	stale := c.requestDuplicateCardEditor("first")
+	c.Update(c.requestDuplicateCardEditor("second")())
+	c.Update(stale())
+	editor := c.views[ViewCardEditor].(*views.CardEditor)
+	if editor.EditingID() != "" || editor.Draft().Values.Name != "second (copy)" {
+		t.Fatalf("unexpected draft: %+v", editor.Draft())
+	}
+	callbacks := c.cardEditorCallbacks()
+	save := callbacks.OnSave(editor.Draft())
+	if save == nil || callbacks.OnSave(editor.Draft()) != nil {
+		t.Fatal("duplicate save accepted")
+	}
+	c.Update(save())
+	if fake.create.Values.Name != "second (copy)" {
+		t.Fatalf("unexpected create: %+v", fake.create)
+	}
+}
+
+func TestDuplicateEditorReloadPreservesSourceAndCreatePath(t *testing.T) {
+	c, _, _ := newCountingCoordinator(t)
+	fake := &fakeCardEditorPort{}
+	c.editor = fake
+	c.Update(c.requestDuplicateCardEditor("source")())
+	editor := c.views[ViewCardEditor].(*views.CardEditor)
+	editor.Inputs()[0].SetValue("edited")
+	_, reload := c.Update(tea.KeyPressMsg{Code: 'r', Mod: tea.ModCtrl})
+	if reload == nil {
+		t.Fatal("reload not issued")
+	}
+	c.Update(reload())
+	if editor.Draft().Values.Name != "source (copy)" || editor.EditingID() != "" {
+		t.Fatalf("reload lost duplicate: %+v", editor.Draft())
+	}
+	save := c.cardEditorCallbacks().OnSave(editor.Draft())
+	if save == nil {
+		t.Fatal("save not issued")
+	}
+	c.Update(save())
+	if fake.create.Values.Name != "source (copy)" {
+		t.Fatalf("reload did not preserve create: %+v", fake.create)
+	}
 }

@@ -81,7 +81,7 @@ window.APPEDIA_CONTENT = {
       "comes back through Bubble Tea's Update"
     ]
   },
-  "snapshot": "AGY workspace trust and resume · source snapshot 41c581e",
+  "snapshot": "Dashboard card duplication · source snapshot fbe253b",
   "pitch": "Organize agent configurations and sessions into independent dashboards. Share selected cards across dashboards while keeping each session, workspace identity and conversation binding in its creation dashboard.",
   "pitch2": "Bubble Tea uses independent application contracts through focused capabilities. The application service owns membership and operations. The center keeps the selected-session header above authored reports or bounded workspace information. Raw terminal output is available through the human attachment.",
   "concepts": [
@@ -321,7 +321,7 @@ window.APPEDIA_CONTENT = {
     "views": {
       "label": "Terminal views",
       "sub": "forms, lists and modals",
-      "role": "Owns terminal screens and their interaction state. The dashboard preserves launch focus through refreshed naming, filters and session-list rebuilds, and hosts the existing-session rename dialog. The launch form and card editor share workspace rows and pickers. The card editor labels same-name skills with their source folders. The card editor frames the draft, places the selected puppet in a compact photo box and keeps the focused field visible during resize.",
+      "role": "Owns terminal screens and their interaction state. The dashboard preserves launch focus through refreshed naming, filters and session-list rebuilds, and hosts the existing-session rename dialog. The launch form and card editor share workspace rows and pickers. The card editor labels same-name skills with their source folders. The card editor frames the draft, places the selected puppet in a compact photo box and keeps the focused field visible during resize. The dashboard offers duplication for an inspectable card and keeps the existing key hints at minimum width.",
       "files": {
         "dashboard.go": "Three panes, keys, search, launch-focus reconciliation and existing-session rename modal with pending-save/error handling",
         "card_editor.go": "card fields, one key switch, focused sub workspace clearing, source shortcuts, skills filter",
@@ -882,7 +882,7 @@ window.APPEDIA_CONTENT = {
     "api": {
       "label": "Application service",
       "sub": "membership and operations",
-      "role": "Coordinates scoped session operations, messaging and recoverable card and dashboard deletion. Cascades preserve temporary trust checkpoints across progress writes and overlapping retries.",
+      "role": "Coordinates scoped session operations, messaging and recoverable card and dashboard deletion. Cascades preserve temporary trust checkpoints across progress writes and overlapping retries. Card duplication shares the editor visibility check and projects a writable new-card draft.",
       "key": [
         "Service",
         "membershipInventory",
@@ -1068,7 +1068,7 @@ window.APPEDIA_CONTENT = {
     "ui": {
       "label": "UI coordinator",
       "sub": "Scoped command routing",
-      "role": "Owns navigation, captured commands, request ordering, and selected-session resource ownership through consumer capability interfaces.",
+      "role": "Owns navigation, captured commands, request ordering, and selected-session resource ownership through consumer capability interfaces. The editor tracks the duplicate source for reload while using the standard create path.",
       "files": {
         "coordinator.go": "the Coordinator struct, Update, message routing",
         "navigation.go": "navigateTo (rule 2), initViews, resizeAll, broadcasts",
@@ -1265,6 +1265,8 @@ window.APPEDIA_CONTENT = {
       "name": "Card editor",
       "flows": [
         "editcard",
+        "duplicate-card",
+        "duplicate-card-save",
         "editor-layout",
         "temporary-toggle",
         "duplicate-skill-labels",
@@ -2426,7 +2428,7 @@ window.APPEDIA_CONTENT = {
     },
     "editcard": {
       "title": "Read and open the card editor",
-      "summary": "Scoped reads supply editable values and opaque revision. Async results are checked before navigation.",
+      "summary": "The application checks the selected card’s visibility and returns editable values, ownership and a revision. The coordinator applies only the latest result.",
       "participants": [
         [
           "dash",
@@ -2458,7 +2460,7 @@ window.APPEDIA_CONTENT = {
           "c",
           "svc",
           "cmd",
-          "LoadCardEditor or NewCardEditor",
+          "LoadCardEditor",
           "Capture scope, epoch and request before blocking work.",
           "ui.cardEditorLoadCommand"
         ],
@@ -2466,8 +2468,16 @@ window.APPEDIA_CONTENT = {
           "svc",
           "svc",
           "call",
+          "Check scoped card availability",
+          "The edit and duplicate loaders share this lookup.",
+          "api.Service.dashboardEditorCard"
+        ],
+        [
+          "svc",
+          "svc",
+          "call",
           "Check ownership and project editable values",
-          "Full-record revision belongs to application policy.",
+          "Owners can edit their cards. A shared card is read-only in a consumer dashboard. The service returns a full-record revision.",
           "api.Service.LoadCardEditor"
         ],
         [
@@ -2490,17 +2500,17 @@ window.APPEDIA_CONTENT = {
           "c",
           "ed",
           "call",
-          "LoadEditor(data) and choices",
-          "The draft loads saved values, including reasoning effort and the puppet reference. Preview resolution preserves the draft.",
-          "views.CardEditor.LoadEditor"
+          "SetChoices(choices)",
+          "A successful skill read builds source labels. A failed read retains the previous items.",
+          "views.CardEditor.SetChoices"
         ],
         [
           "c",
           "ed",
           "call",
-          "SetChoices(choices)",
-          "A successful skill read builds source labels. A failed read retains the previous items.",
-          "views.CardEditor.SetChoices"
+          "LoadEditor(data)",
+          "The draft loads saved values, including reasoning effort and the puppet reference. Preview resolution preserves the draft.",
+          "views.CardEditor.LoadEditor"
         ],
         [
           "c",
@@ -4893,6 +4903,14 @@ window.APPEDIA_CONTENT = {
           "Keep pane alignment across sizes",
           "No live terminal output subscription.",
           "views.Dashboard.renderCenterPane"
+        ],
+        [
+          "dash",
+          "dash",
+          "self",
+          "Render applicable card shortcuts",
+          "At 80 columns, keep Tab, back, New, Edit, Duplicate and quit for an eligible selected card.",
+          "views.Dashboard.footerText"
         ]
       ],
       "sources": {
@@ -8769,6 +8787,226 @@ window.APPEDIA_CONTENT = {
           "internal/session/workspace_trust_startup_internal_test.go"
         ]
       }
+    },
+    "duplicate-card": {
+      "title": "Open a duplicate from the Cards pane",
+      "summary": "The current dashboard reads an available source and opens a writable new-card draft.",
+      "participants": [
+        [
+          "user",
+          "user"
+        ],
+        [
+          "dash",
+          "views.Dashboard"
+        ],
+        [
+          "coord",
+          "ui.Coordinator"
+        ],
+        [
+          "svc",
+          "api.Service"
+        ],
+        [
+          "editor",
+          "views.CardEditor"
+        ]
+      ],
+      "steps": [
+        [
+          "dash",
+          "dash",
+          "self",
+          "Render the eligible duplicate hint",
+          "At 80 columns the compact quit label makes room for Duplicate alongside Tab, back, launch, new, and edit.",
+          "views.Dashboard.footerText"
+        ],
+        [
+          "user",
+          "dash",
+          "key",
+          "Press d",
+          "Search consumes d as text. The shortcut reads the selection when the Cards pane has focus.",
+          "views.Dashboard.handleKey"
+        ],
+        [
+          "dash",
+          "dash",
+          "call",
+          "Resolve the eligible selection",
+          "Use the same availability rule as the footer. Empty, Sessions and deletion-retry rows cannot trigger duplication.",
+          "views.Dashboard.duplicableCard"
+        ],
+        [
+          "dash",
+          "dash",
+          "call",
+          "Dispatch the duplicate shortcut",
+          "The dashboard passes the selected card ID to its callback.",
+          "views.Dashboard.handleDuplicateCard"
+        ],
+        [
+          "dash",
+          "coord",
+          "call",
+          "Request a duplicate editor",
+          "Keep the source ID for reload and leave the editor target ID empty.",
+          "ui.Coordinator.requestDuplicateCardEditor"
+        ],
+        [
+          "coord",
+          "svc",
+          "cmd",
+          "Load the draft off the UI loop",
+          "Capture the source, dashboard, generation, epoch and request.",
+          "ui.cardEditorLoadCommand"
+        ],
+        [
+          "svc",
+          "svc",
+          "call",
+          "Check source visibility",
+          "Find an available dashboard card. Return an unavailable-source error through the load result.",
+          "api.Service.dashboardEditorCard"
+        ],
+        [
+          "svc",
+          "svc",
+          "call",
+          "Build the new-card values",
+          "Copy the fields the editor exposes and append the copy suffix.",
+          "api.Service.NewCardEditorFromCard"
+        ],
+        [
+          "svc",
+          "coord",
+          "msg",
+          "Return CardEditorLoadedMsg",
+          "Discard stale results and surface errors before opening the editor.",
+          "ui.Coordinator.handleSpecialMessages"
+        ],
+        [
+          "coord",
+          "editor",
+          "call",
+          "Load the editable draft",
+          "The blank edit ID selects the New ID Card view.",
+          "views.CardEditor.LoadEditor"
+        ]
+      ],
+      "sources": {
+        "refs": [
+          "views.DashboardCallbacks",
+          "ui.Coordinator.dashboardCallbacks",
+          "ui.cardEditorPort",
+          "api.cardValues"
+        ],
+        "files": [
+          "kankuro_specs.md",
+          "project.md"
+        ]
+      }
+    },
+    "duplicate-card-save": {
+      "title": "Reload, cancel or save a duplicate",
+      "summary": "A duplicate uses the new-card save and cancel behavior, with a source-specific reload.",
+      "participants": [
+        [
+          "user",
+          "user"
+        ],
+        [
+          "editor",
+          "views.CardEditor"
+        ],
+        [
+          "coord",
+          "ui.Coordinator"
+        ],
+        [
+          "svc",
+          "api.Service"
+        ],
+        [
+          "repo",
+          "config.FileRepository"
+        ]
+      ],
+      "steps": [
+        [
+          "user",
+          "editor",
+          "key",
+          "Press Ctrl+R in the duplicate draft",
+          "The editor calls the reload callback.",
+          "views.CardEditor.handleKey"
+        ],
+        [
+          "editor",
+          "coord",
+          "call",
+          "Reload the same source",
+          "A new request supersedes older loads. A read error leaves the open draft available.",
+          "ui.Coordinator.cardEditorCallbacks"
+        ],
+        [
+          "coord",
+          "svc",
+          "cmd",
+          "Read source values again",
+          "The source ID stays distinct from the blank create target.",
+          "api.Service.NewCardEditorFromCard"
+        ],
+        [
+          "svc",
+          "coord",
+          "msg",
+          "Apply the current load result",
+          "Reuse the editor generation, epoch and request checks.",
+          "ui.Coordinator.handleSpecialMessages"
+        ],
+        [
+          "user",
+          "editor",
+          "key",
+          "Press Escape or Enter",
+          "Escape cancels an unsaved draft. Enter captures the edited values and starts save.",
+          "views.CardEditor.handleKey"
+        ],
+        [
+          "editor",
+          "coord",
+          "cmd",
+          "Submit new-card values on Enter",
+          "Keep one save in flight. The duplicate still uses a blank editor target.",
+          "ui.Coordinator.cardEditorCallbacks"
+        ],
+        [
+          "coord",
+          "svc",
+          "call",
+          "CreateEditorCard",
+          "Apply ordinary create validation and active-dashboard admission.",
+          "api.Service.CreateEditorCard"
+        ],
+        [
+          "svc",
+          "repo",
+          "io",
+          "Allocate and save a new card",
+          "Persist with a fresh ID and timestamps in the current dashboard.",
+          "config.FileRepository.CreateIDCard"
+        ],
+        [
+          "svc",
+          "coord",
+          "msg",
+          "Refresh and return to dashboard",
+          "A successful save refreshes inventory. A validation error keeps the submitted form open.",
+          "ui.Coordinator.handleSpecialMessages"
+        ]
+      ]
     }
   },
   "rules": [
@@ -9297,14 +9535,15 @@ window.APPEDIA_CONTENT = {
     },
     {
       "q": "Change dashboard layout or keys",
-      "a": "Dashboard panes use dashboard.go; the entry list, forms and deletion/status controls use dashboard_list.go. Keep the legend visible and Escape safe on return. Session rename reuses Modal and textinput; keep e=Rename visible in scoped 80-column help and bound errors inside the dialog.",
+      "a": "Dashboard panes use dashboard.go; the entry list, forms and deletion/status controls use dashboard_list.go. Keep the legend visible and Escape safe on return. Session rename reuses Modal and textinput; keep e=Rename visible in scoped 80-column help and bound errors inside the dialog. Keep the duplicate shortcut and its footer hint gated by the same selected card.",
       "refs": [
         "views.Dashboard.handleKey",
         "views.Dashboard.footerText",
         "views.DashboardList.Update",
         "views.DashboardList.renderPage",
         "views.dashboardModalInputWidth",
-        "views.Dashboard.updateRename"
+        "views.Dashboard.updateRename",
+        "views.Dashboard.duplicableCard"
       ],
       "sources": {
         "files": [
@@ -9603,6 +9842,16 @@ window.APPEDIA_CONTENT = {
           "tests/e2e/duplicate_skills_test.go"
         ]
       }
+    },
+    {
+      "q": "Duplicate an agent card",
+      "a": "Select an available card and press d. Review the prefilled form, then press Enter to create a separate card or Escape to cancel. Ctrl+R reloads the source values.",
+      "refs": [
+        "views.Dashboard.handleDuplicateCard",
+        "api.Service.NewCardEditorFromCard",
+        "ui.Coordinator.cardEditorCallbacks"
+      ],
+      "flow": "duplicate-card"
     }
   ],
   "storage": {
@@ -11186,6 +11435,48 @@ window.APPEDIA_CONTENT = {
               "editor-height-80x24"
             ],
             "limit": "The terminal fixture enables Skills only. Go views cover all three panes and the error banner. No pixel-baseline comparison or model launch."
+          },
+          {
+            "id": "existing-revision",
+            "title": "Load and apply the owner’s revision",
+            "dimension": "behavior",
+            "summary": "The real service returns a usable revision for an owned card and rejects a later save using the stale revision.",
+            "evidence": [
+              "card-save"
+            ],
+            "limit": "Covers the service and its repository. It does not send dashboard key events.",
+            "flows": [
+              "editcard"
+            ],
+            "status": "tested"
+          },
+          {
+            "id": "existing-stale-results",
+            "title": "Keep the current editor on stale or failed loads",
+            "dimension": "behavior",
+            "summary": "An older result cannot replace the current editor, and a failed reload retains the draft and revision.",
+            "evidence": [
+              "duplicate-guide-existing-async"
+            ],
+            "limit": "Uses a fake editor port at the coordinator boundary.",
+            "flows": [
+              "editcard"
+            ],
+            "status": "tested"
+          },
+          {
+            "id": "existing-read-only",
+            "title": "Present a shared card in read-only mode",
+            "dimension": "interaction",
+            "summary": "The consumer view shows ownership and ignores changes and save when opened with read-only context.",
+            "evidence": [
+              "editor-read-only"
+            ],
+            "limit": "The fixture supplies read-only context directly. Service-side consumer admission and the full terminal journey are outside this assertion.",
+            "flows": [
+              "editcard"
+            ],
+            "status": "tested"
           }
         ]
       },
@@ -13943,6 +14234,74 @@ window.APPEDIA_CONTENT = {
             ]
           }
         ]
+      },
+      {
+        "id": "card-duplication",
+        "title": "Duplicate an agent card",
+        "area": "Dashboard",
+        "summary": "Open a prefilled new-card form from the selected dashboard card.",
+        "scenarios": [
+          {
+            "id": "keys",
+            "title": "Route the duplicate shortcut",
+            "dimension": "interaction",
+            "summary": "An available card is duplicated after search closes. Empty, Sessions and deletion states never dispatch it.",
+            "flows": [
+              "duplicate-card"
+            ],
+            "evidence": [
+              "duplicate-guide-shortcut"
+            ],
+            "limit": "Dashboard model key events and callbacks were observed.",
+            "status": "tested"
+          },
+          {
+            "id": "footer",
+            "title": "Keep shortcuts visible at 80 columns",
+            "dimension": "layout",
+            "summary": "The footer shows Duplicate only for eligible cards and retains the standard dashboard hints at 80 columns.",
+            "flows": [
+              "duplicate-card"
+            ],
+            "evidence": [
+              "duplicate-guide-shortcut",
+              "duplicate-guide-footer-back"
+            ],
+            "limit": "Rendered footer text is asserted.",
+            "status": "tested"
+          },
+          {
+            "id": "reload",
+            "title": "Reload a duplicate and create once",
+            "dimension": "behavior",
+            "summary": "Ctrl+R restores the copied values and stale load results cannot replace the newer form.",
+            "flows": [
+              "duplicate-card",
+              "duplicate-card-save"
+            ],
+            "evidence": [
+              "duplicate-guide-reload",
+              "duplicate-guide-load-save"
+            ],
+            "limit": "Coordinator tests exercise the editor port through a fake.",
+            "status": "tested"
+          },
+          {
+            "id": "ownership",
+            "title": "Persist a distinct card in the destination",
+            "dimension": "behavior",
+            "summary": "Saving a prefilled draft gives it a new identity and preserves the shared source and destination owner rules.",
+            "flows": [
+              "duplicate-card-save"
+            ],
+            "evidence": [
+              "duplicate-guide-copy-record",
+              "duplicate-guide-foreign-copy"
+            ],
+            "limit": "API tests use the real file repository and cover a missing source.",
+            "status": "tested"
+          }
+        ]
       }
     ],
     "evidence": [
@@ -13976,14 +14335,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 73,
         "proves": "Checks retained fields and rejection of a stale revision.",
         "limits": "API and repository seam.",
-        "reviewedHash": "8b558ebcf4223b0adda35bbfe0e830b682b8f885ee1bd85b7cc92c292f967294",
+        "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:27.225456528Z",
           "scope": "TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -13996,14 +14355,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 110,
         "proves": "Only one of two saves with the same revision succeeds.",
         "limits": "Concurrent service updates in a controlled fixture.",
-        "reviewedHash": "8b558ebcf4223b0adda35bbfe0e830b682b8f885ee1bd85b7cc92c292f967294",
+        "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:27.229990998Z",
           "scope": "TestEditorConcurrentSavesOnlyOneSucceeds",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -14219,11 +14578,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "b3322556b2918002831d1c7c5b35f9616ad746410f268d53a633f8d6ad461edb",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e -count=1 -timeout=8m -json ./tests/e2e",
-          "at": "2026-11-21T21:33:33.71233779Z",
+          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+          "at": "2026-12-05T11:25:46.65678873Z",
           "scope": "TestNativeLaunchFocusReturn",
-          "revision": "WORKTREE",
-          "fingerprint": "7a82c552124894775cf130a3a7bf0a9ca46f46b8cb29ba57ba60130da4aa129f"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
         "line": 28,
         "endLine": 33
@@ -14699,14 +15058,14 @@ window.APPEDIA_CONTENT = {
         "file": "internal/api/card_editor_test.go",
         "proves": "Saves a name-only draft through the editor service, compares every other persisted field apart from UpdatedAt, and rejects a stale revision.",
         "limits": "Service and repository assertions. The UI draft is covered separately.",
-        "reviewedHash": "8b558ebcf4223b0adda35bbfe0e830b682b8f885ee1bd85b7cc92c292f967294",
+        "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:27.225456528Z",
           "scope": "TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
         "line": 14,
         "endLine": 73
@@ -15243,14 +15602,15 @@ window.APPEDIA_CONTENT = {
         "limits": "View callback assertions only; no command execution or external UI. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "go test -json ./... -count=1",
-          "at": "2026-11-20T00:07:09.629044715Z",
-          "scope": "TestDashboard_LaunchTerminalRouting in the ordinary Go suite",
-          "revision": "5c80ec87119819563ad7b2253ed9f58cbedbd257",
-          "fingerprint": "8083453596feae03e5a7fd245afac917c73bab578245d127b786000ba2b31a66"
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:41.427319301Z",
+          "scope": "TestDashboard_LaunchTerminalRouting",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
-        "line": 492,
-        "endLine": 540
+        "line": 493,
+        "endLine": 541,
+        "reviewedHash": "b697014d7c38d265801f3638e6e5d72a75e86995f51eb48c3b8e32278416d3be"
       },
       {
         "id": "launch-workspace-command-executes-in-workspace",
@@ -15657,17 +16017,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_test.go",
         "proves": "Esc, dashboard changes and generation changes close an edited draft without saving or changing the session name. Reopening starts from the original name and submits once.",
         "limits": "View-level callback spy; no native terminal key decoding or persistence is involved.",
-        "reviewedHash": "fe042e81c3207ef759933378eca1b1ec1ba5f30f1aa3a1079c017b33289025bd",
+        "reviewedHash": "b697014d7c38d265801f3638e6e5d72a75e86995f51eb48c3b8e32278416d3be",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:41.421908332Z",
           "scope": "TestDashboard_RenameSessionDiscardsDraftWithoutSaving",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
-        "line": 437,
-        "endLine": 441
+        "line": 438,
+        "endLine": 442
       },
       {
         "id": "messaging-operations-pin-activations-and-persist-explicit-reports",
@@ -16178,14 +16538,15 @@ window.APPEDIA_CONTENT = {
         "limits": "View callback is a stub; no service write or cancellation assertion before submit. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "go test -json ./... -count=1",
-          "at": "2026-11-20T00:07:09.614062867Z",
-          "scope": "TestDashboard_RenameSession in the ordinary Go suite",
-          "revision": "5c80ec87119819563ad7b2253ed9f58cbedbd257",
-          "fingerprint": "8083453596feae03e5a7fd245afac917c73bab578245d127b786000ba2b31a66"
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:41.415068922Z",
+          "scope": "TestDashboard_RenameSession",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
-        "line": 362,
-        "endLine": 409
+        "line": 363,
+        "endLine": 410,
+        "reviewedHash": "b697014d7c38d265801f3638e6e5d72a75e86995f51eb48c3b8e32278416d3be"
       },
       {
         "id": "rename-blank",
@@ -16197,14 +16558,15 @@ window.APPEDIA_CONTENT = {
         "limits": "No-selection probe starts in the cards pane; it does not establish empty sessions-pane behavior. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "go test -json ./... -count=1",
-          "at": "2026-11-20T00:07:09.615748347Z",
-          "scope": "TestDashboard_RenameSessionEmptyUsesIDAndNoSelectionIsNoop in the ordinary Go suite",
-          "revision": "5c80ec87119819563ad7b2253ed9f58cbedbd257",
-          "fingerprint": "8083453596feae03e5a7fd245afac917c73bab578245d127b786000ba2b31a66"
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:41.417206072Z",
+          "scope": "TestDashboard_RenameSessionEmptyUsesIDAndNoSelectionIsNoop",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
-        "line": 411,
-        "endLine": 435
+        "line": 412,
+        "endLine": 436,
+        "reviewedHash": "b697014d7c38d265801f3638e6e5d72a75e86995f51eb48c3b8e32278416d3be"
       },
       {
         "id": "rename-scoped",
@@ -16253,17 +16615,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_test.go",
         "proves": "Existing search consumes typed t/e/s/t and Esc exits search.",
         "limits": "Cards-pane search; does not explicitly exercise session-pane e search.",
-        "reviewedHash": "fe042e81c3207ef759933378eca1b1ec1ba5f30f1aa3a1079c017b33289025bd",
+        "reviewedHash": "b697014d7c38d265801f3638e6e5d72a75e86995f51eb48c3b8e32278416d3be",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:41.412842702Z",
           "scope": "TestDashboard_Search",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
-        "line": 315,
-        "endLine": 347
+        "line": 316,
+        "endLine": 348
       },
       {
         "id": "rename-persist",
@@ -16629,14 +16991,15 @@ window.APPEDIA_CONTENT = {
         "limits": "Direct view-level data refresh. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "go test -json ./... -count=1",
-          "at": "2026-11-20T00:07:09.603456457Z",
-          "scope": "TestDashboard_FocusSessionWaitsForDataAndClearsOnlySessionSearch in the ordinary Go suite",
-          "revision": "5c80ec87119819563ad7b2253ed9f58cbedbd257",
-          "fingerprint": "8083453596feae03e5a7fd245afac917c73bab578245d127b786000ba2b31a66"
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:41.410851382Z",
+          "scope": "TestDashboard_FocusSessionWaitsForDataAndClearsOnlySessionSearch",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
-        "line": 232,
-        "endLine": 269
+        "line": 233,
+        "endLine": 270,
+        "reviewedHash": "b697014d7c38d265801f3638e6e5d72a75e86995f51eb48c3b8e32278416d3be"
       },
       {
         "id": "focus-epochs",
@@ -16767,11 +17130,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Startup-only; no agent prompt/provider inference or pixel-baseline comparison. Requires Codex installed. Historical observation retained in Appedia. Execution shown here is from the earlier checkout. This refresh compiled the tagged package and ran the model-free capture check.",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e -count=1 -timeout=8m -json ./tests/e2e",
-          "at": "2026-11-21T21:33:33.71233779Z",
+          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+          "at": "2026-12-05T11:25:46.65678873Z",
           "scope": "TestNativeLaunchFocusReturn",
-          "revision": "WORKTREE",
-          "fingerprint": "7a82c552124894775cf130a3a7bf0a9ca46f46b8cb29ba57ba60130da4aa129f"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
         "line": 28,
         "endLine": 33,
@@ -17752,14 +18115,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 230,
         "proves": "Creates a card with high, reloads the saved value and checks its revision.",
         "limits": "Exercises the service and repository without a terminal.",
-        "reviewedHash": "8b558ebcf4223b0adda35bbfe0e830b682b8f885ee1bd85b7cc92c292f967294",
+        "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:27.254576377Z",
           "scope": "TestEditorSaveResultRevisionMatchesPersistedCard",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -17773,14 +18136,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 73,
         "proves": "A name-only save compares all other stored fields, including effort.",
         "limits": "Uses the service directly.",
-        "reviewedHash": "8b558ebcf4223b0adda35bbfe0e830b682b8f885ee1bd85b7cc92c292f967294",
+        "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:27.225456528Z",
           "scope": "TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -17794,14 +18157,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 175,
         "proves": "Clears a present effort and rejects the next edit after another writer changes effort.",
         "limits": "Uses the service directly.",
-        "reviewedHash": "8b558ebcf4223b0adda35bbfe0e830b682b8f885ee1bd85b7cc92c292f967294",
+        "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:27.247168408Z",
           "scope": "TestEditorExplicitClearAndHiddenFieldConflict",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -17819,10 +18182,10 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:34.962302911Z",
           "scope": "TestCardEditorSharedAndConsumerReadOnly",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -17836,14 +18199,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 56,
         "reviewedHash": "b3322556b2918002831d1c7c5b35f9616ad746410f268d53a633f8d6ad461edb",
         "proves": "Saves high with the terminal editor, reopens the saved card and matches high on the Reasoning effort row.",
-        "limits": "Covers an existing card at 120×40. Clearing and stale saves are exercised by Go service tests. Execution shown here is from the earlier checkout. This refresh compiled the tagged package and ran the model-free capture check.",
+        "limits": "Covers an existing card at 120×40. The journey uses offline Codex and submits no model prompt. Clearing and stale saves are exercised by service tests.",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e -count=1 -timeout=8m -json ./tests/e2e",
-          "at": "2026-11-21T21:33:33.71233779Z",
+          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+          "at": "2026-12-05T11:25:46.65678873Z",
           "scope": "TestNativeLaunchFocusReturn",
-          "revision": "WORKTREE",
-          "fingerprint": "7a82c552124894775cf130a3a7bf0a9ca46f46b8cb29ba57ba60130da4aa129f"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -17965,11 +18328,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Uses idle Codex and submits no prompt. The automated assertions check the editor value and launch behavior. Execution shown here is from the earlier checkout. This refresh compiled the tagged package and ran the model-free capture check.",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e -count=1 -timeout=8m -json ./tests/e2e",
-          "at": "2026-11-21T21:33:33.71233779Z",
+          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+          "at": "2026-12-05T11:25:46.65678873Z",
           "scope": "TestNativeLaunchFocusReturn",
-          "revision": "WORKTREE",
-          "fingerprint": "7a82c552124894775cf130a3a7bf0a9ca46f46b8cb29ba57ba60130da4aa129f"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -18659,17 +19022,17 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "file": "internal/api/card_editor_test.go",
         "line": 232,
-        "endLine": 279,
+        "endLine": 284,
         "proves": "Saves both original IDs and rereads both canonical registry names.",
         "limits": "Exercises card creation with temporary repository files.",
-        "reviewedHash": "8b558ebcf4223b0adda35bbfe0e830b682b8f885ee1bd85b7cc92c292f967294",
+        "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:27.259572377Z",
           "scope": "TestEditorSavesDuplicateSkillIDsAndCanonicalNames",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -18704,11 +19067,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "89a6c83cc9cbf6bc40b3b3bcca75bbda58c7b8f6baed8811a452f0f4df106fb5",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
-          "at": "2026-12-01T23:02:17.177073646Z",
-          "scope": "Model-free editor capture journey",
-          "revision": "WORKTREE",
-          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+          "at": "2026-12-05T11:25:42.565927461Z",
+          "scope": "TestDuplicateSkillLabelsJourney",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
         "proves": "Builds and drives the real Kankuro editor, discovers two copies of format, and checks that both source-labelled rows are visible before each screenshot.",
         "limits": "The isolated fixture hides the Personas and MCPs sections. The test exercises opening and resizing the editor without running an agent."
@@ -18719,15 +19082,15 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "kind": "Generated result.json",
-        "file": "tests/e2e/artifacts/duplicate-skills/result.json",
-        "reviewedHash": "77716b9d74f7df4175039730fd94865ecf3000b622a8e0ba014d0a9bd0b05222",
+        "file": "tmp/terminal-evidence/skills/result.json",
+        "reviewedHash": "f73b9f531f3e828925fc16d1771c0a10ad78f84bb6e9d70b9b94a954e5fd6e43",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
-          "at": "2026-12-01T23:02:17.177073646Z",
-          "scope": "Model-free editor capture journey",
-          "revision": "WORKTREE",
-          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+          "at": "2026-12-05T11:25:42.565927461Z",
+          "scope": "TestDuplicateSkillLabelsJourney run record",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
         "proves": "Records the run command, source fingerprint, timestamps, result, and the two screenshot checkpoints with their terminal sizes and assertions.",
         "limits": "This record covers the model-free duplicate-skills journey. The screenshots document the reached states."
@@ -18860,16 +19223,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Checks that the coordinator reserves the displayed error rows and keeps the editor border and legend at the bottom, including after clearing the error.",
         "limits": "Asserts the Go view and key messages. The project terminal journey independently checks a populated Skills pane.",
-        "line": 73,
-        "endLine": 94,
-        "reviewedHash": "1f44721ea8fbfabd93157eba9779eace6531bd3d6af3f75ca1f8a8d9ccb9fefa",
+        "line": 80,
+        "endLine": 101,
+        "reviewedHash": "0b71a24812fa78f55138dd11396b2b47a9f3984b967283fbb3457c1d71cf5bca",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-03T23:23:54.778917+00:00",
+          "at": "2026-12-05T11:24:29.475109275Z",
           "scope": "TestCardEditorUsesTerminalHeightWithAndWithoutError",
-          "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
-          "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       },
       {
@@ -18881,11 +19244,11 @@ window.APPEDIA_CONTENT = {
         "kind": "End-to-end terminal test",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
-          "at": "2026-12-01T23:02:17.556515728Z",
-          "scope": "Model-free responsive card editor terminal journey",
-          "revision": "WORKTREE",
-          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+          "at": "2026-12-05T11:25:44.078435205Z",
+          "scope": "TestCardEditorHeightJourney",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
         "proves": "Checks twenty rows at 160×60 and one at 80×24, the last-row legend and list overflow, and selection past the first twenty rows across resizes.",
         "limits": "The isolated fixture displays Skills. The run makes no agent or model calls.",
@@ -18896,19 +19259,19 @@ window.APPEDIA_CONTENT = {
       {
         "id": "editor-height-terminal-record",
         "name": "Responsive editor run record",
-        "file": "tests/e2e/artifacts/card-editor-height/result.json",
+        "file": "tmp/terminal-evidence/skills/card-editor-height/result.json",
         "method": "automated",
         "integration": "project",
         "kind": "Generated result.json",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
-          "at": "2026-12-01T23:02:17.556515728Z",
-          "scope": "Model-free responsive card editor terminal journey",
-          "revision": "WORKTREE",
-          "fingerprint": "c8ac50fdc2e2febb0caaa4118258921bb53170ad2d740fdf116514ea99cd0571"
+          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+          "at": "2026-12-05T11:25:44.078435205Z",
+          "scope": "TestCardEditorHeightJourney run record",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         },
-        "reviewedHash": "9dfa267e3a8a914b93596172b5037df51b0693ae59a4173cf7c6daf7df209c71",
+        "reviewedHash": "a19e689016b98507a770edd0e55daccaac72fd3b9b70d305cf07ea3a576095b6",
         "proves": "Records the source fingerprint, execution result, and terminal dimensions and assertions for both captures.",
         "limits": "The rendered snapshots are recorded separately."
       },
@@ -19370,6 +19733,146 @@ window.APPEDIA_CONTENT = {
           "scope": "TestIncompleteInventoryDoesNotFailTargetedDeletion",
           "revision": "41c581e010c17005a86b71c87e2faa486860f7d4",
           "fingerprint": "817731491ccd2c977c852eedf69f2cb90a3d129f088f00ad1fddc1b1b984a0b8"
+        }
+      },
+      {
+        "id": "duplicate-guide-copy-record",
+        "file": "internal/api/card_editor_test.go",
+        "name": "TestDuplicateCardDraftCreatesIndependentCard",
+        "line": 286,
+        "endLine": 334,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks the suffix, writable draft, source preservation, copied switches and defaults for YAML-only fields. Also rejects a missing source.",
+        "limits": "Uses the real file repository through the service.",
+        "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:27.265891277Z",
+          "scope": "TestDuplicateCardDraftCreatesIndependentCard",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+        }
+      },
+      {
+        "id": "duplicate-guide-foreign-copy",
+        "file": "internal/api/card_editor_test.go",
+        "name": "TestDuplicateSharedForeignCardBelongsToCurrentDashboard",
+        "line": 336,
+        "endLine": 371,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Saves a copy of a shared card owned elsewhere and locates its new ID under the destination dashboard.",
+        "limits": "The source is shared and visible.",
+        "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:27.271096947Z",
+          "scope": "TestDuplicateSharedForeignCardBelongsToCurrentDashboard",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+        }
+      },
+      {
+        "id": "duplicate-guide-load-save",
+        "file": "internal/ui/card_editor_async_internal_test.go",
+        "name": "TestDuplicateCardEditorUsesCreateAndRejectsStaleLoad",
+        "line": 282,
+        "endLine": 302,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Delivers an older result after a newer duplicate load and verifies only the newer draft is sent once through create.",
+        "limits": "Uses a fake editor port and invokes the coordinator request and save callbacks.",
+        "reviewedHash": "0b71a24812fa78f55138dd11396b2b47a9f3984b967283fbb3457c1d71cf5bca",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:29.544407082Z",
+          "scope": "TestDuplicateCardEditorUsesCreateAndRejectsStaleLoad",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+        }
+      },
+      {
+        "id": "duplicate-guide-reload",
+        "file": "internal/ui/card_editor_async_internal_test.go",
+        "name": "TestDuplicateEditorReloadPreservesSourceAndCreatePath",
+        "line": 304,
+        "endLine": 327,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Sends Ctrl+R through Coordinator.Update, checks the restored suffix and blank edit ID, then verifies a create request.",
+        "limits": "Uses a fake editor port and invokes the save callback.",
+        "reviewedHash": "0b71a24812fa78f55138dd11396b2b47a9f3984b967283fbb3457c1d71cf5bca",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:29.564435812Z",
+          "scope": "TestDuplicateEditorReloadPreservesSourceAndCreatePath",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+        }
+      },
+      {
+        "id": "duplicate-guide-shortcut",
+        "file": "internal/ui/views/dashboard_test.go",
+        "name": "TestDashboardDuplicateShortcut",
+        "line": 765,
+        "endLine": 824,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Covers search, filtered selection, Sessions focus, empty and deletion-retry cases, and visible card and navigation hints at 80 columns.",
+        "limits": "Exercises the dashboard model and rendered text.",
+        "reviewedHash": "b697014d7c38d265801f3638e6e5d72a75e86995f51eb48c3b8e32278416d3be",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:41.441853881Z",
+          "scope": "TestDashboardDuplicateShortcut",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+        }
+      },
+      {
+        "id": "duplicate-guide-footer-back",
+        "file": "internal/ui/views/dashboard_layout_test.go",
+        "name": "TestScopedDashboardFooterKeepsBackNavigationAtMinimumWidth",
+        "line": 586,
+        "endLine": 599,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks Esc and quit in both panes. The unchanged assertion passed at both endpoints.",
+        "limits": "Checks render text. The new shortcut test checks Duplicate specifically.",
+        "reviewedHash": "34242af9c0592577eeee58c84686ed8d3399ce6110722c11838c87111097c43d",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:41.231069308Z",
+          "scope": "TestScopedDashboardFooterKeepsBackNavigationAtMinimumWidth",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+        }
+      },
+      {
+        "id": "duplicate-guide-existing-async",
+        "file": "internal/ui/card_editor_async_internal_test.go",
+        "name": "TestCardEditorAsyncRejectsOldLoadsAndFailedReloadRetainsDraft",
+        "line": 59,
+        "endLine": 78,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks that the older load cannot replace the newer selected card. A failed reload keeps the unsaved name and revision and surfaces an error.",
+        "limits": "Starts at the coordinator request and uses a fake editor port.",
+        "reviewedHash": "0b71a24812fa78f55138dd11396b2b47a9f3984b967283fbb3457c1d71cf5bca",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-05T11:24:29.450003476Z",
+          "scope": "TestCardEditorAsyncRejectsOldLoadsAndFailedReloadRetainsDraft",
+          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
+          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
         }
       }
     ],
@@ -20319,7 +20822,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "e2e-card-effort-reopened",
         "title": "Saved reasoning effort after reopening",
-        "file": "tmp/appediff/runs/codex/card-effort-reopened.png",
+        "file": "tmp/terminal-evidence/native/card-effort-reopened.png",
         "state": "Edit ID Card after saving and reopening the launch card.",
         "observation": "The Reasoning effort row reads high, directly below the Model row.",
         "limits": "The checkpoint covers saving and reopening an existing card at 120×40.",
@@ -20329,19 +20832,18 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Kankuro terminal driven by the project tui-test Go harness",
-        "command": "go test -tags=e2e -count=1 -timeout=8m -json ./tests/e2e",
+        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
         "assertions": [
           "Reopening the saved card shows high on the Reasoning effort row."
         ],
         "evidence": [
           "e2e-card-effort"
-        ],
-        "at": "2026-11-21T21:33:32.383Z"
+        ]
       },
       {
         "id": "duplicate-skills-120x40",
         "title": "Duplicate skills at 120×40",
-        "file": "tests/e2e/artifacts/duplicate-skills/duplicate-skills-120x40.png",
+        "file": "tmp/terminal-evidence/skills/duplicate-skills-120x40.png",
         "size": [
           120,
           40
@@ -20349,10 +20851,12 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "state": "Card editor Skills list with both format entries visible",
         "observation": "The two checkbox rows read format (team-skills) and format (local-skills). Both source names are legible.",
-        "assertions": "Both format rows and their distinct team-skills and local-skills source labels are visible.",
-        "at": "2026-12-01T23:02:16.864196685Z",
+        "assertions": [
+          "Both format rows and their distinct team-skills and local-skills source labels are visible."
+        ],
+        "at": "2026-12-05T11:25:42.336034759Z",
         "environment": "Kankuro executable driven by tui-test in an isolated model-free fixture",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
+        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
         "limits": "The fixture hides the optional Personas and MCPs sections. The journey asserts terminal rows, with no pixel-baseline comparison.",
         "evidence": [
           "duplicate-skills-duplicate-skill-e2e",
@@ -20362,7 +20866,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "duplicate-skills-80x24",
         "title": "Duplicate skills at 80×24",
-        "file": "tests/e2e/artifacts/duplicate-skills/duplicate-skills-80x24.png",
+        "file": "tmp/terminal-evidence/skills/duplicate-skills-80x24.png",
         "size": [
           80,
           24
@@ -20370,10 +20874,12 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "state": "Card editor Skills list with both format entries visible",
         "observation": "The two checkbox rows read format (team-skills) and format (local-skills). Both source names are legible.",
-        "assertions": "Both format rows and their distinct team-skills and local-skills source labels are visible.",
-        "at": "2026-12-01T23:02:16.883971465Z",
+        "assertions": [
+          "Both format rows and their distinct team-skills and local-skills source labels are visible."
+        ],
+        "at": "2026-12-05T11:25:42.350217029Z",
         "environment": "Kankuro executable driven by tui-test in an isolated model-free fixture",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
+        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
         "limits": "The fixture hides the optional Personas and MCPs sections. The journey asserts terminal rows, with no pixel-baseline comparison.",
         "evidence": [
           "duplicate-skills-duplicate-skill-e2e",
@@ -20383,16 +20889,18 @@ window.APPEDIA_CONTENT = {
       {
         "id": "editor-height-160x60",
         "title": "Card editor at 160×60",
-        "file": "tests/e2e/artifacts/card-editor-height/card-editor-160x60.png",
+        "file": "tmp/terminal-evidence/skills/card-editor-height/card-editor-160x60.png",
         "size": [
           160,
           60
         ],
         "unit": "cells",
         "state": "Editor with 20 visible skills and more available by keyboard.",
-        "assertions": "Shows 20 skill rows, overflow, and the frame border immediately above the legend on the last row.",
-        "at": "2026-12-01T23:02:17.009798236Z",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
+        "assertions": [
+          "Shows 20 skill rows, overflow, and the frame border immediately above the legend on the last row."
+        ],
+        "at": "2026-12-05T11:25:43.634924701Z",
+        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
         "environment": "Kankuro executable driven by the tui-test Go binding in an isolated Linux terminal.",
         "limits": "Terminal cell assertions. The fixture enables Skills only.",
         "evidence": [
@@ -20404,16 +20912,18 @@ window.APPEDIA_CONTENT = {
       {
         "id": "editor-height-80x24",
         "title": "Card editor at 80×24",
-        "file": "tests/e2e/artifacts/card-editor-height/card-editor-80x24.png",
+        "file": "tmp/terminal-evidence/skills/card-editor-height/card-editor-80x24.png",
         "size": [
           80,
           24
         ],
         "unit": "cells",
         "state": "Editor with 1 visible skills and more available by keyboard.",
-        "assertions": "Shows 1 skill rows, overflow, and the frame border immediately above the legend on the last row.",
-        "at": "2026-12-01T23:02:17.370358797Z",
-        "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
+        "assertions": [
+          "Shows 1 skill rows, overflow, and the frame border immediately above the legend on the last row."
+        ],
+        "at": "2026-12-05T11:25:43.856589724Z",
+        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
         "environment": "Kankuro executable driven by the tui-test Go binding in an isolated Linux terminal.",
         "limits": "Terminal cell assertions. The fixture enables Skills only.",
         "evidence": [

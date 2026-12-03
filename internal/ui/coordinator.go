@@ -66,6 +66,7 @@ type Coordinator struct {
 	editorEpoch                                                                                 uint64
 	editorRequest                                                                               uint64
 	editorCardID                                                                                string
+	editorSourceID                                                                              string
 	editorRevision                                                                              string
 	editorSaving                                                                                bool
 	editorCompleted                                                                             bool
@@ -497,6 +498,7 @@ func (c *Coordinator) handleSpecialMessages(msg tea.Msg) (bool, tea.Cmd) {
 			}
 			c.editorCompleted = true
 			c.editorCardID, c.editorRevision = m.Result.CardID, m.Result.Revision
+			c.editorSourceID = ""
 			if editor, ok := c.views[ViewCardEditor].(*views.CardEditor); ok {
 				editor.MarkSaveCompleted()
 			}
