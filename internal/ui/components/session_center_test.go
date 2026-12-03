@@ -8,6 +8,7 @@ import (
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/ui/components"
 	"github.com/BlackGiack/kankuro/internal/ui/models"
+	"github.com/BlackGiack/kankuro/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -44,6 +45,124 @@ func TestSessionCenterReportsFitAndSanitize(t *testing.T) {
 	p.SetSize(0, 0)
 	if p.View() != "" || p.ReportLimit() != 0 {
 		t.Fatal("zero size not safe")
+	}
+}
+
+func TestSessionCenterReportAttribution(t *testing.T) {
+	p := components.NewSessionCenter()
+	p.SetSize(80, 11)
+	row := models.SessionRow{ID: "worker-id", Name: "Worker A", CardID: "fixture-card", CardName: "Fixture Card"}
+	p.SetSession(&row)
+	report := contracts.SessionReport{
+		AuthorSessionID: row.ID,
+		Kind:            "completed",
+		Text:            "first line\nsecond line",
+		CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+	}
+	setReport := func() {
+		p.SetData(models.SessionCenterData{SessionID: row.ID, Reports: []contracts.SessionReport{report}})
+	}
+	setReport()
+	header := "Fixture Card [completed] · 2026-11-16 12:34"
+	if got := p.View(); !strings.Contains(got, styles.ReportHeaderStyle.Render(header)) ||
+		!strings.Contains(ansi.Strip(got), "first line\nsecond line") {
+		t.Fatalf("missing styled header or body: %q", got)
+	}
+	if got := p.View(); !strings.Contains(got, "\nfirst line\nsecond line") {
+		t.Fatalf("report body unexpectedly styled: %q", got)
+	}
+	row.Name = "Renamed"
+	p.SetSession(&row)
+	if got := ansi.Strip(p.View()); !strings.Contains(got, header) || strings.Contains(got, "Renamed [completed]") {
+		t.Fatalf("session rename affected attribution: %q", got)
+	}
+	row.CardName = "Renamed Card"
+	p.SetSession(&row)
+	if got := ansi.Strip(p.View()); !strings.Contains(got, "Renamed Card [completed]") {
+		t.Fatalf("card rename missing: %q", got)
+	}
+	row.CardName = ""
+	p.SetSession(&row)
+	if got := ansi.Strip(p.View()); !strings.Contains(got, "fixture-card [completed]") {
+		t.Fatalf("card ID fallback missing: %q", got)
+	}
+	report.AuthorSessionID = "other-id"
+	setReport()
+	if got := ansi.Strip(p.View()); !strings.Contains(got, "Unknown agent [completed]") {
+		t.Fatalf("unresolved report used the selected card: %q", got)
+	}
+	report.AuthorSessionID = ""
+	setReport()
+	if got := ansi.Strip(p.View()); !strings.Contains(got, "Unknown agent [completed]") {
+		t.Fatalf("unknown author missing: %q", got)
+	}
+}
+
+func TestSessionCenterNarrowReportAttribution(t *testing.T) {
+	p := components.NewSessionCenter()
+	row := models.SessionRow{ID: "s", Name: "Session", CardName: "界界界\n\x1b[31mLong worker\x1b[0m\tname"}
+	p.SetSession(&row)
+	p.SetData(
+		models.SessionCenterData{
+			SessionID: row.ID,
+			Reports: []contracts.SessionReport{
+				{
+					AuthorSessionID: row.ID,
+					Kind:            "blocked",
+					Text:            "readable body\nsecond line",
+					CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+				},
+			},
+		},
+	)
+	for _, size := range []struct{ width, height int }{{24, 4}, {30, 1}} {
+		p.SetSize(size.width, size.height)
+		got := p.View()
+		plain := ansi.Strip(got)
+		if strings.ContainsAny(plain, "\t\x1b") || strings.Contains(got, "\x1b[31m") || !strings.Contains(plain, "12:34") ||
+			!strings.Contains(plain, "read") {
+			t.Fatalf("unsafe or unreadable %dx%d view: %q", size.width, size.height, got)
+		}
+		for line := range strings.SplitSeq(got, "\n") {
+			if ansi.StringWidth(line) > size.width {
+				t.Fatalf("wide row: %q", line)
+			}
+		}
+		if len(strings.Split(got, "\n")) > size.height {
+			t.Fatalf("too many rows: %q", got)
+		}
+	}
+}
+
+func TestSessionCenterVeryNarrowReport(t *testing.T) {
+	p := components.NewSessionCenter()
+	p.SetSession(&models.SessionRow{ID: "s", Name: "Session", CardName: "Worker A"})
+	p.SetData(models.SessionCenterData{SessionID: "s", Reports: []contracts.SessionReport{{
+		AuthorSessionID: "s", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+	}}})
+	for _, height := range []int{2, 3} {
+		p.SetSize(8, height)
+		got := ansi.Strip(p.View())
+		if !strings.Contains(got, "Worker A") || !strings.Contains(got, "12:34") || !strings.Contains(got, "Bo") {
+			t.Fatalf("height %d lost attribution, time or body: %q", height, got)
+		}
+	}
+}
+
+func TestSessionCenterCompactPreviewKeepsShortAuthor(t *testing.T) {
+	p := components.NewSessionCenter()
+	p.SetSize(17, 1)
+	p.SetSession(&models.SessionRow{ID: "s", Name: "Session", CardName: "Li"})
+	for _, tc := range []struct{ body, want string }{
+		{"Need you", "Li 12:34 Need you"},
+		{"Need you to investigate", "Li 12:34 Need ..."},
+	} {
+		p.SetData(models.SessionCenterData{SessionID: "s", Reports: []contracts.SessionReport{{
+			AuthorSessionID: "s", Text: tc.body, CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+		}}})
+		if got := ansi.Strip(p.View()); got != tc.want {
+			t.Fatalf("got %q, want %q", got, tc.want)
+		}
 	}
 }
 
@@ -221,12 +340,17 @@ func TestSessionCenterReportHeaderKeepsKindWhenItFits(t *testing.T) {
 	}{{80, "2026-11-16 12:34"}, {20, "12:34"}} {
 		p := components.NewSessionCenter()
 		p.SetSize(tc.width, 2)
-		p.SetSession(&models.SessionRow{ID: "s"})
+		p.SetSession(&models.SessionRow{ID: "s", Name: "Session", CardName: "Li"})
 		p.SetData(
 			models.SessionCenterData{
 				SessionID: "s",
 				Reports: []contracts.SessionReport{
-					{Kind: "blocked", Text: "Need input", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+					{
+						AuthorSessionID: "s",
+						Kind:            "blocked",
+						Text:            "Need input",
+						CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+					},
 				},
 			},
 		)
@@ -263,7 +387,7 @@ func TestSessionCenterOmitsUntimestampedReport(t *testing.T) {
 			Text: "Newest long report", CreatedAt: time.Date(2026, 1, 1, 15, 4, 0, 0, time.Local),
 		}},
 	})
-	if view = p.View(); !strings.Contains(view, "15:04 New") {
+	if view = ansi.Strip(p.View()); !strings.Contains(view, "15:04 New") {
 		t.Fatalf("expected a compact timestamp and clipped body together: %q", view)
 	}
 }

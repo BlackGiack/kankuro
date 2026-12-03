@@ -76,7 +76,7 @@ func inspectGitWorkspace(ctx context.Context, result *contracts.SessionWorkspace
 		}
 	}
 	data, err = runGitWithEnv(ctx, root, env, append(args, "status", "--porcelain=v2", "-z",
-		"--untracked-files=all", "--ignore-submodules=all")...)
+		"--untracked-files=no", "--ignore-submodules=all")...)
 	if err != nil {
 		return fmt.Errorf("git status: %w", err)
 	}

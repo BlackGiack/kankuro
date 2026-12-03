@@ -147,9 +147,10 @@ func lifecycleResponse(result api.OperationResult, err error) (*sdk.CallToolResu
 		return nil, lifecycleToolResponse{}, marshalErr
 	}
 	return &sdk.CallToolResult{
-		IsError: true,
-		Content: []sdk.Content{&sdk.TextContent{Text: string(encoded)}},
-	}, lifecycleToolResponse{Error: &payload}, nil
+		IsError:           true,
+		Content:           []sdk.Content{&sdk.TextContent{Text: string(encoded)}},
+		StructuredContent: lifecycleToolResponse{Error: &payload},
+	}, lifecycleToolResponse{}, nil
 }
 
 type discoveryResult[T any] struct {
@@ -419,11 +420,10 @@ func messageError(err error) (*sdk.CallToolResult, any, error) {
 		return nil, nil, marshalErr
 	}
 	return &sdk.CallToolResult{
-		IsError: true,
-		Content: []sdk.Content{&sdk.TextContent{Text: string(encoded)}},
-	}, map[string]any{
-		"error": payload,
-	}, nil
+		IsError:           true,
+		Content:           []sdk.Content{&sdk.TextContent{Text: string(encoded)}},
+		StructuredContent: map[string]any{"error": payload},
+	}, nil, nil
 }
 
 func callerToken(ctx context.Context) string {

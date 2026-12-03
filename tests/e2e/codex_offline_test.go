@@ -4,6 +4,7 @@ package e2e_test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 	"time"
@@ -35,14 +36,29 @@ func checkOfflineWorkspace(j *nativeJourney, workspace, mode string) {
 	j.run.Stage = "workspace refresh"
 	initial := "Directory:"
 	if mode == "git" {
-		initial = "Working tree clean"
+		initial = "No tracked changes"
 	}
 	j.expect(initial)
 	j.capture("workspace-initial", "The center displays "+initial+" for the selected idle Codex workspace.")
 	const file = "refresh-check.txt"
 	must(t, os.WriteFile(filepath.Join(workspace, file), []byte("offline fixture"), 0600))
-	expectWithTimeout(t, j.terminal, file, 45*time.Second)
-	j.capture("workspace-updated", "The live workspace refresh displays the new file.")
+	if mode == "git" {
+		const untracked = "untracked-only.txt"
+		must(t, os.WriteFile(filepath.Join(workspace, untracked), []byte("untracked fixture"), 0600))
+		cmd := exec.CommandContext(t.Context(), "git", "add", "--", file)
+		cmd.Dir = workspace
+		if output, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("stage fixture file: %v\n%s", err, output)
+		}
+		expectWithTimeout(t, j.terminal, "A. "+file, 45*time.Second)
+		timeout := 10 * time.Second
+		must(t, j.terminal.GetByText(untracked, tuitest.TextSelectorOptions{}).
+			Expect(tuitest.LocatorExpectOptions{Not: true, Timeout: &timeout}))
+		j.capture("workspace-updated", "The live Git refresh displays the staged addition and omits the untracked file.")
+	} else {
+		expectWithTimeout(t, j.terminal, file, 45*time.Second)
+		j.capture("workspace-updated", "The live workspace refresh displays the new file.")
+	}
 	if mode == "directory" {
 		must(t, j.terminal.Resize(80, 24))
 		j.expect("Active Sessions")
@@ -116,7 +132,8 @@ func checkOfflineReportAfterRestart(j *nativeJourney, workspace string) {
 	j.press("Enter")
 	j.expect("Active Sessions")
 	j.expect(fixtureReport)
-	j.capture("restart-report", "Kankuro reconstructs the selected session’s persisted report after restart.")
+	j.expect(j.card.Name + " [progress]")
+	j.capture("restart-report", "Kankuro reconstructs the persisted report with its agent card name in the header after restart.")
 	quitOfflineDashboard(j)
 	j.run.Stage = "complete"
 }

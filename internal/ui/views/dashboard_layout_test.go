@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"image/color"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -330,6 +331,255 @@ func TestDashboardPaneContentBaselinesAcrossResizeAndStates(t *testing.T) {
 		empty := newDashboard(t, size.width, size.height, dashboardData{cards: 3})
 		assertDashboardPaneTitles(t, empty, size.width, "empty sessions")
 		assertEmptyDashboardPreview(t, empty, size.width, size.height)
+	}
+}
+
+func setDashboardReportAgent(d *views.Dashboard, name string) {
+	setDashboardData(d, dashboardFixture{
+		Cards:    []config.IDCard{{ID: "card", Name: name}},
+		Sessions: []session.Snapshot{{ID: "worker", CardID: "card", Name: "Worker session", Status: session.StatusRunning}},
+	})
+}
+
+func TestDashboardReportAtMinimumSize(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(80, 24-views.CoordinatorRows)
+	setDashboardReportAgent(d, "Worker A")
+	d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{{
+		AuthorSessionID: "worker", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+	}}})
+	view := d.View()
+	assertDashboardShape(t, d, 80, 24, "report at minimum size")
+	rows := uitest.Region(view, d.CardsWidth()+1, 0, d.CenterWidth()-2, 24)
+	center := strings.Join(rows, "\n")
+	_, body, found := strings.Cut(center, strings.Repeat("─", d.CenterWidth()-2))
+	if !found || !strings.Contains(body, "Worker A") || !strings.Contains(body, "12:34") || !strings.Contains(body, "Body") {
+		t.Fatalf("report attribution, time or body missing below divider:\n%s", center)
+	}
+}
+
+func TestDashboardReportAtHeaderBreakpoint(t *testing.T) {
+	for _, width := range []int{96, 97} {
+		t.Run(strconv.Itoa(width), func(t *testing.T) {
+			d := views.NewDashboard(views.DashboardCallbacks{})
+			d.SetSize(width, 24-views.CoordinatorRows)
+			setDashboardReportAgent(d, "界 Worker")
+			d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{{
+				AuthorSessionID: "worker", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+			}}})
+			view := d.View()
+			assertDashboardShape(t, d, width, 24, "report at header breakpoint")
+			center := strings.Join(uitest.Region(view, d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
+			_, body, found := strings.Cut(center, strings.Repeat("─", d.CenterWidth()-2))
+			if !found || !strings.Contains(body, "界 Worker") || !strings.Contains(body, "12:34") || !strings.Contains(body, "Body") {
+				t.Fatalf("report attribution, time or body missing below divider:\n%s", center)
+			}
+		})
+	}
+}
+
+func TestDashboardOlderReportAtHeaderBreakpoint(t *testing.T) {
+	for _, width := range []int{96, 97} {
+		t.Run(strconv.Itoa(width), func(t *testing.T) {
+			d := views.NewDashboard(views.DashboardCallbacks{})
+			d.SetSize(width, 24-views.CoordinatorRows)
+			setDashboardReportAgent(d, "界 Worker")
+			d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{
+				{
+					AuthorSessionID: "worker",
+					Kind:            "completed",
+					Text:            "one\ntwo\nthree\nfour\nfive\nsix\nseven",
+					CreatedAt:       time.Date(2026, 11, 16, 12, 35, 0, 0, time.Local),
+				},
+				{
+					AuthorSessionID: "worker",
+					Kind:            "completed",
+					Text:            "Older body",
+					CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+				},
+			}})
+			view := d.View()
+			assertDashboardShape(t, d, width, 24, "older report at header breakpoint")
+			rows := uitest.Region(view, d.CardsWidth()+1, 0, d.CenterWidth()-2, 24)
+			found := false
+			for i := 1; i < len(rows); i++ {
+				if strings.HasPrefix(strings.TrimSpace(rows[i-1]), "界 Worker") &&
+					strings.HasPrefix(strings.TrimSpace(rows[i]), "12:34 Older body") {
+					found = true
+				}
+			}
+			if !found {
+				t.Fatalf("older report attribution and preview missing on consecutive rows:\n%s", strings.Join(rows, "\n"))
+			}
+		})
+	}
+}
+
+func TestDashboardTwoRowReportPreservesKind(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(96, 24-views.CoordinatorRows)
+	setDashboardReportAgent(d, "界 Worker")
+	d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{
+		{
+			AuthorSessionID: "worker",
+			Kind:            "completed",
+			Text:            "one\ntwo\nthree\nfour\nfive\nsix\nseven",
+			CreatedAt:       time.Date(2026, 11, 16, 12, 35, 0, 0, time.Local),
+		},
+		{AuthorSessionID: "worker", Kind: "blocked", Text: "Older body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+	}})
+	rows := uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24)
+	for i := 1; i < len(rows); i++ {
+		if strings.TrimSpace(rows[i-1]) == "界 Worker [blocked]" && strings.TrimSpace(rows[i]) == "12:34 Older body" {
+			return
+		}
+	}
+	t.Fatalf("older report kind or preview missing:\n%s", strings.Join(rows, "\n"))
+}
+
+func TestDashboardCompactReportKeepsShortAuthor(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(92, 24-views.CoordinatorRows)
+	setDashboardReportAgent(d, "Li")
+	d.SetCenterData(models.SessionCenterData{
+		SessionID: "worker",
+		Stale:     true,
+		Warnings:  []string{strings.Repeat("warning ", 80)},
+		Reports: []contracts.SessionReport{
+			{AuthorSessionID: "worker", Text: "Need you", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+		},
+	})
+	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
+	if !strings.Contains(center, "Li 12:34 Need you") {
+		t.Fatalf("compact report missing attribution or preview:\n%s", center)
+	}
+}
+
+func TestDashboardCompactReportShortensPreviewForAuthor(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(92, 24-views.CoordinatorRows)
+	setDashboardReportAgent(d, "Analyst")
+	d.SetCenterData(models.SessionCenterData{
+		SessionID: "worker",
+		Stale:     true,
+		Warnings:  []string{strings.Repeat("warning ", 80)},
+		Reports: []contracts.SessionReport{
+			{AuthorSessionID: "worker", Text: "Fix the problem", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+		},
+	})
+	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
+	if !strings.Contains(center, "Analyst 12:34 Fix") {
+		t.Fatalf("compact report missing attribution or preview:\n%s", center)
+	}
+}
+
+func TestDashboardTwoRowReportKindOnPreviewRow(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(96, 24-views.CoordinatorRows)
+	setDashboardReportAgent(d, "Integration Agent")
+	d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{
+		{
+			AuthorSessionID: "worker",
+			Kind:            "completed",
+			Text:            "one\ntwo\nthree\nfour\nfive\nsix\nseven",
+			CreatedAt:       time.Date(2026, 11, 16, 12, 35, 0, 0, time.Local),
+		},
+		{AuthorSessionID: "worker", Kind: "blocked", Text: "Go", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+	}})
+	rows := uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24)
+	for i := 1; i < len(rows); i++ {
+		if strings.TrimSpace(rows[i-1]) == "Integration Agent" && strings.TrimSpace(rows[i]) == "12:34 [blocked] Go" {
+			return
+		}
+	}
+	t.Fatalf("older report kind or preview missing:\n%s", strings.Join(rows, "\n"))
+}
+
+func TestDashboardWarningsReserveReportAtMinimumSize(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(80, 24-views.CoordinatorRows)
+	setDashboardReportAgent(d, "Worker A")
+	d.SetCenterData(models.SessionCenterData{
+		SessionID: "worker",
+		Stale:     true,
+		Warnings:  []string{strings.Repeat("warning ", 80)},
+		Reports: []contracts.SessionReport{
+			{AuthorSessionID: "worker", Kind: "blocked", Text: "Go", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+		},
+	})
+	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
+	_, body, found := strings.Cut(center, strings.Repeat("─", d.CenterWidth()-2))
+	for _, want := range []string{"[stale]", "Warning:", "Worker A", "12:34 Go"} {
+		if !found || !strings.Contains(body, want) {
+			t.Fatalf("missing %q below divider:\n%s", want, center)
+		}
+	}
+}
+
+func TestDashboardWarningsReserveWideReportPreview(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(92, 24-views.CoordinatorRows)
+	setDashboardReportAgent(d, "ReviewBot")
+	d.SetCenterData(models.SessionCenterData{
+		SessionID: "worker",
+		Stale:     true,
+		Warnings:  []string{strings.Repeat("warning ", 80)},
+		Reports: []contracts.SessionReport{
+			{AuthorSessionID: "worker", Kind: "blocked", Text: "再確認して", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+		},
+	})
+	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
+	_, body, found := strings.Cut(center, strings.Repeat("─", d.CenterWidth()-2))
+	for _, want := range []string{"[stale]", "Warning:", "ReviewBot", "12:34", "再確認して"} {
+		if !found || !strings.Contains(body, want) {
+			t.Fatalf("missing %q below divider:\n%s", want, center)
+		}
+	}
+}
+
+func TestDashboardCompactWideReportPreview(t *testing.T) {
+	for _, width := range []int{82, 92} {
+		t.Run(strconv.Itoa(width), func(t *testing.T) {
+			d := views.NewDashboard(views.DashboardCallbacks{})
+			d.SetSize(width, 24-views.CoordinatorRows)
+			setDashboardReportAgent(d, "Review")
+			d.SetCenterData(models.SessionCenterData{
+				SessionID: "worker",
+				Stale:     true,
+				Warnings:  []string{strings.Repeat("warning ", 80)},
+				Reports: []contracts.SessionReport{
+					{
+						AuthorSessionID: "worker",
+						Kind:            "blocked",
+						Text:            "再確認して",
+						CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+					},
+				},
+			})
+			center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
+			_, body, found := strings.Cut(center, strings.Repeat("─", d.CenterWidth()-2))
+			for _, want := range []string{"[stale]", "Warning:", "Review", "12:34", "再確"} {
+				if !found || !strings.Contains(body, want) {
+					t.Fatalf("missing %q below divider:\n%s", want, center)
+				}
+			}
+		})
+	}
+}
+
+func TestDashboardSplitReportKindFitsAuthor(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(85, 24-views.CoordinatorRows)
+	setDashboardReportAgent(d, "Li")
+	d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{{
+		AuthorSessionID: "worker", Kind: "blocked", Text: "Need help", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+	}}})
+	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
+	_, body, found := strings.Cut(center, strings.Repeat("─", d.CenterWidth()-2))
+	for _, want := range []string{"Li [blocked]", "12:34", "Need help"} {
+		if !found || !strings.Contains(body, want) {
+			t.Fatalf("missing %q below divider:\n%s", want, center)
+		}
 	}
 }
 
