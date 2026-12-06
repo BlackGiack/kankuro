@@ -344,7 +344,8 @@ window.APPEDIA_CONTENT = {
         "Delete/Backspace resumes an incomplete dashboard deletion; Enter inspects its status.",
         "Select an existing session and press e to rename; Enter saves and Esc cancels before submission. Pending saves block repeated submit/dismissal; errors retain the draft for retry.",
         "After launching a card, the sessions pane selects the created session. A confirmed name is reconciled against fresh session data; only a filter hiding the target is cleared.",
-        "MCPManager reuses SourceList and Modal; the coordinator owns scoped navigation and off-loop registry mutations."
+        "MCPManager reuses SourceList and Modal; the coordinator owns scoped navigation and off-loop registry mutations.",
+        "The dashboard keeps the card page count in the title row so the list body can show every complete card that fits."
       ],
       "rules": [],
       "key": [
@@ -554,7 +555,7 @@ window.APPEDIA_CONTENT = {
       "sub": "lists, text and center",
       "role": "Reusable terminal widgets; deleted-card sessions remain visible with an explanatory description. The Skills list reuses fitted labels until its items or width change. Capability lists provide their own selections, filtering and cursor windows for the editor’s responsive columns. The center uses the agent card name in a report header and adapts to narrow panes.",
       "files": {
-        "card_list.go": "ID-card rendering, pills, ClipBlock",
+        "card_list.go": "Render ID cards, size pages from available rows and keep selection valid",
         "session_list.go": "sessions pane list",
         "capability_list.go": "checklists, search and selected-only filtering, cursor normalization",
         "source_list.go": "source directories list",
@@ -570,7 +571,8 @@ window.APPEDIA_CONTENT = {
         "Fit by display width, never bytes. Clip art, never wrap it (rule 9).",
         "Selected-only mode changes visible items, not the full item collection or selection map. Normalize the cursor after registry and selection changes.",
         "SourceList retains source-manager defaults while providing configurable labels and bounded MCP-list rendering.",
-        "Extractor caveat: implements arrows use method-name matching. SessionCenter.SetData(SessionCenterData) does not satisfy messages.DataReceiver.SetData(DataLoadedMsg); that inferred arrow is false. Open source signatures for authority."
+        "Extractor caveat: implements arrows use method-name matching. SessionCenter.SetData(SessionCenterData) does not satisfy messages.DataReceiver.SetData(DataLoadedMsg); that inferred arrow is false. Open source signatures for authority.",
+        "CardList uses the renderer’s seven-row height at zero spacing and reports its current page to the dashboard."
       ],
       "rules": [],
       "key": [],
@@ -592,7 +594,10 @@ window.APPEDIA_CONTENT = {
           "components.cardDelegate.Render",
           "components.SessionCenter.View",
           "components.ClampToSize",
-          "components.SessionCenter.View"
+          "components.SessionCenter.View",
+          "components.NewCardList",
+          "components.CardList.Pages",
+          "components.CardList.refreshItems"
         ]
       }
     },
@@ -1225,6 +1230,7 @@ window.APPEDIA_CONTENT = {
         "recovery",
         "quit",
         "dashboard",
+        "card-pagination",
         "watch"
       ]
     },
@@ -1550,6 +1556,10 @@ window.APPEDIA_CONTENT = {
           "views.Dashboard"
         ],
         [
+          "cards",
+          "components.CardList"
+        ],
+        [
           "settings",
           "views.SettingsView"
         ]
@@ -1570,6 +1580,14 @@ window.APPEDIA_CONTENT = {
           "resizeAll → SetSize(w, h − CoordinatorRows)",
           "Every view gets the terminal minus the rows the coordinator keeps back; the dashboard adds them back to fill the screen exactly.",
           "ui.Coordinator.resizeAll"
+        ],
+        [
+          "dash",
+          "cards",
+          "call",
+          "Recalculate card page capacity",
+          "Pass the height inside the pane borders and title block. The list repaginates for the available rows.",
+          "components.CardList.SetSize"
         ],
         [
           "coord",
@@ -4883,6 +4901,10 @@ window.APPEDIA_CONTENT = {
           "views.Dashboard"
         ],
         [
+          "cards",
+          "components.CardList"
+        ],
+        [
           "list",
           "components.SessionListItem"
         ],
@@ -4899,6 +4921,14 @@ window.APPEDIA_CONTENT = {
           "Apply contract inventory and retain identity selection",
           "Failed inventory reads preserve valid data; successful empty snapshots clear it.",
           "views.Dashboard.SetInventory"
+        ],
+        [
+          "dash",
+          "cards",
+          "call",
+          "Show the cards that fit",
+          "The card list uses pane height to size its pages. The ID Cards title includes a page count when needed.",
+          "views.Dashboard.renderCardsPane"
         ],
         [
           "list",
@@ -9043,6 +9073,68 @@ window.APPEDIA_CONTENT = {
           "ui.Coordinator.handleSpecialMessages"
         ]
       ]
+    },
+    "card-pagination": {
+      "title": "Fit complete ID cards in the dashboard",
+      "summary": "Resize and search recalculate the page from the available list rows. The title shows a page count when the filtered cards span multiple pages.",
+      "participants": [
+        [
+          "dash",
+          "views.Dashboard"
+        ],
+        [
+          "cards",
+          "components.CardList"
+        ]
+      ],
+      "steps": [
+        [
+          "cards",
+          "cards",
+          "self",
+          "Configure card sizing",
+          "The delegate uses the taller of the renderer’s boxes plus two border rows. The Bubbles list uses the full card list body.",
+          "components.NewCardList"
+        ],
+        [
+          "dash",
+          "cards",
+          "call",
+          "Size the card list",
+          "At 80×24 the cards have 17 list rows, enough for two complete seven-row cards. At 80×28 three fit.",
+          "views.Dashboard.SetSize"
+        ],
+        [
+          "dash",
+          "cards",
+          "call",
+          "Update the visible cards",
+          "Search or inventory refresh updates Bubbles pagination. If the selection falls outside the result set, select an available item. Empty results reset the cursor.",
+          "components.CardList.refreshItems"
+        ],
+        [
+          "dash",
+          "cards",
+          "call",
+          "Read current and total pages",
+          "The focused list handles keyboard navigation and maintains the current page.",
+          "components.CardList.Pages"
+        ],
+        [
+          "dash",
+          "dash",
+          "self",
+          "Render the cards pane",
+          "The count appears beside ID Cards when multiple pages exist. The existing second row remains available for search.",
+          "views.Dashboard.renderCardsPane"
+        ]
+      ],
+      "sources": {
+        "files": [
+          "internal/ui/components/card_list_test.go",
+          "internal/ui/views/dashboard_layout_test.go"
+        ]
+      }
     }
   },
   "rules": [
@@ -9556,9 +9648,11 @@ window.APPEDIA_CONTENT = {
     },
     {
       "q": "Change how cards look",
-      "a": "RenderCardItem, the puppet renderer and the palette. Rule 9 and the card sweep test.",
+      "a": "RenderCardItem, the puppet renderer and the palette. Rule 9 and the card sweep test. Keep the delegate height aligned with the rendered card so page counts follow the available rows.",
       "refs": [
-        "components.RenderCardItem"
+        "components.RenderCardItem",
+        "components.NewCardList",
+        "components.CardList.Pages"
       ]
     },
     {
@@ -9571,7 +9665,7 @@ window.APPEDIA_CONTENT = {
     },
     {
       "q": "Change dashboard layout or keys",
-      "a": "Dashboard panes use dashboard.go; the entry list, forms and deletion/status controls use dashboard_list.go. Keep the legend visible and Escape safe on return. Session rename reuses Modal and textinput; keep e=Rename visible in scoped 80-column help and bound errors inside the dialog. Keep the duplicate shortcut and its footer hint gated by the same selected card.",
+      "a": "Dashboard panes use dashboard.go; the entry list, forms and deletion/status controls use dashboard_list.go. Keep the legend visible and Escape safe on return. Session rename reuses Modal and textinput; keep e=Rename visible in scoped 80-column help and bound errors inside the dialog. Keep the duplicate shortcut and its footer hint gated by the same selected card. Keep the card pane title and search rows stable when its page count changes.",
       "refs": [
         "views.Dashboard.handleKey",
         "views.Dashboard.footerText",
@@ -9579,7 +9673,8 @@ window.APPEDIA_CONTENT = {
         "views.DashboardList.renderPage",
         "views.dashboardModalInputWidth",
         "views.Dashboard.updateRename",
-        "views.Dashboard.duplicableCard"
+        "views.Dashboard.duplicableCard",
+        "views.Dashboard.renderCardsPane"
       ],
       "sources": {
         "files": [
@@ -10172,7 +10267,7 @@ window.APPEDIA_CONTENT = {
     ]
   ],
   "tests": {
-    "scope": "Workspace feature source e741572. The ordinary Linux suite and model-free capture harness passed. New workspace evidence is bound to this source snapshot. Older terminal captures, model runs, and statement coverage retain their original provenance.",
+    "scope": "The ordinary Linux Go suite provides current statement coverage. The card pagination assessment covers rendered fit, navigation, resize and search. Earlier terminal captures and model runs retain their recorded source provenance.",
     "features": [
       {
         "id": "workspace-feature-dashboard",
@@ -14452,6 +14547,72 @@ window.APPEDIA_CONTENT = {
             "status": "tested"
           }
         ]
+      },
+      {
+        "id": "card-pagination",
+        "title": "Dashboard ID card pagination",
+        "area": "Dashboard",
+        "summary": "Page size follows the dashboard’s available rows and the rendered card height.",
+        "sources": {
+          "refs": [
+            "components.NewCardList",
+            "components.CardList.Pages",
+            "views.Dashboard.renderCardsPane"
+          ],
+          "files": [
+            "internal/ui/components/card_list_test.go",
+            "internal/ui/views/dashboard_layout_test.go"
+          ]
+        },
+        "scenarios": [
+          {
+            "id": "fit",
+            "title": "Show every complete card that fits",
+            "dimension": "layout",
+            "summary": "Card geometry sets the page capacity. The page count stays on the title row.",
+            "status": "tested",
+            "flows": [
+              "card-pagination"
+            ],
+            "evidence": [
+              "pagination-height",
+              "pagination-capacity",
+              "pagination-card-widths",
+              "pagination-dashboard"
+            ],
+            "limit": "The component and dashboard fixtures cover exact row boundaries and representative widths."
+          },
+          {
+            "id": "resize",
+            "title": "Keep keyboard selection when resizing",
+            "dimension": "interaction",
+            "summary": "Moving onto page two and resizing keeps the selected card visible on the resulting page.",
+            "status": "tested",
+            "flows": [
+              "card-pagination"
+            ],
+            "evidence": [
+              "pagination-selection",
+              "pagination-dashboard"
+            ],
+            "limit": "The dashboard fixture checks Down and resize without launching an agent."
+          },
+          {
+            "id": "search",
+            "title": "Recompute pages after filtering",
+            "dimension": "behavior",
+            "summary": "A narrowed or empty result clears the page indicator when only one page remains. Clearing the search restores the full list.",
+            "status": "tested",
+            "flows": [
+              "card-pagination"
+            ],
+            "evidence": [
+              "pagination-selection",
+              "pagination-dashboard"
+            ],
+            "limit": "The fixtures drive search and row refresh in process."
+          }
+        ]
       }
     ],
     "evidence": [
@@ -16745,14 +16906,14 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_layout_test.go",
         "proves": "Long error bounds at 80×24 and 120×40, visible save/cancel controls and scoped rename footer.",
         "limits": "String and cell bounds, not a native terminal screenshot or pixel comparison.",
-        "reviewedHash": "2d55a152518886d1babc7c26ede9f205fc1f28d8431c3d83d77b2823dc7ed6b4",
+        "reviewedHash": "88bbd0a96d99602b356428de6840a77ebafda5316b9c46a9e7be4123eabf284b",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:01:04.952386244Z",
           "scope": "TestDashboardRenameLayoutAndScopedFooter",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
         },
         "line": 150,
         "endLine": 175
@@ -19995,14 +20156,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Checks Esc and quit in both panes. The unchanged assertion passed at both endpoints.",
         "limits": "Checks render text. The new shortcut test checks Duplicate specifically.",
-        "reviewedHash": "2d55a152518886d1babc7c26ede9f205fc1f28d8431c3d83d77b2823dc7ed6b4",
+        "reviewedHash": "88bbd0a96d99602b356428de6840a77ebafda5316b9c46a9e7be4123eabf284b",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:01:13.258643302Z",
           "scope": "TestScopedDashboardFooterKeepsBackNavigationAtMinimumWidth",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
         }
       },
       {
@@ -20055,14 +20216,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Checks the center region with a Unicode name and two reports.",
         "line": 409,
         "endLine": 444,
-        "reviewedHash": "2d55a152518886d1babc7c26ede9f205fc1f28d8431c3d83d77b2823dc7ed6b4",
+        "reviewedHash": "88bbd0a96d99602b356428de6840a77ebafda5316b9c46a9e7be4123eabf284b",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:01:11.953478778Z",
           "scope": "TestDashboardOlderReportAtHeaderBreakpoint",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
         }
       },
       {
@@ -20075,14 +20236,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Uses fixed terminal sizes and a synthetic long warning.",
         "line": 568,
         "endLine": 596,
-        "reviewedHash": "2d55a152518886d1babc7c26ede9f205fc1f28d8431c3d83d77b2823dc7ed6b4",
+        "reviewedHash": "88bbd0a96d99602b356428de6840a77ebafda5316b9c46a9e7be4123eabf284b",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:01:11.969217558Z",
           "scope": "TestDashboardCompactWideReportPreview",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
         }
       },
       {
@@ -20135,14 +20296,114 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "line": 344,
         "endLine": 370,
-        "reviewedHash": "2d55a152518886d1babc7c26ede9f205fc1f28d8431c3d83d77b2823dc7ed6b4",
+        "reviewedHash": "88bbd0a96d99602b356428de6840a77ebafda5316b9c46a9e7be4123eabf284b",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:01:11.918055548Z",
           "scope": "TestDashboardReportsShowEachRecordedAgent",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
+        }
+      },
+      {
+        "id": "pagination-height",
+        "name": "TestCardListRenderedHeight",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/components/card_list_test.go",
+        "line": 237,
+        "endLine": 247,
+        "proves": "Checks that selected and unselected cards match the delegate height at three widths with a wide capability name.",
+        "limits": "Uses a fixture card and the component renderer.",
+        "reviewedHash": "3b0eb4a32882a794418a490bab5f9d95553523b3ecf609a3218ffb8225097656",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:00:58.405319717Z",
+          "scope": "TestCardListRenderedHeight",
+          "revision": "WORKTREE",
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
+        }
+      },
+      {
+        "id": "pagination-capacity",
+        "name": "TestCardListPaginationCapacity",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/components/card_list_test.go",
+        "line": 249,
+        "endLine": 275,
+        "proves": "Checks page totals, visible names and complete borders at 13, 14, 20 and 21 rows.",
+        "limits": "Checks the first page of a four-card fixture.",
+        "reviewedHash": "3b0eb4a32882a794418a490bab5f9d95553523b3ecf609a3218ffb8225097656",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:00:58.411116407Z",
+          "scope": "TestCardListPaginationCapacity",
+          "revision": "WORKTREE",
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
+        }
+      },
+      {
+        "id": "pagination-selection",
+        "name": "TestCardListSelectionAfterRefreshAndFilter",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/components/card_list_test.go",
+        "line": 277,
+        "endLine": 300,
+        "proves": "Checks selected card identity after resize and refresh, one match, empty results and clearing the search.",
+        "limits": "Uses the card list model directly.",
+        "reviewedHash": "3b0eb4a32882a794418a490bab5f9d95553523b3ecf609a3218ffb8225097656",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:00:58.411724077Z",
+          "scope": "TestCardListSelectionAfterRefreshAndFilter",
+          "revision": "WORKTREE",
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
+        }
+      },
+      {
+        "id": "pagination-dashboard",
+        "name": "TestDashboardCardPaginationAtMinimumSize",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/views/dashboard_layout_test.go",
+        "line": 893,
+        "endLine": 939,
+        "proves": "Checks visible card names, pane bounds, page count, navigation, resize and search at 80 columns.",
+        "limits": "Uses a dashboard view fixture. The assertions inspect terminal text and geometry.",
+        "reviewedHash": "88bbd0a96d99602b356428de6840a77ebafda5316b9c46a9e7be4123eabf284b",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:01:13.397285961Z",
+          "scope": "TestDashboardCardPaginationAtMinimumSize",
+          "revision": "WORKTREE",
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
+        }
+      },
+      {
+        "id": "pagination-card-widths",
+        "name": "TestRenderCardItemStaysIntactAcrossWidths",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/components/card_render_layout_test.go",
+        "line": 83,
+        "endLine": 106,
+        "proves": "Checks complete card rectangles and a single capability row across widths and selection states.",
+        "limits": "Preserves coverage from the existing card renderer sweep.",
+        "reviewedHash": "ca9cea2e9e9f6d5725516653ed41b5b5097d33ccc0acb1760f6ac2bc0db5614b",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:00:59.305138273Z",
+          "scope": "TestRenderCardItemStaysIntactAcrossWidths",
+          "revision": "WORKTREE",
+          "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
         }
       }
     ],

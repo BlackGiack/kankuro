@@ -15,7 +15,7 @@
     "go": "go version go1.27.3 linux/amd64"
   },
   "git": {
-    "commit": "85349fbb0ed9fc7de0034110e1a1b7b647264c04",
+    "commit": "ad4f15ec9e76901752b47163abbde7038fc39cc8",
     "dirty": true
   },
   "files": {
@@ -281,8 +281,8 @@
     "internal/ui/components/capability_labels_cache_test.go": "458471ef2afeef0cf32b2b3320efb73ebd220a8fe7a7002d38327882ce3ea223",
     "internal/ui/components/capability_list_layout_test.go": "8e12f971e0712d6ea16462ab0fdebe127e0c0900010e78859afa4390ec9467e7",
     "internal/ui/components/capability_list.go": "aaf60e725c84bbf5831e835ab4caff9ce239d697ce6712f030359251e042076a",
-    "internal/ui/components/card_list_test.go": "4dc92a23faba4e5eec562b1b455ca34c895b866f08d078881d2b92a9fdbef6a6",
-    "internal/ui/components/card_list.go": "0a961cf6873b45d897f7642d699d39a76e0b4f1fde359d853d8971d534b7d23e",
+    "internal/ui/components/card_list_test.go": "3b0eb4a32882a794418a490bab5f9d95553523b3ecf609a3218ffb8225097656",
+    "internal/ui/components/card_list.go": "6c0f52cdddb7f6a899919459f263f6ff533501e7c473572ad12491c42ff16ab6",
     "internal/ui/components/card_render_layout_test.go": "ca9cea2e9e9f6d5725516653ed41b5b5097d33ccc0acb1760f6ac2bc0db5614b",
     "internal/ui/components/component_rows_test.go": "6d9ac51b65239ba0bd1f3d3e5a7ff3b3f90d40d209355850afe846e090ac3ce0",
     "internal/ui/components/constants.go": "f10be2a74c9776a91ad2cfa42113544c8a6d57fd58e90c8e2baad4d00d6f4ac7",
@@ -378,11 +378,11 @@
     "internal/ui/views/conversation_choice_test.go": "25b6007a9cf9c40c53533ee110c55be6998e8805429d0566031858bc55dc2091",
     "internal/ui/views/conversation_choice.go": "d2d8e89f26290359c72385fb427350bcc818d83d0cbc12a5aac3b8e8f4c63a5b",
     "internal/ui/views/dashboard_card_deletion_test.go": "bde7826ccebb50467ca6c5adfed3c9c6be2f8e3d38813f8f29f22b875a8089ce",
-    "internal/ui/views/dashboard_layout_test.go": "2d55a152518886d1babc7c26ede9f205fc1f28d8431c3d83d77b2823dc7ed6b4",
+    "internal/ui/views/dashboard_layout_test.go": "88bbd0a96d99602b356428de6840a77ebafda5316b9c46a9e7be4123eabf284b",
     "internal/ui/views/dashboard_list_test.go": "2217d2cb2378bd49456d51cb12c352bee8f4033d229fe5297211727dea37c806",
     "internal/ui/views/dashboard_list.go": "4ac81b656f741986ad6918ab19dba0aa0cb794335573a3699e51d0be34aaf391",
     "internal/ui/views/dashboard_test.go": "b697014d7c38d265801f3638e6e5d72a75e86995f51eb48c3b8e32278416d3be",
-    "internal/ui/views/dashboard.go": "eb1ac11ee4cdf33300c44bd64d37ef57e308a356dbabe1bdd9a0e6908f397ea8",
+    "internal/ui/views/dashboard.go": "b3fcb2ff1f3732cb8f91dfc64ee2577c107a42740f1f0c4e2db28a421cf165d4",
     "internal/ui/views/editor_helpers_external_test.go": "662b167b97a4512e5b111f78c307f248141eaf8dd87222c133d5f4f1115ca672",
     "internal/ui/views/mcp_form_internal_test.go": "f0007ffbb26773cd525962868fc32954cf2e5f12aaf43edf4c343b023f72fb14",
     "internal/ui/views/mcp_form_test.go": "0a45e005497b2510457e67e12e7894aad407978f86636ba1d436900913fc7452",
@@ -426,10 +426,10 @@
     "tests/e2e/README.md": "08f39950ed1f3ad6d7677effb32f5a313a512fd0fe91a4c9186fb05ff5207d55",
     "tests/e2e/run": "862a25c674c7d91f86cc86870735f51d4362ae03f24de60583dfa300a63d8029"
   },
-  "contentDigest": "732d99cc63da36350947c0a9fbfcd76aae9891d3e3d41d21360eb5002615d9bd",
+  "contentDigest": "61a74e08b5ccc967ce2f918d2414a435324529b232eee93cd411829326dd975d",
   "models": {
     "code": "baseline-model.json",
     "infra": null
   },
-  "acceptedAt": "2026-12-06T11:16:18.660Z"
+  "acceptedAt": "2026-12-07T23:03:45.407Z"
 }

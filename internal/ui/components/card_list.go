@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	CardDelegateHeight        = 8
+	CardDelegateHeight        = max(InfoBoxHeight, FaceBoxHeight) + 2
 	CardListMinWidth          = 46
 	CardListMinHeight         = 10
 	InfoBoxHeight             = 4
@@ -56,6 +56,8 @@ func NewCardList(callbacks CardListCallbacks) *CardList {
 	l := list.New([]list.Item{}, delegate, 0, 0)
 	l.SetShowTitle(false)
 	l.SetShowStatusBar(false)
+	l.SetShowHelp(false)
+	l.SetShowPagination(false)
 	l.SetFilteringEnabled(false)
 	return &CardList{list: l, callbacks: callbacks, delegate: delegate}
 }
@@ -129,6 +131,7 @@ func (c *CardList) SetSize(width, height int) {
 }
 func (c *CardList) Cards() []models.CardRow         { return models.CloneCardRows(c.cards) }
 func (c *CardList) FilteredCards() []models.CardRow { return models.CloneCardRows(c.filterCards()) }
+func (c *CardList) Pages() (int, int)               { return c.list.Paginator.Page + 1, c.list.Paginator.TotalPages }
 func (c *CardList) Select(index int)                { c.list.Select(index) }
 func (c *CardList) refreshItems() {
 	filtered := c.filterCards()
@@ -137,6 +140,11 @@ func (c *CardList) refreshItems() {
 		items = append(items, CardListItem{Card: card})
 	}
 	c.list.SetItems(items)
+	if len(items) == 0 {
+		c.list.Select(0)
+	} else if c.list.Index() >= len(items) {
+		c.list.Select(len(items) - 1)
+	}
 }
 func (c *CardList) filterCards() []models.CardRow {
 	return Filter(c.cards, c.searchQuery, func(card models.CardRow) string { return card.FilterKey })
