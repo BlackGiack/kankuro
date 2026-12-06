@@ -341,12 +341,40 @@ func setDashboardReportAgent(d *views.Dashboard, name string) {
 	})
 }
 
+func TestDashboardReportsShowEachRecordedAgent(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(120, 40-views.CoordinatorRows)
+	setDashboardReportAgent(d, "Agent A")
+	d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{
+		{AuthorSessionID: "worker", AuthorCardName: "Agent B", Kind: "completed", Text: "B finished"},
+		{AuthorSessionID: "worker", AuthorCardName: "Agent A", Kind: "completed", Text: "A finished"},
+		{AuthorSessionID: "worker", Kind: "completed", Text: "Legacy report"},
+	}})
+	rows := uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 40)
+	for i, want := range []struct{ header, body string }{
+		{"Agent B [completed]", "B finished"},
+		{"Agent A [completed]", "A finished"},
+		{"Unknown agent [completed]", "Legacy report"},
+	} {
+		found := false
+		for j := 1; j < len(rows); j++ {
+			if strings.HasPrefix(strings.TrimSpace(rows[j-1]), want.header) && strings.TrimSpace(rows[j]) == want.body {
+				rows, found = rows[j+1:], true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("report %d lost attribution or order: %q, remaining rows %q", i, want.header, rows)
+		}
+	}
+}
+
 func TestDashboardReportAtMinimumSize(t *testing.T) {
 	d := views.NewDashboard(views.DashboardCallbacks{})
 	d.SetSize(80, 24-views.CoordinatorRows)
 	setDashboardReportAgent(d, "Worker A")
 	d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{{
-		AuthorSessionID: "worker", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+		AuthorSessionID: "worker", AuthorCardName: "Worker A", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
 	}}})
 	view := d.View()
 	assertDashboardShape(t, d, 80, 24, "report at minimum size")
@@ -365,7 +393,7 @@ func TestDashboardReportAtHeaderBreakpoint(t *testing.T) {
 			d.SetSize(width, 24-views.CoordinatorRows)
 			setDashboardReportAgent(d, "界 Worker")
 			d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{{
-				AuthorSessionID: "worker", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+				AuthorSessionID: "worker", AuthorCardName: "界 Worker", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
 			}}})
 			view := d.View()
 			assertDashboardShape(t, d, width, 24, "report at header breakpoint")
@@ -386,16 +414,16 @@ func TestDashboardOlderReportAtHeaderBreakpoint(t *testing.T) {
 			setDashboardReportAgent(d, "界 Worker")
 			d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{
 				{
-					AuthorSessionID: "worker",
-					Kind:            "completed",
-					Text:            "one\ntwo\nthree\nfour\nfive\nsix\nseven",
-					CreatedAt:       time.Date(2026, 11, 16, 12, 35, 0, 0, time.Local),
+					AuthorSessionID: "worker", AuthorCardName: "界 Worker",
+					Kind:      "completed",
+					Text:      "one\ntwo\nthree\nfour\nfive\nsix\nseven",
+					CreatedAt: time.Date(2026, 11, 16, 12, 35, 0, 0, time.Local),
 				},
 				{
-					AuthorSessionID: "worker",
-					Kind:            "completed",
-					Text:            "Older body",
-					CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+					AuthorSessionID: "worker", AuthorCardName: "界 Worker",
+					Kind:      "completed",
+					Text:      "Older body",
+					CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
 				},
 			}})
 			view := d.View()
@@ -421,12 +449,12 @@ func TestDashboardTwoRowReportPreservesKind(t *testing.T) {
 	setDashboardReportAgent(d, "界 Worker")
 	d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{
 		{
-			AuthorSessionID: "worker",
-			Kind:            "completed",
-			Text:            "one\ntwo\nthree\nfour\nfive\nsix\nseven",
-			CreatedAt:       time.Date(2026, 11, 16, 12, 35, 0, 0, time.Local),
+			AuthorSessionID: "worker", AuthorCardName: "界 Worker",
+			Kind:      "completed",
+			Text:      "one\ntwo\nthree\nfour\nfive\nsix\nseven",
+			CreatedAt: time.Date(2026, 11, 16, 12, 35, 0, 0, time.Local),
 		},
-		{AuthorSessionID: "worker", Kind: "blocked", Text: "Older body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+		{AuthorSessionID: "worker", AuthorCardName: "界 Worker", Kind: "blocked", Text: "Older body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
 	}})
 	rows := uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24)
 	for i := 1; i < len(rows); i++ {
@@ -446,7 +474,7 @@ func TestDashboardCompactReportKeepsShortAuthor(t *testing.T) {
 		Stale:     true,
 		Warnings:  []string{strings.Repeat("warning ", 80)},
 		Reports: []contracts.SessionReport{
-			{AuthorSessionID: "worker", Text: "Need you", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+			{AuthorSessionID: "worker", AuthorCardName: "Li", Text: "Need you", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
 		},
 	})
 	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
@@ -464,7 +492,7 @@ func TestDashboardCompactReportShortensPreviewForAuthor(t *testing.T) {
 		Stale:     true,
 		Warnings:  []string{strings.Repeat("warning ", 80)},
 		Reports: []contracts.SessionReport{
-			{AuthorSessionID: "worker", Text: "Fix the problem", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+			{AuthorSessionID: "worker", AuthorCardName: "Analyst", Text: "Fix the problem", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
 		},
 	})
 	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
@@ -479,12 +507,12 @@ func TestDashboardTwoRowReportKindOnPreviewRow(t *testing.T) {
 	setDashboardReportAgent(d, "Integration Agent")
 	d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{
 		{
-			AuthorSessionID: "worker",
-			Kind:            "completed",
-			Text:            "one\ntwo\nthree\nfour\nfive\nsix\nseven",
-			CreatedAt:       time.Date(2026, 11, 16, 12, 35, 0, 0, time.Local),
+			AuthorSessionID: "worker", AuthorCardName: "Integration Agent",
+			Kind:      "completed",
+			Text:      "one\ntwo\nthree\nfour\nfive\nsix\nseven",
+			CreatedAt: time.Date(2026, 11, 16, 12, 35, 0, 0, time.Local),
 		},
-		{AuthorSessionID: "worker", Kind: "blocked", Text: "Go", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+		{AuthorSessionID: "worker", AuthorCardName: "Integration Agent", Kind: "blocked", Text: "Go", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
 	}})
 	rows := uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24)
 	for i := 1; i < len(rows); i++ {
@@ -504,7 +532,7 @@ func TestDashboardWarningsReserveReportAtMinimumSize(t *testing.T) {
 		Stale:     true,
 		Warnings:  []string{strings.Repeat("warning ", 80)},
 		Reports: []contracts.SessionReport{
-			{AuthorSessionID: "worker", Kind: "blocked", Text: "Go", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+			{AuthorSessionID: "worker", AuthorCardName: "Worker A", Kind: "blocked", Text: "Go", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
 		},
 	})
 	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
@@ -525,7 +553,7 @@ func TestDashboardWarningsReserveWideReportPreview(t *testing.T) {
 		Stale:     true,
 		Warnings:  []string{strings.Repeat("warning ", 80)},
 		Reports: []contracts.SessionReport{
-			{AuthorSessionID: "worker", Kind: "blocked", Text: "再確認して", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
+			{AuthorSessionID: "worker", AuthorCardName: "ReviewBot", Kind: "blocked", Text: "再確認して", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local)},
 		},
 	})
 	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
@@ -549,10 +577,10 @@ func TestDashboardCompactWideReportPreview(t *testing.T) {
 				Warnings:  []string{strings.Repeat("warning ", 80)},
 				Reports: []contracts.SessionReport{
 					{
-						AuthorSessionID: "worker",
-						Kind:            "blocked",
-						Text:            "再確認して",
-						CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+						AuthorSessionID: "worker", AuthorCardName: "Review",
+						Kind:      "blocked",
+						Text:      "再確認して",
+						CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
 					},
 				},
 			})
@@ -572,7 +600,7 @@ func TestDashboardSplitReportKindFitsAuthor(t *testing.T) {
 	d.SetSize(85, 24-views.CoordinatorRows)
 	setDashboardReportAgent(d, "Li")
 	d.SetCenterData(models.SessionCenterData{SessionID: "worker", Reports: []contracts.SessionReport{{
-		AuthorSessionID: "worker", Kind: "blocked", Text: "Need help", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+		AuthorSessionID: "worker", AuthorCardName: "Li", Kind: "blocked", Text: "Need help", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
 	}}})
 	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24), "\n")
 	_, body, found := strings.Cut(center, strings.Repeat("─", d.CenterWidth()-2))

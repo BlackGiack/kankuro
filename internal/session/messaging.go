@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 	"unicode/utf8"
@@ -24,6 +25,7 @@ const (
 	messageHistoryLimitBytes = 64 << 20
 	messageHistoryLimitCount = 10000
 	messageReportLimitBytes  = 16 << 10
+	reportCardNameLimit      = 512
 	messageReportsPerMessage = 128
 	maxReplyPageSize         = 100
 	maxReplyWaiters          = 32
@@ -68,6 +70,8 @@ type MessageReply struct {
 	MessageID          string             `json:"message_id"`
 	SenderSessionID    string             `json:"sender_session_id"`
 	SenderActivationID string             `json:"sender_activation_id"`
+	SenderCardID       string             `json:"sender_card_id,omitempty"`
+	SenderCardName     string             `json:"sender_card_name,omitempty"`
 	Kind               string             `json:"kind"`
 	Text               string             `json:"text"`
 	CreatedAt          time.Time          `json:"created_at"`
@@ -517,10 +521,21 @@ func (s *MessageStore) runtimeDeliveryFinishedLocked(messageID string) bool {
 	return found
 }
 
-// RecordReply persists an idempotent report before returning its stable identity.
+// ReportAuthor identifies the activation and the card it started with.
+type ReportAuthor struct {
+	SessionID, ActivationID, CardID, CardName string
+}
+
+// RecordReply records a report when card attribution is unavailable.
+func (s *MessageStore) RecordReply(recipientID, activationID, requestID, messageID, kind, text string) (MessageReply, error) {
+	return s.RecordReplyWithAuthor(ReportAuthor{SessionID: recipientID, ActivationID: activationID}, requestID, messageID, kind, text)
+}
+
+// RecordReplyWithAuthor persists an idempotent report and its attribution together.
 //
 //nolint:funlen,gocognit,nestif // Idempotency, activation binding, quota enforcement, and durable append are atomic.
-func (s *MessageStore) RecordReply(recipientID, activationID, requestID, messageID, kind, text string) (MessageReply, error) {
+func (s *MessageStore) RecordReplyWithAuthor(author ReportAuthor, requestID, messageID, kind, text string) (MessageReply, error) {
+	recipientID, activationID := author.SessionID, author.ActivationID
 	if !utf8.ValidString(text) || len(text) == 0 {
 		return MessageReply{}, messagingError("invalid_request", "report text must be nonempty UTF-8", nil)
 	}
@@ -593,7 +608,8 @@ func (s *MessageStore) RecordReply(recipientID, activationID, requestID, message
 	}
 	s.data.Sequence++
 	reply := MessageReply{ID: uuid.NewString(), MessageID: messageID, SenderSessionID: recipientID,
-		SenderActivationID: activationID, Kind: kind, Text: text, CreatedAt: time.Now().UTC(), Sequence: s.data.Sequence}
+		SenderActivationID: activationID, SenderCardID: author.CardID, SenderCardName: reportCardName(author.CardName),
+		Kind: kind, Text: text, CreatedAt: time.Now().UTC(), Sequence: s.data.Sequence}
 	state := NotificationPending
 	if kind == "progress" {
 		state = NotificationNotRequired
@@ -611,6 +627,18 @@ func (s *MessageStore) RecordReply(recipientID, activationID, requestID, message
 	s.signalLocked()
 	s.signalRecordedReportLocked(evicted, messageID, removedReports)
 	return cloneReply(reply), nil
+}
+
+func reportCardName(name string) string {
+	name = strings.ToValidUTF8(name, "\uFFFD")
+	if len(name) <= reportCardNameLimit {
+		return name
+	}
+	end := reportCardNameLimit
+	for !utf8.RuneStart(name[end]) {
+		end--
+	}
+	return name[:end]
 }
 
 func (s *MessageStore) signalRecordedReportLocked(evicted map[string]struct{}, messageID string, removedReports int) {
@@ -1310,9 +1338,12 @@ func (m *Manager) ReportMessage(token, requestID, messageID, kind, text string) 
 		m.mu.RUnlock()
 		return MessageReply{}, messagingError("forbidden", "activation is no longer live", nil)
 	}
-	sessionID, activationID := authority.sessionID, authority.activationID
+	author := ReportAuthor{
+		SessionID: authority.sessionID, ActivationID: authority.activationID,
+		CardID: authority.cardID, CardName: authority.cardName,
+	}
 	m.mu.RUnlock()
-	return m.messages.RecordReply(sessionID, activationID, requestID, messageID, kind, text)
+	return m.messages.RecordReplyWithAuthor(author, requestID, messageID, kind, text)
 }
 
 // MessageRecipientLive reports whether a retained message still targets the

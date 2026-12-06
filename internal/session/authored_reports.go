@@ -68,6 +68,7 @@ func boundAuthoredReports(candidates reportHeap, count int) (AuthoredReports, er
 	for _, item := range candidates {
 		size := len(item.ID) + len(item.MessageID) + len(item.SenderSessionID)
 		size += len(item.SenderActivationID) + len(item.Kind) + len(item.Text)
+		size += len(item.SenderCardID) + len(item.SenderCardName)
 		if len(item.Text) > messageReportLimitBytes {
 			return AuthoredReports{}, errors.New("retained report exceeds size limit")
 		}

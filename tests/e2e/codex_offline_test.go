@@ -138,7 +138,7 @@ func checkOfflineReportAfterRestart(j *nativeJourney, workspace string) {
 	j.run.Stage = "complete"
 }
 
-func seedOfflineReport(t *testing.T, configDir, recipient string) {
+func seedOfflineReport(t *testing.T, configDir, recipient, cardID, cardName string) {
 	t.Helper()
 	store, err := session.NewMessageStore(configDir)
 	must(t, err)
@@ -147,6 +147,8 @@ func seedOfflineReport(t *testing.T, configDir, recipient string) {
 		RecipientSessionID: recipient, RecipientActivationID: "fixture-activation", Text: "Fixture only",
 	}, "fixture-send", session.SendFingerprint(recipient, "fixture-activation", "Fixture only"))
 	must(t, err)
-	_, err = store.RecordReply(recipient, "fixture-activation", "fixture-report", message.ID, "progress", fixtureReport)
+	_, err = store.RecordReplyWithAuthor(session.ReportAuthor{
+		SessionID: recipient, ActivationID: "fixture-activation", CardID: cardID, CardName: cardName,
+	}, "fixture-report", message.ID, "progress", fixtureReport)
 	must(t, err)
 }

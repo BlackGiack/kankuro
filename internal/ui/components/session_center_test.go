@@ -55,6 +55,7 @@ func TestSessionCenterReportAttribution(t *testing.T) {
 	p.SetSession(&row)
 	report := contracts.SessionReport{
 		AuthorSessionID: row.ID,
+		AuthorCardName:  row.CardName,
 		Kind:            "completed",
 		Text:            "first line\nsecond line",
 		CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
@@ -78,15 +79,16 @@ func TestSessionCenterReportAttribution(t *testing.T) {
 	}
 	row.CardName = "Renamed Card"
 	p.SetSession(&row)
-	if got := ansi.Strip(p.View()); !strings.Contains(got, "Renamed Card [completed]") {
-		t.Fatalf("card rename missing: %q", got)
+	if got := ansi.Strip(p.View()); !strings.Contains(got, header) || strings.Contains(got, "Renamed Card [completed]") {
+		t.Fatalf("card rename changed retained attribution: %q", got)
 	}
-	row.CardName = ""
-	p.SetSession(&row)
+	report.AuthorCardName = ""
+	report.AuthorCardID = row.CardID
+	setReport()
 	if got := ansi.Strip(p.View()); !strings.Contains(got, "fixture-card [completed]") {
 		t.Fatalf("card ID fallback missing: %q", got)
 	}
-	report.AuthorSessionID = "other-id"
+	report.AuthorCardID = ""
 	setReport()
 	if got := ansi.Strip(p.View()); !strings.Contains(got, "Unknown agent [completed]") {
 		t.Fatalf("unresolved report used the selected card: %q", got)
@@ -108,6 +110,7 @@ func TestSessionCenterNarrowReportAttribution(t *testing.T) {
 			Reports: []contracts.SessionReport{
 				{
 					AuthorSessionID: row.ID,
+					AuthorCardName:  row.CardName,
 					Kind:            "blocked",
 					Text:            "readable body\nsecond line",
 					CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
@@ -138,7 +141,7 @@ func TestSessionCenterVeryNarrowReport(t *testing.T) {
 	p := components.NewSessionCenter()
 	p.SetSession(&models.SessionRow{ID: "s", Name: "Session", CardName: "Worker A"})
 	p.SetData(models.SessionCenterData{SessionID: "s", Reports: []contracts.SessionReport{{
-		AuthorSessionID: "s", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+		AuthorSessionID: "s", AuthorCardName: "Worker A", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
 	}}})
 	for _, height := range []int{2, 3} {
 		p.SetSize(8, height)
@@ -158,7 +161,7 @@ func TestSessionCenterCompactPreviewKeepsShortAuthor(t *testing.T) {
 		{"Need you to investigate", "Li 12:34 Need ..."},
 	} {
 		p.SetData(models.SessionCenterData{SessionID: "s", Reports: []contracts.SessionReport{{
-			AuthorSessionID: "s", Text: tc.body, CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+			AuthorSessionID: "s", AuthorCardName: "Li", Text: tc.body, CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
 		}}})
 		if got := ansi.Strip(p.View()); got != tc.want {
 			t.Fatalf("got %q, want %q", got, tc.want)
@@ -347,6 +350,7 @@ func TestSessionCenterReportHeaderKeepsKindWhenItFits(t *testing.T) {
 				Reports: []contracts.SessionReport{
 					{
 						AuthorSessionID: "s",
+						AuthorCardName:  "Li",
 						Kind:            "blocked",
 						Text:            "Need input",
 						CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
