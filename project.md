@@ -151,7 +151,8 @@ schemas, retention bounds and retry scheduling details.
 | Card/session actions | Enter launches a card or attaches/relaunches a session; `d` duplicates a selected card; `a` attaches, `x` stops, `s` switches a stopped session, Delete/Backspace removes a stopped session. |
 | Session rename | Focus a selected session and press `e`; Enter saves the name and Esc cancels. |
 | Workspace commands | `o` / `t` open the selected session's actual workspace in the configured IDE / terminal. |
-| Configuration | `m` / `w` / `c` open MCP configuration, workspace sources and settings. |
+| Session messaging | `m` opens the message composer for a selected live session; `M` opens MCP configuration. |
+| Configuration | `w` / `c` open workspace sources and settings. |
 | Attached terminal | Ctrl+K detaches and returns control to Bubble Tea. |
 
 The supported minimum size is 80×24. Smaller terminals show a notice and ignore
@@ -183,7 +184,7 @@ mcps.yaml                              configured MCP servers
 app_settings.yaml                      IDE/terminal commands and editor settings
 sessions/<session-id>.json             durable session/workspace/binding metadata
 operations/<caller>-<request>.json      safe operation intent and outcome
-messaging/history.json                 bounded messages, reports and attempts
+messaging/history.json                 bounded messages, reports, attempts and recurring schedules
 tmp/<session-id>/                      temporary workspaces, unless overridden
 ```
 

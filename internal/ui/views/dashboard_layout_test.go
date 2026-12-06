@@ -854,7 +854,7 @@ func TestDashboardFooterShowsFocusedPaneKeys(t *testing.T) {
 	d := newDashboard(t, 200, 30, dashboardData{sessions: 1, cards: 1})
 	lines := strings.Split(ansi.Strip(d.View()), "\n")
 	footer := lines[len(lines)-1]
-	for _, want := range []string{"[Nav] Tab", "[Card] Enter=Launch n=New e=Edit", "[Global] m=MCP w=Workspaces c=Settings q=Quit"} {
+	for _, want := range []string{"[Nav] Tab", "[Card] Enter=Launch n=New e=Edit", "[Global] M=MCP w=Workspaces c=Settings q=Quit"} {
 		if !strings.Contains(footer, want) {
 			t.Errorf("wide footer %q is missing %q", footer, want)
 		}

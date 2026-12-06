@@ -730,11 +730,11 @@ func TestDashboard_MCPActions(t *testing.T) {
 	d.Init()
 
 	// Press 'm' to open MCP
-	keyMsg := tea.KeyPressMsg{Code: 0, Text: "m"}
+	keyMsg := tea.KeyPressMsg{Code: 0, Text: "M"}
 	d.Update(keyMsg)
 
 	if !mcpOpened {
-		t.Error("Expected MCP form to open on 'm'")
+		t.Error("Expected MCP form to open on 'M'")
 	}
 }
 

@@ -149,6 +149,7 @@ func (c *Coordinator) navigateToView(vt ViewType) tea.Cmd {
 		c.editorEpoch++
 	}
 	if c.currentView == ViewDashboard && vt != ViewDashboard {
+		delete(c.messageStatus, c.activeDashboard)
 		c.suspendCenter()
 	}
 	c.prevView = c.currentView
@@ -174,6 +175,21 @@ func (c *Coordinator) resizeAll() {
 		view.SetSize(c.width, height)
 	}
 	c.resizeCardEditor()
+	c.resizeMessageDashboard()
+}
+
+func (c *Coordinator) resizeMessageDashboard() {
+	dashboard, ok := c.views[ViewDashboard].(*views.Dashboard)
+	if !ok {
+		return
+	}
+	height := c.height - views.CoordinatorRows
+	if _, hasStatus := c.messageStatus[c.activeDashboard]; c.currentView == ViewDashboard && hasStatus {
+		height--
+	}
+	if dashboard.Width != c.width || dashboard.Height != height {
+		dashboard.SetSize(c.width, height)
+	}
 }
 
 func (c *Coordinator) resizeCardEditor() {

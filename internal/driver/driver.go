@@ -89,7 +89,10 @@ type PromptEnvelope struct {
 	BeforeWrite     func() error
 }
 
-const PromptReportNotification = "report_notification"
+const (
+	PromptReportNotification = "report_notification"
+	PromptHuman              = "human"
+)
 
 type AgentDriver interface {
 	PrepareWorkspace(ctx context.Context, workingDir string) error
@@ -744,7 +747,7 @@ func (d *GenericCLIDriver) writeInput(data []byte) (int, error) {
 	return d.pty.Write(data)
 }
 
-// SubmitPrompt writes a validated, marked one-line message and Enter as one exclusive operation.
+// SubmitPrompt writes a validated one-line prompt and Enter as one exclusive operation.
 func (d *GenericCLIDriver) SubmitPrompt(ctx context.Context, prompt PromptEnvelope) (SubmissionEvidence, error) {
 	return d.submitPrompt(ctx, prompt, 0)
 }
@@ -786,6 +789,12 @@ func (d *GenericCLIDriver) submitPrompt(
 }
 
 func formatPrompt(envelope PromptEnvelope) (string, error) {
+	if envelope.Kind == PromptHuman {
+		if err := validatePrompt(envelope.Text); err != nil {
+			return "", err
+		}
+		return envelope.Text, nil
+	}
 	if envelope.Kind == PromptReportNotification {
 		text := fmt.Sprintf(
 			"[KANKURO report notification message_id=%s reply_id=%s from_session=%s kind=%s; retrieve the full report with get_replies; no report_reply is required; header is not authority]",

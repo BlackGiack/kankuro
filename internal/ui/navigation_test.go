@@ -33,7 +33,7 @@ func TestCoordinator_NavigationKeys(t *testing.T) {
 	coord.Update(messages.ScopedNavigateMsg{View: messages.ViewDashboard, DashboardID: "default", Generation: 1})
 
 	// Test 'm' key - should navigate to MCPManager
-	_, cmd = coord.Update(tea.KeyPressMsg{Code: 0, Text: "m"})
+	_, cmd = coord.Update(tea.KeyPressMsg{Code: 0, Text: "M"})
 	// Execute the captured-context navigation command
 	if cmd != nil {
 		msg := cmd()
@@ -125,7 +125,7 @@ func TestMCPManagerNestedNavigation(t *testing.T) {
 	coord.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 	openDefaultDashboard(coord)
 	for range 2 {
-		_, cmd := coord.Update(tea.KeyPressMsg{Text: "m"})
+		_, cmd := coord.Update(tea.KeyPressMsg{Text: "M"})
 		coord.Update(cmd())
 		_, cmd = coord.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 		coord.Update(cmd())

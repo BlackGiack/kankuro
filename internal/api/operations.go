@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -491,6 +492,7 @@ func NewOperationRunner(configDir string, service *Service) *OperationRunner {
 	}
 	r.loadErr = r.load()
 	if r.loadErr == nil {
+		r.pruneHumanOperationsLocked()
 		for range operationWorkers {
 			r.workers.Add(1)
 			go r.worker()
@@ -501,6 +503,18 @@ func NewOperationRunner(configDir string, service *Service) *OperationRunner {
 
 // LoadError reports a journal problem that disables lifecycle mutation admission.
 func (r *OperationRunner) LoadError() error { return r.loadErr }
+
+func (r *OperationRunner) messageAdmissionAvailable() error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed {
+		return reject("shutting_down", "Kankuro is shutting down")
+	}
+	if r.loadErr != nil {
+		return reject("journal_unavailable", "lifecycle operations are temporarily unavailable")
+	}
+	return nil
+}
 
 // Submit accepts or replays an idempotent mutation. HTTP cancellation only ends
 // this wait; the accepted operation runs under its independent deadline.
@@ -960,6 +974,34 @@ func (r *OperationRunner) finishLocked(op *Operation) {
 		if op.State == OperationSucceeded {
 			op.State = OperationSucceededWithWarning
 		}
+	}
+	if op.CallerSession == humanOperationCaller {
+		r.pruneHumanOperationsLocked()
+	}
+}
+
+// Message receipts prevent replay even after these terminal operation records are pruned.
+func (r *OperationRunner) pruneHumanOperationsLocked() {
+	const retain = 128
+	type candidate struct {
+		key operationKey
+		op  *Operation
+	}
+	var terminal []candidate
+	for key, op := range r.records {
+		if key.caller == humanOperationCaller && isOperationTerminal(op.State) {
+			terminal = append(terminal, candidate{key, op})
+		}
+	}
+	sort.Slice(terminal, func(i, j int) bool { return terminal[i].op.UpdatedAt.Before(terminal[j].op.UpdatedAt) })
+	for i := 0; i < len(terminal)-retain; i++ {
+		item := terminal[i]
+		path := filepath.Join(r.dir, item.op.CallerSession+"-"+item.op.RequestID+".json")
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		delete(r.byID, item.op.ID)
+		delete(r.records, item.key)
 	}
 }
 

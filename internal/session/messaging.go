@@ -43,10 +43,11 @@ const (
 	MessageUncertain    MessageDelivery = "uncertain"
 )
 
-// MessageRecord is retained history for one orchestrator prompt.
+// MessageRecord is retained history for one prompt.
 type MessageRecord struct {
 	ID                    string          `json:"message_id"`
 	Kind                  string          `json:"kind,omitempty"`
+	Recurring             bool            `json:"recurring,omitempty"`
 	OriginalMessageID     string          `json:"original_message_id,omitempty"`
 	ReplyID               string          `json:"reply_id,omitempty"`
 	ReportKind            string          `json:"report_kind,omitempty"`
@@ -55,6 +56,7 @@ type MessageRecord struct {
 	SenderActivationID    string          `json:"sender_activation_id"`
 	RecipientSessionID    string          `json:"recipient_session_id"`
 	RecipientActivationID string          `json:"recipient_activation_id"`
+	RecipientProcessID    string          `json:"recipient_process_id,omitempty"`
 	Text                  string          `json:"text"`
 	Delivery              MessageDelivery `json:"delivery"`
 	Warning               string          `json:"warning,omitempty"`
@@ -113,6 +115,7 @@ type sendReceipt struct {
 	RequestID       string `json:"request_id"`
 	Fingerprint     string `json:"fingerprint"`
 	MessageID       string `json:"message_id"`
+	Recurring       bool   `json:"recurring,omitempty"`
 }
 type reportReceipt struct {
 	RecipientSessionID    string `json:"recipient_session_id"`
@@ -123,11 +126,22 @@ type reportReceipt struct {
 	ReplyID               string `json:"reply_id"`
 }
 type messageStoreData struct {
-	Messages             []MessageRecord   `json:"messages"`
-	Sends                []sendReceipt     `json:"send_receipts,omitempty"`
-	Reports              []reportReceipt   `json:"report_receipts,omitempty"`
-	Sequence             uint64            `json:"sequence"`
-	DashboardGenerations map[string]uint64 `json:"dashboard_generations,omitempty"`
+	Messages             []MessageRecord     `json:"messages"`
+	Sends                []sendReceipt       `json:"send_receipts,omitempty"`
+	Reports              []reportReceipt     `json:"report_receipts,omitempty"`
+	Sequence             uint64              `json:"sequence"`
+	DashboardGenerations map[string]uint64   `json:"dashboard_generations,omitempty"`
+	Schedules            []RecurringSchedule `json:"recurring_schedules,omitempty"`
+}
+
+// RecurringSchedule is the durable definition of a recurring human prompt.
+type RecurringSchedule struct {
+	ID          string        `json:"id"`
+	DashboardID string        `json:"dashboard_id"`
+	SessionID   string        `json:"session_id"`
+	Text        string        `json:"text"`
+	Interval    time.Duration `json:"interval"`
+	NextDue     time.Time     `json:"next_due"`
 }
 
 // MessageStore serializes messaging history independently from the manager lock.
@@ -140,6 +154,16 @@ type MessageStore struct {
 	reportScopeChanged chan struct{}
 	waiters            int
 	runtimeDelivery    map[string]runtimeDeliveryOutcome
+	onRecipientDeleted func(string)
+	onDashboardDeleted func(string)
+}
+
+// SetDeletionHooks installs non-blocking in-memory cleanup callbacks. Hooks run
+// under the store lock and must not call back into the store or manager.
+func (s *MessageStore) SetDeletionHooks(recipient, dashboard func(string)) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.onRecipientDeleted, s.onDashboardDeleted = recipient, dashboard
 }
 
 type runtimeDeliveryOutcome struct {
@@ -158,6 +182,7 @@ type MessageAdmission struct {
 	senderActivationID    string
 	recipientID           string
 	recipientActivationID string
+	recipientProcessID    string
 	token                 string
 	ctx                   context.Context
 	cancel                context.CancelFunc
@@ -168,7 +193,12 @@ type MessageAdmission struct {
 	released              bool
 	reportMessageID       string
 	reportReplyID         string
+	humanDashboardID      string
+	humanScope            func() error
 }
+
+// RecipientProcessID is the process identity captured by this reservation.
+func (a *MessageAdmission) RecipientProcessID() string { return a.recipientProcessID }
 
 // Release drops the lifecycle reservation. It is safe to call more than once.
 func (a *MessageAdmission) Release() {
@@ -222,7 +252,86 @@ func NewMessageStore(configDir string) (*MessageStore, error) {
 	if store.data.DashboardGenerations == nil {
 		store.data.DashboardGenerations = make(map[string]uint64)
 	}
+	seen := make(map[string]bool)
+	for _, schedule := range store.data.Schedules {
+		if _, parseErr := uuid.Parse(schedule.ID); parseErr != nil || schedule.DashboardID == "" || schedule.SessionID == "" || schedule.Interval <= 0 || schedule.Interval%time.Minute != 0 || schedule.NextDue.IsZero() || driver.ValidatePrompt(schedule.Text) != nil || seen[schedule.ID] {
+			return nil, errors.New("invalid recurring message schedule")
+		}
+		seen[schedule.ID] = true
+	}
 	return store, nil
+}
+
+// RecurringSchedules returns an independent snapshot of stored definitions.
+func (s *MessageStore) RecurringSchedules() []RecurringSchedule {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]RecurringSchedule(nil), s.data.Schedules...)
+}
+
+// AddRecurringSchedule durably saves a definition before it is acknowledged.
+func (s *MessageStore) AddRecurringSchedule(schedule RecurringSchedule) error {
+	if _, err := uuid.Parse(schedule.ID); err != nil || schedule.DashboardID == "" || schedule.SessionID == "" || schedule.Interval <= 0 || schedule.Interval%time.Minute != 0 || schedule.NextDue.IsZero() || driver.ValidatePrompt(schedule.Text) != nil {
+		return errors.New("invalid recurring message schedule")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, existing := range s.data.Schedules {
+		if existing.ID == schedule.ID {
+			return errors.New("schedule already exists")
+		}
+	}
+	s.data.Schedules = append(s.data.Schedules, schedule)
+	if err := s.saveLocked(); err != nil {
+		s.data.Schedules = s.data.Schedules[:len(s.data.Schedules)-1]
+		return err
+	}
+	s.signalLocked()
+	return nil
+}
+
+// ClaimRecurringSchedule advances a matching deadline durably before dispatch.
+func (s *MessageStore) ClaimRecurringSchedule(id string, expected, next time.Time) (bool, error) {
+	if !next.After(expected) {
+		return false, errors.New("next deadline must advance")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.data.Schedules {
+		item := &s.data.Schedules[i]
+		if item.ID != id || !item.NextDue.Equal(expected) {
+			continue
+		}
+		old := item.NextDue
+		item.NextDue = next
+		if err := s.saveLocked(); err != nil {
+			item.NextDue = old
+			return false, err
+		}
+		s.signalLocked()
+		return true, nil
+	}
+	return false, nil
+}
+
+// RemoveRecurringSchedule deletes a definition during recovery or cleanup.
+func (s *MessageStore) RemoveRecurringSchedule(id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i, item := range s.data.Schedules {
+		if item.ID != id {
+			continue
+		}
+		old := append([]RecurringSchedule(nil), s.data.Schedules...)
+		s.data.Schedules = append(s.data.Schedules[:i], s.data.Schedules[i+1:]...)
+		if err := s.saveLocked(); err != nil {
+			s.data.Schedules = old
+			return err
+		}
+		s.signalLocked()
+		return nil
+	}
+	return nil
 }
 
 // SendFingerprint returns a stable digest of the complete delivery target and content.
@@ -344,8 +453,15 @@ func (s *MessageStore) WaitTurn(ctx context.Context, messageID string) error {
 }
 
 func (s *MessageStore) messageBlocksTurnLocked(previous, current *MessageRecord) bool {
+	previousProcess, currentProcess := previous.RecipientProcessID, current.RecipientProcessID
+	if previousProcess == "" {
+		previousProcess = previous.RecipientActivationID
+	}
+	if currentProcess == "" {
+		currentProcess = current.RecipientActivationID
+	}
 	if previous.RecipientSessionID != current.RecipientSessionID ||
-		previous.RecipientActivationID != current.RecipientActivationID || previous.Sequence >= current.Sequence {
+		previousProcess != currentProcess || previous.Sequence >= current.Sequence {
 		return false
 	}
 	if previous.Delivery != MessageAccepted && previous.Delivery != MessageSubmitting {
@@ -436,7 +552,7 @@ func (s *MessageStore) createIntent(
 	s.data.Sequence++
 	record.Sequence = s.data.Sequence
 	s.data.Messages = append(s.data.Messages, record)
-	s.data.Sends = append(s.data.Sends, sendReceipt{record.SenderSessionID, requestID, fingerprint, record.ID})
+	s.data.Sends = append(s.data.Sends, sendReceipt{SenderSessionID: record.SenderSessionID, RequestID: requestID, Fingerprint: fingerprint, MessageID: record.ID, Recurring: record.Recurring})
 	_, removedReports := s.evictLocked()
 	if err := s.saveLocked(); err != nil {
 		s.data = old
@@ -596,6 +712,9 @@ func (s *MessageStore) RecordReplyWithAuthor(author ReportAuthor, requestID, mes
 		return MessageReply{}, messagingError("history_unavailable", "message history is unavailable", nil)
 	}
 	message := &s.data.Messages[messageIndex]
+	if message.Kind != "" {
+		return MessageReply{}, messagingError("invalid_request", "this message cannot receive reports", nil)
+	}
 	if message.RecipientSessionID != recipientID || message.RecipientActivationID != activationID {
 		return MessageReply{}, messagingError("stale_activation", "message is not assigned to this activation", nil)
 	}
@@ -864,10 +983,23 @@ func (s *MessageStore) DeleteRecipient(sessionID string) error {
 		kept = append(kept, message)
 	}
 	s.data.Messages = kept
+	keptSchedules := s.data.Schedules[:0]
+	for _, schedule := range s.data.Schedules {
+		if schedule.SessionID == sessionID {
+			removed = true
+		} else {
+			keptSchedules = append(keptSchedules, schedule)
+		}
+	}
+	s.data.Schedules = keptSchedules
 	if !removed {
+		if s.onRecipientDeleted != nil {
+			s.onRecipientDeleted(sessionID)
+		}
 		return nil
 	}
 	s.pruneReportsLocked()
+	s.pruneRecurringSendsLocked()
 	if saveErr := s.saveLocked(); saveErr != nil {
 		s.data = old
 		return saveErr
@@ -876,6 +1008,9 @@ func (s *MessageStore) DeleteRecipient(sessionID string) error {
 	s.signalLocked()
 	if removedReports > 0 {
 		s.signalReportsLocked()
+	}
+	if s.onRecipientDeleted != nil {
+		s.onRecipientDeleted(sessionID)
 	}
 	return nil
 }
@@ -900,12 +1035,25 @@ func (s *MessageStore) DeleteDashboard(dashboardID string) error {
 		}
 		kept = append(kept, message)
 	}
+	s.data.Messages = kept
+	keptSchedules := s.data.Schedules[:0]
+	for _, schedule := range s.data.Schedules {
+		if schedule.DashboardID == dashboardID {
+			removed = true
+		} else {
+			keptSchedules = append(keptSchedules, schedule)
+		}
+	}
+	s.data.Schedules = keptSchedules
 	if !removed {
+		if s.onDashboardDeleted != nil {
+			s.onDashboardDeleted(dashboardID)
+		}
 		return nil
 	}
-	s.data.Messages = kept
 	s.data.DashboardGenerations[dashboardID]++
 	s.pruneReportsLocked()
+	s.pruneRecurringSendsLocked()
 	if saveErr := s.saveLocked(); saveErr != nil {
 		s.data = old
 		return saveErr
@@ -914,6 +1062,9 @@ func (s *MessageStore) DeleteDashboard(dashboardID string) error {
 	s.signalLocked()
 	if removedReports > 0 {
 		s.signalReportsLocked()
+	}
+	if s.onDashboardDeleted != nil {
+		s.onDashboardDeleted(dashboardID)
 	}
 	return nil
 }
@@ -947,10 +1098,21 @@ func (s *MessageStore) Recover(sessions map[string]*Session) error {
 		retained[message.ID] = struct{}{}
 	}
 	s.data.Messages = kept
+	keptSchedules := s.data.Schedules[:0]
+	for _, schedule := range s.data.Schedules {
+		item := sessions[schedule.SessionID]
+		if item == nil || item.DashboardID != schedule.DashboardID {
+			changed = true
+		} else {
+			keptSchedules = append(keptSchedules, schedule)
+		}
+	}
+	s.data.Schedules = keptSchedules
 	if !changed {
 		return nil
 	}
 	s.pruneReportsToMessagesLocked(retained)
+	s.pruneRecurringSendsLocked()
 	_, evictedReports := s.evictLocked()
 	removedReports += evictedReports
 	if err := s.saveLocked(); err != nil {
@@ -1019,8 +1181,26 @@ func (s *MessageStore) evictLocked() (map[string]struct{}, int) {
 			}
 		}
 		s.data.Reports = kept
+		s.pruneRecurringSendsLocked()
 	}
 	return removed, removedReports
+}
+
+// Recurring occurrence replay is bounded by the durably claimed schedule
+// deadline. Retain its receipt while the message is retained, but do not let
+// evicted recurring history create an unbounded receipt journal.
+func (s *MessageStore) pruneRecurringSendsLocked() {
+	retained := make(map[string]bool, len(s.data.Messages))
+	for _, message := range s.data.Messages {
+		retained[message.ID] = true
+	}
+	kept := s.data.Sends[:0]
+	for _, receipt := range s.data.Sends {
+		if !receipt.Recurring || retained[receipt.MessageID] {
+			kept = append(kept, receipt)
+		}
+	}
+	s.data.Sends = kept
 }
 
 func (s *MessageStore) pruneRuntimeDeliveryLocked() {
@@ -1106,13 +1286,52 @@ func (m *Manager) ReserveMessageAdmission(token, recipientID, recipientActivatio
 		manager: m, sender: sender, recipient: recipient, authority: authority,
 		senderID: caller.SessionID, senderActivationID: caller.ActivationID,
 		recipientID: recipientID, recipientActivationID: recipientActivationID, token: token,
-		ctx: admissionCtx, cancel: cancel,
+		recipientProcessID: recipient.ProcessActivationID,
+		ctx:                admissionCtx, cancel: cancel,
 	}
 	if m.messageAdmissions == nil {
 		m.messageAdmissions = make(map[*MessageAdmission]struct{})
 	}
 	m.messageAdmissions[admission] = struct{}{}
 	return admission, nil
+}
+
+// ReserveHumanMessage pins the target process without requiring MCP on its card.
+// scope checks the persisted dashboard membership outside the manager lock.
+func (m *Manager) ReserveHumanMessage(dashboardID, recipientID, activationID string, scope func() error) (*MessageAdmission, error) {
+	if dashboardID == "" || scope == nil {
+		return nil, messagingError("forbidden", "dashboard scope is unavailable", nil)
+	}
+	if err := scope(); err != nil {
+		return nil, err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	recipient := m.sessions[recipientID]
+	if !m.humanDeliveryAvailableLocked(recipient) || recipient.DashboardID != dashboardID {
+		return nil, messagingError("lifecycle_conflict", "recipient session is not available for messages", nil)
+	}
+	if recipient.ProcessActivationID != activationID {
+		return nil, messagingError("stale_activation", "recipient activation has changed", nil)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	if recipient.activeSubmissions == 0 {
+		recipient.submissionsDone = make(chan struct{})
+	}
+	recipient.activeSubmissions++
+	a := &MessageAdmission{manager: m, recipient: recipient, recipientID: recipientID,
+		recipientActivationID: activationID, recipientProcessID: recipient.ProcessActivationID, humanDashboardID: dashboardID, humanScope: scope, ctx: ctx, cancel: cancel}
+	if m.messageAdmissions == nil {
+		m.messageAdmissions = make(map[*MessageAdmission]struct{})
+	}
+	m.messageAdmissions[a] = struct{}{}
+	return a, nil
+}
+
+func (m *Manager) humanAdmissionValidLocked(a *MessageAdmission) bool {
+	return a.recipient != nil && m.sessions[a.recipientID] == a.recipient &&
+		a.recipient.DashboardID == a.humanDashboardID && a.recipient.ProcessActivationID == a.recipientActivationID &&
+		m.humanDeliveryAvailableLocked(a.recipient)
 }
 
 func (m *Manager) releaseMessageAdmissionLocked(admission *MessageAdmission) {
@@ -1156,16 +1375,29 @@ func (m *Manager) PublishMessageAdmission(admission *MessageAdmission, publish f
 	if admission == nil || admission.manager != m || publish == nil {
 		return messagingError("lifecycle_conflict", "message admission is no longer available", nil)
 	}
+	if admission.humanScope != nil {
+		if err := admission.humanScope(); err != nil {
+			return err
+		}
+	}
 	m.mu.Lock()
-	invalidSender := admission.reportReplyID == "" && (m.sessions[admission.senderID] != admission.sender ||
+	invalidSender := admission.humanDashboardID == "" && admission.reportReplyID == "" && (m.sessions[admission.senderID] != admission.sender ||
 		admission.sender.stopping || admission.sender.deleting || admission.sender.Status == StatusTerminated ||
 		admission.sender.ActivationID != admission.senderActivationID)
 	if admission.reportReplyID != "" {
 		invalidSender = !m.reportAdmissionValidLocked(admission)
 	}
+	recipientAvailable := m.deliveryAvailableLocked(admission.recipient)
+	if admission.humanDashboardID != "" {
+		recipientAvailable = m.humanAdmissionValidLocked(admission)
+	}
+	activationMatches := admission.recipient != nil && admission.recipient.ActivationID == admission.recipientActivationID
+	if admission.humanDashboardID != "" {
+		activationMatches = admission.recipient != nil && admission.recipient.ProcessActivationID == admission.recipientActivationID
+	}
 	if admission.invalidated || admission.released || admission.published || admission.publishing || m.closed || invalidSender ||
-		m.sessions[admission.recipientID] != admission.recipient || !m.deliveryAvailableLocked(admission.recipient) ||
-		admission.recipient.ActivationID != admission.recipientActivationID {
+		m.sessions[admission.recipientID] != admission.recipient || !recipientAvailable ||
+		!activationMatches {
 		m.mu.Unlock()
 		return messagingError("lifecycle_conflict", "message admission was canceled before intent publication", nil)
 	}
@@ -1202,6 +1434,13 @@ func (m *Manager) beginMessageSubmission(admission *MessageAdmission, token, rec
 		return nil, false
 	}
 	sender, recipient := admission.sender, admission.recipient
+	if admission.humanDashboardID != "" {
+		if !m.humanAdmissionValidLocked(admission) {
+			return nil, false
+		}
+		admission.started = true
+		return recipient.Driver, true
+	}
 	if admission.reportReplyID != "" {
 		if !m.reportAdmissionValidLocked(admission) || recipient == nil ||
 			m.closed || m.sessions[recipientID] != recipient || !m.deliveryAvailableLocked(recipient) || recipient.ActivationID != activationID {
@@ -1285,6 +1524,20 @@ func (m *Manager) SubmitMessage(
 		return updated, errors.Join(context.Canceled, persistErr, getErr)
 	}
 	envelope := driver.PromptEnvelope{MessageID: messageID, SenderSessionID: caller.SessionID, Text: text}
+	if record.Kind == driver.PromptHuman {
+		envelope.Kind = driver.PromptHuman
+		envelope.BeforeWrite = func() error {
+			if err := admission.humanScope(); err != nil {
+				return err
+			}
+			m.mu.RLock()
+			defer m.mu.RUnlock()
+			if !m.humanAdmissionValidLocked(admission) || admission.invalidated || admission.released {
+				return errors.New("human message is no longer authorized")
+			}
+			return nil
+		}
+	}
 	if record.Kind == driver.PromptReportNotification {
 		envelope.Kind = record.Kind
 		envelope.MessageID = record.OriginalMessageID

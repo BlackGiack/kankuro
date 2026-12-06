@@ -5,10 +5,30 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
+	"github.com/BlackGiack/kankuro/internal/driver"
 	"github.com/BlackGiack/kankuro/internal/session"
 	"github.com/google/uuid"
 )
+
+func TestHumanMessageCannotReceiveReports(t *testing.T) {
+	store, err := session.NewMessageStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	message := session.MessageRecord{ID: uuid.NewString(), Kind: driver.PromptHuman, DashboardID: "dash",
+		RecipientSessionID: "worker", RecipientActivationID: "activation", Text: "hello"}
+	if _, err = store.CreateIntent(message, uuid.NewString(), "fingerprint"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.RecordReply("worker", "activation", uuid.NewString(), message.ID, "completed", "done"); err == nil {
+		t.Fatal("human message accepted a report")
+	}
+	if pending := store.Notifications(); len(pending) != 0 {
+		t.Fatalf("human message generated notifications: %#v", pending)
+	}
+}
 
 func TestLegacyReportsDoNotCreateNotifications(t *testing.T) {
 	root := t.TempDir()
@@ -320,5 +340,75 @@ func TestRestartMarksAdmittedNotificationUncertain(t *testing.T) {
 	if len(pending) != 1 || pending[0].Reply.Notification.State != session.NotificationAccepted ||
 		pending[0].Reply.Notification.RequestID != request {
 		t.Fatalf("recovered obligation = %#v", pending)
+	}
+}
+
+func TestRecurringSchedulePersistenceClaimAndCleanup(t *testing.T) {
+	root := t.TempDir()
+	store, err := session.NewMessageStore(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	due := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+	schedule := session.RecurringSchedule{ID: uuid.NewString(), DashboardID: "dash", SessionID: "session", Text: "work", Interval: time.Minute, NextDue: due}
+	if err = store.AddRecurringSchedule(schedule); err != nil {
+		t.Fatal(err)
+	}
+	if claimed, claimErr := store.ClaimRecurringSchedule(schedule.ID, due, due.Add(time.Minute)); claimErr != nil || !claimed {
+		t.Fatalf("claim=%v err=%v", claimed, claimErr)
+	}
+	if claimed, claimErr := store.ClaimRecurringSchedule(schedule.ID, due, due.Add(time.Minute)); claimErr != nil || claimed {
+		t.Fatalf("duplicate claim=%v err=%v", claimed, claimErr)
+	}
+	reopened, err := session.NewMessageStore(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if items := reopened.RecurringSchedules(); len(items) != 1 || !items[0].NextDue.Equal(due.Add(time.Minute)) {
+		t.Fatalf("schedules=%#v", items)
+	}
+	if err = reopened.DeleteRecipient("session"); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err = session.NewMessageStore(root)
+	if err != nil || len(reopened.RecurringSchedules()) != 0 {
+		t.Fatalf("schedule not removed: %v", err)
+	}
+}
+
+func TestRecurringScheduleClaimFailureDoesNotAdvance(t *testing.T) {
+	root := t.TempDir()
+	store, err := session.NewMessageStore(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	due := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	item := session.RecurringSchedule{ID: uuid.NewString(), DashboardID: "d", SessionID: "s", Text: "work", Interval: time.Minute, NextDue: due}
+	if err = store.AddRecurringSchedule(item); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(root, "messaging")
+	backup := dir + "-backup"
+	if err = os.Rename(dir, backup); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(dir, []byte("not a directory"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if claimed, claimErr := store.ClaimRecurringSchedule(item.ID, due, due.Add(time.Minute)); claimErr == nil || claimed {
+		t.Fatalf("claim=%v err=%v", claimed, claimErr)
+	}
+	if err = os.Remove(dir); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Rename(backup, dir); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := session.NewMessageStore(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list := reopened.RecurringSchedules(); len(list) != 1 || !list[0].NextDue.Equal(due) {
+		t.Fatalf("deadline changed on failure: %#v", list)
 	}
 }
