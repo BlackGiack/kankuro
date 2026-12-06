@@ -99,6 +99,22 @@
     },
     {
       "kind": "concept",
+      "id": "Recurring schedule",
+      "refs": [
+        "session.RecurringSchedule"
+      ],
+      "directRefs": [
+        "session.RecurringSchedule"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/session/messaging.go"
+      ],
+      "digest": "22cb870f9b8ea17a3fef311bd9338517adee40f7f79a9f7462f596681d9eb8e0"
+    },
+    {
+      "kind": "concept",
       "id": "Scoped service",
       "refs": [
         "api.Service"
@@ -611,7 +627,7 @@
         "internal/session/residual_cleanup.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "1d11a680f7d2d94777a6d4301b1edb7aff5c87319a361d7d46a60b428286c2a6"
+      "digest": "cfaa1eb6c1e415d6266dd652339d4597df0abe62173df1cd9ac0d9256f51e976"
     },
     {
       "kind": "flow",
@@ -795,7 +811,7 @@
         "internal/ui/components/session_list.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "5352e4d63a09c94ddd2508c0cff4aa62a32d7dac123f986be730373061706528"
+      "digest": "bd9499b3523c8ad3ca144c5fe0a599c7b3cb77c1c344ef7429fd98e723800981"
     },
     {
       "kind": "flow",
@@ -2135,7 +2151,7 @@
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go"
       ],
-      "digest": "b8558e50a916e0ef7671b8262078ad9b92fea0cecc97f579fefa9cd7c371f043"
+      "digest": "7e70a06478ebca900eac36e8600c6031bf83cfdbd7867292d0e878c8bd131114"
     },
     {
       "kind": "flow",
@@ -2261,6 +2277,339 @@
         "internal/mcp/server.go"
       ],
       "digest": "eb7b5bf73b49f03bf86c1bce9d5fef17cc4c1a21ff124739389426986d3b66dc"
+    },
+    {
+      "kind": "flow",
+      "id": "message-cleanup",
+      "refs": [
+        "api.MessageScheduler",
+        "api.MessageScheduler.Close",
+        "api.MessageScheduler.removeDashboard",
+        "api.MessageScheduler.removePending",
+        "api.MessageScheduler.removeRecipient",
+        "api.OperationRunner",
+        "api.OperationRunner.Shutdown",
+        "root.run",
+        "session.MessageStore",
+        "session.MessageStore.DeleteDashboard",
+        "session.MessageStore.DeleteRecipient",
+        "session.MessageStore.SetDeletionHooks"
+      ],
+      "directRefs": [
+        "api.MessageScheduler.Close",
+        "api.MessageScheduler.removePending",
+        "api.OperationRunner.Shutdown",
+        "session.MessageStore.DeleteDashboard",
+        "session.MessageStore.DeleteRecipient"
+      ],
+      "participants": [
+        "api.MessageScheduler",
+        "api.OperationRunner",
+        "root.run",
+        "session.MessageStore"
+      ],
+      "supportingRefs": [
+        "api.MessageScheduler.removeDashboard",
+        "api.MessageScheduler.removeRecipient",
+        "session.MessageStore.SetDeletionHooks"
+      ],
+      "files": [
+        "internal/api/message_scheduler.go",
+        "internal/api/operations.go",
+        "internal/session/messaging.go",
+        "main.go"
+      ],
+      "digest": "efbbe89347cdfb2f83e716cc089aab55655d2a3bbacdc45b1317bb7244701f27"
+    },
+    {
+      "kind": "flow",
+      "id": "message-compose",
+      "refs": [
+        "api.MessageScheduler",
+        "api.MessageScheduler.Schedule",
+        "api.summarizeSession",
+        "contracts.SessionSummary",
+        "models.SessionRows",
+        "ui.Capabilities",
+        "ui.Coordinator",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.messageCancel",
+        "ui.messageOpen",
+        "ui.messagePort",
+        "ui.messageSubmit",
+        "ui.messageSubmitted",
+        "views.Dashboard",
+        "views.Dashboard.handleKey",
+        "views.MessageComposer",
+        "views.MessageComposer.Init",
+        "views.MessageComposer.SetResult",
+        "views.MessageComposer.SetSize",
+        "views.MessageComposer.Update",
+        "views.MessageComposer.View",
+        "views.MessageComposer.confirm",
+        "views.MessageComposer.moveFocus",
+        "views.MessageComposer.setFocus",
+        "views.MessageDraft",
+        "views.NewMessageComposer"
+      ],
+      "directRefs": [
+        "api.MessageScheduler.Schedule",
+        "ui.Coordinator.handleSpecialMessages",
+        "views.Dashboard.handleKey",
+        "views.MessageComposer.SetResult",
+        "views.MessageComposer.Update",
+        "views.MessageComposer.confirm",
+        "views.NewMessageComposer"
+      ],
+      "participants": [
+        "api.MessageScheduler",
+        "ui.Coordinator",
+        "views.Dashboard",
+        "views.MessageComposer"
+      ],
+      "supportingRefs": [
+        "api.summarizeSession",
+        "contracts.SessionSummary",
+        "models.SessionRows",
+        "ui.Capabilities",
+        "ui.messageCancel",
+        "ui.messageOpen",
+        "ui.messagePort",
+        "ui.messageSubmit",
+        "ui.messageSubmitted",
+        "views.MessageComposer.Init",
+        "views.MessageComposer.SetSize",
+        "views.MessageComposer.View",
+        "views.MessageComposer.moveFocus",
+        "views.MessageComposer.setFocus",
+        "views.MessageDraft"
+      ],
+      "files": [
+        "internal/api/contracts/inventory.go",
+        "internal/api/inventory_reads.go",
+        "internal/api/message_scheduler.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/message_composer.go"
+      ],
+      "digest": "2e90eb861455a95a2e8d6ad2be14fa21ab64e6c6c4888e0bc06980904e3d97bc"
+    },
+    {
+      "kind": "flow",
+      "id": "message-deadline",
+      "refs": [
+        "api.MessageMode",
+        "api.MessageScheduleResult",
+        "api.MessageScheduler",
+        "api.MessageScheduler.Schedule",
+        "api.MessageScheduler.dispatch",
+        "api.MessageScheduler.run",
+        "api.MessageScheduler.signal",
+        "api.OperationRunner",
+        "api.OperationRunner.messageAdmissionAvailable",
+        "api.Service",
+        "api.Service.EnqueueHumanMessage",
+        "api.nextClockTime",
+        "api.nextOccurrence",
+        "api.positiveMinutes",
+        "api.scheduledMessage",
+        "api.scheduledOccurrence",
+        "contracts.MessageMode",
+        "contracts.MessageRequest",
+        "contracts.MessageScheduleResult"
+      ],
+      "directRefs": [
+        "api.MessageScheduler.Schedule",
+        "api.MessageScheduler.dispatch",
+        "api.OperationRunner.messageAdmissionAvailable",
+        "api.Service.EnqueueHumanMessage",
+        "api.nextClockTime",
+        "api.nextOccurrence"
+      ],
+      "participants": [
+        "api.MessageScheduler",
+        "api.OperationRunner",
+        "api.Service"
+      ],
+      "supportingRefs": [
+        "api.MessageMode",
+        "api.MessageScheduleResult",
+        "api.MessageScheduler.run",
+        "api.MessageScheduler.signal",
+        "api.positiveMinutes",
+        "api.scheduledMessage",
+        "api.scheduledOccurrence",
+        "contracts.MessageMode",
+        "contracts.MessageRequest",
+        "contracts.MessageScheduleResult"
+      ],
+      "files": [
+        "internal/api/contracts/messaging.go",
+        "internal/api/human_messaging.go",
+        "internal/api/message_scheduler.go",
+        "internal/api/operations.go",
+        "internal/api/service.go"
+      ],
+      "digest": "9a8746d93962b150e380c473fdbaf60d0e1e0d7bfbb34c1cb96b5aa497cb413e"
+    },
+    {
+      "kind": "flow",
+      "id": "message-delivery",
+      "refs": [
+        "api.MessageRequest",
+        "api.OperationRunner",
+        "api.OperationRunner.accept",
+        "api.Service",
+        "api.Service.enqueueHumanMessage",
+        "api.humanMessageAuthority",
+        "api.humanMessageAuthority.monitor",
+        "api.humanMessageAuthority.validate",
+        "api.preparedDelivery.publish",
+        "api.preparedDelivery.submission",
+        "driver.GenericCLIDriver",
+        "driver.formatPrompt",
+        "session.Manager",
+        "session.Manager.ReserveHumanMessage",
+        "session.Manager.SubmitMessage",
+        "session.MessageAdmission.RecipientProcessID",
+        "session.MessageStore",
+        "session.MessageStore.UpdateDelivery",
+        "session.MessageStore.WaitTurn"
+      ],
+      "directRefs": [
+        "api.OperationRunner.accept",
+        "api.preparedDelivery.publish",
+        "api.preparedDelivery.submission",
+        "driver.formatPrompt",
+        "session.Manager.SubmitMessage",
+        "session.MessageStore.UpdateDelivery",
+        "session.MessageStore.WaitTurn"
+      ],
+      "participants": [
+        "api.OperationRunner",
+        "api.Service",
+        "driver.GenericCLIDriver",
+        "session.Manager",
+        "session.MessageStore"
+      ],
+      "supportingRefs": [
+        "api.MessageRequest",
+        "api.Service.enqueueHumanMessage",
+        "api.humanMessageAuthority",
+        "api.humanMessageAuthority.monitor",
+        "api.humanMessageAuthority.validate",
+        "session.Manager.ReserveHumanMessage",
+        "session.MessageAdmission.RecipientProcessID"
+      ],
+      "files": [
+        "internal/api/human_messaging.go",
+        "internal/api/message_scheduler.go",
+        "internal/api/messaging.go",
+        "internal/api/operations.go",
+        "internal/api/service.go",
+        "internal/driver/driver.go",
+        "internal/session/manager.go",
+        "internal/session/messaging.go"
+      ],
+      "digest": "5511e278f346f6ae82946b2438732321d240f52463886c49c133a58d0c03f7a4"
+    },
+    {
+      "kind": "flow",
+      "id": "message-feedback",
+      "refs": [
+        "api.MessageEvent",
+        "api.MessageScheduler.Events",
+        "api.MessageScheduler.emit",
+        "api.Service",
+        "api.Service.emitHumanEvent",
+        "contracts.MessageEvent",
+        "ui.Coordinator",
+        "ui.Coordinator.View",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.navigateToView",
+        "ui.Coordinator.resizeMessageDashboard",
+        "views.Dashboard"
+      ],
+      "directRefs": [
+        "api.Service.emitHumanEvent",
+        "ui.Coordinator.View",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.navigateToView",
+        "ui.Coordinator.resizeMessageDashboard"
+      ],
+      "participants": [
+        "api.Service",
+        "ui.Coordinator",
+        "views.Dashboard"
+      ],
+      "supportingRefs": [
+        "api.MessageEvent",
+        "api.MessageScheduler.Events",
+        "api.MessageScheduler.emit",
+        "contracts.MessageEvent"
+      ],
+      "files": [
+        "internal/api/contracts/messaging.go",
+        "internal/api/human_messaging.go",
+        "internal/api/message_scheduler.go",
+        "internal/api/service.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "cbaa6f56dc7fd563eefc3ea68e8d30492daf2f11456394ddb47b388b5117bcc1"
+    },
+    {
+      "kind": "flow",
+      "id": "message-recurring",
+      "refs": [
+        "api.MessageScheduler",
+        "api.MessageScheduler.dispatch",
+        "api.Service",
+        "api.advanceDeadline",
+        "api.newMessageScheduler",
+        "root.run",
+        "session.MessageAdmission",
+        "session.MessageStore",
+        "session.MessageStore.AddRecurringSchedule",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.pruneRecurringSendsLocked",
+        "session.MessageStore.saveLocked",
+        "session.NewMessageStore",
+        "session.RecurringSchedule",
+        "session.messageStoreData",
+        "session.sendReceipt"
+      ],
+      "directRefs": [
+        "api.MessageScheduler.dispatch",
+        "api.advanceDeadline",
+        "api.newMessageScheduler",
+        "session.MessageStore.AddRecurringSchedule",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.pruneRecurringSendsLocked",
+        "session.MessageStore.saveLocked"
+      ],
+      "participants": [
+        "api.MessageScheduler",
+        "api.Service",
+        "root.run",
+        "session.MessageStore"
+      ],
+      "supportingRefs": [
+        "session.MessageAdmission",
+        "session.NewMessageStore",
+        "session.RecurringSchedule",
+        "session.messageStoreData",
+        "session.sendReceipt"
+      ],
+      "files": [
+        "internal/api/message_scheduler.go",
+        "internal/api/service.go",
+        "internal/session/messaging.go",
+        "main.go"
+      ],
+      "digest": "3382b8e619c92b9e0e017be336f07264d4d28c7159c7c1473534a8e0f45300d0"
     },
     {
       "kind": "flow",
@@ -2681,7 +3030,7 @@
         "internal/session/manager.go",
         "internal/session/messaging.go"
       ],
-      "digest": "e666d54ef9bc790afd3effeea0c056d8d0d8a4d0a17465a4e39e61bb8f20b246"
+      "digest": "8d2c933f81e399b0f459f2fbaf4353f63a13eadc0d5bbe23a1e43475a1b61b7b"
     },
     {
       "kind": "flow",
@@ -2730,7 +3079,7 @@
         "internal/api/service.go",
         "internal/session/manager.go"
       ],
-      "digest": "b7a7e3fc538101da4178dc0bd69c83cdb945c39abd473cc37f8dac1c6486e775"
+      "digest": "39c24c49430940bad22b49cf70f3db636a20c12f133f67251c65e258cee51cfd"
     },
     {
       "kind": "flow",
@@ -2862,6 +3211,8 @@
       "kind": "flow",
       "id": "quit",
       "refs": [
+        "api.MessageScheduler",
+        "api.MessageScheduler.Close",
         "api.OperationRunner",
         "api.OperationRunner.Shutdown",
         "mcp.Runtime",
@@ -2873,6 +3224,7 @@
         "ui.Coordinator"
       ],
       "directRefs": [
+        "api.MessageScheduler.Close",
         "api.OperationRunner.Shutdown",
         "mcp.Runtime.Failures",
         "root.run",
@@ -2880,6 +3232,7 @@
         "session.Manager.Shutdown"
       ],
       "participants": [
+        "api.MessageScheduler",
         "api.OperationRunner",
         "mcp.Runtime",
         "root.run",
@@ -2888,6 +3241,7 @@
       ],
       "supportingRefs": [],
       "files": [
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/mcp/server.go",
         "internal/session/lifecycle.go",
@@ -2895,7 +3249,7 @@
         "internal/ui/coordinator.go",
         "main.go"
       ],
-      "digest": "cda427068d9a0c50882585a9f86742011b83e11fabb58d450465539706c631e8"
+      "digest": "0ff11b551abcfb239b1308fe3138579ea088e37e16972338175e41c9b503ab79"
     },
     {
       "kind": "flow",
@@ -3030,7 +3384,7 @@
         "internal/session/messaging.go",
         "internal/session/storage.go"
       ],
-      "digest": "c0769962c79f9a2b24fee17382787708c3e6f5fbda0445b0a0c0c8d22bd04562"
+      "digest": "f0f5d359986257d03f8660b7aad9e8694997e4b5c0a7ff6cd1d5b10964d9b741"
     },
     {
       "kind": "flow",
@@ -3365,7 +3719,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "0aacf877dc95d8cdd1eed66806eeb8928994b34e743ac489b16cd9591b4f948a"
+      "digest": "ec60cdfafd9e9f044ef6f9bcd8333019d5c528c999defbe147275f92874c3757"
     },
     {
       "kind": "flow",
@@ -3544,7 +3898,7 @@
         "internal/session/manager.go",
         "internal/session/messaging.go"
       ],
-      "digest": "b1a470eb465f8318a29cc725306b5a0d84c96474fb0ed19bebef0573d3655d0c"
+      "digest": "d7b91d072f86a167b120bc1d64a8ec80d77dca95aed62155aa4adcf5d1e1535d"
     },
     {
       "kind": "flow",
@@ -4041,7 +4395,9 @@
       "kind": "flow",
       "id": "startup",
       "refs": [
+        "api.MessageScheduler",
         "api.New",
+        "api.NewMessageScheduler",
         "api.NewOperationRunner",
         "api.OperationRunner",
         "api.Service",
@@ -4078,6 +4434,7 @@
       ],
       "directRefs": [
         "api.New",
+        "api.NewMessageScheduler",
         "api.NewOperationRunner",
         "api.Service.SetOperationRunner",
         "config.FileRepository.SyncPuppetsFromSources",
@@ -4092,6 +4449,7 @@
         "ui.New"
       ],
       "participants": [
+        "api.MessageScheduler",
         "api.OperationRunner",
         "api.Service",
         "config.FileRepository",
@@ -4124,6 +4482,7 @@
         "ui.startupErrorCommand"
       ],
       "files": [
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/config/puppet_sources.go",
@@ -4141,7 +4500,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "a3baeb2d4cb5902ef791a39079e53a5cdc28ebf621d5f468f1f9254d9426e10d"
+      "digest": "8944ec43c42ee9c6683b6cb032bece383008f392feb4dbeae02a2821add37b7a"
     },
     {
       "kind": "flow",
@@ -4184,7 +4543,7 @@
         "internal/session/manager.go",
         "internal/session/messaging.go"
       ],
-      "digest": "1e02268627605b2d246494ffa6005606bbd99e91e3cc10ee4016dc752fdf13d6"
+      "digest": "ebcb82481dda62090534a6f2064dadbabd40d9362d5870b84cb01b41545370eb"
     },
     {
       "kind": "flow",
@@ -4805,6 +5164,7 @@
       "id": "api",
       "refs": [
         "api",
+        "api.MessageScheduler",
         "api.New",
         "api.OperationRunner",
         "api.Service",
@@ -4881,6 +5241,7 @@
       ],
       "directRefs": [
         "api",
+        "api.MessageScheduler",
         "api.OperationRunner",
         "api.Service",
         "api.membershipInventory",
@@ -4977,8 +5338,10 @@
         "internal/api/dashboard_deletion.go",
         "internal/api/deletion_frontend.go",
         "internal/api/errors.go",
+        "internal/api/human_messaging.go",
         "internal/api/inventory_reads.go",
         "internal/api/membership.go",
+        "internal/api/message_scheduler.go",
         "internal/api/messaging.go",
         "internal/api/notifications.go",
         "internal/api/operations.go",
@@ -4986,7 +5349,7 @@
         "internal/api/service.go",
         "internal/api/session_actions.go"
       ],
-      "digest": "2469d21860418458f941f632534adbd9132bdd3b09b873e3f46c589019ea77fa"
+      "digest": "a9651de4a482cacc883c0e2f1c5aa58f02b388c23188910438e53987ea9767ba"
     },
     {
       "kind": "package",
@@ -5273,6 +5636,8 @@
         "contracts.CardChanges",
         "contracts.CardValues",
         "contracts.DashboardInventory",
+        "contracts.MessageEvent",
+        "contracts.MessageRequest",
         "contracts.ReportSubscription",
         "contracts.SessionReport",
         "contracts.SessionWorkspaceResult"
@@ -5280,6 +5645,8 @@
       "directRefs": [
         "contracts",
         "contracts.DashboardInventory",
+        "contracts.MessageEvent",
+        "contracts.MessageRequest",
         "contracts.ReportSubscription",
         "contracts.SessionReport",
         "contracts.SessionWorkspaceResult"
@@ -5299,9 +5666,10 @@
         "internal/api/contracts/deletion.go",
         "internal/api/contracts/doc.go",
         "internal/api/contracts/inventory.go",
+        "internal/api/contracts/messaging.go",
         "internal/api/contracts/session_actions.go"
       ],
-      "digest": "20260c16250c58153b6a2fe637bbdc2d91fa05a6ded9bfdca2b7ffaa2f8c61d3"
+      "digest": "5e5c50240972b954296c2c9a743b3c511f4eff789e09bd2442556d985ea66143"
     },
     {
       "kind": "package",
@@ -5363,7 +5731,7 @@
         "internal/driver/registry.go",
         "internal/driver/trust.go"
       ],
-      "digest": "f81b081b919bc394dbb84efcbde661e9e087b7be5bd33e786ff52f670bf327fa"
+      "digest": "9f7b6b40dfc2b35fb4675847c560c40767ff5fcb23a24cf27b9560532d135b1b"
     },
     {
       "kind": "package",
@@ -5446,7 +5814,7 @@
         "internal/ui/models/inventory.go",
         "internal/ui/models/session_center.go"
       ],
-      "digest": "3911591b51aa7ed7440667aae9b1fd4e61527a6d5662e5c69c146daabc864fec"
+      "digest": "09f099467e337f5046ce07b57908d7af13890da08f896df10cb7b9017dfca1ab"
     },
     {
       "kind": "package",
@@ -5475,7 +5843,7 @@
       "files": [
         "main.go"
       ],
-      "digest": "29acaa96021798c54bebbe10da7852648138d8a613f881637b08964afe3c0eec"
+      "digest": "b9d2e213029e829d4e06b299882da700255bc7306bb4f05290d5b07621711f46"
     },
     {
       "kind": "package",
@@ -5522,6 +5890,7 @@
         "session.MessageStore.createIntent",
         "session.MessageStore.evictLocked",
         "session.NewManager",
+        "session.RecurringSchedule",
         "session.ReplyNotification",
         "session.Session",
         "session.Session.data",
@@ -5543,6 +5912,7 @@
         "session.Data",
         "session.Manager",
         "session.MessageReply",
+        "session.RecurringSchedule",
         "session.ReplyNotification",
         "session.Session"
       ],
@@ -5619,7 +5989,7 @@
         "internal/session/workspace_launcher.go",
         "internal/session/workspace_trust.go"
       ],
-      "digest": "4d9e9355b9db81c04e8b3f9228d143dea324adff41603f2518d43cb140db05b4"
+      "digest": "4b04fdfa2368a8100db7d8fd43151f2cb111e608cb7a3afc04e40c9305d60438"
     },
     {
       "kind": "package",
@@ -5815,7 +6185,7 @@
         "internal/ui/session_ports.go",
         "internal/ui/size_guard.go"
       ],
-      "digest": "301f458747b6168a6ca3621493146dfdcab840502f23a899766672a5bcf646fc"
+      "digest": "077211add0334ef7c66b406edd8ae0adf2283a41843f85cfa613994fdcc49e6b"
     },
     {
       "kind": "package",
@@ -5892,6 +6262,7 @@
         "views.DashboardList.selected",
         "views.DashboardList.updateConfirmation",
         "views.DashboardList.updateForm",
+        "views.MessageComposer",
         "views.NewDashboard",
         "views.NewDashboardList",
         "views.SessionLauncher",
@@ -5920,7 +6291,8 @@
         "views",
         "views.CardEditor",
         "views.Dashboard",
-        "views.DashboardList"
+        "views.DashboardList",
+        "views.MessageComposer"
       ],
       "participants": [],
       "supportingRefs": [
@@ -6009,6 +6381,7 @@
         "internal/ui/views/dashboard_list.go",
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go",
+        "internal/ui/views/message_composer.go",
         "internal/ui/views/puppet_selector_modal.go",
         "internal/ui/views/session_launcher.go",
         "internal/ui/views/settings.go",
@@ -6017,7 +6390,7 @@
         "internal/ui/views/workspace_fields.go",
         "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "7fe9a4e3be26032a8cdb442492d48e04e6638aa57d76182c91bcd55731bc3d81"
+      "digest": "ebe61f4b96d707dc1a8aa3519e7f48073621adcc53975c460fef37756f9f3a83"
     },
     {
       "kind": "rule",
@@ -6169,7 +6542,7 @@
       "files": [
         "internal/session/manager.go"
       ],
-      "digest": "aed0f17b800fe1a88409496caa57b7e283df52343e94fdb3d9e605943706affd"
+      "digest": "e672b0e3bd63f405e8443f1a6bd3e51af815b7a94e8403db701da79ecb07a1d6"
     },
     {
       "kind": "rule",
@@ -6499,6 +6872,22 @@
         "internal/session/workspace_trust.go"
       ],
       "digest": "561c1ca3b7c518ca7ae24be0806ab30af35525da6236d523d410078e6d5d9c53"
+    },
+    {
+      "kind": "rule",
+      "id": "35",
+      "refs": [
+        "session.MessageStore.ClaimRecurringSchedule"
+      ],
+      "directRefs": [
+        "session.MessageStore.ClaimRecurringSchedule"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/session/messaging.go"
+      ],
+      "digest": "675030f018d4decebe5492e8fcbba389c1d0f53d355fe1c8de246d07fe171077"
     },
     {
       "kind": "rule",
@@ -6851,6 +7240,7 @@
       "kind": "task",
       "id": "Change dashboard layout or keys",
       "refs": [
+        "ui.Coordinator.resizeMessageDashboard",
         "views.Dashboard.duplicableCard",
         "views.Dashboard.footerText",
         "views.Dashboard.handleKey",
@@ -6861,6 +7251,7 @@
         "views.dashboardModalInputWidth"
       ],
       "directRefs": [
+        "ui.Coordinator.resizeMessageDashboard",
         "views.Dashboard.duplicableCard",
         "views.Dashboard.footerText",
         "views.Dashboard.handleKey",
@@ -6873,12 +7264,13 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/ui/navigation.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_layout_test.go",
         "internal/ui/views/dashboard_list.go",
         "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "2fc8194a853a12763aed0c1c7bcb9cc4ca1bee21b1b03cb4ed7ac5d4008b73a0"
+      "digest": "345a82b10d060fe889e8ca05f0e695d9c2288feceaf6d6936a279c2de4e05919"
     },
     {
       "kind": "task",
@@ -7094,7 +7486,7 @@
         "internal/driver/driver.go",
         "internal/session/messaging.go"
       ],
-      "digest": "18402a9893174fcbd66b791118f98120280e8fbd39be1fea4bf4046cf1adde96"
+      "digest": "10c216850515b0cbf6735e3c0158829e2b16074b800c2115fcddacd7759e8c4f"
     },
     {
       "kind": "task",
@@ -7494,6 +7886,30 @@
       "digest": "5dba625e983465423e8c2f3de67b9f68ed98aa3951277334ead2259450baf16e"
     },
     {
+      "kind": "task",
+      "id": "Schedule a prompt for an agent session",
+      "refs": [
+        "api.MessageScheduler.Schedule",
+        "api.MessageScheduler.dispatch",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer.Update"
+      ],
+      "directRefs": [
+        "api.MessageScheduler.Schedule",
+        "api.MessageScheduler.dispatch",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer.Update"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/message_scheduler.go",
+        "internal/session/messaging.go",
+        "internal/ui/views/message_composer.go"
+      ],
+      "digest": "9747920f3e83b786659b5a704dca8c85234b18a09a4e4357455b57ee64277b1d"
+    },
+    {
       "kind": "test-feature",
       "id": "activation-readiness",
       "refs": [],
@@ -7555,11 +7971,11 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_inventory_test.go",
         "internal/ui/views/settings_test.go",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-80x24.png",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
-        "tests/e2e/settings_journey_test.go"
+        "tests/e2e/settings_journey_test.go",
+        "tmp/sendmsg-checks/settings/settings-80x24.png",
+        "tmp/sendmsg-checks/settings/settings-edit-80x24.png"
       ],
-      "digest": "fc4142f11bdd0a6c3cd9c6bb016c3e97fa29ca6db74d7baf935fdd7273429fbd"
+      "digest": "90fee91269c48648266e7ac1c59aa60f06eb6888607883e5542b40c3abaed4a6"
     },
     {
       "kind": "test-feature",
@@ -7642,6 +8058,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/architecture/boundary_test.go",
@@ -7660,7 +8077,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "7fbb93dbbd92bbdfeeb77f0f48bf60b15fbc047477075497d251609235e2b889"
+      "digest": "7db584c6ac7b72fbb77c3ae1ba12350f60f4fc9f1466919dea33c7804adee088"
     },
     {
       "kind": "test-feature",
@@ -7912,6 +8329,7 @@
       "files": [
         "appedia/evidence/current/startup-smoke_test.go",
         "internal/api/inventory_reads.go",
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/config/puppet_sources.go",
@@ -7937,7 +8355,7 @@
         "internal/ui/views/dashboard.go",
         "main.go"
       ],
-      "digest": "01f73c04c6c26802b76e5f5acf7789946f98bb02ff651b03b4595bde44a3b08d"
+      "digest": "19b4b763bf8da4b7f60a49ee47b548278b14e3afc9a1fb607021912deb29d7b7"
     },
     {
       "kind": "test-feature",
@@ -8063,6 +8481,58 @@
         "internal/ui/views/dashboard_list_test.go"
       ],
       "digest": "4a8007a89b166e12603f2df81c35a5bdd61fe988b2cc3c0ed435d6fa8e94e755"
+    },
+    {
+      "kind": "test-feature",
+      "id": "dashboard-message-scheduling",
+      "refs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "files": [
+        "internal/api/contracts/inventory.go",
+        "internal/api/contracts/messaging.go",
+        "internal/api/human_messaging.go",
+        "internal/api/human_messaging_test.go",
+        "internal/api/inventory_reads.go",
+        "internal/api/message_scheduler.go",
+        "internal/api/message_scheduler_test.go",
+        "internal/api/messaging.go",
+        "internal/api/messaging_shared_delivery_test.go",
+        "internal/api/operations.go",
+        "internal/api/service.go",
+        "internal/driver/driver.go",
+        "internal/session/manager.go",
+        "internal/session/messaging.go",
+        "internal/session/messaging_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/message_feedback_internal_test.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/message_composer.go",
+        "internal/ui/views/message_composer_test.go",
+        "main.go",
+        "tests/e2e/scheduled_message_test.go",
+        "tmp/feedback-checks/after-expiry.png",
+        "tmp/feedback-checks/after-navigation.png",
+        "tmp/feedback-checks/delivery-feedback-journey_test.go",
+        "tmp/feedback-checks/visible.png",
+        "tmp/sendmsg-checks/scheduled/composer.png",
+        "tmp/sendmsg-checks/scheduled/queued.png",
+        "tmp/sendmsg-checks/scheduled/recurring-confirmed.png"
+      ],
+      "digest": "62a08c21baa194fa134ed18cdeef68ce149815588c51ceddc1b4ffc77a4bb3fd"
     },
     {
       "kind": "test-feature",
@@ -8402,21 +8872,21 @@
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go",
         "internal/ui/views/settings.go",
-        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
         "tests/e2e/artifacts/mcp-manager/confirm.png",
         "tests/e2e/artifacts/mcp-manager/deleted.png",
         "tests/e2e/artifacts/mcp-manager/edit.png",
         "tests/e2e/artifacts/mcp-manager/edited-list.png",
         "tests/e2e/artifacts/mcp-manager/list.png",
         "tests/e2e/artifacts/mcp-manager/new.png",
-        "tests/e2e/mcp_manager_test.go"
+        "tests/e2e/mcp_manager_test.go",
+        "tmp/sendmsg-checks/mcp/confirm.png",
+        "tmp/sendmsg-checks/mcp/deleted.png",
+        "tmp/sendmsg-checks/mcp/edit.png",
+        "tmp/sendmsg-checks/mcp/edited-list.png",
+        "tmp/sendmsg-checks/mcp/list.png",
+        "tmp/sendmsg-checks/mcp/new.png"
       ],
-      "digest": "cdd7ecd34236e83a23b8b60e8c9e28726dcae875c0d118370f441fcc030a1fc0"
+      "digest": "07dd364696e91799cd3df4770af1262313f372076eff930407058c0d4ae694c8"
     },
     {
       "kind": "test-feature",
@@ -8466,15 +8936,15 @@
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go",
-        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
-        "tests/e2e/mcp_manager_test.go"
+        "tests/e2e/mcp_manager_test.go",
+        "tmp/sendmsg-checks/mcp/confirm.png",
+        "tmp/sendmsg-checks/mcp/deleted.png",
+        "tmp/sendmsg-checks/mcp/edit.png",
+        "tmp/sendmsg-checks/mcp/edited-list.png",
+        "tmp/sendmsg-checks/mcp/list.png",
+        "tmp/sendmsg-checks/mcp/new.png"
       ],
-      "digest": "76ea08d0f77be77cb50f91367143871fac02e73d9ddb9f4459992146401f23e8"
+      "digest": "2adf7862f6b68485d54efa4a3c3935802ec21f4e4634e38607f0fafaa8b065b4"
     },
     {
       "kind": "test-feature",
@@ -8485,6 +8955,7 @@
       "supportingRefs": [],
       "files": [
         "internal/api/inventory_reads.go",
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/mcp/server.go",
@@ -8505,7 +8976,7 @@
         "internal/ui/views/settings_test.go",
         "main.go"
       ],
-      "digest": "f70f7b6492f67561dd357027ae6f1cd1576367f4b171025226f7ce1d94fcf5c4"
+      "digest": "75decc89964b4a8644b0acf1d21c13350c5666fd189b1d74e9c8591b58fa0519"
     },
     {
       "kind": "test-feature",
@@ -8904,11 +9375,11 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_inventory_test.go",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-120x40.png",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-80x24.png",
-        "tests/e2e/settings_journey_test.go"
+        "tests/e2e/settings_journey_test.go",
+        "tmp/sendmsg-checks/settings/settings-120x40.png",
+        "tmp/sendmsg-checks/settings/settings-80x24.png"
       ],
-      "digest": "c0d1008ed9b1effcc468e5f16b4c839636f2fa9994d62d2f743a8eac55461ca8"
+      "digest": "238a0e42077401166d142fe6426e98031bb0fd56dc297381bfaaecf16b6b2327"
     },
     {
       "kind": "test-feature",
@@ -8936,10 +9407,10 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go",
         "internal/ui/views/source_manager.go",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
-        "tests/e2e/settings_journey_test.go"
+        "tests/e2e/settings_journey_test.go",
+        "tmp/sendmsg-checks/settings/settings-edit-80x24.png"
       ],
-      "digest": "92ee2ea7bf0087a684e27e4c9c88bd81e93ba9b4dcf6d0046003047fcb883150"
+      "digest": "2b9ead90da28edf6108a511c83c864ee015e4cfcc751fcfe219cb08b850caba7"
     },
     {
       "kind": "test-feature",
@@ -8983,6 +9454,7 @@
       "supportingRefs": [],
       "files": [
         "internal/api/membership.go",
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/mcp/server.go",
@@ -8994,7 +9466,7 @@
         "internal/ui/coordinator.go",
         "main.go"
       ],
-      "digest": "b291c8594915b0ea5b0193cf365d398131270a7518b0d7a26425955f1690363b"
+      "digest": "e727c7fa3b646d52a4cc2a64b555e226f520ef50c5edcceb9bc315695cfb0ab1"
     },
     {
       "kind": "test-feature",
@@ -9441,11 +9913,11 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_inventory_test.go",
         "internal/ui/views/settings_test.go",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-80x24.png",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
-        "tests/e2e/settings_journey_test.go"
+        "tests/e2e/settings_journey_test.go",
+        "tmp/sendmsg-checks/settings/settings-80x24.png",
+        "tmp/sendmsg-checks/settings/settings-edit-80x24.png"
       ],
-      "digest": "f0a647028a2cdb335675c07d8c6295236f82d8ba2a6d047d07fcb8f289d5de64"
+      "digest": "8f630c3ee2a88e67574a69fb799e46ec590b91e8512df7896e0f915750e091b9"
     },
     {
       "kind": "test-scenario",
@@ -9663,6 +10135,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/architecture/boundary_test.go",
@@ -9681,7 +10154,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "4b89a66222a1c2a80341ef1ecfa0806e5e573cb0a65963cecb48d187a439d296"
+      "digest": "15d4db8aed83a3e642b1345f7b106805d68f0ebc50f7af142d9028653b583184"
     },
     {
       "kind": "test-scenario",
@@ -10354,6 +10827,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/config/puppet_sources.go",
@@ -10372,7 +10846,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "bae4ea808ec6ca6a8c0484190afc972a4235295bb955751f8bca10c326461076"
+      "digest": "79716759321c1b6b9e0460031f14acac7af322da7836b1be9d9c25df65fadf94"
     },
     {
       "kind": "test-scenario",
@@ -10382,6 +10856,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/config/puppet_sources.go",
@@ -10400,7 +10875,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "eb32d2c62c368a3dfd76f84b24d317e0a0b4e0968fc05b12528c587e7102d94b"
+      "digest": "53974d1f25dd20cb6e66bd984292f286eec17e8b9c3cb29a126b35949bcb567a"
     },
     {
       "kind": "test-scenario",
@@ -10410,6 +10885,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/config/puppet_sources.go",
@@ -10428,7 +10904,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "1258bbc50586357a0776514d2ee0e939a86ad9c7469f4c2e0e8b0278afeda6f9"
+      "digest": "9f72d97bd07a5be0185ebe549d0422d90ac48a4c375d2d6704a9cb83f5fc9679"
     },
     {
       "kind": "test-scenario",
@@ -10440,6 +10916,7 @@
       "files": [
         "appedia/evidence/current/startup-smoke_test.go",
         "internal/api/inventory_reads.go",
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/config/puppet_sources.go",
@@ -10463,7 +10940,7 @@
         "internal/ui/views/dashboard.go",
         "main.go"
       ],
-      "digest": "a955759613ede95a501d1115314e66168cb492c0a58d31b5607263b3761ff21b"
+      "digest": "ca0c37029ebaa4abcd61b83a6d1e47768b13e6b99b3dd84d01f190e85a676e47"
     },
     {
       "kind": "test-scenario",
@@ -10680,6 +11157,192 @@
         "internal/ui/views/dashboard_list_test.go"
       ],
       "digest": "e3c4667aafa08f722ddbc18ff10d83a52a81dd50af5e523b6b312dfdccfc1009"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "dashboard-message-scheduling/cleanup",
+      "refs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "files": [
+        "internal/api/message_scheduler.go",
+        "internal/api/message_scheduler_test.go",
+        "internal/api/operations.go",
+        "internal/session/messaging.go",
+        "internal/ui/views/message_composer.go",
+        "main.go"
+      ],
+      "digest": "aa11c4f870fcf318fedd650c2774fb39a582761e4a29772f320bb97c4dd268a2"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "dashboard-message-scheduling/compose",
+      "refs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "files": [
+        "internal/api/contracts/inventory.go",
+        "internal/api/inventory_reads.go",
+        "internal/api/message_scheduler.go",
+        "internal/session/messaging.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/message_composer.go",
+        "internal/ui/views/message_composer_test.go",
+        "tests/e2e/scheduled_message_test.go",
+        "tmp/sendmsg-checks/scheduled/composer.png",
+        "tmp/sendmsg-checks/scheduled/queued.png"
+      ],
+      "digest": "2b4765fb2c1675c8cc5a0c36e5b4a0f5c308e01dd44049b142c8d0201dff660e"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "dashboard-message-scheduling/feedback",
+      "refs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "files": [
+        "internal/api/contracts/messaging.go",
+        "internal/api/human_messaging.go",
+        "internal/api/message_scheduler.go",
+        "internal/api/service.go",
+        "internal/session/messaging.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/message_feedback_internal_test.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/message_composer.go",
+        "tmp/feedback-checks/after-expiry.png",
+        "tmp/feedback-checks/after-navigation.png",
+        "tmp/feedback-checks/delivery-feedback-journey_test.go",
+        "tmp/feedback-checks/visible.png"
+      ],
+      "digest": "c4da86bb858953296c7cfa9f5051d5cecdc3ccab4f2cffad958153cdacf1b60c"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "dashboard-message-scheduling/one-shot",
+      "refs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "files": [
+        "internal/api/contracts/messaging.go",
+        "internal/api/human_messaging.go",
+        "internal/api/message_scheduler.go",
+        "internal/api/message_scheduler_test.go",
+        "internal/api/operations.go",
+        "internal/api/service.go",
+        "internal/session/messaging.go",
+        "internal/ui/views/message_composer.go"
+      ],
+      "digest": "5480b6539923d8a64d152e4f691c2653f6758d3a9f7da8e3aa7dbdf696294801"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "dashboard-message-scheduling/order",
+      "refs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "files": [
+        "internal/api/human_messaging.go",
+        "internal/api/human_messaging_test.go",
+        "internal/api/message_scheduler.go",
+        "internal/api/messaging.go",
+        "internal/api/messaging_shared_delivery_test.go",
+        "internal/api/operations.go",
+        "internal/api/service.go",
+        "internal/driver/driver.go",
+        "internal/session/manager.go",
+        "internal/session/messaging.go",
+        "internal/ui/views/message_composer.go"
+      ],
+      "digest": "4b3f95e89f2bca9cfd7f4c94e8af8d15d9307c45286088527b10ea49033f2b64"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "dashboard-message-scheduling/recurring",
+      "refs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.MessageScheduler",
+        "session.MessageStore.ClaimRecurringSchedule",
+        "session.MessageStore.WaitTurn",
+        "views.MessageComposer"
+      ],
+      "files": [
+        "internal/api/message_scheduler.go",
+        "internal/api/message_scheduler_test.go",
+        "internal/api/service.go",
+        "internal/session/messaging.go",
+        "internal/session/messaging_test.go",
+        "internal/ui/views/message_composer.go",
+        "main.go",
+        "tests/e2e/scheduled_message_test.go",
+        "tmp/sendmsg-checks/scheduled/recurring-confirmed.png"
+      ],
+      "digest": "f2b34e0c87a57a56bcdabc497f54981c307283b9fe0cb9d95023b08d1e576c21"
     },
     {
       "kind": "test-scenario",
@@ -11709,21 +12372,21 @@
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go",
-        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
         "tests/e2e/artifacts/mcp-manager/confirm.png",
         "tests/e2e/artifacts/mcp-manager/deleted.png",
         "tests/e2e/artifacts/mcp-manager/edit.png",
         "tests/e2e/artifacts/mcp-manager/edited-list.png",
         "tests/e2e/artifacts/mcp-manager/list.png",
         "tests/e2e/artifacts/mcp-manager/new.png",
-        "tests/e2e/mcp_manager_test.go"
+        "tests/e2e/mcp_manager_test.go",
+        "tmp/sendmsg-checks/mcp/confirm.png",
+        "tmp/sendmsg-checks/mcp/deleted.png",
+        "tmp/sendmsg-checks/mcp/edit.png",
+        "tmp/sendmsg-checks/mcp/edited-list.png",
+        "tmp/sendmsg-checks/mcp/list.png",
+        "tmp/sendmsg-checks/mcp/new.png"
       ],
-      "digest": "524bf3d72724a3ece1bc30f61117efa76d30217d566b351d235d6ae043442fa0"
+      "digest": "c53fc9670f48a92ec4bfbc321addee65c879ebc55acd3a0c4ae930f122694eb9"
     },
     {
       "kind": "test-scenario",
@@ -11760,15 +12423,15 @@
         "internal/ui/coordinator.go",
         "internal/ui/session_actions.go",
         "internal/ui/views/mcp_manager.go",
-        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
-        "tests/e2e/mcp_manager_test.go"
+        "tests/e2e/mcp_manager_test.go",
+        "tmp/sendmsg-checks/mcp/confirm.png",
+        "tmp/sendmsg-checks/mcp/deleted.png",
+        "tmp/sendmsg-checks/mcp/edit.png",
+        "tmp/sendmsg-checks/mcp/edited-list.png",
+        "tmp/sendmsg-checks/mcp/list.png",
+        "tmp/sendmsg-checks/mcp/new.png"
       ],
-      "digest": "01713c4c702e1d4af04234b1973bded2a2a4993a9405ee55b101ae98141433dd"
+      "digest": "3c84cdfb3d811f7452da84914f31ee5bf19e9c2b78deb5b2077403a8c6780571"
     },
     {
       "kind": "test-scenario",
@@ -11796,15 +12459,15 @@
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go",
-        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
-        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
-        "tests/e2e/mcp_manager_test.go"
+        "tests/e2e/mcp_manager_test.go",
+        "tmp/sendmsg-checks/mcp/confirm.png",
+        "tmp/sendmsg-checks/mcp/deleted.png",
+        "tmp/sendmsg-checks/mcp/edit.png",
+        "tmp/sendmsg-checks/mcp/edited-list.png",
+        "tmp/sendmsg-checks/mcp/list.png",
+        "tmp/sendmsg-checks/mcp/new.png"
       ],
-      "digest": "84977db4ad18bed904a8bdb28dc5920427025aec723fb9a9a148a12561b8fb91"
+      "digest": "dc17627e7fc69acb78542e5f10b2a9c3ea1b081c14d1f7aba6121bb506ef2000"
     },
     {
       "kind": "test-scenario",
@@ -11835,6 +12498,7 @@
       "supportingRefs": [],
       "files": [
         "internal/api/inventory_reads.go",
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/mcp/server.go",
@@ -11854,7 +12518,7 @@
         "internal/ui/views/settings_test.go",
         "main.go"
       ],
-      "digest": "ffbd58e9180dee256da3308228f44611ddf57d5e055e01e6d82eea9587160672"
+      "digest": "29ac7fc8c8c1a94daef860396ffebf5ec592df74b33a2b58d1224ee907bbe06e"
     },
     {
       "kind": "test-scenario",
@@ -14247,11 +14911,11 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_inventory_test.go",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-120x40.png",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-80x24.png",
-        "tests/e2e/settings_journey_test.go"
+        "tests/e2e/settings_journey_test.go",
+        "tmp/sendmsg-checks/settings/settings-120x40.png",
+        "tmp/sendmsg-checks/settings/settings-80x24.png"
       ],
-      "digest": "1e78f26c1ce94cacd2794edf499ccd22499b55c9eb398f8b6fc929cb1e3deab3"
+      "digest": "413aabc259f5baa5f226750b84701a1271582412cd602e756899066f102eeb84"
     },
     {
       "kind": "test-scenario",
@@ -14331,10 +14995,10 @@
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/settings.go",
         "internal/ui/views/source_manager.go",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
-        "tests/e2e/settings_journey_test.go"
+        "tests/e2e/settings_journey_test.go",
+        "tmp/sendmsg-checks/settings/settings-edit-80x24.png"
       ],
-      "digest": "77455d97d181f5827e2ea3a96a8d44f23d57217999cff403df046a889930d71f"
+      "digest": "6320fdecdfe9edc55e92ca9a0cb2f44e03f9aaf955823d5c3760ab43a75f8815"
     },
     {
       "kind": "test-scenario",
@@ -14360,10 +15024,10 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go",
         "internal/ui/views/source_manager.go",
-        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
-        "tests/e2e/settings_journey_test.go"
+        "tests/e2e/settings_journey_test.go",
+        "tmp/sendmsg-checks/settings/settings-edit-80x24.png"
       ],
-      "digest": "375b57362ae7c5d2ed04b74637d83525fa22280ac3499420c17c952becc89db2"
+      "digest": "f4d35301bdbca4e30ae7414805c4d90ced330fe51f732c0956a950185f3206b1"
     },
     {
       "kind": "test-scenario",
@@ -14459,6 +15123,7 @@
       "supportingRefs": [],
       "files": [
         "internal/api/membership.go",
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/api/service.go",
         "internal/mcp/server.go",
@@ -14470,7 +15135,7 @@
         "internal/ui/coordinator.go",
         "main.go"
       ],
-      "digest": "426b749e3c8bc478791fe343080371a4e779b3c2367c1e269de373786ffec8f3"
+      "digest": "b4bc3fa0be1212026b972c3c800d1b683644b01dd01410cd5a5dabf507414d6e"
     },
     {
       "kind": "test-scenario",
@@ -14480,6 +15145,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/api/message_scheduler.go",
         "internal/api/operations.go",
         "internal/mcp/server.go",
         "internal/session/lifecycle.go",
@@ -14488,7 +15154,7 @@
         "internal/ui/coordinator.go",
         "main.go"
       ],
-      "digest": "ac80cd1e332dd7c32a255fd8c5399f49d48c33a83288b9e51dcbcb4cac9fa615"
+      "digest": "e91aa75f73f3f5f2fd268b7fbe7488c5d7c6b775770ea3c4a5c98fcbe74ba36d"
     },
     {
       "kind": "test-scenario",
@@ -15285,5 +15951,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "42775c1ba3305439ac4b2c7c67bb59d959147d14229d17824a87d85ec274ecf8"
+  "digest": "ecf3b5322fe9d8a1749c7c87c0128bb9f1b1d92e16089f2918bf28d3c3e801fa"
 }

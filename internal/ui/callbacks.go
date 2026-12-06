@@ -117,6 +117,12 @@ func (c *Coordinator) dashboardCallbacks() views.DashboardCallbacks {
 		OnOpenMCP: func() tea.Cmd {
 			return c.navigationCommand(messages.ViewMCPManager)
 		},
+		OnMessageSession: func(sessionID, activationID, name string) tea.Cmd {
+			dashboardID, generation := c.activeDashboard, c.viewGeneration
+			return func() tea.Msg {
+				return messageOpen{dashboardID: dashboardID, generation: generation, sessionID: sessionID, activationID: activationID, name: name}
+			}
+		},
 
 		OnOpenWorkspaces: func() tea.Cmd {
 			return c.navigationCommand(messages.ViewSourceManagerWorkspaces)

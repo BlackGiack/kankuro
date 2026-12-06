@@ -108,7 +108,8 @@ func summarizeCard(card config.IDCard, dashboardID string) contracts.CardSummary
 func summarizeSession(item session.Snapshot, cards map[string]config.IDCard) contracts.SessionSummary {
 	row := contracts.SessionSummary{
 		ID: item.ID, DashboardID: item.DashboardID, CardID: item.CardID, Name: item.Name,
-		Status: string(item.Status), StartedAt: item.StartedAt, PID: item.PID, WorkingDir: item.WorkingDir,
+		ActivationID: item.ProcessActivationID,
+		Status:       string(item.Status), StartedAt: item.StartedAt, PID: item.PID, WorkingDir: item.WorkingDir,
 		OriginalDir: item.OriginalDir, TemporaryWorkspace: item.UseTmpWorkspace, CardDeleted: item.CardDeleted,
 		Registration: string(item.Registration), RegistrationPersistence: string(item.RegistrationPersistence),
 		RegistrationError: item.RegistrationErr, ActiveConversationID: item.ActiveConversationID,

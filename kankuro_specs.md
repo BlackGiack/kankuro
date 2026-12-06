@@ -149,7 +149,7 @@ Deletion is recoverable work. Surface partial failures and retain completed
 progress so the same action resumes remaining cleanup, including after restart.
 A deleting dashboard exposes its status and cannot accept ordinary new work.
 
-The dashboard MCP server list opens with `m`. Enter edits a selected custom server or opens a blank form on `[ New MCP ]`; Esc returns to the list and then the dashboard. Delete opens a confirmation for a custom server. The built-in Kankuro server is read-only, and servers referenced by any saved card cannot be deleted.
+The dashboard MCP server list opens with `M`. Enter edits a selected custom server or opens a blank form on `[ New MCP ]`; Esc returns to the list and then the dashboard. Delete opens a confirmation for a custom server. The built-in Kankuro server is read-only, and servers referenced by any saved card cannot be deleted.
 
 ## 2. Local MCP control and communication
 
@@ -297,10 +297,13 @@ running, waiting and terminated processes.
 | `s` | Switch the selected terminated session to an available card. |
 | Delete/Backspace on a session | Confirm removal of a terminated session and its temporary workspace. |
 | `o` / `t` | Open the selected session's actual workspace in its configured IDE / terminal; available for live or terminated sessions. |
-| `m` / `w` / `c` | MCP server list / workspace sources / settings. |
+| `m` on a live session | Compose a human message for the selected session. |
+| `M` / `w` / `c` | MCP server list / workspace sources / settings. |
 | `Esc` | Return to the dashboard list. |
 | `q` | Quit Kankuro. |
 | Ctrl+K while attached | Detach from the agent terminal. |
+
+The message composer captures the selected live process and validates it again on confirmation. Enter the message and select Now, In x min, Every x min, or At HH:MM:SS. Tab and Shift+Tab move focus, Space or Enter selects an option, Ctrl+Enter submits, Enter on Submit is a fallback, and Esc discards a draft. Messages must be nonempty single-line UTF-8 of at most 2 KiB with no terminal control characters. Delayed and clock-time messages are in memory until sent or shutdown. Recurring schedules survive restart and follow the session across relaunches; missed or unavailable ticks are skipped while preserving the original cadence. Session and dashboard deletion remove their schedules. Human messages use the shared prompt queue and work without the Kankuro MCP capability. Submitted means the prompt and Enter were written, not that the CLI processed them.
 
 The footer shows applicable navigation, focused-pane and global keys. At narrower
 widths, shorten or omit groups while preserving dashboard navigation and quit

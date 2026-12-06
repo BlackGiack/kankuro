@@ -112,7 +112,7 @@ func (m *Manager) ReserveReportNotification(messageID, replyID string) (*Message
 	target.activeSubmissions++
 	admission := &MessageAdmission{manager: m, recipient: target, senderID: notification.Reply.SenderSessionID,
 		senderActivationID: notification.Reply.SenderActivationID, recipientID: target.ID,
-		recipientActivationID: target.ActivationID, ctx: ctx, cancel: cancel,
+		recipientActivationID: target.ActivationID, recipientProcessID: target.ProcessActivationID, ctx: ctx, cancel: cancel,
 		reportMessageID: messageID, reportReplyID: replyID}
 	if m.messageAdmissions == nil {
 		m.messageAdmissions = make(map[*MessageAdmission]struct{})

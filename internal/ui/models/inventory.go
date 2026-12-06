@@ -30,6 +30,7 @@ type CardRow struct {
 
 type SessionRow struct {
 	ID, DashboardID, CardID, Name, Status                    string
+	ActivationID                                             string
 	StartedAt                                                time.Time
 	PID                                                      int
 	WorkingDir, OriginalDir                                  string
@@ -147,7 +148,8 @@ func SessionRows(sessions []contracts.SessionSummary, cards []contracts.CardSumm
 	for _, session := range sessions {
 		row := SessionRow{
 			ID: session.ID, DashboardID: session.DashboardID, CardID: session.CardID, Name: session.Name,
-			Status: session.Status, StartedAt: session.StartedAt, PID: session.PID,
+			ActivationID: session.ActivationID,
+			Status:       session.Status, StartedAt: session.StartedAt, PID: session.PID,
 			WorkingDir: session.WorkingDir, OriginalDir: session.OriginalDir,
 			TemporaryWorkspace: session.TemporaryWorkspace, CardDeleted: session.CardDeleted,
 			CardUnavailable: session.CardUnavailable, FaceStyle: session.FaceStyle, PuppetName: session.Puppet,

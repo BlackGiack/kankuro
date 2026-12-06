@@ -702,3 +702,38 @@ func TestReportSignalTracksSuccessfulRollback(t *testing.T) {
 		t.Fatal("successful rollback did not notify readers")
 	}
 }
+
+func TestRecurringSendReceiptsArePrunedWithHistory(t *testing.T) {
+	store, err := NewMessageStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < messageHistoryLimitCount+1; i++ {
+		id := fmt.Sprintf("recurring-%d", i)
+		store.data.Messages = append(store.data.Messages, MessageRecord{ID: id, DashboardID: "dashboard", RecipientSessionID: "session", Recurring: true, Sequence: uint64(i + 1)})
+		store.data.Sends = append(store.data.Sends, sendReceipt{SenderSessionID: "human", RequestID: id, MessageID: id, Recurring: true})
+	}
+	store.data.Sends = append(store.data.Sends, sendReceipt{SenderSessionID: "agent", RequestID: "permanent", MessageID: "evicted-agent"})
+	store.evictLocked()
+	if len(store.data.Messages) != messageHistoryLimitCount || len(store.data.Sends) != messageHistoryLimitCount+1 {
+		t.Fatalf("messages=%d receipts=%d", len(store.data.Messages), len(store.data.Sends))
+	}
+	for _, receipt := range store.data.Sends {
+		if receipt.RequestID == "recurring-0" {
+			t.Fatal("evicted recurring receipt retained")
+		}
+	}
+	if _, found, err := store.FindSend("agent", "permanent"); err != nil || !found {
+		t.Fatalf("ordinary receipt lost: found=%v err=%v", found, err)
+	}
+	if err = store.saveLocked(); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := NewMessageStore(filepath.Dir(filepath.Dir(store.path)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(reopened.data.Sends) != messageHistoryLimitCount+1 {
+		t.Fatalf("reopened receipts=%d", len(reopened.data.Sends))
+	}
+}

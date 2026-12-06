@@ -66,6 +66,7 @@ type DashboardCallbacks struct {
 	OnConfirmCardDeletion func(cardID, token string, foreignConfirmed bool) tea.Cmd
 	OnRetryCardDeletion   func(cardID string) tea.Cmd
 	OnOpenMCP             func() tea.Cmd
+	OnMessageSession      func(sessionID, activationID, name string) tea.Cmd
 	OnOpenWorkspaces      func() tea.Cmd
 	OnOpenSettings        func() tea.Cmd
 	OnOpenCardEditor      func() tea.Cmd
@@ -569,8 +570,13 @@ func (d *Dashboard) handleKey(keyMsg tea.KeyPressMsg) (tea.Cmd, bool) {
 			return d.handleDuplicateCard()
 		case "e":
 			return d.handleEdit()
-		case "m":
+		case "M":
 			return d.handleOpenMCP()
+		case "m":
+			if row, ok := d.sessionList.Selected(); d.focusedPane == PaneSessions && ok && (row.Status == "running" || row.Status == "waiting") && row.ActivationID != "" && d.callbacks.OnMessageSession != nil {
+				return d.callbacks.OnMessageSession(row.ID, row.ActivationID, row.Name), true
+			}
+			return nil, true
 		case "w":
 			return d.handleOpenWorkspaces()
 		case "c":
@@ -1345,9 +1351,9 @@ func paneTitleStyle() lipgloss.Style {
 const (
 	footerNav             = "[Nav] Tab"
 	footerCards           = "[Card] Enter=Launch n=New e=Edit"
-	footerSessions        = "[Session] Enter=Attach/Relaunch e=Rename o=IDE t=Terminal s=Switch x=Kill Del=Remove"
-	footerSessionsCompact = "[Session] Enter=Attach/Relaunch e=Rename o=IDE t=Terminal x=Kill"
-	footerGlobal          = "[Global] m=MCP w=Workspaces c=Settings q=Quit"
+	footerSessions        = "[Session] Enter=Attach/Relaunch m=Message e=Rename o=IDE t=Terminal s=Switch x=Kill Del=Remove"
+	footerSessionsCompact = "[Session] Enter=Attach/Relaunch m=Message e=Rename x=Kill"
+	footerGlobal          = "[Global] M=MCP w=Workspaces c=Settings q=Quit"
 	footerGlobalMinimal   = "[Global] q=Quit"
 	footerGroupGap        = "  "
 )
@@ -1383,13 +1389,12 @@ func (d *Dashboard) footerText(width int) string {
 	}
 	if d.focusedPane == PaneSessions {
 		candidates = append(candidates,
-			[]string{navigation, "[Session] Enter=Attach/Relaunch e=Rename o=IDE t=Terminal", footerGlobalMinimal},
-			[]string{navigation, "[Session] Enter=Attach e=Rename t=Terminal", footerGlobalMinimal},
+			[]string{navigation, "[Session] Enter=Attach m=Message e=Rename t=Terminal", footerGlobalMinimal},
+			[]string{navigation, "[Session] Enter=Attach m=Message t=Terminal", footerGlobalMinimal},
 		)
 		if d.dashboardID != "" {
 			candidates = append(candidates,
-				[]string{"Esc=Dashboards", "[Session] Enter=Attach e=Rename", footerGlobalMinimal},
-				[]string{"Esc=Dashboards", "[Session] Enter=Attach t=Terminal", footerGlobalMinimal},
+				[]string{"Esc=Dashboards", "[Session] Enter=Attach m=Message e=Rename t=Terminal", "q=Quit"},
 			)
 		}
 		candidates = append(candidates, []string{footerSessionsCompact, footerGlobalMinimal})

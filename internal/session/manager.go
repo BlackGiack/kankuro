@@ -143,6 +143,7 @@ type Snapshot struct {
 	Phase                         string
 	ProcessStarted                bool
 	MessageDeliveryAvailable      bool
+	ProcessActivationID           string
 	Pinged                        bool
 	ExitCode                      int
 	Conversations                 map[string][]ConversationBinding
@@ -465,15 +466,28 @@ func (m *Manager) snapshotLocked(s *Session) Snapshot {
 }
 
 func (m *Manager) deliveryAvailableLocked(s *Session) bool {
-	if m.closed || s == nil || s.starting || s.activating || s.stopping || s.deleting || s.Status == StatusTerminated || s.Driver == nil ||
-		s.Done == nil ||
-		s.ActivationID == "" ||
-		!s.KankuroMCPEnabled {
+	if !m.liveDeliveryAvailableLocked(s) || !s.KankuroMCPEnabled {
 		return false
 	}
 	authority := m.authorities[s.ActivationToken]
 	if authority == nil || authority.revoked || !authority.published || authority.sessionID != s.ID ||
 		authority.activationID != s.ActivationID {
+		return false
+	}
+	return true
+}
+
+func (m *Manager) humanDeliveryAvailableLocked(s *Session) bool {
+	return m.liveDeliveryAvailableLocked(s) && (s.Status == StatusRunning || s.Status == StatusWaiting) && s.ProcessActivationID != "" && !m.dashboardDeletionWorkers[s.DashboardID]
+}
+
+// LogMessageFailure records background delivery failures without logging prompt text.
+func (m *Manager) LogMessageFailure(dashboardID, sessionID string, err error) {
+	m.logger.Warn("human message delivery failed", "dashboard_id", dashboardID, "session_id", sessionID, "error", err)
+}
+
+func (m *Manager) liveDeliveryAvailableLocked(s *Session) bool {
+	if m.closed || s == nil || s.starting || s.activating || s.stopping || s.deleting || s.Status == StatusTerminated || s.Driver == nil || s.Done == nil {
 		return false
 	}
 	select {
@@ -573,6 +587,7 @@ func (s *Session) snapshot() Snapshot {
 		RegistrationErr:               s.RegistrationErr,
 		ActiveConversationID:          s.ExpectedConversationID,
 		ActivationID:                  s.ActivationID,
+		ProcessActivationID:           s.ProcessActivationID,
 	}
 }
 

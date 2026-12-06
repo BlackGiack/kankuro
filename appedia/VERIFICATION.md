@@ -1,3 +1,26 @@
+# Appedia verification for message feedback dismissal
+
+The guide records the application source at `ca7a0b8`, before squashing this update into the scheduled-messaging commit.
+
+- [Delivery feedback](index.html#flow-message-feedback) documents expiry after six seconds, dismissal on dashboard exit, and restoration of the status row.
+- The full Go suite passed with **11,549 of 15,109 statements (76.44%)** exercised. Go vet and focused UI race checks passed.
+- A model-free terminal journey used the existing scheduled-message harness with a temporary overlay. At 80×24 it observed the notice after a Now submission, verified it stayed gone after returning from the MCP manager, and observed a second notice expire without navigation. The terminal used a fake agent and the Enter-on-Submit fallback.
+- Appedia finalization includes the coverage-required route smoke test.
+
+---
+
+# Appedia verification for scheduled session messages
+
+The guide describes the rebased application source at `a5d3aa7`, above the Settings inventory commit `5e0ffdf`. The Appedia update was then squashed into the feature commit.
+
+- [Dashboard scheduling](index.html#flow-message-compose) captures the session and selected policy. [Shared delivery](index.html#flow-message-delivery) shows where dashboard and MCP admission converge on one operation queue and PTY writer.
+- The full Go coverage rerun passed and exercised **11,530 of 15,103 statements (76.34%)**. Tests → Code coverage records the source fingerprint. The initial run failed an intermittent reply-wait shutdown assertion.
+- Go vet and focused race tests passed. The scheduled-message, MCP manager and Settings inventory terminal journeys passed on the same application source. The scheduled-message journey used a screenshot-only test overlay to capture the composer and both confirmations at 80×24.
+- The terminal harness used a fake agent and exercised the Enter-on-Submit fallback. No provider-backed run was used. Historical captures retain their original provenance.
+- Appedia finalization includes the coverage-required route smoke test.
+
+---
+
 # Appedia verification for Settings
 
 The guide describes the Settings source at `d18e4aa`, rebased onto the card-list and Appedia commit `a4846a2` before the documentation squash. The [Settings inventory](index.html#flow-settings-inventory), [management actions](index.html#flow-settings-managers), and [MCP Back handling](index.html#flow-settings-mcp-back) flows link the screen changes to the current source. The [card pagination flow](index.html#flow-card-pagination) retains the card-list update.

@@ -106,11 +106,13 @@ func run(registry driver.Registry) (returnErr error) {
 	sharedAPI := api.New(repo, sm)
 	operationRunner := api.NewOperationRunner(repo.Dir(), sharedAPI)
 	sharedAPI.SetOperationRunner(operationRunner)
+	messageScheduler := api.NewMessageScheduler(sharedAPI)
 	application, err := ui.New(ui.Capabilities{
 		Configuration: sharedAPI, Center: sharedAPI, Reads: sharedAPI, Editor: sharedAPI,
-		Actions: sharedAPI, Attachment: sharedAPI, Deletion: sharedAPI,
+		Actions: sharedAPI, Attachment: sharedAPI, Deletion: sharedAPI, Messaging: messageScheduler,
 	}, errors.Join(sm.LoadErrors(), puppetSyncWarning))
 	if err != nil {
+		messageScheduler.Close()
 		operationRunner.Shutdown()
 		sm.Shutdown()
 		return fmt.Errorf("ui init error: %w", err)
@@ -120,6 +122,7 @@ func run(registry driver.Registry) (returnErr error) {
 	}
 	mcpRuntime, err := mcp.Start(sharedAPI)
 	if err != nil {
+		messageScheduler.Close()
 		operationRunner.Shutdown()
 		sm.Shutdown()
 		return fmt.Errorf("start MCP endpoint: %w", err)
@@ -176,6 +179,7 @@ func run(registry driver.Registry) (returnErr error) {
 	// waits, Bubble Tea no longer handles signals, so a second ctrl+c or
 	// SIGTERM gets Go's default action and exits at once - an acceptable
 	// "force quit".
+	messageScheduler.Close()
 	operationRunner.Shutdown()
 	stopSessions(sm)
 	mcpShutdownErr := shutdownMCP(mcpRuntime)

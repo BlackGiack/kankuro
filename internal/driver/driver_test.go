@@ -81,6 +81,22 @@ func TestReportNotificationPromptDoesNotIncludeReportBody(t *testing.T) {
 	})
 }
 
+func TestHumanPromptContainsOnlyUserText(t *testing.T) {
+	d, _, output := spawnScript(t, "cat", nil)
+	_, err := d.SubmitPrompt(context.Background(), driver.PromptEnvelope{
+		Kind: driver.PromptHuman, Text: "inspect README",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitForMatch(t, output, "human prompt", func(value string) bool {
+		return strings.Contains(value, "inspect README") && !strings.Contains(value, "KANKURO")
+	})
+	if _, err = d.SubmitPrompt(context.Background(), driver.PromptEnvelope{Kind: driver.PromptHuman, Text: "two\nlines"}); err == nil {
+		t.Fatal("human prompt accepted a newline")
+	}
+}
+
 func TestPromptValidationImmediatelyBeforeWriteCanCancelWithoutBytes(t *testing.T) {
 	d, _, _ := spawnScript(t, "cat", nil)
 	evidence, err := d.SubmitPrompt(context.Background(), driver.PromptEnvelope{

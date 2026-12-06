@@ -33,6 +33,7 @@ type CardSummary struct {
 
 type SessionSummary struct {
 	ID, DashboardID, CardID, Name                            string
+	ActivationID                                             string
 	Status                                                   string
 	StartedAt                                                time.Time
 	PID                                                      int

@@ -43,6 +43,7 @@ func (d *preparedDelivery) arguments() sendMessageArguments {
 }
 
 func (d *preparedDelivery) publish(persistAcceptance func() error) error {
+	d.intent.RecipientProcessID = d.admission.RecipientProcessID()
 	err := d.service.sessions.PublishMessageAdmission(d.admission, func() error {
 		_, persistErr := d.store.CreateIntentWithAdmission(d.intent, d.requestID, d.fingerprint, persistAcceptance)
 		return persistErr
