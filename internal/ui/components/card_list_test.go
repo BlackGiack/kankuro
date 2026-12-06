@@ -1,11 +1,14 @@
 package components_test
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/BlackGiack/kankuro/internal/config"
 	"github.com/BlackGiack/kankuro/internal/ui/components"
@@ -228,5 +231,70 @@ func TestRenderCardItem_MultibyteName(t *testing.T) {
 	}
 	if strings.ContainsRune(output, '\uFFFD') {
 		t.Errorf("output contains a replacement rune, name was cut mid-rune: %q", output)
+	}
+}
+
+func TestCardListRenderedHeight(t *testing.T) {
+	rows := cardRowsFromConfig([]config.IDCard{{ID: "1", Name: "Alpha"}}, nil, nil, nil)
+	rows[0].SkillNames = []string{"非常に長い能力の名前"}
+	for _, selected := range []bool{false, true} {
+		for _, width := range []int{36, 46, 80} {
+			if h := lipgloss.Height(components.RenderCardItem(rows[0], selected, width)); h != components.CardDelegateHeight {
+				t.Fatalf("width %d selected %v: height %d", width, selected, h)
+			}
+		}
+	}
+}
+
+func TestCardListPaginationCapacity(t *testing.T) {
+	cards := []config.IDCard{{ID: "1", Name: "Alpha"}, {ID: "2", Name: "Beta"}, {ID: "3", Name: "Gamma"}, {ID: "4", Name: "Delta"}}
+	rows := cardRowsFromConfig(cards, nil, nil, nil)
+	for _, tc := range []struct{ height, count, pages int }{{13, 1, 4}, {14, 2, 2}, {20, 2, 2}, {21, 3, 2}} {
+		t.Run(strconv.Itoa(tc.height), func(t *testing.T) {
+			c := components.NewCardList(components.CardListCallbacks{})
+			c.SetSize(46, tc.height)
+			c.SetRows(rows)
+			page, pages := c.Pages()
+			if page != 1 || pages != tc.pages {
+				t.Fatalf("pages %d/%d", page, pages)
+			}
+			view := ansi.Strip(c.View())
+			for i, card := range cards {
+				if strings.Contains(view, card.Name) != (i < tc.count) {
+					t.Errorf("card %s visibility in %q", card.Name, view)
+				}
+			}
+			if n := strings.Count(view, "╭"); n != tc.count {
+				t.Errorf("got %d card top borders", n)
+			}
+			if n := strings.Count(view, "╰"); n != tc.count {
+				t.Errorf("got %d card bottom borders", n)
+			}
+		})
+	}
+}
+
+func TestCardListSelectionAfterRefreshAndFilter(t *testing.T) {
+	c := components.NewCardList(components.CardListCallbacks{})
+	c.SetSize(46, 14)
+	rows := cardRowsFromConfig([]config.IDCard{{ID: "1", Name: "Alpha"}, {ID: "2", Name: "Beta"}, {ID: "3", Name: "Gamma"}}, nil, nil, nil)
+	c.SetRows(rows)
+	c.Select(2)
+	c.SetSize(46, 21)
+	c.SetRows(rows)
+	if selected, ok := c.Selected(); !ok || selected.ID != "3" {
+		t.Fatalf("selection after resize and refresh: %v %v", selected, ok)
+	}
+	c.SetSearchQuery("beta")
+	if selected, ok := c.Selected(); !ok || selected.ID != "2" {
+		t.Fatalf("selection after filtering: %v %v", selected, ok)
+	}
+	c.SetSearchQuery("no match")
+	if _, ok := c.Selected(); ok {
+		t.Fatal("selection exists for empty results")
+	}
+	c.SetSearchQuery("")
+	if _, ok := c.Selected(); !ok {
+		t.Fatal("missing selection after clearing filter")
 	}
 }

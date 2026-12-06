@@ -1206,7 +1206,13 @@ func (d *Dashboard) renderCardsPane() string {
 		style = style.BorderForeground(focusedBorderColor)
 	}
 
-	title := d.renderPaneTitle("ID Cards", d.search.CardsQuery,
+	cardTitle := "ID Cards"
+	if page, total := d.cardList.Pages(); total > 1 {
+		indicator := fmt.Sprintf(" %d/%d", page, total)
+		inner := max(0, d.cardsWidth-paneBorderRing-paneTitlePadding)
+		cardTitle = components.TruncateHead(cardTitle, max(0, inner-lipgloss.Width(indicator))) + indicator
+	}
+	title := d.renderPaneTitle(cardTitle, d.search.CardsQuery,
 		d.search.IsActive && d.focusedPane == PaneCards, d.cardsWidth)
 
 	content := lipgloss.JoinVertical(lipgloss.Left,

@@ -390,6 +390,38 @@
     },
     {
       "kind": "flow",
+      "id": "card-pagination",
+      "refs": [
+        "components.CardList",
+        "components.CardList.Pages",
+        "components.CardList.refreshItems",
+        "components.NewCardList",
+        "views.Dashboard",
+        "views.Dashboard.SetSize",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "directRefs": [
+        "components.CardList.Pages",
+        "components.CardList.refreshItems",
+        "components.NewCardList",
+        "views.Dashboard.SetSize",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "participants": [
+        "components.CardList",
+        "views.Dashboard"
+      ],
+      "supportingRefs": [],
+      "files": [
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go"
+      ],
+      "digest": "e9e1393455fbb9abde5e9520fcf759fe3e95bf2432ef14035ba97bbabbe5ab6a"
+    },
+    {
+      "kind": "flow",
       "id": "card-recovery",
       "refs": [
         "api.Service",
@@ -729,6 +761,7 @@
       "kind": "flow",
       "id": "dashboard",
       "refs": [
+        "components.CardList",
         "components.SessionCenter",
         "components.SessionCenter.View",
         "components.SessionListItem",
@@ -736,6 +769,7 @@
         "views.Dashboard",
         "views.Dashboard.SetInventory",
         "views.Dashboard.footerText",
+        "views.Dashboard.renderCardsPane",
         "views.Dashboard.renderCenterPane",
         "views.Dashboard.syncCenterSelection"
       ],
@@ -744,21 +778,24 @@
         "components.SessionListItem.Description",
         "views.Dashboard.SetInventory",
         "views.Dashboard.footerText",
+        "views.Dashboard.renderCardsPane",
         "views.Dashboard.renderCenterPane",
         "views.Dashboard.syncCenterSelection"
       ],
       "participants": [
+        "components.CardList",
         "components.SessionCenter",
         "components.SessionListItem",
         "views.Dashboard"
       ],
       "supportingRefs": [],
       "files": [
+        "internal/ui/components/card_list.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_list.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "ce4f438aad416868f5452bfeabadff7403c25181fdd196b4b8f9fae761f4f9d4"
+      "digest": "5352e4d63a09c94ddd2508c0cff4aa62a32d7dac123f986be730373061706528"
     },
     {
       "kind": "flow",
@@ -3272,6 +3309,8 @@
       "kind": "flow",
       "id": "resize",
       "refs": [
+        "components.CardList",
+        "components.CardList.SetSize",
         "ui.Coordinator",
         "ui.Coordinator.Update",
         "ui.Coordinator.View",
@@ -3287,6 +3326,7 @@
         "views.SettingsView.renderEdit"
       ],
       "directRefs": [
+        "components.CardList.SetSize",
         "ui.Coordinator.Update",
         "ui.Coordinator.View",
         "ui.Coordinator.guardKey",
@@ -3297,6 +3337,7 @@
         "views.SettingsView.SetSize"
       ],
       "participants": [
+        "components.CardList",
         "ui.Coordinator",
         "views.Dashboard",
         "views.SettingsView"
@@ -3306,6 +3347,7 @@
         "views.SettingsView.renderEdit"
       ],
       "files": [
+        "internal/ui/components/card_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/navigation.go",
         "internal/ui/size_guard.go",
@@ -3314,7 +3356,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "428a44aae3d7112538e18cc33582b2eaa8058fc67ceedaa8fa919f2b82826ada"
+      "digest": "dbc0c8ea5463654b445ae95a47ff77ddd771c0cee2d8c35021a82fdb95ffa10a"
     },
     {
       "kind": "flow",
@@ -4744,9 +4786,12 @@
         "components.CapabilityList.SetSelected",
         "components.CapabilityList.Toggle",
         "components.CapabilityList.normalizeCursor",
+        "components.CardList.Pages",
+        "components.CardList.refreshItems",
         "components.ClampToSize",
         "components.DisplayText",
         "components.Filter",
+        "components.NewCardList",
         "components.SessionCenter.View",
         "components.SessionList.refreshItems",
         "components.SessionListItem.Description",
@@ -4766,9 +4811,12 @@
         "components.CapabilityList.SetSelected",
         "components.CapabilityList.Toggle",
         "components.CapabilityList.normalizeCursor",
+        "components.CardList.Pages",
+        "components.CardList.refreshItems",
         "components.ClampToSize",
         "components.DisplayText",
         "components.Filter",
+        "components.NewCardList",
         "components.SessionCenter.View",
         "components.SessionList.refreshItems",
         "components.SessionListItem.Description",
@@ -4790,7 +4838,7 @@
         "internal/ui/components/source_list.go",
         "internal/ui/components/text.go"
       ],
-      "digest": "537f31d97d74ec0faa53b837ac519215eb726480c66c6d4be3fd051322af8127"
+      "digest": "4d52a93e74f14f8479b00a2f52860936268ddb49cf15e0d6df6d0c2a43d63301"
     },
     {
       "kind": "package",
@@ -5703,7 +5751,7 @@
         "internal/ui/views/workspace_fields.go",
         "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "1f607a11d01adff6848ee3bb836d4f1687d85c1afeec664415520fd9c2ef8f2a"
+      "digest": "2d829ce23910a6c5876d0e18b3d3f4d0603b56791569595dedcae945e14d933b"
     },
     {
       "kind": "rule",
@@ -6540,6 +6588,7 @@
         "views.Dashboard.duplicableCard",
         "views.Dashboard.footerText",
         "views.Dashboard.handleKey",
+        "views.Dashboard.renderCardsPane",
         "views.Dashboard.updateRename",
         "views.DashboardList.Update",
         "views.DashboardList.renderPage",
@@ -6549,6 +6598,7 @@
         "views.Dashboard.duplicableCard",
         "views.Dashboard.footerText",
         "views.Dashboard.handleKey",
+        "views.Dashboard.renderCardsPane",
         "views.Dashboard.updateRename",
         "views.DashboardList.Update",
         "views.DashboardList.renderPage",
@@ -6562,7 +6612,7 @@
         "internal/ui/views/dashboard_list.go",
         "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "28ae31e2a715a46b77812fe7ad19472ce7a0eba54d0b23bb591562ad209bb24a"
+      "digest": "2fc8194a853a12763aed0c1c7bcb9cc4ca1bee21b1b03cb4ed7ac5d4008b73a0"
     },
     {
       "kind": "task",
@@ -6593,9 +6643,13 @@
       "kind": "task",
       "id": "Change how cards look",
       "refs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
         "components.RenderCardItem"
       ],
       "directRefs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
         "components.RenderCardItem"
       ],
       "participants": [],
@@ -6603,7 +6657,7 @@
       "files": [
         "internal/ui/components/card_list.go"
       ],
-      "digest": "fba49fd37e2565ac47a327b4c63431e562b8d870ebd1fd5fa6b4c784b59f9775"
+      "digest": "b6714827806d09deb710f6fd821eab760bb4c9cd9720b5265798a56eba5375b5"
     },
     {
       "kind": "task",
@@ -7368,6 +7422,30 @@
     },
     {
       "kind": "test-feature",
+      "id": "card-pagination",
+      "refs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "files": [
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/components/card_render_layout_test.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go"
+      ],
+      "digest": "f930b8ced68d62b874660973fa7dee36d47f802b04e55d82dc869213f473dfec"
+    },
+    {
+      "kind": "test-feature",
       "id": "card-race",
       "refs": [],
       "directRefs": [],
@@ -7495,6 +7573,7 @@
         "internal/ui/attach.go",
         "internal/ui/callbacks.go",
         "internal/ui/center.go",
+        "internal/ui/components/card_list.go",
         "internal/ui/components/renderer.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_center_header.go",
@@ -7522,7 +7601,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "83ef50317820b744717323bd35e74181e28a77a7c714a125e00fb78d1c5a3836"
+      "digest": "f2cb4b991560813a7a0df62623c99d21add70e6fa49752db657bd8ce46ff643e"
     },
     {
       "kind": "test-feature",
@@ -7716,6 +7795,7 @@
         "internal/session/workspace.go",
         "internal/session/workspace_trust.go",
         "internal/ui/callbacks.go",
+        "internal/ui/components/card_list.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_list.go",
         "internal/ui/components/session_list_test.go",
@@ -7729,7 +7809,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "862aad598ebc8032d7c25df494f227281245b48c7227ae9ea801908f04c579d5"
+      "digest": "be97a8f057c2dd0f20070d672a5ed9c65f39c6a97ea5402bb255548b325b8df1"
     },
     {
       "kind": "test-feature",
@@ -8093,6 +8173,7 @@
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/ui/callbacks.go",
+        "internal/ui/components/card_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/dashboard_list.go",
         "internal/ui/dashboard_list_keys_test.go",
@@ -8106,7 +8187,7 @@
         "internal/ui/views/settings_test.go",
         "main.go"
       ],
-      "digest": "4031bfdf4eb67cb043f1bb44ff4b4de4e11870c1b51ffdf5fe133671a1985077"
+      "digest": "f70f7b6492f67561dd357027ae6f1cd1576367f4b171025226f7ce1d94fcf5c4"
     },
     {
       "kind": "test-feature",
@@ -8308,6 +8389,7 @@
         "internal/session/attach.go",
         "internal/session/manager.go",
         "internal/ui/attach.go",
+        "internal/ui/components/card_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/navigation.go",
         "internal/ui/size_guard.go",
@@ -8317,7 +8399,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "2d4670270b97275fa2426cf2d5be00fe84eb3fe97e8022e20f4821c300b183d1"
+      "digest": "860b4e0205c6aa41e968fc5d9a0cb62f5b892cbd7d86ab5d8c0be0aae54ae60e"
     },
     {
       "kind": "test-feature",
@@ -8389,6 +8471,7 @@
         "internal/session/workspace.go",
         "internal/ui/center.go",
         "internal/ui/center_internal_test.go",
+        "internal/ui/components/card_list.go",
         "internal/ui/components/renderer.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_center_header.go",
@@ -8414,7 +8497,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "86858d00748077608e79051a8b9a7f48ad67fa1f5f0639c0e639acbfed2f2dac"
+      "digest": "6966b13deab38a1271e0cc2ee10cbccb36220a5a3b38033d3760bcebde0130ef"
     },
     {
       "kind": "test-feature",
@@ -9501,6 +9584,76 @@
     },
     {
       "kind": "test-scenario",
+      "id": "card-pagination/fit",
+      "refs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "files": [
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/components/card_render_layout_test.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go"
+      ],
+      "digest": "2ceba12ed171ca27d7c40860ca91b911ef0d47ece31ae33c5abc2ba155b9a941"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-pagination/resize",
+      "refs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "files": [
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go"
+      ],
+      "digest": "12bb2943bab5434743ba4df7b0ef6010e58c8b4292215ff89712afa92a839bd8"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-pagination/search",
+      "refs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "components.CardList.Pages",
+        "components.NewCardList",
+        "views.Dashboard.renderCardsPane"
+      ],
+      "files": [
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go"
+      ],
+      "digest": "3e36d9e8f4737bba2cef19bb1179c8323eb9d9755d49fa9d936aa01478c4e42a"
+    },
+    {
+      "kind": "test-scenario",
       "id": "card-race/assertion",
       "refs": [],
       "directRefs": [],
@@ -9712,6 +9865,7 @@
       "supportingRefs": [],
       "files": [
         "appedia/evidence/current/codex/directory/minimum-size.png",
+        "internal/ui/components/card_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/navigation.go",
         "internal/ui/size_guard.go",
@@ -9721,7 +9875,7 @@
         "internal/ui/views/settings_test.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "2c774e15d13b15765e395c9c78aa20058636e70e4f45ffb6c73cf693f6aff288"
+      "digest": "4c0e1a521692945e1b820bac612e52baab1768dd5b109debb20532537e6792b9"
     },
     {
       "kind": "test-scenario",
@@ -10163,13 +10317,14 @@
         "internal/session/manager.go",
         "internal/session/storage.go",
         "internal/ui/callbacks.go",
+        "internal/ui/components/card_list.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "8fa5b8fdd77866facf51217fc2dcfed0be5f8c490c2bd322366a6fb4476d73d9"
+      "digest": "a6f4acecb0e604550da443265e56c740b7ee9e7787b480b7b0273ae0a048433f"
     },
     {
       "kind": "test-scenario",
@@ -11211,6 +11366,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/ui/components/card_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/navigation.go",
         "internal/ui/size_guard.go",
@@ -11220,7 +11376,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "ffd4244268259d218c75a7f230750f94f5215c8dd6ed5fd0ae8d66f98bfb1221"
+      "digest": "62166fd7a0233495f7c924768c4e851fafc0d8d8de2d7ae858c8c63b758df1dc"
     },
     {
       "kind": "test-scenario",
@@ -11237,6 +11393,7 @@
         "internal/session/lifecycle.go",
         "internal/session/manager.go",
         "internal/ui/callbacks.go",
+        "internal/ui/components/card_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/dashboard_list.go",
         "internal/ui/dashboard_list_keys_test.go",
@@ -11249,7 +11406,7 @@
         "internal/ui/views/settings_test.go",
         "main.go"
       ],
-      "digest": "6c965ea01d8d6185cfe06713c123c8a698418f2c07a2a7a802c8872038584890"
+      "digest": "ffbd58e9180dee256da3308228f44611ddf57d5e055e01e6d82eea9587160672"
     },
     {
       "kind": "test-scenario",
@@ -11259,6 +11416,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/ui/components/card_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/navigation.go",
         "internal/ui/size_guard.go",
@@ -11268,7 +11426,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "db077320136bef86a5da3141edbdff978806ee9a0c986d057656dc6e8fd371eb"
+      "digest": "13c93e0410243e7ac4679019913fea269d552f83fa4873c0fc2c15fa197c04d6"
     },
     {
       "kind": "test-scenario",
@@ -11697,6 +11855,7 @@
         "internal/session/attach.go",
         "internal/session/manager.go",
         "internal/ui/attach.go",
+        "internal/ui/components/card_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/navigation.go",
         "internal/ui/size_guard.go",
@@ -11706,7 +11865,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "44da4901039d3281aab50bf975c959f9b563026b1567e78dbdaca8cb5c04ab1e"
+      "digest": "b50385c5d37c6d5f274a534fa68379da7474cc111b04e830b298447b2e7ef9e6"
     },
     {
       "kind": "test-scenario",
@@ -13073,6 +13232,7 @@
         "internal/session/messaging.go",
         "internal/session/workspace.go",
         "internal/ui/center.go",
+        "internal/ui/components/card_list.go",
         "internal/ui/components/renderer.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_center_header.go",
@@ -13097,7 +13257,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "4907bd4aa859f821c5c7aaecaef11828182c0cebc0bb3125a73e8147d55a3bf5"
+      "digest": "16d85da8de9a8c20401c7b71f67a95ebbd1e2dc2e58c64a9a47b080527710d2d"
     },
     {
       "kind": "test-scenario",
@@ -14448,5 +14608,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "c75eededd414d45876b68868ca3ddb3bd84a860aca7b4c55d5359aa3a2ab4d24"
+  "digest": "9dcc4e4fbad7cf0df99ba0a6c7a05ce9f860534ea21a0bdf9fc2063177d4834a"
 }

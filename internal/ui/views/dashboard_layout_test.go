@@ -889,3 +889,51 @@ func TestDashboardSizeNeverNegative(t *testing.T) {
 		_ = d.View()
 	}
 }
+
+func TestDashboardCardPaginationAtMinimumSize(t *testing.T) {
+	fixture := dashboardFixtures(t, dashboardData{cards: 3})
+	for i := range fixture.Cards {
+		fixture.Cards[i].Name = fmt.Sprintf("Card %d", i+1)
+	}
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(80, 24-views.CoordinatorRows)
+	two := fixture
+	two.Cards = fixture.Cards[:2]
+	setDashboardData(d, two)
+	check := func(want, absent []string) {
+		t.Helper()
+		view := ansi.Strip(d.View())
+		for _, s := range want {
+			if !strings.Contains(view, s) {
+				t.Errorf("missing %q:\n%s", s, view)
+			}
+		}
+		for _, s := range absent {
+			if strings.Contains(view, s) {
+				t.Errorf("unexpected %q:\n%s", s, view)
+			}
+		}
+	}
+	assertDashboardShape(t, d, 80, 24, "two cards")
+	check([]string{"Card 1", "Card 2"}, []string{"1/2"})
+	setDashboardData(d, fixture)
+	assertDashboardShape(t, d, 80, 24, "three cards")
+	check([]string{"Card 1", "Card 2", "1/2"}, []string{"Card 3"})
+	d.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	d.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	check([]string{"Card 3", "2/2"}, []string{"Card 1"})
+	d.SetSize(80, 28-views.CoordinatorRows)
+	assertDashboardShape(t, d, 80, 28, "resized")
+	check([]string{"Card 1", "Card 2", "Card 3"}, []string{"2/2"})
+	d.SetSize(80, 24-views.CoordinatorRows)
+	check([]string{"Card 3", "2/2"}, []string{"Card 1"})
+	d.Update(tea.KeyPressMsg{Text: "/"})
+	d.Update(tea.KeyPressMsg{Text: "1"})
+	check([]string{"Card 1"}, []string{"1/2", "2/2", "Card 3"})
+	d.Update(tea.KeyPressMsg{Text: "x"})
+	check(nil, []string{"1/2", "2/2", "Card 1"})
+	for range len("1x") {
+		d.Update(tea.KeyPressMsg{Code: tea.KeyBackspace})
+	}
+	check([]string{"Card 1", "Card 2", "1/2"}, nil)
+}
