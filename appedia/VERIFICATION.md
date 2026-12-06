@@ -1,8 +1,17 @@
+# Appedia verification for agent attribution across switches
+
+- The authenticated reporting test uses the same session for A → B → A. It verifies both original card names before and after reopening the saved history.
+- The dashboard test renders each report’s saved card name and shows `Unknown agent` for a report without attribution.
+- The full Go coverage run passed and executed **10,965 of 14,357 statements (76.37%)**. The two model-free workspace subtests passed on the same source fingerprint, including report reconstruction after restart.
+- The Appedia flow describes the saved attribution and the fallback for older reports. Unrelated historical captures retain their original provenance.
+
+---
+
 # Appedia verification for dashboard report attribution
 
 The guide describes the rebased feature source at `ec86977`, before squashing the Appedia refresh into the feature commit.
 
-- The report flow shows the agent card name, themed header and compact report preview. Retained reports use the session’s current card association. The workspace flow documents tracked-only Git status, and the MCP flows show structured tool rejections with Go SDK 1.9.0.
+- The report flow shows the agent card name, themed header and compact report preview. At that snapshot, retained reports used the session’s current card association. The workspace flow documents tracked-only Git status, and the MCP flows show structured tool rejections with Go SDK 1.9.0.
 - The ordinary Go coverage run passed and executed **10,961 of 14,348 statements (76.39%)**. Tests → Code coverage records the run and its source fingerprint.
 - Both model-free workspace journeys passed. The Git journey observed the staged addition after refresh and checked that the untracked file stayed hidden. The restart capture shows `Focus E2E [progress]` in the report header and `Older session` in the session summary.
 - The captured Codex journeys used a disposable local configuration and no model prompts. Historical evidence for other journeys retains its original run provenance.

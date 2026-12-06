@@ -116,7 +116,7 @@ func (p *SessionCenter) bodyRows(height int) []string {
 		}
 		reserved := 1
 		report := p.data.Reports[0]
-		author := p.reportAuthor(report)
+		author := reportAuthor(report)
 		preview := ansi.Strip(centerReportPreview(author, report, p.Width, false))
 		metadata := author + " " + report.CreatedAt.Local().Format("15:04")
 		body := strings.TrimSpace(strings.TrimPrefix(preview, metadata))
@@ -132,7 +132,7 @@ func (p *SessionCenter) bodyRows(height int) []string {
 	case len(p.data.Reports) > 0:
 		for index, report := range p.data.Reports {
 			remaining := height - len(lines)
-			author := p.reportAuthor(report)
+			author := reportAuthor(report)
 			suffixWidth := ansi.StringWidth(" [" + DisplayText(report.Kind) + "] · " + report.CreatedAt.Local().Format("15:04"))
 			if remaining >= 2 && ansi.StringWidth(author)+suffixWidth > p.Width {
 				kindOnMetadata := remaining >= 3 && centerReportMetadataFits(report, p.Width)
@@ -229,14 +229,12 @@ func centerReportPreview(author string, report contracts.SessionReport, width in
 	return line
 }
 
-func (p *SessionCenter) reportAuthor(report contracts.SessionReport) string {
-	if report.AuthorSessionID != "" && report.AuthorSessionID == p.session.ID {
-		if name := strings.TrimSpace(DisplayText(p.session.CardName)); name != "" {
-			return name
-		}
-		if id := strings.TrimSpace(DisplayText(p.session.CardID)); id != "" {
-			return id
-		}
+func reportAuthor(report contracts.SessionReport) string {
+	if name := strings.TrimSpace(DisplayText(report.AuthorCardName)); name != "" {
+		return name
+	}
+	if id := strings.TrimSpace(DisplayText(report.AuthorCardID)); id != "" {
+		return id
 	}
 	return "Unknown agent"
 }

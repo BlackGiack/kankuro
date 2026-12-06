@@ -274,7 +274,9 @@ copied into this product specification.
 
 Show cards on the left, information for the selected session in the center, and a
 scrollable session list on the right. The center shows retained reports authored by
-the selected session, newest first, with the agent card name, report kind and time.
+the selected session, newest first, with the reporting activation’s saved agent
+card name, report kind and time. Switching or renaming cards leaves earlier
+attribution intact. Reports recorded without card attribution show `Unknown agent`.
 If there are no reports, it shows changed tracked files from the saved workspace's
 Git repository or a detailed directory listing when the workspace is not a repository. Reports update on
 change; workspace information refreshes every 30 seconds. Failures and stale

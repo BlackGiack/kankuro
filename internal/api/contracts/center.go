@@ -15,6 +15,7 @@ type SessionReportsRequest struct {
 
 type SessionReport struct {
 	ID, MessageID, AuthorSessionID, AuthorActivationID, Kind, Text string
+	AuthorCardID, AuthorCardName                                   string
 	CreatedAt                                                      time.Time
 	Sequence                                                       uint64
 }

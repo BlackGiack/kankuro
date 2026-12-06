@@ -43,6 +43,8 @@ func (s *Service) ReadSessionReports(ctx context.Context, req contracts.SessionR
 				MessageID:          item.MessageID,
 				AuthorSessionID:    item.SenderSessionID,
 				AuthorActivationID: item.SenderActivationID,
+				AuthorCardID:       item.SenderCardID,
+				AuthorCardName:     item.SenderCardName,
 				Kind:               item.Kind,
 				Text:               item.Text,
 				CreatedAt:          item.CreatedAt,

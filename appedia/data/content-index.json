@@ -758,7 +758,7 @@
         "internal/ui/components/session_list.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "b13310d9ab74fcc05663ca6d560542b493afbd9faffb0ebd3515ffb4df8e7d0c"
+      "digest": "ce4f438aad416868f5452bfeabadff7403c25181fdd196b4b8f9fae761f4f9d4"
     },
     {
       "kind": "flow",
@@ -2739,12 +2739,12 @@
         "components.SessionCenter.SetSession",
         "components.SessionCenter.View",
         "components.SessionCenter.headerRows",
-        "components.SessionCenter.reportAuthor",
         "components.centerReportHeader",
         "components.centerReportMetadataFits",
         "components.centerReportPreview",
         "components.centerSplitReportHeader",
         "components.centerSplitReportMetadata",
+        "components.reportAuthor",
         "models.CloneSessionRow",
         "session.MessageStore",
         "session.MessageStore.RecentAuthoredReports",
@@ -2765,8 +2765,8 @@
         "api.watchReportChanges",
         "components.SessionCenter.SetSession",
         "components.SessionCenter.View",
-        "components.SessionCenter.reportAuthor",
         "components.centerReportPreview",
+        "components.reportAuthor",
         "session.MessageStore.RecentAuthoredReports",
         "ui.Coordinator.centerRead",
         "ui.Coordinator.centerSubscribe",
@@ -2810,7 +2810,7 @@
         "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "77e09193120e4db41db85c1fbe7e50977865f3e9d12cdc95d6a53dbeaeebddd3"
+      "digest": "43fda29603e03209dc2aebc575b564652c997a486b9d420a914faa245316560c"
     },
     {
       "kind": "flow",
@@ -3227,7 +3227,7 @@
         "session.MessageReply",
         "session.MessageStore",
         "session.MessageStore.Notifications",
-        "session.MessageStore.RecordReply",
+        "session.MessageStore.RecordReplyWithAuthor",
         "session.MessageStore.signalLocked",
         "session.NotificationState",
         "session.PendingNotification",
@@ -3239,7 +3239,7 @@
         "mcp.messageError",
         "session.Manager.ReportMessage",
         "session.MessageStore.Notifications",
-        "session.MessageStore.RecordReply",
+        "session.MessageStore.RecordReplyWithAuthor",
         "session.MessageStore.signalLocked"
       ],
       "participants": [
@@ -3266,7 +3266,7 @@
         "internal/session/messaging_test.go",
         "kankuro_skills/kankuro-puppet/SKILL.md"
       ],
-      "digest": "1fa2449bf5e49b57001d9f8d6dfd83409e1d89082fc814093fe028eac82dd226"
+      "digest": "1fd4210094138fe3da9c2413e51f7623902a68b46f64585e665daf46123346b5"
     },
     {
       "kind": "flow",
@@ -8414,7 +8414,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "f3b955e0e981438a4f9469c4701e97e6eefaceced710bf1efce86af0a3751f29"
+      "digest": "86858d00748077608e79051a8b9a7f48ad67fa1f5f0639c0e639acbfed2f2dac"
     },
     {
       "kind": "test-feature",
@@ -11839,7 +11839,7 @@
         "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "75ec38712ad16a8e6b6e0610a4d4bcc153318e8630b7441dcce30af3a8bd5c53"
+      "digest": "0b7b3bb766b138a57a22a1903be206d479b628ea03256d85d09de0bf5449f8c3"
     },
     {
       "kind": "test-scenario",
@@ -11935,6 +11935,70 @@
         "internal/ui/coordinator.go"
       ],
       "digest": "97ed808eb9d8037932b53df3610c42290ea41669559b32ae66fbacfb9ddab37b"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "session-center/center-history-agent-switch",
+      "refs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "files": [
+        "internal/api/center.go",
+        "internal/api/center_test.go",
+        "internal/api/service.go",
+        "internal/session/authored_reports.go",
+        "internal/session/messaging.go",
+        "internal/ui/center.go",
+        "internal/ui/components/renderer.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_center_header.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "90f2f4982cfaede16af89fbe323dd8a26ae9b2544fcb73fcf5ab0d6303aa8e9c"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "session-center/center-render-recorded-agent",
+      "refs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.Service.ReadSessionReports",
+        "components.SessionCenter.View",
+        "ui.Coordinator.handleCenter"
+      ],
+      "files": [
+        "internal/api/center.go",
+        "internal/api/service.go",
+        "internal/session/authored_reports.go",
+        "internal/session/messaging.go",
+        "internal/ui/center.go",
+        "internal/ui/components/renderer.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_center_header.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/styles/styles.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_layout_test.go"
+      ],
+      "digest": "7e6bade0a1a4641c2b0ed8a90c23047d77c2b1988fa0f754e968a49170fe462f"
     },
     {
       "kind": "test-scenario",
@@ -14384,5 +14448,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "9d18ad98408314898aace7d20816f8d3ddc707c7942ed6f50854048cbef8726b"
+  "digest": "c75eededd414d45876b68868ca3ddb3bd84a860aca7b4c55d5359aa3a2ab4d24"
 }

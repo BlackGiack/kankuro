@@ -15,6 +15,71 @@ import (
 	"github.com/google/uuid"
 )
 
+func TestCenterReportsKeepAgentAttributionAcrossSwitches(t *testing.T) {
+	h := newMessagingHarness(t)
+	ctx := t.Context()
+	cardA := h.inspection.CardID
+	cardB := saveCard(t, h.repo.FileRepository, config.IDCard{
+		Name: "Agent B", Driver: "cat", WorkspaceID: h.callerCard.WorkspaceID,
+		MCPIDs: []string{config.BuiltinMCPKankuro},
+	})
+	report := func(body string) session.MessageReply {
+		t.Helper()
+		message := h.send(t)
+		requestID := uuid.NewString()
+		reply, err := h.service.ReportReply(h.recipientToken, requestID, message.Result.MessageID, "completed", body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		replayed, err := h.service.ReportReply(h.recipientToken, requestID, message.Result.MessageID, "completed", body)
+		if err != nil || replayed.ID != reply.ID || replayed.SenderCardName != reply.SenderCardName {
+			t.Fatalf("replayed report = %#v, %v", replayed, err)
+		}
+		return reply
+	}
+	switchTo := func(cardID string) {
+		t.Helper()
+		stopped, err := h.service.StopSession(ctx, h.callerToken, uuid.NewString(), h.recipientID)
+		if err != nil || stopped.State != OperationSucceeded {
+			t.Fatalf("stop: %#v, %v", stopped, err)
+		}
+		switched, err := h.service.SwitchSessionCard(ctx, h.callerToken, uuid.NewString(), h.recipientID, cardID, nil)
+		if err != nil || switched.State != OperationSucceeded {
+			t.Fatalf("switch: %#v, %v", switched, err)
+		}
+		h.inspection, err = h.service.GetSession(h.callerToken, h.recipientID)
+		if err != nil || h.inspection.CardID != cardID {
+			t.Fatalf("inspection: %#v, %v", h.inspection, err)
+		}
+		h.recipientToken = readActivationToken(t, h.workspace)
+	}
+	a := report("A finished")
+	switchTo(cardB.ID)
+	b := report("B finished")
+	switchTo(cardA)
+
+	req := contracts.SessionReportsRequest{
+		ScopedSessionRequest: contracts.ScopedSessionRequest{DashboardID: DefaultDashboardID, SessionID: h.recipientID},
+		Limit:                2,
+	}
+	got, err := h.service.ReadSessionReports(ctx, req)
+	if err != nil || len(got.Reports) != 2 || got.Reports[0].ID != b.ID || got.Reports[1].ID != a.ID ||
+		got.Reports[0].AuthorCardID != cardB.ID || got.Reports[0].AuthorCardName != "Agent B" ||
+		got.Reports[1].AuthorCardID != cardA || got.Reports[1].AuthorCardName != "review recipient" {
+		t.Fatalf("reports after A → B → A = %#v, %v", got, err)
+	}
+
+	reloaded, err := session.NewMessageStore(h.repo.Dir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved, err := reloaded.RecentAuthoredReports(ctx, DefaultDashboardID, h.recipientID, 2)
+	if err != nil || len(saved.Items) != 2 || saved.Items[0].ID != b.ID || saved.Items[1].ID != a.ID ||
+		saved.Items[0].SenderCardName != "Agent B" || saved.Items[1].SenderCardName != "review recipient" {
+		t.Fatalf("reloaded reports = %#v, %v", saved, err)
+	}
+}
+
 func TestCenterReportsSubscriptionAndScope(t *testing.T) {
 	h := newMessagingHarness(t)
 	ctx, cancel := context.WithCancel(t.Context())

@@ -27,6 +27,7 @@ type activationAuthority struct {
 	dashboardID  string
 	activationID string
 	cardID       string
+	cardName     string
 	driver       string
 	expectedID   string
 	configPath   string
@@ -109,6 +110,7 @@ func (m *Manager) prepareActivationMCPConfig(
 			dashboardID:  dashboardID,
 			activationID: activationID,
 			cardID:       card.ID,
+			cardName:     card.Name,
 			driver:       card.Driver,
 			expectedID:   expectedID,
 			configPath:   driver.MCPConfigPath(workingDir),

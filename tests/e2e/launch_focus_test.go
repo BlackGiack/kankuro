@@ -196,7 +196,7 @@ func newLaunchFocusJourney(t *testing.T, workspaceMode string) *nativeJourney {
 	must(t, os.MkdirAll(filepath.Join(configDir, "sessions"), 0o700))
 	must(t, os.WriteFile(filepath.Join(configDir, "sessions/older-session.json"), data, 0o600))
 	if workspaceMode != "" {
-		seedOfflineReport(t, configDir, older.ID)
+		seedOfflineReport(t, configDir, older.ID, card.ID, card.Name)
 	}
 	binary := filepath.Join(sandbox, "kankuro")
 	buildCtx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
