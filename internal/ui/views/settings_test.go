@@ -190,7 +190,8 @@ func assertSettingsFits(t *testing.T, v *views.SettingsView, width, height int, 
 			t.Errorf("line width %d exceeds %d", lipgloss.Width(line), width)
 		}
 	}
-	if !strings.Contains(output, "Manage Puppet Sources") || (editing && !strings.Contains(output, "Esc=cancel")) {
+	if (editing && (!strings.Contains(output, "Manage Puppet Sources") || !strings.Contains(output, "Esc=cancel"))) ||
+		(!editing && !strings.Contains(output, "Puppet Sources")) {
 		t.Errorf("controls/help missing from %dx%d output", width, height)
 	}
 }
@@ -280,5 +281,30 @@ func TestSettingsView_SetSize(t *testing.T) {
 	v.SetSize(100, 30)
 	if v.Width != 100 {
 		t.Errorf("expected width 100, got %d", v.Width)
+	}
+}
+
+func TestSettingsEditSpacingAdaptsToHeight(t *testing.T) {
+	v := views.NewSettingsView(views.SettingsCallbacks{})
+	v.SetSize(120, 21)
+	v.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	compact := v.View()
+	v.SetSize(120, 36)
+	roomy := v.View()
+	if got := lipgloss.Height(roomy) - lipgloss.Height(compact); got != 4 {
+		t.Fatalf("roomy layout has %d extra rows, want four", got)
+	}
+	lines := strings.Split(roomy, "\n")
+	for _, label := range []string{"Edit Settings", "Manage MCP Servers"} {
+		found := false
+		for i, line := range lines {
+			if strings.Contains(line, label) && i+1 < len(lines) && strings.TrimSpace(lines[i+1]) == "" {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("missing blank row after %s", label)
+		}
 	}
 }

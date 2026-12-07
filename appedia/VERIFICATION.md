@@ -1,3 +1,14 @@
+# Appedia verification for Settings
+
+The guide describes the Settings source at `d18e4aa`, rebased onto the card-list and Appedia commit `a4846a2` before the documentation squash. The [Settings inventory](index.html#flow-settings-inventory), [management actions](index.html#flow-settings-managers), and [MCP Back handling](index.html#flow-settings-mcp-back) flows link the screen changes to the current source. The [card pagination flow](index.html#flow-card-pagination) retains the card-list update.
+
+- The ordinary Go coverage run passed and executed **11,101 of 14,482 statements (76.65%)**. Tests → Code coverage records the profile and source fingerprint. Vet, changed-code lint, and targeted Settings, MCP, coordinator, and pagination race tests passed.
+- The model-free Settings, MCP Manager, native focus return, and offline Codex workspace/report journeys passed. The Tests tab embeds nine current Settings and MCP Manager captures. Settings captures show 120×40 and 80×24 terminal layouts. Earlier captures retain their original provenance.
+- Chrome rendered the affected Appedia flows and test pages in both themes at desktop and phone widths. Terminal evidence records asserted checkpoints from the rebased source and has no pixel baseline or model-backed launch.
+- Appedia finalization passed the coverage-required offline route smoke test.
+
+---
+
 # Appedia verification for agent attribution across switches
 
 - The authenticated reporting test uses the same session for A → B → A. It verifies both original card names before and after reopening the saved history.

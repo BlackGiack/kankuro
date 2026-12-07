@@ -137,6 +137,10 @@ func (m *SourceManager) sync() tea.Cmd {
 func (m *SourceManager) Init() tea.Cmd                    { m.visit++; m.pending = false; return m.load() }
 func (m *SourceManager) SetData(_ messages.DataLoadedMsg) {}
 
+func (m *SourceManager) MatchesBack(msg messages.SourceManagerBackMsg) bool {
+	return msg.Kind == contracts.SourceKind(m.sourceType) && msg.Visit == m.visit
+}
+
 // Reload schedules a fresh read without replacing an in-flight mutation.
 func (m *SourceManager) Reload() tea.Cmd {
 	if m.pending {
@@ -154,7 +158,8 @@ func (m *SourceManager) Update(msg tea.Msg) (component.Model, tea.Cmd) {
 		return m, m.handleSourceSynced(value)
 	case tea.KeyPressMsg:
 		if value.Code == tea.KeyEsc && m.sourceList.Mode == components.SourceListModeList {
-			return m, func() tea.Msg { return messages.NavigateBackMsg{} }
+			msg := messages.SourceManagerBackMsg{Kind: contracts.SourceKind(m.sourceType), Visit: m.visit}
+			return m, func() tea.Msg { return msg }
 		}
 		if m.pending {
 			return m, nil

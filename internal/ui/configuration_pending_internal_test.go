@@ -49,13 +49,13 @@ func TestSettingsSaveCompletionRespectsVisitAndDraft(t *testing.T) {
 				if held == nil {
 					t.Fatal("missing save")
 				}
-				_, openSources := c.Update(tea.KeyPressMsg{Text: "p"})
+				_, openSources := c.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 				if openSources == nil {
-					t.Fatal("missing puppet source navigation")
+					t.Fatal("missing dashboard navigation")
 				}
 				c.Update(openSources())
-				if c.currentView != ViewSourceManagerPuppets {
-					t.Fatal("puppet sources did not open")
+				if c.currentView != ViewDashboard {
+					t.Fatal("dashboard did not open")
 				}
 				if destination != "source" {
 					c.navigateTo(ViewSettings)
@@ -73,7 +73,7 @@ func TestSettingsSaveCompletionRespectsVisitAndDraft(t *testing.T) {
 				c.Update(held())
 				wantView := ViewSettings
 				if destination == "source" {
-					wantView = ViewSourceManagerPuppets
+					wantView = ViewDashboard
 				}
 				if c.currentView != wantView || !errors.Is(c.err, marker) {
 					t.Fatalf("old result changed view/feedback: view=%v err=%v", c.currentView, c.err)

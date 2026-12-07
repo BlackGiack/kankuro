@@ -42,7 +42,7 @@ type Coordinator struct {
 	err                                                                                         error
 	settings                                                                                    contracts.Settings
 	settingsRequest                                                                             uint64
-	settingsSaveRequest, settingsVisit                                                          uint64
+	settingsSaveRequest, settingsVisit, settingsInventoryRequest                                uint64
 	settingsLoading, settingsSaving                                                             bool
 	configuration                                                                               configurationPort
 	center                                                                                      centerState
@@ -70,8 +70,8 @@ type Coordinator struct {
 	editorRevision                                                                              string
 	editorSaving                                                                                bool
 	editorCompleted                                                                             bool
-	mcpReturn                                                                                   ViewType
-	mcpRequest                                                                                  uint64
+	mcpReturn, mcpManagerReturn                                                                 ViewType
+	mcpRequest, mcpFormVisit                                                                    uint64
 	mcpSaving                                                                                   bool
 	mcpManagerVisit                                                                             uint64
 	mcpDeleteRequest                                                                            uint64
@@ -362,8 +362,39 @@ func (c *Coordinator) handleSpecialMessages(msg tea.Msg) (bool, tea.Cmd) {
 		return true, c.handleConfigFingerprint(m)
 
 	case messages.DataRefreshRequestedMsg:
+		if c.currentView == ViewSettings {
+			return true, tea.Batch(c.refreshDataSeeded(), c.loadSettingsInventory())
+		}
 		return true, c.refreshDataSeeded()
 
+	case messages.SettingsInventoryMsg:
+		if c.currentView == ViewSettings && m.DashboardID == c.activeDashboard && m.Generation == c.viewGeneration &&
+			m.Visit == c.settingsVisit &&
+			m.Request == c.settingsInventoryRequest {
+			if v, ok := c.views[ViewSettings].(*views.SettingsView); ok {
+				v.ApplyInventory(m)
+			}
+		}
+		return true, nil
+	case messages.SettingsManagerNavigateMsg:
+		v, ok := c.views[ViewSettings].(*views.SettingsView)
+		if !ok || c.currentView != ViewSettings || v.Mode() != views.SettingsModeEdit || m.Draft != v.DraftID() ||
+			m.DashboardID != c.activeDashboard ||
+			m.Generation != c.viewGeneration ||
+			m.Visit != c.settingsVisit {
+			return true, nil
+		}
+		//nolint:exhaustive // Only the five Settings manager destinations are allowed.
+		switch m.View {
+		case messages.ViewSourceManagerPuppets,
+			messages.ViewSourceManagerWorkspaces,
+			messages.ViewSourceManagerSkills,
+			messages.ViewSourceManagerPersonas,
+			messages.ViewMCPManager:
+			return true, c.navigateTo(convertViewType(m.View))
+		default: // Only Settings manager destinations are permitted.
+		}
+		return true, nil
 	case messages.EditorCancelMsg:
 		if m.DashboardID != c.activeDashboard || m.Generation != c.viewGeneration || m.Epoch != c.editorEpoch ||
 			m.Request != c.editorRequest ||
@@ -395,6 +426,24 @@ func (c *Coordinator) handleSpecialMessages(msg tea.Msg) (bool, tea.Cmd) {
 		}
 		return true, c.navigateTo(convertViewType(m.View))
 
+	case messages.SourceManagerBackMsg:
+		manager, ok := c.views[c.currentView].(*views.SourceManager)
+		if !ok || !manager.MatchesBack(m) {
+			return true, nil
+		}
+		return true, c.navigateTo(c.prevView)
+	case messages.MCPManagerBackMsg:
+		if !c.matchesMCPManagerScope(m.Scope) {
+			return true, nil
+		}
+		return true, c.navigateTo(c.mcpManagerReturn)
+	case messages.MCPFormBackMsg:
+		if c.currentView != ViewMCPForm || m.DashboardID != c.activeDashboard || m.Generation != c.viewGeneration ||
+			m.Visit != c.mcpFormVisit {
+			return true, nil
+		}
+		c.mcpRequest++
+		return true, c.navigateTo(c.mcpReturn)
 	case messages.NavigateBackMsg:
 		if c.currentView == ViewSessionLauncher {
 			return true, c.navigateTo(ViewDashboard)
@@ -404,7 +453,7 @@ func (c *Coordinator) handleSpecialMessages(msg tea.Msg) (bool, tea.Cmd) {
 			return true, c.navigateTo(c.mcpReturn)
 		}
 		if c.currentView == ViewMCPManager {
-			return true, c.navigateTo(ViewDashboard)
+			return true, c.navigateTo(c.mcpManagerReturn)
 		}
 		return true, c.navigateTo(c.prevView)
 
@@ -447,7 +496,7 @@ func (c *Coordinator) handleSpecialMessages(msg tea.Msg) (bool, tea.Cmd) {
 			}
 		}
 		if m.Err == nil {
-			return true, c.refreshDataSeeded()
+			return true, c.refreshAfterMCPMutation()
 		}
 		return true, nil
 
@@ -532,7 +581,7 @@ func (c *Coordinator) handleSpecialMessages(msg tea.Msg) (bool, tea.Cmd) {
 		if m.DashboardID != c.activeDashboard || m.Generation != c.viewGeneration || m.Request != c.mcpRequest ||
 			c.currentView != ViewMCPForm {
 			if m.Err == nil {
-				return true, c.refreshDataSeeded()
+				return true, c.refreshAfterMCPMutation()
 			}
 			return true, nil
 		}

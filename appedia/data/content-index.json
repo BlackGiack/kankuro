@@ -1838,11 +1838,13 @@
         "api.Service",
         "api.Service.SaveMCP",
         "config.FileRepository",
+        "messages.MCPFormBackMsg",
         "ui.Coordinator",
         "ui.Coordinator.handleSpecialMessages",
         "ui.Coordinator.matchesMCPManagerScope",
         "ui.Coordinator.mcpCallbacks",
         "views.MCPForm",
+        "views.MCPForm.SetBackScope",
         "views.MCPForm.SetMCP",
         "views.MCPForm.Update",
         "views.MCPForm.handleSubmit",
@@ -1866,17 +1868,21 @@
         "views.MCPForm",
         "views.MCPManager"
       ],
-      "supportingRefs": [],
+      "supportingRefs": [
+        "messages.MCPFormBackMsg",
+        "views.MCPForm.SetBackScope"
+      ],
       "files": [
         "internal/api/configuration.go",
         "internal/api/service.go",
         "internal/config/repository.go",
         "internal/ui/callbacks.go",
         "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go"
       ],
-      "digest": "4e3719779086ad9ae4a1769096701f3fa27f99b67bbc656c5aa8502da5e14c55"
+      "digest": "cb95780502d9bbccc480b32e3e967cbc7ab25f9c5a24069aa450e81310253e15"
     },
     {
       "kind": "flow",
@@ -2002,7 +2008,7 @@
         "internal/ui/session_actions.go",
         "internal/ui/views/mcp_manager.go"
       ],
-      "digest": "ae5cd73d561583c97769e88c8eb6ab448473c22c7b48b505f1100843e8c1f7b6"
+      "digest": "f07140e62b9ea8c5dcaa4a6391426d190a3f52747f8dd0a526bf002f685fe470"
     },
     {
       "kind": "flow",
@@ -2129,7 +2135,7 @@
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go"
       ],
-      "digest": "10b0b88f1ea059977b6de82a465790df26bb262b8d22d9b70600f71e0adc392b"
+      "digest": "b8558e50a916e0ef7671b8262078ad9b92fea0cecc97f579fefa9cd7c371f043"
     },
     {
       "kind": "flow",
@@ -2173,7 +2179,7 @@
         "internal/ui/messages/messages.go",
         "internal/ui/views/mcp_manager.go"
       ],
-      "digest": "67c591894b138e569ca1b3e5f1da8eca007ca965686257d6761ccfc7d143bd21"
+      "digest": "991efef5f722e5610601dd95f0ff3564756da573cdcd8c69665887757047535a"
     },
     {
       "kind": "flow",
@@ -2266,6 +2272,7 @@
         "ui.Coordinator.handleDataLoaded",
         "ui.Coordinator.handleSessionMessages",
         "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.loadSettingsInventory",
         "ui.Coordinator.refreshDataSeeded",
         "ui.refresher",
         "ui.refresher.scopedFull",
@@ -2276,6 +2283,7 @@
         "ui.Coordinator.handleConfigFingerprint",
         "ui.Coordinator.handleDataLoaded",
         "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.loadSettingsInventory",
         "ui.Coordinator.refreshDataSeeded",
         "ui.refresher.scopedFull"
       ],
@@ -2288,6 +2296,7 @@
         "ui.Coordinator.handleSessionMessages"
       ],
       "files": [
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/handlers.go",
         "internal/ui/refresh.go",
@@ -2295,7 +2304,7 @@
         "internal/ui/terminal_launch_test.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "a76ca1593d9276a13ffd3cb49dbd8ff7da033d1c227f8b0701bdabc785e61535"
+      "digest": "4f723c4af4715e94d1b0712aa2b5d1fad5c62f713f2f8f1bcfb2fdfe917d5a7f"
     },
     {
       "kind": "flow",
@@ -3356,7 +3365,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "dbc0c8ea5463654b445ae95a47ff77ddd771c0cee2d8c35021a82fdb95ffa10a"
+      "digest": "0aacf877dc95d8cdd1eed66806eeb8928994b34e743ac489b16cd9591b4f948a"
     },
     {
       "kind": "flow",
@@ -3587,7 +3596,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "91b9a9d6685d7419c086fa483c1a21fb00d9b411c04dcce20ec601daf63b5383"
+      "digest": "c052a6a0f9581f330525d4d244c28e045b926dbfe84e52594a2be68f7f4dfa47"
     },
     {
       "kind": "flow",
@@ -3634,7 +3643,257 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "21ed54e58d1f9ef9851b00c52fbfb0812c742a689993fda68058a5bbb15d9ac9"
+      "digest": "1654c9e2c4865642a22ac9648680f52d6f4a4cd955deeb7af4da9bf8d79ae048"
+    },
+    {
+      "kind": "flow",
+      "id": "settings-inventory",
+      "refs": [
+        "api.Service",
+        "api.Service.ReadMCPRows",
+        "messages.SettingsInventoryMsg",
+        "ui.Coordinator",
+        "ui.Coordinator.loadSettingsInventory",
+        "ui.Coordinator.navigateToView",
+        "views.Dashboard",
+        "views.Dashboard.handleOpenSettings",
+        "views.NewSettingsView",
+        "views.SettingsView",
+        "views.SettingsView.ApplyInventory",
+        "views.SettingsView.SetSize",
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateDisplay",
+        "views.inventorySection"
+      ],
+      "directRefs": [
+        "api.Service.ReadMCPRows",
+        "ui.Coordinator.loadSettingsInventory",
+        "ui.Coordinator.navigateToView",
+        "views.Dashboard.handleOpenSettings",
+        "views.SettingsView.ApplyInventory",
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateDisplay"
+      ],
+      "participants": [
+        "api.Service",
+        "ui.Coordinator",
+        "views.Dashboard",
+        "views.SettingsView"
+      ],
+      "supportingRefs": [
+        "messages.SettingsInventoryMsg",
+        "views.NewSettingsView",
+        "views.SettingsView.SetSize",
+        "views.inventorySection"
+      ],
+      "files": [
+        "internal/api/configuration.go",
+        "internal/api/service.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/settings_inventory_test.go",
+        "tests/e2e/settings_journey_test.go"
+      ],
+      "digest": "75c027e18beb869081fa3b261176d129d90a2bb4bcea2de80e95b898ea800089"
+    },
+    {
+      "kind": "flow",
+      "id": "settings-managers",
+      "refs": [
+        "messages.MCPManagerBackMsg",
+        "messages.SettingsManagerNavigateMsg",
+        "messages.SourceManagerBackMsg",
+        "ui.Coordinator",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.navigateToView",
+        "ui.Coordinator.settingsCallbacks",
+        "views.MCPManager",
+        "views.MCPManager.Update",
+        "views.SettingsView",
+        "views.SettingsView.handleEditEnter",
+        "views.SettingsView.handleEditSpace",
+        "views.SettingsView.openManager",
+        "views.SettingsView.renderEdit",
+        "views.SettingsView.startEdit",
+        "views.SourceManager",
+        "views.SourceManager.MatchesBack",
+        "views.SourceManager.Update"
+      ],
+      "directRefs": [
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.navigateToView",
+        "ui.Coordinator.settingsCallbacks",
+        "views.MCPManager.Update",
+        "views.SettingsView.handleEditEnter",
+        "views.SettingsView.renderEdit",
+        "views.SettingsView.startEdit",
+        "views.SourceManager.Update"
+      ],
+      "participants": [
+        "ui.Coordinator",
+        "views.MCPManager",
+        "views.SettingsView",
+        "views.SourceManager"
+      ],
+      "supportingRefs": [
+        "messages.MCPManagerBackMsg",
+        "messages.SettingsManagerNavigateMsg",
+        "messages.SourceManagerBackMsg",
+        "views.SettingsView.handleEditSpace",
+        "views.SettingsView.openManager",
+        "views.SourceManager.MatchesBack"
+      ],
+      "files": [
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/navigation_test.go",
+        "internal/ui/settings_inventory_internal_test.go",
+        "internal/ui/views/mcp_manager.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/source_manager.go"
+      ],
+      "digest": "09ef9b845cb317b929c8a3fa8a0dcb9ffc8cdbca8f4119ac300f243c2e18555c"
+    },
+    {
+      "kind": "flow",
+      "id": "settings-mcp-back",
+      "refs": [
+        "messages.MCPFormBackMsg",
+        "ui.Coordinator",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.matchesMCPManagerScope",
+        "ui.Coordinator.navigateToView",
+        "views.MCPForm",
+        "views.MCPForm.SetBackScope",
+        "views.MCPForm.Update",
+        "views.MCPForm.handleSubmit",
+        "views.MCPManager",
+        "views.MCPManager.Update",
+        "views.SettingsView"
+      ],
+      "directRefs": [
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.matchesMCPManagerScope",
+        "ui.Coordinator.navigateToView",
+        "views.MCPForm.SetBackScope",
+        "views.MCPForm.Update",
+        "views.MCPManager.Update"
+      ],
+      "participants": [
+        "ui.Coordinator",
+        "views.MCPForm",
+        "views.MCPManager",
+        "views.SettingsView"
+      ],
+      "supportingRefs": [
+        "messages.MCPFormBackMsg",
+        "views.MCPForm.handleSubmit"
+      ],
+      "files": [
+        "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/settings_inventory_internal_test.go",
+        "internal/ui/views/mcp_form.go",
+        "internal/ui/views/mcp_manager.go",
+        "internal/ui/views/settings.go"
+      ],
+      "digest": "926c70d48da3b73a50c8c04017be16fef5b92451b6ba96a703f3ade182bd23aa"
+    },
+    {
+      "kind": "flow",
+      "id": "settings-mutation",
+      "refs": [
+        "messages.SettingsInventoryMsg",
+        "ui.Coordinator",
+        "ui.Coordinator.handleConfigFingerprint",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.refreshAfterMCPMutation",
+        "views.MCPForm",
+        "views.SettingsView",
+        "views.SettingsView.ApplyInventory",
+        "views.SourceManager",
+        "views.SourceManager.mutate"
+      ],
+      "directRefs": [
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.refreshAfterMCPMutation",
+        "views.SettingsView.ApplyInventory",
+        "views.SourceManager.mutate"
+      ],
+      "participants": [
+        "ui.Coordinator",
+        "views.MCPForm",
+        "views.SettingsView",
+        "views.SourceManager"
+      ],
+      "supportingRefs": [
+        "messages.SettingsInventoryMsg",
+        "ui.Coordinator.handleConfigFingerprint"
+      ],
+      "files": [
+        "internal/ui/configuration_pending_internal_test.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/handlers.go",
+        "internal/ui/mcp_manager_gaps_test.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/views/mcp_form.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/source_manager.go"
+      ],
+      "digest": "30904ecc13320a1eb32fbd4ddc677c711421ed24a68d02f0fa68492ec290e710"
+    },
+    {
+      "kind": "flow",
+      "id": "settings-refresh",
+      "refs": [
+        "api.Service.ReadRegistryChangeToken",
+        "config.FileRepository",
+        "config.FileRepository.Fingerprint",
+        "config.registryFiles",
+        "ui.Coordinator",
+        "ui.Coordinator.handleConfigFingerprint",
+        "ui.Coordinator.loadSettingsInventory",
+        "ui.refresher.scopedConfigIfChanged",
+        "views.SettingsView",
+        "views.SettingsView.ApplyInventory"
+      ],
+      "directRefs": [
+        "config.registryFiles",
+        "ui.Coordinator.handleConfigFingerprint",
+        "ui.Coordinator.loadSettingsInventory",
+        "ui.refresher.scopedConfigIfChanged",
+        "views.SettingsView.ApplyInventory"
+      ],
+      "participants": [
+        "config.FileRepository",
+        "ui.Coordinator",
+        "ui.refresher.scopedConfigIfChanged",
+        "views.SettingsView"
+      ],
+      "supportingRefs": [
+        "api.Service.ReadRegistryChangeToken",
+        "config.FileRepository.Fingerprint"
+      ],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/handlers.go",
+        "internal/ui/scoped_refresh.go",
+        "internal/ui/settings_inventory_internal_test.go",
+        "internal/ui/views/settings.go"
+      ],
+      "digest": "dbbc8172d1020215d2c3f125c07a9b6b175b4e3071678861b49c76e38642b9e8"
     },
     {
       "kind": "flow",
@@ -3776,7 +4035,7 @@
         "internal/config/skill_sources.go",
         "internal/ui/views/source_manager.go"
       ],
-      "digest": "0b733c69296070ce46846aadaa4f4d7d2db6e1329d50bb88dbb585ea56acb08b"
+      "digest": "a4510ec415b6893528333610beb077a251eb70d0f6bec2c3e6e4f1d6990b6b7d"
     },
     {
       "kind": "flow",
@@ -4117,8 +4376,10 @@
       "refs": [
         "api.Service",
         "api.Service.ReadDashboardOverview",
+        "config.registryFiles",
         "ui.Coordinator",
         "ui.Coordinator.handleSessionsRefreshed",
+        "ui.Coordinator.loadSettingsInventory",
         "ui.Coordinator.reconcileCenter",
         "ui.Coordinator.refreshSessions",
         "ui.refresher",
@@ -4140,18 +4401,23 @@
         "ui.refresher",
         "views.Dashboard"
       ],
-      "supportingRefs": [],
+      "supportingRefs": [
+        "config.registryFiles",
+        "ui.Coordinator.loadSettingsInventory"
+      ],
       "files": [
         "internal/api/inventory_reads.go",
         "internal/api/service.go",
+        "internal/config/storage.go",
         "internal/ui/center.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/handlers.go",
         "internal/ui/refresh.go",
         "internal/ui/scoped_refresh.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "18b3be667c7543fbc070646515b97a62730a855e278858fe6dd5ddd5398cd522"
+      "digest": "7f1ff33bbda91eb283b35f047befc4c9f4ad0aff37c6e0d5b5712e69396ec2b3"
     },
     {
       "kind": "flow",
@@ -4532,7 +4798,7 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/source_manager.go"
       ],
-      "digest": "1f7b9e91a89e3a33c57d6ef5c7c2da82714084f9d4f9fda4701dfa48bfd03a76"
+      "digest": "011d056f09e7004fd7495e8b4f1ff45029bcfb7356e7fd81dca328b10d0b3608"
     },
     {
       "kind": "package",
@@ -4959,7 +5225,7 @@
         "internal/config/validation_helpers.go",
         "internal/config/workspaces.go"
       ],
-      "digest": "f7768ffd137c098e424432bf7799e7b2293c94ac3a66968febe2964cf540a910"
+      "digest": "c95f1be646a524a1e0a42e3afa40663529851df4ceac43a25b87197bcccfb5c5"
     },
     {
       "kind": "package",
@@ -5155,7 +5421,7 @@
       "files": [
         "internal/ui/messages/messages.go"
       ],
-      "digest": "8011be09771f51d4bfe77a1a256a162c23056766bb1b44f0f93167004ea77700"
+      "digest": "f2a2e7422e3b8a3f274bcb6df3a0384c338f0ad0d1f015e626335692a4661e76"
     },
     {
       "kind": "package",
@@ -5549,7 +5815,7 @@
         "internal/ui/session_ports.go",
         "internal/ui/size_guard.go"
       ],
-      "digest": "52b8a0cc58185d76ca6c5f9da26f2109fb05e27e885ca19ba01a760c39a0a19d"
+      "digest": "301f458747b6168a6ca3621493146dfdcab840502f23a899766672a5bcf646fc"
     },
     {
       "kind": "package",
@@ -5751,7 +6017,7 @@
         "internal/ui/views/workspace_fields.go",
         "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "2d829ce23910a6c5876d0e18b3d3f4d0603b56791569595dedcae945e14d933b"
+      "digest": "7fe9a4e3be26032a8cdb442492d48e04e6638aa57d76182c91bcd55731bc3d81"
     },
     {
       "kind": "rule",
@@ -6733,12 +6999,14 @@
         "config.FileRepository.DeleteMCP",
         "ui.Coordinator.mcpCallbacks",
         "views.MCPForm",
+        "views.MCPForm.SetBackScope",
         "views.MCPManager"
       ],
       "directRefs": [
         "config.FileRepository.DeleteMCP",
         "ui.Coordinator.mcpCallbacks",
         "views.MCPForm",
+        "views.MCPForm.SetBackScope",
         "views.MCPManager"
       ],
       "participants": [],
@@ -6749,7 +7017,7 @@
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go"
       ],
-      "digest": "7fa4d7831131960865ae1737ad374c1eaf1de379d00288cc48fd0a386e0ea6b0"
+      "digest": "0bf2c0416ffe5fee842755ccfff9d487888f7e867da5878ac853c052115a2759"
     },
     {
       "kind": "task",
@@ -6833,19 +7101,22 @@
       "id": "Change refresh behaviour",
       "refs": [
         "config.FileRepository.Fingerprint",
+        "ui.Coordinator.loadSettingsInventory",
         "ui.refresher"
       ],
       "directRefs": [
         "config.FileRepository.Fingerprint",
+        "ui.Coordinator.loadSettingsInventory",
         "ui.refresher"
       ],
       "participants": [],
       "supportingRefs": [],
       "files": [
         "internal/config/storage.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/refresh.go"
       ],
-      "digest": "220851898538f39bf931fcad8a0e1ccd2ed941570573bd7ec5eac529bc81cbf7"
+      "digest": "73168b3c25effec899cb746349b6cb110e8e22ac1df566c9e16668fedb932047"
     },
     {
       "kind": "task",
@@ -7183,6 +7454,27 @@
     },
     {
       "kind": "task",
+      "id": "Inspect or manage configured sources in Settings",
+      "refs": [
+        "ui.Coordinator.loadSettingsInventory",
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.renderEdit"
+      ],
+      "directRefs": [
+        "ui.Coordinator.loadSettingsInventory",
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.renderEdit"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/ui/configuration_ports.go",
+        "internal/ui/views/settings.go"
+      ],
+      "digest": "bd5c2830232fbd4150229f434059a1754c9ae9b637fe3ef17527b569e3503ba4"
+    },
+    {
+      "kind": "task",
       "id": "Put user text into a fixed-width slot",
       "refs": [
         "components.DisplayText",
@@ -7252,15 +7544,22 @@
         "internal/config/types.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/text.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
         "internal/ui/navigation.go",
         "internal/ui/settings_error_test.go",
         "internal/ui/terminal_launch_test.go",
         "internal/ui/views/card_editor.go",
+        "internal/ui/views/dashboard.go",
         "internal/ui/views/settings.go",
-        "internal/ui/views/settings_test.go"
+        "internal/ui/views/settings_inventory_test.go",
+        "internal/ui/views/settings_test.go",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-80x24.png",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
+        "tests/e2e/settings_journey_test.go"
       ],
-      "digest": "dfcfbb1113fbd86029331af23c8317fe7c2f839aecdf226318d3312c35642ab3"
+      "digest": "fc4142f11bdd0a6c3cd9c6bb016c3e97fa29ca6db74d7baf935fdd7273429fbd"
     },
     {
       "kind": "test-feature",
@@ -7618,6 +7917,7 @@
         "internal/config/puppet_sources.go",
         "internal/config/repository.go",
         "internal/config/skill_sources.go",
+        "internal/config/storage.go",
         "internal/configstartup/json.go",
         "internal/configstartup/lock.go",
         "internal/configstartup/startup.go",
@@ -7628,6 +7928,7 @@
         "internal/session/manager.go",
         "internal/ui/app.go",
         "internal/ui/center.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/handlers.go",
         "internal/ui/refresh.go",
@@ -7636,7 +7937,7 @@
         "internal/ui/views/dashboard.go",
         "main.go"
       ],
-      "digest": "a0469b8da9b8f80b9fedbcad04dc1f96d58bb2feadec0aed1ca1de6fda3ba023"
+      "digest": "01f73c04c6c26802b76e5f5acf7789946f98bb02ff651b03b4595bde44a3b08d"
     },
     {
       "kind": "test-feature",
@@ -7694,6 +7995,7 @@
         "internal/api/inventory_reads.go",
         "internal/api/membership.go",
         "internal/api/service.go",
+        "internal/config/storage.go",
         "internal/session/attach.go",
         "internal/session/authored_reports.go",
         "internal/session/manager.go",
@@ -7704,6 +8006,7 @@
         "internal/ui/components/renderer.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_center_header.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/dashboard_list.go",
         "internal/ui/handlers.go",
@@ -7719,7 +8022,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "6f3ee9f6ca83939b99bfebed2aa3f17aab63715cbedffba3b348b9ed09670fd7"
+      "digest": "e1db7e411df42655d861f4844a4aa3498fe495585c62e585e82b8499aca213d2"
     },
     {
       "kind": "test-feature",
@@ -8054,11 +8357,12 @@
         "internal/config/repository.go",
         "internal/ui/callbacks.go",
         "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_form_test.go",
         "internal/ui/views/mcp_manager.go"
       ],
-      "digest": "962c1d098ece1d070fbc2c3c48f3d5665be265e8ce7541c7cb3835b9bd92b0ff"
+      "digest": "ea80fb195089e32f91a10040e327978d2cce394f1dd06793199654ba604a941f"
     },
     {
       "kind": "test-feature",
@@ -8090,12 +8394,20 @@
         "internal/ui/navigation.go",
         "internal/ui/navigation_test.go",
         "internal/ui/session_actions.go",
+        "internal/ui/settings_inventory_internal_test.go",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_form_test.go",
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go",
+        "internal/ui/views/settings.go",
+        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
         "tests/e2e/artifacts/mcp-manager/confirm.png",
         "tests/e2e/artifacts/mcp-manager/deleted.png",
         "tests/e2e/artifacts/mcp-manager/edit.png",
@@ -8104,7 +8416,7 @@
         "tests/e2e/artifacts/mcp-manager/new.png",
         "tests/e2e/mcp_manager_test.go"
       ],
-      "digest": "4667b3bcf71c122853afe7dfd5c242806e374ad285f8e29ea72dceb4a31cb035"
+      "digest": "cdd7ecd34236e83a23b8b60e8c9e28726dcae875c0d118370f441fcc030a1fc0"
     },
     {
       "kind": "test-feature",
@@ -8154,9 +8466,15 @@
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go",
+        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
         "tests/e2e/mcp_manager_test.go"
       ],
-      "digest": "0f0a0507675edef29bfc59d3fdad439c3424075f02fb65eff31e6e31f04b45bd"
+      "digest": "76ea08d0f77be77cb50f91367143871fac02e73d9ddb9f4459992146401f23e8"
     },
     {
       "kind": "test-feature",
@@ -8312,6 +8630,7 @@
         "internal/ui/components/session_center_header.go",
         "internal/ui/components/source_list_integration_test.go",
         "internal/ui/components/source_list_test.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/handlers.go",
         "internal/ui/integration_test.go",
@@ -8328,7 +8647,7 @@
         "internal/ui/views/source_manager.go",
         "internal/ui/views/source_manager_test.go"
       ],
-      "digest": "dde7dc3fbbbea311ecf235b6bcc55fe7d4a30bb87e57b1ee004ee205eba1cf95"
+      "digest": "a09634ccf6c981e97fdfeca8cccb531a4e7fd818f2631cf225b145af9a90e284"
     },
     {
       "kind": "test-feature",
@@ -8561,6 +8880,99 @@
         "tests/e2e/launch_focus_test.go"
       ],
       "digest": "11e83090a8c1359bbc721c6b9f6ba7f896f7229ee8e4e713d405b8a3a2507dbd"
+    },
+    {
+      "kind": "test-feature",
+      "id": "settings-inventory",
+      "refs": [
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateInventory"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateInventory"
+      ],
+      "files": [
+        "internal/api/configuration.go",
+        "internal/api/service.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/settings_inventory_test.go",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-120x40.png",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-80x24.png",
+        "tests/e2e/settings_journey_test.go"
+      ],
+      "digest": "c0d1008ed9b1effcc468e5f16b4c839636f2fa9994d62d2f743a8eac55461ca8"
+    },
+    {
+      "kind": "test-feature",
+      "id": "settings-management",
+      "refs": [
+        "ui.Coordinator.navigateToView",
+        "views.SettingsView.renderEdit"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "ui.Coordinator.navigateToView",
+        "views.SettingsView.renderEdit"
+      ],
+      "files": [
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/mcp_manager_gaps_test.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/navigation_test.go",
+        "internal/ui/settings_inventory_internal_test.go",
+        "internal/ui/views/mcp_form.go",
+        "internal/ui/views/mcp_manager.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/settings_test.go",
+        "internal/ui/views/source_manager.go",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
+        "tests/e2e/settings_journey_test.go"
+      ],
+      "digest": "92ee2ea7bf0087a684e27e4c9c88bd81e93ba9b4dcf6d0046003047fcb883150"
+    },
+    {
+      "kind": "test-feature",
+      "id": "settings-refresh",
+      "refs": [
+        "config.registryFiles",
+        "ui.Coordinator.handleConfigFingerprint",
+        "ui.Coordinator.loadSettingsInventory"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "config.registryFiles",
+        "ui.Coordinator.handleConfigFingerprint",
+        "ui.Coordinator.loadSettingsInventory"
+      ],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go",
+        "internal/ui/configuration_pending_internal_test.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/handlers.go",
+        "internal/ui/mcp_manager_gaps_test.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/scoped_refresh.go",
+        "internal/ui/settings_inventory_internal_test.go",
+        "internal/ui/views/mcp_form.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/source_manager.go"
+      ],
+      "digest": "b3e9573e56ecd9eb9abcf4e60e3ae93e9f3f3402780707cd4e3ad384045e404c"
     },
     {
       "kind": "test-feature",
@@ -9020,13 +9432,20 @@
         "internal/config/types.go",
         "internal/ui/callbacks.go",
         "internal/ui/components/text.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
         "internal/ui/navigation.go",
         "internal/ui/views/card_editor.go",
+        "internal/ui/views/dashboard.go",
         "internal/ui/views/settings.go",
-        "internal/ui/views/settings_test.go"
+        "internal/ui/views/settings_inventory_test.go",
+        "internal/ui/views/settings_test.go",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-80x24.png",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
+        "tests/e2e/settings_journey_test.go"
       ],
-      "digest": "185a7a2cba5bc2c32d1edd50081d15b6bff7509908653d46cd85a077d1a515e3"
+      "digest": "f0a647028a2cdb335675c07d8c6295236f82d8ba2a6d047d07fcb8f289d5de64"
     },
     {
       "kind": "test-scenario",
@@ -10026,6 +10445,7 @@
         "internal/config/puppet_sources.go",
         "internal/config/repository.go",
         "internal/config/skill_sources.go",
+        "internal/config/storage.go",
         "internal/configstartup/json.go",
         "internal/configstartup/lock.go",
         "internal/configstartup/startup.go",
@@ -10034,6 +10454,7 @@
         "internal/session/manager.go",
         "internal/ui/app.go",
         "internal/ui/center.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/handlers.go",
         "internal/ui/refresh.go",
@@ -10042,7 +10463,7 @@
         "internal/ui/views/dashboard.go",
         "main.go"
       ],
-      "digest": "bcb890fbedd0230b35c74b83eb7fed73efdbf015122a0ce28a71e8babbe2c800"
+      "digest": "a955759613ede95a501d1115314e66168cb492c0a58d31b5607263b3761ff21b"
     },
     {
       "kind": "test-scenario",
@@ -10118,7 +10539,9 @@
       "files": [
         "internal/api/inventory_reads.go",
         "internal/api/service.go",
+        "internal/config/storage.go",
         "internal/ui/center.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/handlers.go",
         "internal/ui/refresh.go",
@@ -10126,7 +10549,7 @@
         "internal/ui/scoped_refresh.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "10ccae35126b33302573060a649396894d4e21cadaeb79e1a6ef8647a7d4f5e8"
+      "digest": "a78bc7b5121c68c8c45241c370ca2bdaa250c49d13e7b81620953df06079df63"
     },
     {
       "kind": "test-scenario",
@@ -10140,6 +10563,7 @@
         "internal/api/inventory_reads.go",
         "internal/api/membership.go",
         "internal/api/service.go",
+        "internal/config/storage.go",
         "internal/session/attach.go",
         "internal/session/authored_reports.go",
         "internal/session/manager.go",
@@ -10150,6 +10574,7 @@
         "internal/ui/components/renderer.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_center_header.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/dashboard_list.go",
         "internal/ui/handlers.go",
@@ -10164,7 +10589,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "354fb4674a380fd8d379a76517e682b53069aaee45bbc70fd4d9524b65349507"
+      "digest": "9319adecab992dfd265f5e61d99debe73e5feea58a7ee5325136bbc7b73946f9"
     },
     {
       "kind": "test-scenario",
@@ -11034,11 +11459,12 @@
         "internal/config/repository.go",
         "internal/ui/callbacks.go",
         "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_form_test.go",
         "internal/ui/views/mcp_manager.go"
       ],
-      "digest": "e1a47173cb2e7b38359a3b018d1dd9c21b6f668a7f028581c6c32ebf83e6f33e"
+      "digest": "5bf7af8e8f9bc608fe10a147455960aa3c700d9772635325a2e7c0dbe8f93da6"
     },
     {
       "kind": "test-scenario",
@@ -11061,15 +11487,18 @@
         "internal/ui/callbacks.go",
         "internal/ui/components/source_list.go",
         "internal/ui/coordinator.go",
+        "internal/ui/mcp_manager_gaps_test.go",
         "internal/ui/messages/messages.go",
         "internal/ui/navigation.go",
         "internal/ui/navigation_test.go",
+        "internal/ui/settings_inventory_internal_test.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go",
-        "internal/ui/views/mcp_manager_test.go"
+        "internal/ui/views/mcp_manager_test.go",
+        "internal/ui/views/settings.go"
       ],
-      "digest": "0eeb0d605c58356ff9029f063b3a479b6bebacf1f650ac70d88a3c0157c61a0e"
+      "digest": "332c28cb88e44ed4634725b23190ba0761f05020693da6123031ef80c7c2762c"
     },
     {
       "kind": "test-scenario",
@@ -11159,12 +11588,13 @@
         "internal/ui/coordinator.go",
         "internal/ui/mcp_manager_gaps_test.go",
         "internal/ui/mcp_manager_review_test.go",
+        "internal/ui/messages/messages.go",
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_form_test.go",
         "internal/ui/views/mcp_manager.go",
         "tests/e2e/mcp_manager_test.go"
       ],
-      "digest": "f8f762bce3f07556841c08103a646bc817dcbbcd999f09f171f21e3a9137fc97"
+      "digest": "6354f8f1e23b2f0feb53b633493e57e9fbff911156d6170bf273f562434d08ed"
     },
     {
       "kind": "test-scenario",
@@ -11279,6 +11709,12 @@
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go",
+        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
         "tests/e2e/artifacts/mcp-manager/confirm.png",
         "tests/e2e/artifacts/mcp-manager/deleted.png",
         "tests/e2e/artifacts/mcp-manager/edit.png",
@@ -11287,7 +11723,7 @@
         "tests/e2e/artifacts/mcp-manager/new.png",
         "tests/e2e/mcp_manager_test.go"
       ],
-      "digest": "14c92d34c4558ea270eaf8b7460fce5ff87723ec69ecc4a00235c7a1ccb36a24"
+      "digest": "524bf3d72724a3ece1bc30f61117efa76d30217d566b351d235d6ae043442fa0"
     },
     {
       "kind": "test-scenario",
@@ -11324,9 +11760,15 @@
         "internal/ui/coordinator.go",
         "internal/ui/session_actions.go",
         "internal/ui/views/mcp_manager.go",
+        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
         "tests/e2e/mcp_manager_test.go"
       ],
-      "digest": "97a4af3f27fe957ddeb357bd991af0511ebcafbcd7050b22029cab23f5e2e974"
+      "digest": "01713c4c702e1d4af04234b1973bded2a2a4993a9405ee55b101ae98141433dd"
     },
     {
       "kind": "test-scenario",
@@ -11354,9 +11796,15 @@
         "internal/ui/views/mcp_form.go",
         "internal/ui/views/mcp_manager.go",
         "internal/ui/views/mcp_manager_test.go",
+        "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/list.png",
+        "tests/e2e/artifacts/appedia-settings/mcp/new.png",
         "tests/e2e/mcp_manager_test.go"
       ],
-      "digest": "8be0e415e11d4368b7946a271f2e42d4188dcccb38d6cb35881dd8a719a88054"
+      "digest": "84977db4ad18bed904a8bdb28dc5920427025aec723fb9a9a148a12561b8fb91"
     },
     {
       "kind": "test-scenario",
@@ -11670,6 +12118,7 @@
         "internal/api/service.go",
         "internal/config/repository.go",
         "internal/config/skill_sources.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/handlers.go",
         "internal/ui/integration_test.go",
@@ -11679,7 +12128,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/source_manager.go"
       ],
-      "digest": "58648c083332a4ec5a39f85933fcc76fb20339f5c6f080af4c7f98db1f3ab299"
+      "digest": "300c969bdd3421a0409b596ff30a30cabe42df05e6c726f1f0c17ad0ab882e78"
     },
     {
       "kind": "test-scenario",
@@ -11695,6 +12144,7 @@
         "internal/config/skill_sources.go",
         "internal/ui/components/source_list_integration_test.go",
         "internal/ui/components/source_list_test.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/handlers.go",
         "internal/ui/refresh.go",
@@ -11704,7 +12154,7 @@
         "internal/ui/views/source_manager.go",
         "internal/ui/views/source_manager_test.go"
       ],
-      "digest": "99792a3a0af2f5dbfdba972cbac9df1b9364057454024944e4e1b3754b8648de"
+      "digest": "49d0be14561f2ae1f6aa1e0dd1746eea9619c13e2c7f08747eaca7967e6f4d3a"
     },
     {
       "kind": "test-scenario",
@@ -11718,6 +12168,7 @@
         "internal/api/service.go",
         "internal/config/repository.go",
         "internal/config/skill_sources.go",
+        "internal/ui/configuration_ports.go",
         "internal/ui/coordinator.go",
         "internal/ui/handlers.go",
         "internal/ui/refresh.go",
@@ -11727,7 +12178,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/source_manager.go"
       ],
-      "digest": "3fbfa534609dc78c5c586244f4d817fe0ac8ff57141290485c7736d530d79765"
+      "digest": "6d3176272b7b70a71cf49164a71328144daf6dc51c7b36c1b82d4e8117daa184"
     },
     {
       "kind": "test-scenario",
@@ -13775,6 +14226,232 @@
     },
     {
       "kind": "test-scenario",
+      "id": "settings-inventory/bounds",
+      "refs": [
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateInventory"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateInventory"
+      ],
+      "files": [
+        "internal/api/configuration.go",
+        "internal/api/service.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/settings_inventory_test.go",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-120x40.png",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-80x24.png",
+        "tests/e2e/settings_journey_test.go"
+      ],
+      "digest": "1e78f26c1ce94cacd2794edf499ccd22499b55c9eb398f8b6fc929cb1e3deab3"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "settings-inventory/long",
+      "refs": [
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateInventory"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateInventory"
+      ],
+      "files": [
+        "internal/api/configuration.go",
+        "internal/api/service.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/settings_inventory_test.go",
+        "tests/e2e/settings_journey_test.go"
+      ],
+      "digest": "aa478c02302ef29969b35c275069c86f8e9f12399705b2d22df437a7238bdce3"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "settings-inventory/partial",
+      "refs": [
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateInventory"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.updateInventory"
+      ],
+      "files": [
+        "internal/api/configuration.go",
+        "internal/api/service.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/settings_inventory_test.go",
+        "tests/e2e/settings_journey_test.go"
+      ],
+      "digest": "4244a9b458578baa9345446cf935f6189be6c37fc184620b4b0bb17090eb4eb2"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "settings-management/actions",
+      "refs": [
+        "ui.Coordinator.navigateToView",
+        "views.SettingsView.renderEdit"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "ui.Coordinator.navigateToView",
+        "views.SettingsView.renderEdit"
+      ],
+      "files": [
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/navigation_test.go",
+        "internal/ui/settings_inventory_internal_test.go",
+        "internal/ui/views/mcp_form.go",
+        "internal/ui/views/mcp_manager.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/source_manager.go",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
+        "tests/e2e/settings_journey_test.go"
+      ],
+      "digest": "77455d97d181f5827e2ea3a96a8d44f23d57217999cff403df046a889930d71f"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "settings-management/edit-layout",
+      "refs": [
+        "ui.Coordinator.navigateToView",
+        "views.SettingsView.renderEdit"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "ui.Coordinator.navigateToView",
+        "views.SettingsView.renderEdit"
+      ],
+      "files": [
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/navigation_test.go",
+        "internal/ui/settings_inventory_internal_test.go",
+        "internal/ui/views/mcp_manager.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/settings_test.go",
+        "internal/ui/views/source_manager.go",
+        "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
+        "tests/e2e/settings_journey_test.go"
+      ],
+      "digest": "375b57362ae7c5d2ed04b74637d83525fa22280ac3499420c17c952becc89db2"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "settings-management/stale-back",
+      "refs": [
+        "ui.Coordinator.navigateToView",
+        "views.SettingsView.renderEdit"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "ui.Coordinator.navigateToView",
+        "views.SettingsView.renderEdit"
+      ],
+      "files": [
+        "internal/ui/callbacks.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/mcp_manager_gaps_test.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/navigation.go",
+        "internal/ui/navigation_test.go",
+        "internal/ui/settings_inventory_internal_test.go",
+        "internal/ui/views/mcp_form.go",
+        "internal/ui/views/mcp_manager.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/source_manager.go"
+      ],
+      "digest": "dbb872f8697d948c058216ed44b8af4a6cc99a6ca572e999c6d6dcee8216ef48"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "settings-refresh/external",
+      "refs": [
+        "config.registryFiles",
+        "ui.Coordinator.handleConfigFingerprint",
+        "ui.Coordinator.loadSettingsInventory"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "config.registryFiles",
+        "ui.Coordinator.handleConfigFingerprint",
+        "ui.Coordinator.loadSettingsInventory"
+      ],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/handlers.go",
+        "internal/ui/scoped_refresh.go",
+        "internal/ui/settings_inventory_internal_test.go",
+        "internal/ui/views/settings.go"
+      ],
+      "digest": "c317736b01174bf35c32cb04a4dee5032605a2bedec63eeb7a7b3717315ceaf8"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "settings-refresh/pending",
+      "refs": [
+        "config.registryFiles",
+        "ui.Coordinator.handleConfigFingerprint",
+        "ui.Coordinator.loadSettingsInventory"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "config.registryFiles",
+        "ui.Coordinator.handleConfigFingerprint",
+        "ui.Coordinator.loadSettingsInventory"
+      ],
+      "files": [
+        "internal/config/storage.go",
+        "internal/ui/configuration_pending_internal_test.go",
+        "internal/ui/configuration_ports.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/handlers.go",
+        "internal/ui/mcp_manager_gaps_test.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/views/mcp_form.go",
+        "internal/ui/views/settings.go",
+        "internal/ui/views/source_manager.go"
+      ],
+      "digest": "84dd77ca7c32d2b8373ca1d3c387f8afd08c42607c57ea35c7adcc4594f8aafc"
+    },
+    {
+      "kind": "test-scenario",
       "id": "shutdown/copy-boundary",
       "refs": [],
       "directRefs": [],
@@ -14608,5 +15285,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "9dcc4e4fbad7cf0df99ba0a6c7a05ce9f860534ea21a0bdf9fc2063177d4834a"
+  "digest": "42775c1ba3305439ac4b2c7c67bb59d959147d14229d17824a87d85ec274ecf8"
 }

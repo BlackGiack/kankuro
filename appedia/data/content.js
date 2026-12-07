@@ -81,7 +81,7 @@ window.APPEDIA_CONTENT = {
       "comes back through Bubble Tea's Update"
     ]
   },
-  "snapshot": "Dashboard card duplication · source snapshot fbe253b",
+  "snapshot": "Settings inventory and management · source snapshot d18e4aa",
   "pitch": "Organize agent configurations and sessions into independent dashboards. Share selected cards across dashboards while keeping each session, workspace identity and conversation binding in its creation dashboard.",
   "pitch2": "Bubble Tea uses independent application contracts through focused capabilities. The application service owns membership and operations. The center keeps the selected-session header above authored reports or bounded workspace information. Raw terminal output is available through the human attachment.",
   "concepts": [
@@ -345,7 +345,8 @@ window.APPEDIA_CONTENT = {
         "Select an existing session and press e to rename; Enter saves and Esc cancels before submission. Pending saves block repeated submit/dismissal; errors retain the draft for retry.",
         "After launching a card, the sessions pane selects the created session. A confirmed name is reconciled against fresh session data; only a filter hiding the target is cleared.",
         "MCPManager reuses SourceList and Modal; the coordinator owns scoped navigation and off-loop registry mutations.",
-        "The dashboard keeps the card page count in the title row so the list body can show every complete card that fits."
+        "The dashboard keeps the card page count in the title row so the list body can show every complete card that fits.",
+        "Settings owns a read-only inventory viewport and an edit draft. Managers return with a visit-scoped Back message."
       ],
       "rules": [],
       "key": [
@@ -441,7 +442,8 @@ window.APPEDIA_CONTENT = {
       },
       "notes": [
         "DataLoadedMsg is always a full snapshot; partial updates get their own type. Session snapshots carry the mutation epoch captured when their read started.",
-        "DashboardSessionRenamedMsg is separate from launcher naming: successful rename refreshes without attaching, and includes captured dashboard, generation and target identity."
+        "DashboardSessionRenamedMsg is separate from launcher naming: successful rename refreshes without attaching, and includes captured dashboard, generation and target identity.",
+        "Settings inventory and manager navigation carry the scope captured by the originating screen."
       ],
       "rules": [],
       "key": [],
@@ -731,7 +733,8 @@ window.APPEDIA_CONTENT = {
       },
       "notes": [
         "Cards select Kankuro MCP and opt into Dashboard Control separately. The permission is captured at activation.",
-        "Cards retain creation ownership and an explicit shared flag. Tombstones retain deleted identities without executable configuration."
+        "Cards retain creation ownership and an explicit shared flag. Tombstones retain deleted identities without executable configuration.",
+        "File fingerprints include the four source-definition files as well as derived registry files."
       ],
       "rules": [],
       "key": [
@@ -1092,7 +1095,8 @@ window.APPEDIA_CONTENT = {
         "Commands capture dashboard ID, view generation, settings and session-data epoch before running off the coordinator goroutine.",
         "Successful launch and rename advance the epoch so delayed session snapshots cannot displace the selected target.",
         "Test-only adapters in export_test.go exercise the current scoped handlers.",
-        "MCP forms have explicit return destinations. Manager commands carry dashboard/generation/visit identity; discarded unadmitted confirmations release pending state."
+        "MCP forms have explicit return destinations. Manager commands carry dashboard/generation/visit identity; discarded unadmitted confirmations release pending state.",
+        "The coordinator checks the active Settings visit, draft and request before routing inventory or manager commands."
       ],
       "rules": [],
       "key": [
@@ -1293,6 +1297,11 @@ window.APPEDIA_CONTENT = {
         "mcp-delete",
         "mcp-stale",
         "mcp-card",
+        "settings-inventory",
+        "settings-managers",
+        "settings-mcp-back",
+        "settings-refresh",
+        "settings-mutation",
         "settings",
         "settings-edit",
         "workspace-choices-refresh"
@@ -1594,7 +1603,7 @@ window.APPEDIA_CONTENT = {
           "settings",
           "call",
           "Size both command inputs",
-          "Account for border and padding; no negative input widths.",
+          "Account for border and padding; no negative input widths. Source rows reflow and stay scrollable while the footer remains visible.",
           "views.SettingsView.SetSize"
         ],
         [
@@ -2212,7 +2221,11 @@ window.APPEDIA_CONTENT = {
         ]
       ],
       "sources": {
-        "files": []
+        "files": [],
+        "refs": [
+          "config.registryFiles",
+          "ui.Coordinator.loadSettingsInventory"
+        ]
       }
     },
     "preview": {
@@ -2437,6 +2450,14 @@ window.APPEDIA_CONTENT = {
           "handleDataLoaded → broadcastData",
           "Reject obsolete dashboard/generation and session-epoch snapshots before applying any data; nil failed fields preserve prior values.",
           "ui.Coordinator.handleDataLoaded"
+        ],
+        [
+          "coord",
+          "coord",
+          "cmd",
+          "Refresh the visible Settings inventory",
+          "An accepted change or an explicit source refresh schedules a scoped inventory read when Settings is current.",
+          "ui.Coordinator.loadSettingsInventory"
         ],
         [
           "cmd",
@@ -2679,7 +2700,7 @@ window.APPEDIA_CONTENT = {
           "view",
           "key",
           "Capture SourceMutation and expected row identity",
-          "",
+          "Capture the source kind and expected row identity before issuing the command.",
           "views.SourceManager.mutate"
         ],
         [
@@ -2711,7 +2732,7 @@ window.APPEDIA_CONTENT = {
           "view",
           "msg",
           "Structured saved/refresh/warning result",
-          "Failure after saving retains the refresh requirement.",
+          "Failure after saving retains the refresh requirement. The shared refresh request also updates Settings when it is open.",
           "views.SourceManager.Update"
         ],
         [
@@ -2778,7 +2799,7 @@ window.APPEDIA_CONTENT = {
           "f",
           "call",
           "Reset first, then populate selected MCP",
-          "Init runs synchronously before SetMCP.",
+          "Init resets the inputs, and the dashboard, generation and form visit scope Back while the editor loads.",
           "views.MCPForm.SetMCP"
         ],
         [
@@ -2818,10 +2839,16 @@ window.APPEDIA_CONTENT = {
           "m",
           "msg",
           "Return to caller and refresh data",
-          "Manager return path avoids previous-view bouncing.",
+          "A current save returns to the originating manager or card editor. Late successful MCP operations refresh open Settings.",
           "ui.Coordinator.handleSpecialMessages"
         ]
-      ]
+      ],
+      "sources": {
+        "refs": [
+          "views.MCPForm.SetBackScope",
+          "messages.MCPFormBackMsg"
+        ]
+      }
     },
     "settings": {
       "title": "Save settings",
@@ -2866,7 +2893,7 @@ window.APPEDIA_CONTENT = {
           "set",
           "key",
           "Enter saves both commands",
-          "Trim both buffers and preserve toggle values. Enter on Manage Puppet Sources opens that action instead.",
+          "Trim both buffers and preserve toggle values. Enter on any of the five management rows opens that manager.",
           "views.SettingsView.handleEditEnter"
         ],
         [
@@ -2999,7 +3026,7 @@ window.APPEDIA_CONTENT = {
           "sm",
           "key",
           "Handle structured source mutation result",
-          "Refresh saved changes and retain synchronization warnings.",
+          "Refresh saved changes and retain synchronization warnings. List-level Escape carries source kind and visit, and the coordinator returns to the caller.",
           "views.SourceManager.Update"
         ],
         [
@@ -3729,7 +3756,7 @@ window.APPEDIA_CONTENT = {
           "set",
           "key",
           "Tab / Shift+Tab / arrows",
-          "Focus order: IDE, terminal, Personas, MCPs, Puppet Sources.",
+          "Focus IDE, terminal, Personas, MCP visibility, then Puppet, Workspace, Skill, Persona and MCP management.",
           "views.SettingsView.updateEdit"
         ],
         [
@@ -3745,7 +3772,7 @@ window.APPEDIA_CONTENT = {
           "set",
           "key",
           "Type or press Esc",
-          "Only the focused input receives editing events. Esc restores both command buffers without invoking OnSave; existing toggle cancellation behavior is unchanged.",
+          "The focused input receives edits. Esc restores the saved command and toggle values without invoking OnSave.",
           "views.SettingsView.updateEdit"
         ],
         [
@@ -3753,7 +3780,7 @@ window.APPEDIA_CONTENT = {
           "set",
           "call",
           "SetSize(width, height minus 4)",
-          "Both input widths account for box padding and borders.",
+          "Fit the input boxes and recalculate the inventory viewport for the allocated content area.",
           "views.SettingsView.SetSize"
         ],
         [
@@ -3761,7 +3788,7 @@ window.APPEDIA_CONTENT = {
           "set",
           "self",
           "renderEdit()",
-          "Compact bordered inputs keep controls/help in the allocated area at 80×24.",
+          "All actions and the footer fit at 80×24. Taller terminals restore the spacers.",
           "views.SettingsView.renderEdit"
         ],
         [
@@ -3769,7 +3796,7 @@ window.APPEDIA_CONTENT = {
           "set",
           "self",
           "renderDisplay()",
-          "Sanitize and truncate saved command text with display-width helpers; stored commands remain intact.",
+          "Fit command text and keep the settings above the scrollable sources and MCP list.",
           "views.SettingsView.renderDisplay"
         ]
       ],
@@ -7102,7 +7129,7 @@ window.APPEDIA_CONTENT = {
           "c",
           "cmd",
           "Request MCP configuration",
-          "Callback now names the manager.",
+          "The dashboard callback emits a scoped request for the existing manager.",
           "ui.Coordinator.dashboardCallbacks"
         ],
         [
@@ -7110,7 +7137,7 @@ window.APPEDIA_CONTENT = {
           "m",
           "call",
           "Open manager; assign visit scope",
-          "Navigation remains on the coordinator goroutine.",
+          "The coordinator records the dashboard as the entry point. A duplicate open preserves that return target.",
           "ui.Coordinator.navigateTo"
         ],
         [
@@ -7275,7 +7302,7 @@ window.APPEDIA_CONTENT = {
           "c",
           "msg",
           "Deletion result",
-          "Success triggers global refresh; current errors stay visible.",
+          "Success triggers global refresh; current errors stay visible. A successful delete also refreshes the inventory when Settings is already open.",
           "ui.Coordinator.handleSpecialMessages"
         ],
         [
@@ -7322,8 +7349,8 @@ window.APPEDIA_CONTENT = {
           "u",
           "m",
           "key",
-          "Esc; return to dashboard",
-          "An unadmitted confirmation is canceled.",
+          "Esc to the opening screen",
+          "Back carries the manager visit. The dashboard shortcut returns to the dashboard, and the Settings action returns to its draft.",
           "views.MCPManager.Update"
         ],
         [
@@ -7363,7 +7390,7 @@ window.APPEDIA_CONTENT = {
           "c",
           "msg",
           "An admitted deletion eventually finishes",
-          "Success still refreshes global registry; no result-driven navigation.",
+          "A successful completion refreshes the global registry and any open Settings inventory without navigating away.",
           "ui.Coordinator.handleSpecialMessages"
         ]
       ],
@@ -9135,6 +9162,466 @@ window.APPEDIA_CONTENT = {
           "internal/ui/views/dashboard_layout_test.go"
         ]
       }
+    },
+    "settings-inventory": {
+      "title": "Read Settings and scroll the inventory",
+      "summary": "Open Settings from the dashboard and inspect commands, source paths and MCP names.",
+      "participants": [
+        [
+          "user",
+          "user"
+        ],
+        [
+          "dashboard",
+          "views.Dashboard"
+        ],
+        [
+          "ui",
+          "ui.Coordinator"
+        ],
+        [
+          "api",
+          "api.Service"
+        ],
+        [
+          "settings",
+          "views.SettingsView"
+        ]
+      ],
+      "steps": [
+        [
+          "user",
+          "dashboard",
+          "key",
+          "Press c",
+          "The dashboard still opens Settings.",
+          "views.Dashboard.handleOpenSettings"
+        ],
+        [
+          "dashboard",
+          "ui",
+          "msg",
+          "Enter the Settings view",
+          "The visit identifies the screen that requested inventory.",
+          "ui.Coordinator.navigateToView"
+        ],
+        [
+          "ui",
+          "settings",
+          "call",
+          "Render while loading",
+          "Show a loading state for sections on the first read.",
+          "views.SettingsView.renderDisplay"
+        ],
+        [
+          "ui",
+          "api",
+          "cmd",
+          "Read four source inventories",
+          "The configuration service reads source definitions and preserves their stored order.",
+          "ui.Coordinator.loadSettingsInventory"
+        ],
+        [
+          "api",
+          "api",
+          "call",
+          "Read MCP display rows",
+          "The registry supplies display names and the built-in marker.",
+          "api.Service.ReadMCPRows"
+        ],
+        [
+          "ui",
+          "settings",
+          "msg",
+          "Apply current inventory results",
+          "Scope and request checks admit only the latest read for this Settings visit. A failed section retains its last successful rows.",
+          "views.SettingsView.ApplyInventory"
+        ],
+        [
+          "settings",
+          "user",
+          "return",
+          "Render the full Settings frame",
+          "The command and toggle rows stay visible. Long inventory values wrap and the viewport scrolls beneath them.",
+          "views.SettingsView.renderDisplay"
+        ],
+        [
+          "user",
+          "settings",
+          "key",
+          "Scroll with arrows or page keys",
+          "Scroll input moves the inventory while the edit and back controls stay visible.",
+          "views.SettingsView.updateDisplay"
+        ]
+      ],
+      "sources": {
+        "refs": [
+          "messages.SettingsInventoryMsg",
+          "views.NewSettingsView",
+          "views.SettingsView.SetSize",
+          "views.inventorySection"
+        ],
+        "files": [
+          "internal/ui/views/settings.go",
+          "internal/ui/views/settings_inventory_test.go",
+          "tests/e2e/settings_journey_test.go"
+        ]
+      }
+    },
+    "settings-managers": {
+      "title": "Open a manager and return to the draft",
+      "summary": "Use Settings shortcuts and the edit form to reach the existing source and MCP managers.",
+      "participants": [
+        [
+          "user",
+          "user"
+        ],
+        [
+          "settings",
+          "views.SettingsView"
+        ],
+        [
+          "ui",
+          "ui.Coordinator"
+        ],
+        [
+          "sources",
+          "views.SourceManager"
+        ],
+        [
+          "mcps",
+          "views.MCPManager"
+        ]
+      ],
+      "steps": [
+        [
+          "user",
+          "settings",
+          "key",
+          "Press e or Enter to edit",
+          "The existing form owns both command inputs and both toggles.",
+          "views.SettingsView.startEdit"
+        ],
+        [
+          "settings",
+          "user",
+          "return",
+          "Render Edit Settings",
+          "The action list has Puppet, Workspace, Skill, Persona and MCP rows. Short terminals compact the spacers.",
+          "views.SettingsView.renderEdit"
+        ],
+        [
+          "user",
+          "settings",
+          "key",
+          "Focus and activate a manager",
+          "Enter or Space selects the action. The existing settings save behavior stays with command and toggle rows.",
+          "views.SettingsView.handleEditEnter"
+        ],
+        [
+          "settings",
+          "ui",
+          "cmd",
+          "Request the manager destination",
+          "The callback captures dashboard, generation, Settings visit and draft ID.",
+          "ui.Coordinator.settingsCallbacks"
+        ],
+        [
+          "ui",
+          "sources",
+          "call",
+          "Open the existing source manager",
+          "The coordinator validates the destination and current edit draft before opening an existing source manager.",
+          "ui.Coordinator.handleSpecialMessages"
+        ],
+        [
+          "ui",
+          "mcps",
+          "call",
+          "Open MCP Manager",
+          "The coordinator remembers Edit Settings as the manager return target.",
+          "ui.Coordinator.navigateToView"
+        ],
+        [
+          "sources",
+          "ui",
+          "msg",
+          "Back from a source manager",
+          "Source kind and visit prevent a delayed Escape from acting on another screen.",
+          "views.SourceManager.Update"
+        ],
+        [
+          "mcps",
+          "ui",
+          "msg",
+          "Back from MCP Manager",
+          "Dashboard and manager visit scope the return event.",
+          "views.MCPManager.Update"
+        ],
+        [
+          "ui",
+          "settings",
+          "call",
+          "Return to the Settings model",
+          "The current draft and focus carry over while the inventory read starts again.",
+          "ui.Coordinator.navigateToView"
+        ]
+      ],
+      "sources": {
+        "refs": [
+          "messages.SettingsManagerNavigateMsg",
+          "messages.SourceManagerBackMsg",
+          "messages.MCPManagerBackMsg",
+          "views.SourceManager.MatchesBack",
+          "views.SettingsView.handleEditSpace",
+          "views.SettingsView.openManager"
+        ],
+        "files": [
+          "internal/ui/callbacks.go",
+          "internal/ui/navigation.go",
+          "internal/ui/settings_inventory_internal_test.go",
+          "internal/ui/navigation_test.go"
+        ]
+      }
+    },
+    "settings-mcp-back": {
+      "title": "Leave the nested MCP form safely",
+      "summary": "Open an MCP form from the manager, then save or go back.",
+      "participants": [
+        [
+          "user",
+          "user"
+        ],
+        [
+          "manager",
+          "views.MCPManager"
+        ],
+        [
+          "ui",
+          "ui.Coordinator"
+        ],
+        [
+          "form",
+          "views.MCPForm"
+        ],
+        [
+          "settings",
+          "views.SettingsView"
+        ]
+      ],
+      "steps": [
+        [
+          "user",
+          "manager",
+          "key",
+          "Open an MCP server form",
+          "New or an editable row enters the existing form.",
+          "views.MCPManager.Update"
+        ],
+        [
+          "manager",
+          "ui",
+          "msg",
+          "Request the MCP editor",
+          "The manager scope already ties edit admission to its visit.",
+          "ui.Coordinator.matchesMCPManagerScope"
+        ],
+        [
+          "ui",
+          "form",
+          "call",
+          "Set the form visit and return view",
+          "Dashboard, generation and form visit scope Back even during loading or saving.",
+          "views.MCPForm.SetBackScope"
+        ],
+        [
+          "form",
+          "ui",
+          "msg",
+          "Send a visit-scoped Back event",
+          "Escape captures the visit active when the key arrived.",
+          "views.MCPForm.Update"
+        ],
+        [
+          "ui",
+          "manager",
+          "call",
+          "Return to MCP Manager",
+          "A matching form Back invalidates outstanding editor reads. A successful current save also returns to the manager.",
+          "ui.Coordinator.handleSpecialMessages"
+        ],
+        [
+          "manager",
+          "ui",
+          "msg",
+          "Press Escape in MCP Manager",
+          "The correct manager visit keeps the original entry route.",
+          "views.MCPManager.Update"
+        ],
+        [
+          "ui",
+          "settings",
+          "call",
+          "Restore the Settings draft",
+          "The Settings entry returns to the same draft and focus. A manager opened by the dashboard shortcut returns to the dashboard.",
+          "ui.Coordinator.navigateToView"
+        ]
+      ],
+      "sources": {
+        "refs": [
+          "messages.MCPFormBackMsg",
+          "views.MCPForm.handleSubmit"
+        ],
+        "files": [
+          "internal/ui/views/mcp_form.go",
+          "internal/ui/views/mcp_manager.go",
+          "internal/ui/settings_inventory_internal_test.go"
+        ]
+      }
+    },
+    "settings-refresh": {
+      "title": "Refresh open Settings after file changes",
+      "summary": "The existing configuration poll picks up source or MCP changes while Settings is open.",
+      "participants": [
+        [
+          "ui",
+          "ui.Coordinator"
+        ],
+        [
+          "poll",
+          "ui.refresher.scopedConfigIfChanged",
+          "Configuration poll"
+        ],
+        [
+          "disk",
+          "config.FileRepository"
+        ],
+        [
+          "settings",
+          "views.SettingsView"
+        ]
+      ],
+      "steps": [
+        [
+          "ui",
+          "poll",
+          "cmd",
+          "Check the config fingerprint",
+          "The existing periodic refresh checks for underlying changes.",
+          "ui.refresher.scopedConfigIfChanged"
+        ],
+        [
+          "poll",
+          "disk",
+          "io",
+          "Read registry file stamps",
+          "File size and modification time now cover the four source-definition files as well as derived registries and MCPs.",
+          "config.registryFiles"
+        ],
+        [
+          "poll",
+          "ui",
+          "msg",
+          "Apply the scoped config result",
+          "The coordinator discards superseded or out-of-scope results.",
+          "ui.Coordinator.handleConfigFingerprint"
+        ],
+        [
+          "ui",
+          "ui",
+          "cmd",
+          "Start the current Settings read",
+          "An accepted config refresh also refreshes Settings when that view is active.",
+          "ui.Coordinator.loadSettingsInventory"
+        ],
+        [
+          "ui",
+          "settings",
+          "msg",
+          "Publish the latest eligible inventory",
+          "A newer settings visit or request invalidates earlier responses. The editable values are held separately.",
+          "views.SettingsView.ApplyInventory"
+        ]
+      ],
+      "sources": {
+        "refs": [
+          "config.FileRepository.Fingerprint",
+          "api.Service.ReadRegistryChangeToken"
+        ],
+        "files": [
+          "internal/config/storage.go",
+          "internal/ui/handlers.go",
+          "internal/ui/settings_inventory_internal_test.go"
+        ]
+      }
+    },
+    "settings-mutation": {
+      "title": "Refresh inventory after manager mutations",
+      "summary": "A completed save or delete becomes visible even if the user has already backed out to Settings.",
+      "participants": [
+        [
+          "sources",
+          "views.SourceManager"
+        ],
+        [
+          "mcp",
+          "views.MCPForm",
+          "MCP form and manager"
+        ],
+        [
+          "ui",
+          "ui.Coordinator"
+        ],
+        [
+          "settings",
+          "views.SettingsView"
+        ]
+      ],
+      "steps": [
+        [
+          "sources",
+          "ui",
+          "msg",
+          "Report a saved source change",
+          "The source manager keeps its existing save and sync flow, including explicit refresh requests.",
+          "views.SourceManager.mutate"
+        ],
+        [
+          "mcp",
+          "ui",
+          "msg",
+          "Receive pending MCP completion",
+          "MCP save or deletion may finish after Esc has left the form or manager.",
+          "ui.Coordinator.handleSpecialMessages"
+        ],
+        [
+          "ui",
+          "ui",
+          "cmd",
+          "Refresh configuration after MCP write",
+          "Successful completions also refresh the Settings inventory when it is open.",
+          "ui.Coordinator.refreshAfterMCPMutation"
+        ],
+        [
+          "ui",
+          "settings",
+          "msg",
+          "Update read-only rows",
+          "The inventory result leaves commands, toggles and focus owned by the active draft.",
+          "views.SettingsView.ApplyInventory"
+        ]
+      ],
+      "sources": {
+        "refs": [
+          "messages.SettingsInventoryMsg",
+          "ui.Coordinator.handleConfigFingerprint"
+        ],
+        "files": [
+          "internal/ui/configuration_ports.go",
+          "internal/ui/mcp_manager_gaps_test.go",
+          "internal/ui/configuration_pending_internal_test.go"
+        ]
+      }
     }
   },
   "rules": [
@@ -9702,10 +10189,11 @@ window.APPEDIA_CONTENT = {
     },
     {
       "q": "Change refresh behaviour",
-      "a": "refresh.go for the commands, handlers.go for applying results, and config.Fingerprint. Capture session epochs with snapshots and reject old epochs before data or fingerprints are applied.",
+      "a": "refresh.go for the commands, handlers.go for applying results, and config.Fingerprint. Capture session epochs with snapshots and reject old epochs before data or fingerprints are applied. Settings reads source and MCP rows after an accepted config change and checks its own visit and request.",
       "refs": [
         "ui.refresher",
-        "config.FileRepository.Fingerprint"
+        "config.FileRepository.Fingerprint",
+        "ui.Coordinator.loadSettingsInventory"
       ],
       "flow": "tick"
     },
@@ -9916,12 +10404,13 @@ window.APPEDIA_CONTENT = {
     },
     {
       "q": "Change MCP registry management",
-      "a": "MCPManager owns list/modal state; MCPForm owns edited fields. Coordinator commands capture request scope and target IDs, then call the repository. Preserve built-in and saved-card reference guards, metadata overlays and stale-visit rejection.",
+      "a": "MCPManager owns list/modal state; MCPForm owns edited fields. Coordinator commands capture request scope and target IDs, then call the repository. Preserve built-in and saved-card reference guards, metadata overlays and stale-visit rejection. Preserve the MCP Manager entry point and the separate MCP form visit when adding navigation.",
       "refs": [
         "views.MCPManager",
         "views.MCPForm",
         "ui.Coordinator.mcpCallbacks",
-        "config.FileRepository.DeleteMCP"
+        "config.FileRepository.DeleteMCP",
+        "views.MCPForm.SetBackScope"
       ],
       "flow": "mcp-open"
     },
@@ -9983,6 +10472,16 @@ window.APPEDIA_CONTENT = {
         "ui.Coordinator.cardEditorCallbacks"
       ],
       "flow": "duplicate-card"
+    },
+    {
+      "q": "Inspect or manage configured sources in Settings",
+      "a": "Open Settings with c. Press e or Enter to access the existing Puppet, Workspace, Skill, Persona and MCP managers. Escape returns to the edit draft with the management row still focused.",
+      "refs": [
+        "views.SettingsView.renderDisplay",
+        "views.SettingsView.renderEdit",
+        "ui.Coordinator.loadSettingsInventory"
+      ],
+      "flow": "settings-managers"
     }
   ],
   "storage": {
@@ -10142,7 +10641,8 @@ window.APPEDIA_CONTENT = {
     "Current ordinary-suite statement coverage is collected with atomic instrumentation and matching source/run provenance; it does not execute E2E-tagged tests. The 2026-11-09 profile is archived with its original metadata and is not a paired baseline for a coverage delta.",
     "Model-driven E2E runs require a provider/model choice and total token budget covering retries, per tests/e2e/AGENTS.md. Ordinary tests and model-free screenshot preflight need no model call.",
     "Current MCP and startup-only launch-focus E2E journeys pass with the upgraded UI dependencies. They capture actual terminal checkpoints, without model tasks or pixel-baseline comparisons.",
-    "Step 6 center source assertions are linked with exact source hashes and explicit limits. This Appedia refresh does not rerun application tests or claim feature approval; changed historical assessments remain unassessed."
+    "Step 6 center source assertions are linked with exact source hashes and explicit limits. This Appedia refresh does not rerun application tests or claim feature approval; changed historical assessments remain unassessed.",
+    "The Settings terminal journey captures read-only Settings at 120×40 and 80×24 and Edit Settings at 80×24. Coordinator and view tests check all five destinations, stale command rejection and external changes."
   ],
   "glossary": [
     [
@@ -10267,7 +10767,7 @@ window.APPEDIA_CONTENT = {
     ]
   ],
   "tests": {
-    "scope": "The ordinary Linux Go suite provides current statement coverage. The card pagination assessment covers rendered fit, navigation, resize and search. Earlier terminal captures and model runs retain their recorded source provenance.",
+    "scope": "Current Linux Go statement coverage includes the rebased Settings source. The Settings and MCP captures are from model-free journeys on this snapshot. Earlier terminal captures and model runs retain their recorded source provenance.",
     "features": [
       {
         "id": "workspace-feature-dashboard",
@@ -10931,13 +11431,20 @@ window.APPEDIA_CONTENT = {
               "mcp-open"
             ],
             "evidence": [
-              "tui-mcp"
+              "tui-mcp",
+              "settings-ev-mcp-journey"
             ],
             "captures": [
               "tui-mcp-list",
               "tui-mcp-new",
               "tui-mcp-edit",
-              "tui-mcp-edited-list"
+              "tui-mcp-edited-list",
+              "settings-current-mcp-list",
+              "settings-current-mcp-new",
+              "settings-current-mcp-edit",
+              "settings-current-mcp-edited-list",
+              "settings-current-mcp-confirm",
+              "settings-current-mcp-deleted"
             ],
             "limit": "Uses a placeholder command and never starts it."
           },
@@ -10951,11 +11458,18 @@ window.APPEDIA_CONTENT = {
               "mcp-delete"
             ],
             "evidence": [
-              "tui-mcp"
+              "tui-mcp",
+              "settings-ev-mcp-journey"
             ],
             "captures": [
               "tui-mcp-confirm",
-              "tui-mcp-deleted"
+              "tui-mcp-deleted",
+              "settings-current-mcp-list",
+              "settings-current-mcp-new",
+              "settings-current-mcp-edit",
+              "settings-current-mcp-edited-list",
+              "settings-current-mcp-confirm",
+              "settings-current-mcp-deleted"
             ],
             "limit": "Tests one custom server and the built-in at 80×24."
           }
@@ -11866,14 +12380,17 @@ window.APPEDIA_CONTENT = {
             "id": "settings-layout",
             "title": "Keep settings controls and long command text within bounds",
             "dimension": "layout",
-            "summary": "Direct layout assertions cover display/edit modes, sanitized text, visible controls/help and width/height limits.",
+            "summary": "Commands, toggles, management actions and help fit the supported screen. Read-only Settings shows a scrollable inventory.",
             "status": "tested",
             "flows": [
               "settings-edit",
-              "settings"
+              "settings",
+              "settings-inventory"
             ],
             "evidence": [
-              "settings-view_-long-commands-stay-within-size"
+              "settings-view_-long-commands-stay-within-size",
+              "settings-ev-settings-journey",
+              "settings-ev-spacing"
             ],
             "limit": "Two tested view sizes; no screenshot comparison or native terminal font guarantee.",
             "sources": {
@@ -11885,7 +12402,11 @@ window.APPEDIA_CONTENT = {
                 "views.SettingsView.syncFocus"
               ]
             },
-            "previousStatus": "tested"
+            "previousStatus": "tested",
+            "captures": [
+              "settings-current-settings-settings-80x24",
+              "settings-current-settings-settings-edit-80x24"
+            ]
           }
         ]
       },
@@ -12995,10 +13516,13 @@ window.APPEDIA_CONTENT = {
             "status": "tested",
             "flows": [
               "mcp-open",
-              "mcp"
+              "mcp",
+              "settings-mcp-back"
             ],
             "evidence": [
-              "mcp-navigation"
+              "mcp-navigation",
+              "settings-ev-stale-form-back",
+              "settings-ev-duplicate-open"
             ],
             "limit": "In-process keys and messages; no native terminal.",
             "summary": "Nested cancel navigation",
@@ -13127,7 +13651,8 @@ window.APPEDIA_CONTENT = {
               "mcp-delete"
             ],
             "evidence": [
-              "mcp-mcp-terminal-journey"
+              "mcp-mcp-terminal-journey",
+              "settings-ev-mcp-journey"
             ],
             "limit": "List/modal at 80×24 and forms at 120×40. Screenshot checkpoints are supported by text/storage assertions and visual inspection; no pixel-baseline comparison.",
             "summary": "Project E2E checks actual keyboard navigation, persisted create/edit/delete and captures the reached list/form/modal states.",
@@ -13137,7 +13662,13 @@ window.APPEDIA_CONTENT = {
               "mcp-edit",
               "mcp-edited-list",
               "mcp-confirm",
-              "mcp-deleted"
+              "mcp-deleted",
+              "settings-current-mcp-list",
+              "settings-current-mcp-new",
+              "settings-current-mcp-edit",
+              "settings-current-mcp-edited-list",
+              "settings-current-mcp-confirm",
+              "settings-current-mcp-deleted"
             ]
           }
         ]
@@ -14613,6 +15144,184 @@ window.APPEDIA_CONTENT = {
             "limit": "The fixtures drive search and row refresh in process."
           }
         ]
+      },
+      {
+        "id": "settings-inventory",
+        "title": "Read-only Settings inventory",
+        "area": "Settings",
+        "summary": "Inspect commands, toggles, sources and MCPs together.",
+        "sources": {
+          "refs": [
+            "views.SettingsView.renderDisplay",
+            "views.SettingsView.updateInventory"
+          ]
+        },
+        "scenarios": [
+          {
+            "id": "bounds",
+            "title": "Read the frame at supported sizes",
+            "dimension": "layout",
+            "status": "tested",
+            "summary": "Settings fits the read-only frame at 120×40 and 80×24.",
+            "limit": "Captured with an empty source fixture and built-in MCP.",
+            "flows": [
+              "settings-inventory"
+            ],
+            "evidence": [
+              "settings-ev-settings-journey"
+            ],
+            "captures": [
+              "settings-current-settings-settings-120x40",
+              "settings-current-settings-settings-80x24"
+            ]
+          },
+          {
+            "id": "long",
+            "title": "Reach long inventory values",
+            "dimension": "interaction",
+            "status": "tested",
+            "summary": "Wrap and scroll to distinguish long names and paths.",
+            "limit": "Wide-character comparison uses view output rather than a terminal image.",
+            "flows": [
+              "settings-inventory"
+            ],
+            "evidence": [
+              "settings-ev-wrap"
+            ],
+            "captures": []
+          },
+          {
+            "id": "partial",
+            "title": "Retain rows after one read fails",
+            "dimension": "behavior",
+            "status": "tested",
+            "summary": "Keep prior rows for a failed read and apply successful sibling reads.",
+            "limit": "Injects section results directly.",
+            "flows": [
+              "settings-inventory"
+            ],
+            "evidence": [
+              "settings-ev-inventory-states"
+            ],
+            "captures": []
+          }
+        ]
+      },
+      {
+        "id": "settings-management",
+        "title": "Edit Settings and manager navigation",
+        "area": "Settings",
+        "summary": "Open existing settings managers and return to the same draft.",
+        "sources": {
+          "refs": [
+            "views.SettingsView.renderEdit",
+            "ui.Coordinator.navigateToView"
+          ]
+        },
+        "scenarios": [
+          {
+            "id": "actions",
+            "title": "Open the five managers and keep the draft",
+            "dimension": "interaction",
+            "status": "tested",
+            "summary": "Enter on a focused management row reaches its manager and preserves the draft and focus on return.",
+            "limit": "The terminal journey exercises the MCP route, while the coordinator drives all five routes.",
+            "flows": [
+              "settings-managers",
+              "settings-mcp-back"
+            ],
+            "evidence": [
+              "settings-ev-draft",
+              "settings-ev-settings-journey"
+            ],
+            "captures": [
+              "settings-current-settings-settings-edit-80x24"
+            ]
+          },
+          {
+            "id": "edit-layout",
+            "title": "Keep existing fields and adapt spacing",
+            "dimension": "layout",
+            "status": "tested",
+            "summary": "The compact layout fits the actions, while taller terminals restore the spacers.",
+            "limit": "The terminal capture shows the 80×24 fixture. Roomy spacing is asserted in a view test.",
+            "flows": [
+              "settings-managers"
+            ],
+            "evidence": [
+              "settings-ev-spacing",
+              "settings-ev-commands",
+              "settings-ev-settings-journey"
+            ],
+            "captures": [
+              "settings-current-settings-settings-edit-80x24"
+            ]
+          },
+          {
+            "id": "stale-back",
+            "title": "Ignore outdated manager or form navigation",
+            "dimension": "behavior",
+            "status": "tested",
+            "summary": "A delayed Back stays with its original visit and cannot close a newer visit or reopen a manager.",
+            "limit": "Timing is controlled by dispatching saved commands in sequence.",
+            "flows": [
+              "settings-managers",
+              "settings-mcp-back"
+            ],
+            "evidence": [
+              "settings-ev-stale-manager-back",
+              "settings-ev-stale-form-back",
+              "settings-ev-duplicate-open"
+            ],
+            "captures": []
+          }
+        ]
+      },
+      {
+        "id": "settings-refresh",
+        "title": "Refresh Settings after configuration changes",
+        "area": "Settings",
+        "summary": "Re-read inventory on qualified file changes and successful writes.",
+        "sources": {
+          "refs": [
+            "ui.Coordinator.loadSettingsInventory",
+            "ui.Coordinator.handleConfigFingerprint",
+            "config.registryFiles"
+          ]
+        },
+        "scenarios": [
+          {
+            "id": "external",
+            "title": "Detect source and MCP file changes",
+            "dimension": "behavior",
+            "status": "tested",
+            "summary": "A second repository writes all five groups and a config refresh updates open Settings.",
+            "limit": "The test advances the existing poll by invoking it directly.",
+            "flows": [
+              "settings-refresh"
+            ],
+            "evidence": [
+              "settings-ev-external-refresh",
+              "settings-ev-stale-results"
+            ],
+            "captures": []
+          },
+          {
+            "id": "pending",
+            "title": "Apply MCP writes that outlive the manager",
+            "dimension": "behavior",
+            "status": "tested",
+            "summary": "Successful save/delete completions refresh open Settings after returning early.",
+            "limit": "The tests cover an edit and a delete with ordered command delivery.",
+            "flows": [
+              "settings-mutation"
+            ],
+            "evidence": [
+              "settings-ev-late-mcp"
+            ],
+            "captures": []
+          }
+        ]
       }
     ],
     "evidence": [
@@ -14928,14 +15637,14 @@ window.APPEDIA_CONTENT = {
         "file": "tests/e2e/mcp_manager_test.go",
         "proves": "Creates, edits and deletes a custom MCP, checks persistence and cancel, and preserves the protected built-in at 80 by 24 cells.",
         "limits": "Registry interaction only. The custom service is never started.",
-        "reviewedHash": "0b63e84ab8c3c871017132e66b9a9c3866d6d83d517e59ca1d71a3710a4b92bf",
+        "reviewedHash": "ebd38bf051961e76bc395dabc4342491ef014f2a1d79996afea0fdc79876baa5",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestMCPManagerJourney$' -count=1 -timeout=3m -v",
-          "at": "2026-11-19T21:27:17.210608058Z",
-          "scope": "Creates, edits and deletes a custom MCP, checks persistence and cancel, and preserves the protected built-in at 80 by 24 cells.",
+          "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+          "at": "2026-12-07T23:23:48.724529935Z",
+          "scope": "TestMCPManagerJourney",
           "revision": "WORKTREE",
-          "fingerprint": "1594c215e9ef7de8ae058411320bd1b0ffc6420de9a370d636424f33cb67a9ce"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 27,
         "endLine": 113
@@ -15269,14 +15978,14 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/multi_dashboard_internal_test.go",
         "proves": "Checks that foreign sessions cannot take over the center, stale settings navigation, refresh and attach cannot cross dashboard scope, and returning restores the original view.",
         "limits": "Drives coordinator messages directly with real local cat sessions; not an end-to-end terminal journey.",
-        "reviewedHash": "7749e986fb4965d6a54c9b4ec20cedf1b4fb4a725b5a8604c85a1c90ac011ccb",
+        "reviewedHash": "c90628f27e691c7c0b4aefbdeaaf4e4a0c2e774835ae9246bd541724a0927368",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:42.059446956Z",
           "scope": "TestMultiDashboardDiscardsStaleResultsAndPreservesViews",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 20,
         "endLine": 111
@@ -15651,14 +16360,15 @@ window.APPEDIA_CONTENT = {
         "limits": "Callback fixture emits the asynchronous error; repository failure coverage is separate. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "go test -json ./... -count=1",
-          "at": "2026-11-20T00:07:10.934234675Z",
-          "scope": "TestSourceManager_Delete in the ordinary Go suite",
-          "revision": "5c80ec87119819563ad7b2253ed9f58cbedbd257",
-          "fingerprint": "8083453596feae03e5a7fd245afac917c73bab578245d127b786000ba2b31a66"
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:47.505619044Z",
+          "scope": "TestSourceManager_Delete",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 117,
-        "endLine": 148
+        "endLine": 148,
+        "reviewedHash": "dab04e3cab7acc5a0f755a56a12e1aceb9d859578f45dac6f58d8ce832cc0eb9"
       },
       {
         "id": "source-refresh-destination",
@@ -15750,16 +16460,16 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/settings_test.go",
-        "reviewedHash": "a34f2ebbb13bcf7181347b7cf1d0e729344abf8911547b35ab6c847fefd687ad",
+        "reviewedHash": "09e57a5f2a241f18b876a8ce36208727a135b958083868fcce9a47037811a5b7",
         "proves": "Checks Enter calls OnSave with the edited IDE command and returns the view to display mode.",
         "limits": "In-memory callback payload only; does not execute the asynchronous repository save.",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:47.500352764Z",
           "scope": "TestSettingsView_SaveInEditMode",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 57,
         "endLine": 79
@@ -15770,16 +16480,16 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/settings_test.go",
-        "reviewedHash": "a34f2ebbb13bcf7181347b7cf1d0e729344abf8911547b35ab6c847fefd687ad",
+        "reviewedHash": "09e57a5f2a241f18b876a8ce36208727a135b958083868fcce9a47037811a5b7",
         "proves": "Checks Tab/Shift+Tab preserve separate command text, Enter trims/saves both fields, and Esc restores both saved inputs after further edits.",
         "limits": "View model callback boundary only; no YAML write.",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:47.500753064Z",
           "scope": "TestSettingsView_TerminalCommandFocusSaveAndCancel",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 137,
         "endLine": 164
@@ -15790,16 +16500,16 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/settings_test.go",
-        "reviewedHash": "a34f2ebbb13bcf7181347b7cf1d0e729344abf8911547b35ab6c847fefd687ad",
+        "reviewedHash": "09e57a5f2a241f18b876a8ce36208727a135b958083868fcce9a47037811a5b7",
         "proves": "Tab focuses the two visibility toggles, Space changes them, and settings values reflect the changes.",
         "limits": "Does not execute coordinator persistence or check every focus wrap boundary.",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:47.500433244Z",
           "scope": "TestSettingsView_ToggleRows",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 81,
         "endLine": 102
@@ -15870,16 +16580,16 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/settings_test.go",
-        "reviewedHash": "a34f2ebbb13bcf7181347b7cf1d0e729344abf8911547b35ab6c847fefd687ad",
+        "reviewedHash": "09e57a5f2a241f18b876a8ce36208727a135b958083868fcce9a47037811a5b7",
         "proves": "For display/edit mode at 80×20 and 120×36, checks rows/display widths, no injected ANSI/newline text, retained controls and edit cancel help.",
         "limits": "String/cell assertions rather than terminal screenshots; helper assertSettingsFits is at settings_test.go:181.",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:47.503685084Z",
           "scope": "TestSettingsView_LongCommandsStayWithinSize",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 166,
         "endLine": 176
@@ -15894,14 +16604,15 @@ window.APPEDIA_CONTENT = {
         "limits": "Callback payload only; does not connect to that server or persist the configuration. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "go test -json ./... -count=1",
-          "at": "2026-11-20T00:07:09.643641114Z",
-          "scope": "TestMCPFormRoundTripsEveryField in the ordinary Go suite",
-          "revision": "5c80ec87119819563ad7b2253ed9f58cbedbd257",
-          "fingerprint": "8083453596feae03e5a7fd245afac917c73bab578245d127b786000ba2b31a66"
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:46.545380084Z",
+          "scope": "TestMCPFormRoundTripsEveryField",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 148,
-        "endLine": 199
+        "endLine": 199,
+        "reviewedHash": "884c4191a244bb71a3202b4d43c304bccade81bc5672258073b8d99883ea845c"
       },
       {
         "id": "dashboard_-launch-terminal-routing",
@@ -16986,17 +17697,17 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Repeated form cancel → manager → dashboard journeys preserve destinations.",
         "limits": "No real terminal or rendered key delivery.",
-        "reviewedHash": "9fa0fed09a03953dbb6e6fefe0bea9efb4a9106d62f33f92cd956280309652c7",
+        "reviewedHash": "6eae8326ad893fe230f510b230bb288e15faf8b5101f6c0148b3bb5a3984ba75",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:44.965692646Z",
           "scope": "TestMCPManagerNestedNavigation",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
-        "line": 112,
-        "endLine": 137
+        "line": 121,
+        "endLine": 146
       },
       {
         "id": "mcp-metadata",
@@ -17027,14 +17738,15 @@ window.APPEDIA_CONTENT = {
         "limits": "Direct form callback; no application navigation. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "go test -json ./... -count=1",
-          "at": "2026-11-20T00:07:09.643641114Z",
-          "scope": "TestMCPFormRoundTripsEveryField in the ordinary Go suite",
-          "revision": "5c80ec87119819563ad7b2253ed9f58cbedbd257",
-          "fingerprint": "8083453596feae03e5a7fd245afac917c73bab578245d127b786000ba2b31a66"
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:46.545380084Z",
+          "scope": "TestMCPFormRoundTripsEveryField",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 148,
-        "endLine": 199
+        "endLine": 199,
+        "reviewedHash": "884c4191a244bb71a3202b4d43c304bccade81bc5672258073b8d99883ea845c"
       },
       {
         "id": "mcp-cross-dashboard-saves",
@@ -17044,14 +17756,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Delayed successful/failed saves preserve the other dashboard's form draft, navigation and current error; successful global mutation refreshes with current scope.",
         "limits": "ENOSPC is injected at the repository boundary; does not fill a disk or exercise physical-media failure.",
-        "reviewedHash": "cd0f5c2a0cfded6055d3b2e8893ed28939d09bd36151e962666f312e21f0dc38",
+        "reviewedHash": "ef606ba359834af25fa7995c8198181d2139a2213e48c34f73affdc254826bc1",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:44.860246378Z",
           "scope": "TestMCPManagerCrossDashboardSaveResults",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 176,
         "endLine": 182
@@ -17064,14 +17776,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Save/delete PathError(ENOSPC) remains visible, registry bytes stay identical, drafts/rows survive, and retry persists successfully.",
         "limits": "Injects errors at the repository mutation boundary to avoid chmod/root dependence; atomic filesystem fault internals are outside this test.",
-        "reviewedHash": "cd0f5c2a0cfded6055d3b2e8893ed28939d09bd36151e962666f312e21f0dc38",
+        "reviewedHash": "ef606ba359834af25fa7995c8198181d2139a2213e48c34f73affdc254826bc1",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:44.901092737Z",
           "scope": "TestMCPManagerWriteFailuresRetainDataAndAllowRetry",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 268,
         "endLine": 274
@@ -17085,14 +17797,14 @@ window.APPEDIA_CONTENT = {
         "kind": "E2E",
         "proves": "Actual executable: dashboard list → New/create → populated edit → rename preserving ID/command → Delete/cancel → Delete/confirm → return/reopen; six screenshots and saved-file assertions.",
         "limits": "No agents/model calls or screenshot baseline comparison. List/modal checked at 80×24; forms at 120×40. Historical observation retained in Appedia.",
-        "reviewedHash": "0b63e84ab8c3c871017132e66b9a9c3866d6d83d517e59ca1d71a3710a4b92bf",
+        "reviewedHash": "ebd38bf051961e76bc395dabc4342491ef014f2a1d79996afea0fdc79876baa5",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestMCPManagerJourney$' -count=1 -timeout=3m -v",
-          "at": "2026-11-11T22:34:16.106878795Z",
-          "scope": "Real executable configuration journey, no agent/model calls",
+          "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+          "at": "2026-12-07T23:23:48.724529935Z",
+          "scope": "TestMCPManagerJourney",
           "revision": "WORKTREE",
-          "fingerprint": "8995dacba1c91320604c55e44cb8736879e336aac4d1920c2bb31617e27fd09c"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 27,
         "endLine": 113
@@ -17143,14 +17855,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Old edit/delete messages are rejected after dashboard switch without clearing the new visit's confirmation; fresh deletion succeeds.",
         "limits": "Real coordinator and file repository; command delivery is held deterministically rather than scheduled by the terminal.",
-        "reviewedHash": "cd0f5c2a0cfded6055d3b2e8893ed28939d09bd36151e962666f312e21f0dc38",
+        "reviewedHash": "ef606ba359834af25fa7995c8198181d2139a2213e48c34f73affdc254826bc1",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:44.836493529Z",
           "scope": "TestMCPManagerCrossDashboardRequests",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 135,
         "endLine": 141
@@ -17163,14 +17875,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Delayed success/failure cannot navigate or overwrite the new dashboard's error; success refreshes its global registry; failure releases pending state for retry.",
         "limits": "Two actual persisted dashboards and an isolated file registry; injected repository failure, no real concurrent disk outage.",
-        "reviewedHash": "cd0f5c2a0cfded6055d3b2e8893ed28939d09bd36151e962666f312e21f0dc38",
+        "reviewedHash": "ef606ba359834af25fa7995c8198181d2139a2213e48c34f73affdc254826bc1",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-06T11:14:15.591548+00:00",
+          "at": "2026-12-07T23:22:44.882747188Z",
           "scope": "TestMCPManagerCrossDashboardDeleteResults",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
         },
         "line": 224,
         "endLine": 230
@@ -20405,6 +21117,279 @@ window.APPEDIA_CONTENT = {
           "revision": "WORKTREE",
           "fingerprint": "8c7ba8691806251810693f25d8275908a4284a64aa9ad7f085ec6f697f67b264"
         }
+      },
+      {
+        "id": "settings-ev-settings-journey",
+        "name": "TestSettingsInventoryJourney",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Terminal E2E",
+        "file": "tests/e2e/settings_journey_test.go",
+        "line": 13,
+        "endLine": 68,
+        "proves": "Opens Settings, navigates through the MCP form, returns to the draft and captures read-only and edit screens.",
+        "limits": "Uses an empty source fixture and opens the MCP form without saving.",
+        "reviewedHash": "245df5e5c24175caeb5a178203872ff1e38f1a84f951cff71370eac836e064f7",
+        "result": {
+          "status": "passed",
+          "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+          "at": "2026-12-07T23:23:50.590426097Z",
+          "scope": "TestSettingsInventoryJourney",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-mcp-journey",
+        "name": "TestMCPManagerJourney",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Terminal E2E",
+        "file": "tests/e2e/mcp_manager_test.go",
+        "line": 27,
+        "endLine": 113,
+        "proves": "Creates, edits and deletes a custom server through the dashboard entry point, including canceling deletion. Checks stored identity and built-in retention.",
+        "limits": "Exercises the dashboard route and a disposable registry.",
+        "reviewedHash": "ebd38bf051961e76bc395dabc4342491ef014f2a1d79996afea0fdc79876baa5",
+        "result": {
+          "status": "passed",
+          "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+          "at": "2026-12-07T23:23:48.724529935Z",
+          "scope": "TestMCPManagerJourney",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-wrap",
+        "name": "TestSettingsInventoryWrapsLongEntries",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/views/settings_inventory_test.go",
+        "line": 60,
+        "endLine": 93,
+        "proves": "Finds distinct long path suffixes and the end of an MCP name by scrolling an 80-column view.",
+        "limits": "Uses simulated keys and measures rendered terminal columns.",
+        "reviewedHash": "e1dbfc1acf2587418c4cbdd833dad44aaa3f7ccb717dd9ccddfdd9baf40d17a0",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:47.500087624Z",
+          "scope": "TestSettingsInventoryWrapsLongEntries",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-inventory-states",
+        "name": "TestSettingsInventoryRetentionAndScrolling",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/views/settings_inventory_test.go",
+        "line": 16,
+        "endLine": 58,
+        "proves": "Checks built-in and workspace-root labels, empty rows, sibling updates under a failed read and scroll reachability.",
+        "limits": "Injects inventory results into the view.",
+        "reviewedHash": "e1dbfc1acf2587418c4cbdd833dad44aaa3f7ccb717dd9ccddfdd9baf40d17a0",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:47.480066474Z",
+          "scope": "TestSettingsInventoryRetentionAndScrolling",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-draft",
+        "name": "TestSettingsManagersPreserveDraft",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/settings_inventory_internal_test.go",
+        "line": 16,
+        "endLine": 57,
+        "proves": "Opens every manager and checks the same Settings draft value and focus on return.",
+        "limits": "Uses the coordinator fixture, not a terminal process.",
+        "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:44.310238579Z",
+          "scope": "TestSettingsManagersPreserveDraft",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-external-refresh",
+        "name": "TestSettingsInventoryUpdatesOnExternalConfigChange",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/settings_inventory_internal_test.go",
+        "line": 169,
+        "endLine": 211,
+        "proves": "Writes all four source definitions and an MCP through another repository instance while Settings is active and checks the rows after the config refresh.",
+        "limits": "Steps the poll explicitly under test.",
+        "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:44.395840178Z",
+          "scope": "TestSettingsInventoryUpdatesOnExternalConfigChange",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-stale-results",
+        "name": "TestSettingsInventoryRejectsStaleResponses",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/settings_inventory_internal_test.go",
+        "line": 59,
+        "endLine": 83,
+        "proves": "Delivers older request and visit results after newer state and checks the displayed inventory.",
+        "limits": "Controls command delivery order in a coordinator test.",
+        "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:44.316825249Z",
+          "scope": "TestSettingsInventoryRejectsStaleResponses",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-stale-manager-back",
+        "name": "TestSettingsRejectsStaleManagerBack",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/settings_inventory_internal_test.go",
+        "line": 86,
+        "endLine": 125,
+        "proves": "Discards delayed Puppet and MCP manager Back commands after returning to Settings and after another visit.",
+        "limits": "Samples the two manager types.",
+        "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:44.341018969Z",
+          "scope": "TestSettingsRejectsStaleManagerBack",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-stale-form-back",
+        "name": "TestMCPFormRejectsStaleBack",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/settings_inventory_internal_test.go",
+        "line": 128,
+        "endLine": 167,
+        "proves": "Checks idle, loading and saving form states, duplicate Escape delivery and a reopened form.",
+        "limits": "Uses explicit delivery order to exercise the edge case.",
+        "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:44.373615038Z",
+          "scope": "TestMCPFormRejectsStaleBack",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-late-mcp",
+        "name": "TestSettingsRefreshAfterLateMCPMutation",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/mcp_manager_gaps_test.go",
+        "line": 333,
+        "endLine": 369,
+        "proves": "Holds MCP save and deletion completion until Settings is open and checks the refreshed names.",
+        "limits": "Uses controlled timing in a real repository fixture.",
+        "reviewedHash": "ef606ba359834af25fa7995c8198181d2139a2213e48c34f73affdc254826bc1",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:44.931712527Z",
+          "scope": "TestSettingsRefreshAfterLateMCPMutation",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-duplicate-open",
+        "name": "TestMCPManagerDuplicateOpenReturnsToDashboard",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/mcp_manager_gaps_test.go",
+        "line": 319,
+        "endLine": 330,
+        "proves": "Queues two dashboard open commands and verifies that Escape still returns to the dashboard.",
+        "limits": "Exercises the dashboard shortcut in the coordinator.",
+        "reviewedHash": "ef606ba359834af25fa7995c8198181d2139a2213e48c34f73affdc254826bc1",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:44.908975117Z",
+          "scope": "TestMCPManagerDuplicateOpenReturnsToDashboard",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-commands",
+        "name": "TestSettingsView_TerminalCommandFocusSaveAndCancel",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/views/settings_test.go",
+        "line": 137,
+        "endLine": 164,
+        "proves": "Checks focus, command save and cancellation for the IDE and terminal fields.",
+        "limits": "View-level assertions. The test does not execute workspace commands.",
+        "reviewedHash": "09e57a5f2a241f18b876a8ce36208727a135b958083868fcce9a47037811a5b7",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:47.500753064Z",
+          "scope": "TestSettingsView_TerminalCommandFocusSaveAndCancel",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
+      },
+      {
+        "id": "settings-ev-spacing",
+        "name": "TestSettingsEditSpacingAdaptsToHeight",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "file": "internal/ui/views/settings_test.go",
+        "line": 287,
+        "endLine": 310,
+        "proves": "Compares compact and roomy edit layouts and checks restored spacing.",
+        "limits": "Inspects rendered text rows, not font rendering.",
+        "reviewedHash": "09e57a5f2a241f18b876a8ce36208727a135b958083868fcce9a47037811a5b7",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-07T23:22:47.505299824Z",
+          "scope": "TestSettingsEditSpacingAdaptsToHeight",
+          "revision": "WORKTREE",
+          "fingerprint": "56a3781774d925e750c6a36656df765967f181dc64c9b57e9d4701f89f0da606"
+        }
       }
     ],
     "captures": [
@@ -21462,6 +22447,204 @@ window.APPEDIA_CONTENT = {
           "editor-height-terminal-record"
         ],
         "observation": "One selected skill sits between the overflow markers. The form scroll marker appears at the top and the legend sits directly below the frame."
+      },
+      {
+        "id": "settings-current-settings-settings-120x40",
+        "title": "Settings · 120x40",
+        "file": "tests/e2e/artifacts/appedia-settings/settings/settings-120x40.png",
+        "state": "Settings inventory and controls appear at 120×40.",
+        "observation": "The four settings and five empty or built-in inventory groups appear in the same frame at 120×40.",
+        "limits": "Head capture from a disposable profile. No pixel-baseline comparison.",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, isolated Kankuro configuration",
+        "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+        "at": "2026-12-07T23:23:49.732308775Z",
+        "assertions": [
+          "Waited for Settings, Puppet Sources and MCP Servers text."
+        ],
+        "evidence": [
+          "settings-ev-settings-journey"
+        ]
+      },
+      {
+        "id": "settings-current-settings-settings-80x24",
+        "title": "Settings · 80x24",
+        "file": "tests/e2e/artifacts/appedia-settings/settings/settings-80x24.png",
+        "state": "Settings inventory and help fit at 80×24.",
+        "observation": "The read-only footer and all five inventory headings are visible at 80×24.",
+        "limits": "Head capture from a disposable profile. No pixel-baseline comparison.",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, isolated Kankuro configuration",
+        "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+        "at": "2026-12-07T23:23:50.255669914Z",
+        "assertions": [
+          "After resize, checked Puppet Sources, MCP Servers and e=edit, and checked that Manage Puppet Sources and Use $PATH were absent."
+        ],
+        "evidence": [
+          "settings-ev-settings-journey"
+        ]
+      },
+      {
+        "id": "settings-current-settings-settings-edit-80x24",
+        "title": "Settings · edit-80x24",
+        "file": "tests/e2e/artifacts/appedia-settings/settings/settings-edit-80x24.png",
+        "state": "All management actions and cancel help fit at 80×24.",
+        "observation": "Both inputs, both toggles, five manager actions and the cancel footer are visible together at 80×24.",
+        "limits": "Head capture from a disposable profile. No pixel-baseline comparison.",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, isolated Kankuro configuration",
+        "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+        "at": "2026-12-07T23:23:50.322661832Z",
+        "assertions": [
+          "Waited for Manage MCP Servers and Esc=cancel."
+        ],
+        "evidence": [
+          "settings-ev-settings-journey"
+        ]
+      },
+      {
+        "id": "settings-current-mcp-list",
+        "title": "MCP Manager · list",
+        "file": "tests/e2e/artifacts/appedia-settings/mcp/list.png",
+        "state": "Only the protected built-in and New are initially available.",
+        "observation": "Project test checkpoint. Only the protected built-in and New are initially available.",
+        "limits": "Head capture from a disposable profile. No pixel-baseline comparison.",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, isolated Kankuro configuration",
+        "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+        "at": "2026-12-07T23:23:47.741878886Z",
+        "assertions": [
+          "Only the protected built-in and New are initially available."
+        ],
+        "evidence": [
+          "settings-ev-mcp-journey"
+        ]
+      },
+      {
+        "id": "settings-current-mcp-new",
+        "title": "MCP Manager · new",
+        "file": "tests/e2e/artifacts/appedia-settings/mcp/new.png",
+        "state": "New opens a blank MCP form with save/back instructions.",
+        "observation": "Project test checkpoint. New opens a blank MCP form with save/back instructions.",
+        "limits": "Head capture from a disposable profile. No pixel-baseline comparison.",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, isolated Kankuro configuration",
+        "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+        "at": "2026-12-07T23:23:47.875793313Z",
+        "assertions": [
+          "New opens a blank MCP form with save/back instructions."
+        ],
+        "evidence": [
+          "settings-ev-mcp-journey"
+        ]
+      },
+      {
+        "id": "settings-current-mcp-edit",
+        "title": "MCP Manager · edit",
+        "file": "tests/e2e/artifacts/appedia-settings/mcp/edit.png",
+        "state": "Existing entry loads its name and command in the editor.",
+        "observation": "Project test checkpoint. Existing entry loads its name and command in the editor.",
+        "limits": "Head capture from a disposable profile. No pixel-baseline comparison.",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, isolated Kankuro configuration",
+        "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+        "at": "2026-12-07T23:23:48.01359316Z",
+        "assertions": [
+          "Existing entry loads its name and command in the editor."
+        ],
+        "evidence": [
+          "settings-ev-mcp-journey"
+        ]
+      },
+      {
+        "id": "settings-current-mcp-edited-list",
+        "title": "MCP Manager · edited-list",
+        "file": "tests/e2e/artifacts/appedia-settings/mcp/edited-list.png",
+        "state": "At 80×24 the renamed server, protected built-in, New and help are visible.",
+        "observation": "Project test checkpoint. At 80×24 the renamed server, protected built-in, New and help are visible.",
+        "limits": "Head capture from a disposable profile. No pixel-baseline comparison.",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, isolated Kankuro configuration",
+        "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+        "at": "2026-12-07T23:23:48.079293539Z",
+        "assertions": [
+          "At 80×24 the renamed server, protected built-in, New and help are visible."
+        ],
+        "evidence": [
+          "settings-ev-mcp-journey"
+        ]
+      },
+      {
+        "id": "settings-current-mcp-confirm",
+        "title": "MCP Manager · confirm",
+        "file": "tests/e2e/artifacts/appedia-settings/mcp/confirm.png",
+        "state": "Delete opens a named confirmation with confirm/cancel instructions at 80×24.",
+        "observation": "Project test checkpoint. Delete opens a named confirmation with confirm/cancel instructions at 80×24.",
+        "limits": "Head capture from a disposable profile. No pixel-baseline comparison.",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, isolated Kankuro configuration",
+        "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+        "at": "2026-12-07T23:23:48.141739388Z",
+        "assertions": [
+          "Delete opens a named confirmation with confirm/cancel instructions at 80×24."
+        ],
+        "evidence": [
+          "settings-ev-mcp-journey"
+        ]
+      },
+      {
+        "id": "settings-current-mcp-deleted",
+        "title": "MCP Manager · deleted",
+        "file": "tests/e2e/artifacts/appedia-settings/mcp/deleted.png",
+        "state": "Confirmed deletion removes the custom definition and retains built-in/New at 80×24.",
+        "observation": "Project test checkpoint. Confirmed deletion removes the custom definition and retains built-in/New at 80×24.",
+        "limits": "Head capture from a disposable profile. No pixel-baseline comparison.",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, isolated Kankuro configuration",
+        "command": "go test -tags=e2e ./tests/e2e -run '^Test(MCPManagerJourney|SettingsInventoryJourney|NativeLaunchFocusReturn|CodexOfflineWorkspaceAndReports)$' -count=1 -timeout=5m -v",
+        "at": "2026-12-07T23:23:48.356641373Z",
+        "assertions": [
+          "Confirmed deletion removes the custom definition and retains built-in/New at 80×24."
+        ],
+        "evidence": [
+          "settings-ev-mcp-journey"
+        ]
       }
     ]
   }

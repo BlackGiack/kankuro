@@ -72,7 +72,7 @@ func TestMultiDashboardDiscardsStaleResultsAndPreservesViews(t *testing.T) {
 		t.Fatal("foreign session center was selected")
 	}
 	stale := c.refreshData()
-	stalePuppetNavigation := c.settingsCallbacks().OnOpenPuppetSources()
+	stalePuppetNavigation := c.settingsCallbacks().OnOpenManager(messages.ViewSourceManagerPuppets)
 	oldGeneration := c.viewGeneration
 	c.Update(messages.DashboardListRequestedMsg{DashboardID: c.activeDashboard, Generation: c.viewGeneration})
 	c.Update(

@@ -68,6 +68,7 @@ type MCPForm struct {
 	mcp    contracts.MCPEditor
 
 	callbacks MCPFormCallbacks
+	backScope messages.MCPFormBackMsg
 
 	err     error
 	loading bool
@@ -104,6 +105,9 @@ func (f *MCPForm) HandleSubmit() tea.Cmd {
 	}
 	return f.handleSubmit()
 }
+
+// SetBackScope assigns the current form visit for navigation messages.
+func (f *MCPForm) SetBackScope(scope messages.MCPFormBackMsg) { f.backScope = scope }
 
 func (f *MCPForm) SetLoading(loading bool) { f.loading = loading }
 
@@ -158,7 +162,8 @@ func (f *MCPForm) Update(msg tea.Msg) (component.Model, tea.Cmd) {
 		}
 		switch keyMsg.Code {
 		case tea.KeyEsc:
-			return f, func() tea.Msg { return messages.NavigateBackMsg{} }
+			scope := f.backScope
+			return f, func() tea.Msg { return scope }
 		case tea.KeyTab:
 			f.cycleFocus()
 			return f, nil
@@ -239,7 +244,8 @@ func (f *MCPForm) handleSubmit() tea.Cmd {
 		return f.callbacks.OnSave(mcp)
 	}
 
-	return func() tea.Msg { return messages.NavigateBackMsg{} }
+	scope := f.backScope
+	return func() tea.Msg { return scope }
 }
 
 // Args, env, and header values are entered as a single comma-separated line.

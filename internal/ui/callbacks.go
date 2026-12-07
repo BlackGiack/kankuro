@@ -364,8 +364,19 @@ func (c *Coordinator) settingsCallbacks() views.SettingsCallbacks {
 				}
 			}
 		},
-		OnOpenPuppetSources: func() tea.Cmd {
-			return c.navigationCommand(messages.ViewSourceManagerPuppets)
+		OnOpenManager: func(destination messages.ViewType) tea.Cmd {
+			view, ok := c.views[ViewSettings].(*views.SettingsView)
+			if !ok {
+				return nil
+			}
+			m := messages.SettingsManagerNavigateMsg{
+				DashboardID: c.activeDashboard,
+				Generation:  c.viewGeneration,
+				Visit:       c.settingsVisit,
+				Draft:       view.DraftID(),
+				View:        destination,
+			}
+			return func() tea.Msg { return m }
 		},
 	}
 }

@@ -96,8 +96,8 @@ func TestSourceManager_Escape_NavigatesBack(t *testing.T) {
 	}
 
 	msg := cmd()
-	if _, ok := msg.(messages.NavigateBackMsg); !ok {
-		t.Errorf("Should emit NavigateBackMsg, got %T", msg)
+	if _, ok := msg.(messages.SourceManagerBackMsg); !ok {
+		t.Errorf("Should emit SourceManagerBackMsg, got %T", msg)
 	}
 }
 

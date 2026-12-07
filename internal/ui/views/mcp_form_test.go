@@ -239,8 +239,8 @@ func TestMCPForm_Navigation(t *testing.T) {
 	// Test Esc
 	_, cmd := f.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	msg := cmd()
-	if _, ok := msg.(messages.NavigateBackMsg); !ok {
-		t.Errorf("Expected NavigateBackMsg, got %T", msg)
+	if _, ok := msg.(messages.MCPFormBackMsg); !ok {
+		t.Errorf("Expected MCPFormBackMsg, got %T", msg)
 	}
 
 	// Test Tab

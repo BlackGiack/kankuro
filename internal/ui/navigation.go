@@ -123,6 +123,9 @@ func (c *Coordinator) navigateToView(vt ViewType) tea.Cmd {
 		}
 	}
 	if vt == ViewMCPManager {
+		if c.currentView != ViewMCPForm && c.currentView != ViewMCPManager {
+			c.mcpManagerReturn = c.currentView
+		}
 		c.mcpManagerVisit++
 		if manager, ok := c.views[ViewMCPManager].(*views.MCPManager); ok {
 			manager.SetScope(messages.MCPManagerScope{
@@ -134,6 +137,10 @@ func (c *Coordinator) navigateToView(vt ViewType) tea.Cmd {
 		c.settingsVisit++
 	}
 	if vt == ViewMCPForm {
+		c.mcpFormVisit++
+		if form, ok := c.views[ViewMCPForm].(*views.MCPForm); ok {
+			form.SetBackScope(messages.MCPFormBackMsg{DashboardID: c.activeDashboard, Generation: c.viewGeneration, Visit: c.mcpFormVisit})
+		}
 		c.mcpSaving = false
 		c.mcpReturn = c.currentView
 		c.mcpRequest++
@@ -147,6 +154,9 @@ func (c *Coordinator) navigateToView(vt ViewType) tea.Cmd {
 	c.prevView = c.currentView
 	c.currentView = vt
 	if view, ok := c.views[vt]; ok {
+		if vt == ViewSettings {
+			return tea.Batch(view.Init(), c.reconcileCenter(), c.loadSettingsInventory())
+		}
 		return tea.Batch(view.Init(), c.reconcileCenter())
 	}
 	return nil

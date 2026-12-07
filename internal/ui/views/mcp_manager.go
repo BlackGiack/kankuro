@@ -120,7 +120,8 @@ func (m *MCPManager) Update(msg tea.Msg) (component.Model, tea.Cmd) {
 	}
 	switch key.Code {
 	case tea.KeyEsc:
-		return m, func() tea.Msg { return messages.NavigateBackMsg{} }
+		scope := m.scope
+		return m, func() tea.Msg { return messages.MCPManagerBackMsg{Scope: scope} }
 	case tea.KeyEnter, tea.KeySpace:
 		scope := m.scope
 		if m.list.Cursor == len(m.list.Items) {

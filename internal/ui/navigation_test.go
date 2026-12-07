@@ -76,6 +76,14 @@ func TestCoordinator_NavigationKeys(t *testing.T) {
 		t.Errorf("Expected ViewSettings after 'c' key, got %v", coord.CurrentView())
 	}
 	_, cmd = coord.Update(tea.KeyPressMsg{Text: "p", Code: 'p'})
+	if cmd != nil {
+		t.Fatal("display p should not navigate")
+	}
+	coord.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	for range 4 {
+		coord.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	}
+	_, cmd = coord.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	if cmd == nil {
 		t.Fatal("settings did not open puppet sources")
 	}
@@ -85,12 +93,13 @@ func TestCoordinator_NavigationKeys(t *testing.T) {
 	}
 	_, cmd = coord.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	if cmd == nil {
-		t.Fatal("source manager did not return to settings")
+		t.Fatal("source manager did not return")
 	}
 	coord.Update(cmd())
 	if coord.CurrentView() != app.ViewSettings {
 		t.Fatal("source manager returned to the wrong view")
 	}
+	coord.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	_, cmd = coord.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	if cmd == nil {
 		t.Fatal("settings did not return to dashboard")
