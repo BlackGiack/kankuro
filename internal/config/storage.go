@@ -58,7 +58,7 @@ type FileStamp struct {
 	Size    int64
 }
 
-// registryFiles centralizes the configuration files covered by Fingerprint.
+// registryFiles centralizes registry and source-definition files covered by Fingerprint.
 func registryFiles() []string {
 	return []string{
 		DashboardsFilename,
@@ -70,10 +70,14 @@ func registryFiles() []string {
 		MCPsFilename,
 		WorkspacesFilename,
 		PuppetsFilename,
+		SkillsSourcesFilename,
+		PersonaSourcesFilename,
+		WorkspaceSourcesFilename,
+		PuppetSourcesFilename,
 	}
 }
 
-// Fingerprint stats every registry file refreshConfig reads and returns a
+// Fingerprint stats registry and source-definition files and returns a
 // mtime+size marker for each, keyed by filename. It never opens or parses a
 // file - just one [os.Stat] per registry, so a caller can decide whether a
 // refresh is worth doing without paying for the read+unmarshal+sort it might

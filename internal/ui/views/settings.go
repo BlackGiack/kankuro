@@ -6,8 +6,10 @@ import (
 	"strings"
 
 	"charm.land/bubbles/v2/textinput"
+	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/ui/component"
@@ -17,9 +19,11 @@ import (
 )
 
 const (
-	settingsBoxPadding      = 2
-	settingsBoxMinWidth     = 30
-	settingsExplanationWide = 40
+	settingsBoxPadding               = 2
+	settingsExplanationWide          = 40
+	settingsInventoryHorizontalInset = 6
+	settingsInventoryVerticalInset   = 10
+	settingsFrameWidthInset          = 2
 )
 
 type SettingsMode int
@@ -35,15 +39,25 @@ const (
 	settingsFocusPersonas
 	settingsFocusMCPs
 	settingsFocusPuppetSources
+	settingsFocusWorkspaceSources
+	settingsFocusSkillSources
+	settingsFocusPersonaSources
+	settingsFocusMCPServers
 	settingsFocusCount
 )
 
 type SettingsCallbacks struct {
-	OnSave              func(settings contracts.Settings) tea.Cmd
-	SavePending         func() bool
-	ReadPending         func() bool
-	OnOpenPuppetSources func() tea.Cmd
-	OnBack              func() tea.Cmd
+	OnSave        func(settings contracts.Settings) tea.Cmd
+	SavePending   func() bool
+	ReadPending   func() bool
+	OnOpenManager func(messages.ViewType) tea.Cmd
+	OnBack        func() tea.Cmd
+}
+
+type inventorySection struct {
+	rows   []string
+	loaded bool
+	failed bool
 }
 
 type SettingsView struct {
@@ -61,6 +75,8 @@ type SettingsView struct {
 	saving                                                bool
 	readBlocked                                           bool
 	saveBlocked                                           bool
+	inventory                                             [5]inventorySection
+	viewport                                              viewport.Model
 }
 
 func NewSettingsView(callbacks SettingsCallbacks) *SettingsView {
@@ -77,6 +93,7 @@ func NewSettingsView(callbacks SettingsCallbacks) *SettingsView {
 		terminalInput: terminalInput,
 		settings:      contracts.Settings{},
 		callbacks:     callbacks,
+		viewport:      viewport.New(),
 	}
 }
 
@@ -181,15 +198,14 @@ func (s *SettingsView) updateDisplay(msg tea.Msg) (component.Model, tea.Cmd) {
 				}
 				s.startEdit()
 				return s, nil
-			case "p":
-				if s.callbacks.OnOpenPuppetSources != nil {
-					return s, s.callbacks.OnOpenPuppetSources()
-				}
+
 			}
 		}
 	}
 
-	return s, nil
+	var cmd tea.Cmd
+	s.viewport, cmd = s.viewport.Update(msg)
+	return s, cmd
 }
 
 func (s *SettingsView) updateEdit(msg tea.Msg) (component.Model, tea.Cmd) {
@@ -256,21 +272,17 @@ func (s *SettingsView) handleEditSpace() (component.Model, tea.Cmd) {
 		s.mcpsEdited = true
 		s.settings.ShowMCPsInCardEditor = !s.settings.ShowMCPsInCardEditor
 		return s, nil
-	case settingsFocusPuppetSources:
-		if s.callbacks.OnOpenPuppetSources != nil {
-			return s, s.callbacks.OnOpenPuppetSources()
+	default:
+		if s.focus >= settingsFocusPuppetSources {
+			return s.openManager()
 		}
-		return s, nil
 	}
 	return s, nil
 }
 
 func (s *SettingsView) handleEditEnter() (component.Model, tea.Cmd) {
-	if s.focus == settingsFocusPuppetSources {
-		if s.callbacks.OnOpenPuppetSources != nil {
-			return s, s.callbacks.OnOpenPuppetSources()
-		}
-		return s, nil
+	if s.focus >= settingsFocusPuppetSources {
+		return s.openManager()
 	}
 	if s.callbacks.ReadPending != nil && s.callbacks.ReadPending() {
 		s.readBlocked = true
@@ -296,6 +308,92 @@ func (s *SettingsView) handleEditEnter() (component.Model, tea.Cmd) {
 		return s, cmd
 	}
 	return s, nil
+}
+
+func (s *SettingsView) openManager() (component.Model, tea.Cmd) {
+	destinations := []messages.ViewType{
+		messages.ViewSourceManagerPuppets,
+		messages.ViewSourceManagerWorkspaces,
+		messages.ViewSourceManagerSkills,
+		messages.ViewSourceManagerPersonas,
+		messages.ViewMCPManager,
+	}
+	if s.callbacks.OnOpenManager != nil {
+		return s, s.callbacks.OnOpenManager(destinations[s.focus-settingsFocusPuppetSources])
+	}
+	return s, nil
+}
+
+func (s *SettingsView) ApplyInventory(m messages.SettingsInventoryMsg) {
+	results := []contracts.ReadResult[[]contracts.SourceRow]{m.Puppets, m.Workspaces, m.Skills, m.Personas}
+	for i, result := range results {
+		section := &s.inventory[i]
+		section.failed = result.Err != nil
+		if result.Err == nil {
+			section.loaded = true
+			section.rows = nil
+			for _, row := range result.Value {
+				label := row.Path
+				if row.IsRoot {
+					label += " (root)"
+				}
+				section.rows = append(section.rows, label)
+			}
+		}
+	}
+	section := &s.inventory[4]
+	section.failed = m.MCPs.Err != nil
+	if m.MCPs.Err == nil {
+		section.loaded = true
+		section.rows = nil
+		for _, row := range m.MCPs.Value {
+			label := row.Name
+			if row.Builtin {
+				label += " (built-in)"
+			}
+			section.rows = append(section.rows, label)
+		}
+	}
+	s.updateInventory()
+}
+
+//nolint:gocognit // Render independent section states and wrapped entries in display order.
+func (s *SettingsView) updateInventory() {
+	labels := []string{"Puppet Sources", "Workspace Sources", "Skill Sources", "Persona Sources", "MCP Servers"}
+	width := max(1, s.Width-settingsInventoryHorizontalInset)
+	var lines []string
+	for i, section := range s.inventory {
+		if i > 0 {
+			lines = append(lines, "")
+		}
+		rows := section.rows
+		if !section.loaded {
+			if section.failed {
+				rows = []string{"Unavailable"}
+			} else {
+				rows = []string{"Loading…"}
+			}
+		} else if len(rows) == 0 {
+			rows = []string{"(none)"}
+		}
+		for j, row := range rows {
+			prefix := "  "
+			if j == 0 {
+				prefix = labels[i] + ": "
+			}
+			wrapped := strings.Split(ansi.Hardwrap(components.DisplayText(row), max(1, width-lipgloss.Width(prefix)), true), "\n")
+			lines = append(lines, prefix+wrapped[0])
+			for _, continuation := range wrapped[1:] {
+				lines = append(lines, "  "+continuation)
+			}
+		}
+		if section.failed && section.loaded {
+			lines = append(lines, "  (refresh failed)")
+		}
+	}
+	s.viewport.SetWidth(width)
+	s.viewport.SetHeight(max(1, s.Height-settingsInventoryVerticalInset))
+	s.viewport.SetContent(strings.Join(lines, "\n"))
 }
 
 func (s *SettingsView) startEdit() {
@@ -346,45 +444,28 @@ func (s *SettingsView) View() string {
 
 func (s *SettingsView) renderDisplay() string {
 	title := styles.TitleStyle.Padding(0, 1).Render("Settings")
-	currentCmd := s.settings.IDECommand
-	if currentCmd == "" {
-		currentCmd = "(not configured)"
+	width := max(1, s.Width-settingsInventoryHorizontalInset)
+	command := func(label, value string) string {
+		if value == "" {
+			value = "(not configured)"
+		}
+		return label + components.TruncateHead(components.DisplayText(value), max(0, width-lipgloss.Width(label)))
 	}
-	terminalCmd := s.settings.TerminalCommand
-	if terminalCmd == "" {
-		terminalCmd = "(not configured)"
+	values := []string{
+		command("IDE Command: ", s.settings.IDECommand),
+		command("Terminal Command: ", s.settings.TerminalCommand),
+		fmt.Sprintf("Show Personas In Card Editor: %s", enabledLabel(s.settings.ShowPersonasInCardEditor)),
+		fmt.Sprintf("Show MCPs In Card Editor: %s", enabledLabel(s.settings.ShowMCPsInCardEditor)),
 	}
-
-	maxWidth := max(settingsBoxMinWidth, s.input.Width()+settingsBoxPadding*2)
-	commandWidth := max(0, maxWidth-4-lipgloss.Width("Terminal Command: "))
-	ideCommandWidth := max(0, maxWidth-4-lipgloss.Width("IDE Command: "))
-	currentCmd = components.TruncateHead(components.DisplayText(currentCmd), ideCommandWidth)
-	terminalCmd = components.TruncateHead(components.DisplayText(terminalCmd), commandWidth)
-	currentBox := lipgloss.NewStyle().
+	s.updateInventory()
+	box := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(styles.Gray).
-		Padding(1, settingsBoxPadding).
-		Width(maxWidth).
-		Render(strings.Join([]string{
-			"IDE Command: " + currentCmd,
-			"Terminal Command: " + terminalCmd,
-			fmt.Sprintf("Show Personas In Card Editor: %s", enabledLabel(s.settings.ShowPersonasInCardEditor)),
-			fmt.Sprintf("Show MCPs In Card Editor: %s", enabledLabel(s.settings.ShowMCPsInCardEditor)),
-		}, "\n"))
-
-	actionStyle := lipgloss.NewStyle().Foreground(styles.HighlightColor).Bold(true)
-	puppetAction := actionStyle.Render("→ Manage Puppet Sources")
-
-	helpText := lipgloss.NewStyle().
-		Foreground(styles.Gray).
-		Padding(1, 0).
-		Render("e=edit • p=puppet sources • Esc=go back")
-
-	pathHelp := lipgloss.NewStyle().
-		Foreground(styles.SecondaryColor).
-		Render("Use $PATH in either command for the session workspace path")
-
-	return lipgloss.JoinVertical(lipgloss.Left, title, "", currentBox, "", puppetAction, "", pathHelp, "", helpText)
+		Padding(0, 1).
+		Width(max(1, s.Width-settingsFrameWidthInset)).
+		Render(strings.Join(values, "\n") + "\n\n" + s.viewport.View())
+	footer := lipgloss.NewStyle().Foreground(styles.Gray).Render("e=edit • ↑/↓/PgUp/PgDn=scroll • Esc=go back")
+	return lipgloss.JoinVertical(lipgloss.Left, title, box, footer)
 }
 
 func (s *SettingsView) renderEdit() string {
@@ -410,28 +491,45 @@ func (s *SettingsView) renderEdit() string {
 	personasLine := s.renderToggleLine(settingsFocusPersonas, "Show Personas In Card Editor", s.settings.ShowPersonasInCardEditor)
 	mcpsLine := s.renderToggleLine(settingsFocusMCPs, "Show MCPs In Card Editor", s.settings.ShowMCPsInCardEditor)
 	puppetSourcesLine := s.renderActionLine(settingsFocusPuppetSources, "Manage Puppet Sources")
+	workspaceSourcesLine := s.renderActionLine(settingsFocusWorkspaceSources, "Manage Workspace Sources")
+	skillSourcesLine := s.renderActionLine(settingsFocusSkillSources, "Manage Skill Sources")
+	personaSourcesLine := s.renderActionLine(settingsFocusPersonaSources, "Manage Persona Sources")
+	mcpServersLine := s.renderActionLine(settingsFocusMCPServers, "Manage MCP Servers")
 
 	footer := lipgloss.NewStyle().
 		Foreground(styles.Gray).
 		Render("Tab=next Shift+Tab=prev Space=toggle Enter=select Esc=cancel")
 
+	lines := []string{title, explanation, lipgloss.NewStyle().Bold(true).Render("IDE Command"), inputBox,
+		lipgloss.NewStyle().Bold(true).Render("Terminal Command (opens a separate window)"), terminalBox,
+		personasLine, mcpsLine, puppetSourcesLine, workspaceSourcesLine, skillSourcesLine, personaSourcesLine, mcpServersLine, footer}
+	compact := lipgloss.JoinVertical(lipgloss.Left, lines...)
+	// Reserve a row for pending feedback even before it appears.
+	if lipgloss.Height(compact)+5 > s.Height {
+		return compact
+	}
 	return lipgloss.JoinVertical(
 		lipgloss.Left,
 		title,
 		"",
 		explanation,
 		"",
-		lipgloss.NewStyle().Bold(true).Render("IDE Command"),
+		lines[2],
 		inputBox,
-		lipgloss.NewStyle().Bold(true).Render("Terminal Command (opens a separate window)"),
+		lines[4],
 		terminalBox,
 		personasLine,
 		mcpsLine,
 		"",
 		puppetSourcesLine,
+		workspaceSourcesLine,
+		skillSourcesLine,
+		personaSourcesLine,
+		mcpServersLine,
 		"",
 		footer,
 	)
+
 }
 
 func (s *SettingsView) renderToggleLine(index int, label string, enabled bool) string {
@@ -473,4 +571,5 @@ func (s *SettingsView) SetSize(width, height int) {
 	inputWidth := max(1, min(width*9/10, 80)-2*settingsBoxPadding-2) //nolint:mnd // include border and horizontal padding
 	s.input.SetWidth(inputWidth)
 	s.terminalInput.SetWidth(inputWidth)
+	s.updateInventory()
 }

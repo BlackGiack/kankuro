@@ -315,3 +315,55 @@ func checkMCPManagerWriteFailuresRetainDataAndAllowRetry(t *testing.T, action st
 		t.Fatal("retry did not persist the mutation and return to the refreshed manager")
 	}
 }
+
+func TestMCPManagerDuplicateOpenReturnsToDashboard(t *testing.T) {
+	f := newMCPGapFixture(t)
+	drive(t, f.coord, f.key(t, tea.KeyEsc))
+	_, first := f.coord.Update(tea.KeyPressMsg{Text: "m"})
+	_, second := f.coord.Update(tea.KeyPressMsg{Text: "m"})
+	drive(t, f.coord, first)
+	drive(t, f.coord, second)
+	drive(t, f.coord, f.key(t, tea.KeyEsc))
+	if f.coord.CurrentView() != app.ViewDashboard {
+		t.Fatal("duplicate open lost dashboard return destination")
+	}
+}
+
+//nolint:gocognit // Exercise both late mutation paths and follow-up refreshes.
+func TestSettingsRefreshAfterLateMCPMutation(t *testing.T) {
+	for _, action := range []string{"save", "delete"} {
+		t.Run(action, func(t *testing.T) {
+			f := newMCPGapFixture(t)
+			var held tea.Cmd
+			if action == "save" {
+				f.openEditor(t)
+				f.coord.Views()[app.ViewMCPForm].(*views.MCPForm).Inputs()[0].SetValue("Renamed")
+				held = f.key(t, tea.KeyEnter)
+				drive(t, f.coord, f.key(t, tea.KeyEsc))
+			} else {
+				_, held = f.coord.Update(f.confirmDelete(t)())
+			}
+			if held == nil {
+				t.Fatal("mutation not admitted")
+			}
+			drive(t, f.coord, f.key(t, tea.KeyEsc))
+			_, open := f.coord.Update(tea.KeyPressMsg{Text: "c"})
+			_, load := f.coord.Update(open())
+			drive(t, f.coord, load)
+			if f.coord.CurrentView() != app.ViewSettings || !strings.Contains(f.coord.View(), "Alpha") {
+				t.Fatal("initial settings inventory missing server")
+			}
+			_, refresh := f.coord.Update(held())
+			for _, msg := range collectMsgs(t, refresh) {
+				_, followup := f.coord.Update(msg)
+				for _, next := range collectMsgs(t, followup) {
+					f.coord.Update(next)
+				}
+			}
+			output := f.coord.View()
+			if strings.Contains(output, "Alpha") || (action == "save" && !strings.Contains(output, "Renamed")) {
+				t.Fatalf("late %s not reflected in settings: %s", action, output)
+			}
+		})
+	}
+}

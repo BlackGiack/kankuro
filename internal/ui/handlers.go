@@ -92,7 +92,11 @@ func (c *Coordinator) handleConfigFingerprint(m configFingerprintMsg) tea.Cmd {
 		return nil
 	}
 	c.configFingerprint = m.token
-	return c.handleDataLoaded(*m.data)
+	loaded := c.handleDataLoaded(*m.data)
+	if c.currentView == ViewSettings {
+		return tea.Batch(loaded, c.loadSettingsInventory())
+	}
+	return loaded
 }
 
 func (c *Coordinator) handleDataLoaded(m messages.DataLoadedMsg) tea.Cmd {

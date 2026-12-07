@@ -139,6 +139,16 @@ type mcpCapture struct {
 }
 
 func newMCPJourney(t *testing.T) *mcpJourney {
+	return newConfigJourney(
+		t,
+		"mcp-manager",
+		"KANKURO_MCP_E2E_ARTIFACT_DIR",
+		mcpJourneyCommand,
+		[]string{"list.png", "new.png", "edit.png", "edited-list.png", "confirm.png", "deleted.png"},
+	)
+}
+
+func newConfigJourney(t *testing.T, name, overrideEnv, command string, captures []string) *mcpJourney {
 	t.Helper()
 	root, err := filepath.Abs("../..")
 	must(t, err)
@@ -148,19 +158,19 @@ func newMCPJourney(t *testing.T) *mcpJourney {
 	must(t, configstartup.PrepareStartup(configDir))
 	repo, err := config.NewFileRepository(configDir)
 	must(t, err)
-	artifacts := filepath.Join(root, "tests/e2e/artifacts/mcp-manager")
-	if override := os.Getenv("KANKURO_MCP_E2E_ARTIFACT_DIR"); override != "" {
+	artifacts := filepath.Join(root, "tests/e2e/artifacts", name)
+	if override := os.Getenv(overrideEnv); override != "" {
 		artifacts, err = filepath.Abs(override)
 		must(t, err)
 	}
 	must(t, os.MkdirAll(artifacts, 0o700))
-	for _, name := range []string{"list.png", "new.png", "edit.png", "edited-list.png", "confirm.png", "deleted.png", "failure.png", "result.json"} {
+	for _, name := range append(captures, "failure.png", "result.json") {
 		if removeErr := os.Remove(filepath.Join(artifacts, name)); removeErr != nil && !os.IsNotExist(removeErr) {
 			t.Fatal(removeErr)
 		}
 	}
 	run := &mcpJourneyRun{
-		Command:     mcpJourneyCommand,
+		Command:     command,
 		Revision:    "WORKTREE",
 		Fingerprint: sourceFingerprint(t, root),
 		StartedAt:   time.Now().UTC(),
@@ -182,7 +192,7 @@ func newMCPJourney(t *testing.T) *mcpJourney {
 		"KANKURO_TMP_DIR": filepath.Join(sandbox, "tmp"), "TERM": "xterm-256color", "COLORTERM": "truecolor",
 	}
 	terminal := tuitesttest.New(t, tuitesttest.Options{
-		Prefix: "kankuro-mcp-manager", Program: binary,
+		Prefix: "kankuro-" + name, Program: binary,
 		Client: tuitest.ClientOptions{Recording: &tuitest.AutomaticRecording{Mode: tuitest.RecordingDisabled}},
 		Spawn:  tuitest.SpawnOptions{Cols: new(uint16(120)), Rows: new(uint16(40)), Cwd: sandbox, Env: env, WaitReady: new(false)},
 	})
@@ -195,7 +205,7 @@ func newMCPJourney(t *testing.T) *mcpJourney {
 			t.Logf("failure screenshot: %v", captureErr)
 		}
 		if text, textErr := terminal.Text(tuitest.TextOptions{}); textErr == nil {
-			t.Logf("MCP journey terminal:\n%s", text)
+			t.Logf("%s journey terminal:\n%s", name, text)
 		}
 		if signalErr := terminal.Signal("SIGTERM"); signalErr != nil {
 			t.Logf("shutdown signal: %v", signalErr)

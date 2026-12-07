@@ -286,6 +286,21 @@ type ScopedNavigateMsg struct {
 // NavigateBackMsg signals the user wants to return to the previous view.
 type NavigateBackMsg struct{}
 
+// SourceManagerBackMsg identifies the source-manager visit that requested Back.
+type SourceManagerBackMsg struct {
+	Kind  contracts.SourceKind
+	Visit uint64
+}
+
+// MCPFormBackMsg identifies the form visit that requested Back.
+type MCPFormBackMsg struct {
+	DashboardID       string
+	Generation, Visit uint64
+}
+
+// MCPManagerBackMsg identifies the MCP-manager visit that requested Back.
+type MCPManagerBackMsg struct{ Scope MCPManagerScope }
+
 // EditorCancelMsg ties cancellation to the editor that requested it.
 type EditorCancelMsg struct {
 	DashboardID                string
@@ -392,4 +407,18 @@ type SessionsRefreshedMsg struct {
 	Inventory          contracts.ReadResult[contracts.DashboardInventory]
 	Choices            contracts.DisplayChoicesResult
 	EditorChoices      contracts.CardEditorChoices
+}
+
+// SettingsInventoryMsg carries independently read display-only inventories.
+type SettingsInventoryMsg struct {
+	DashboardID                           string
+	Generation, Visit, Request            uint64
+	Puppets, Workspaces, Skills, Personas contracts.ReadResult[[]contracts.SourceRow]
+	MCPs                                  contracts.ReadResult[[]contracts.MCPRow]
+}
+
+type SettingsManagerNavigateMsg struct {
+	DashboardID              string
+	Generation, Visit, Draft uint64
+	View                     ViewType
 }

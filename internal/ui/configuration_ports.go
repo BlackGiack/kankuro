@@ -54,3 +54,30 @@ func deleteMCPFromManagerCommand(service mcpDeleter, id, dashboardID string, gen
 		}
 	}
 }
+
+func (c *Coordinator) loadSettingsInventory() tea.Cmd {
+	c.settingsInventoryRequest++
+	service, dashboard, generation, visit, request := c.configuration, c.activeDashboard, c.viewGeneration, c.settingsVisit, c.settingsInventoryRequest
+	return func() tea.Msg {
+		read := func(kind contracts.SourceKind) contracts.ReadResult[[]contracts.SourceRow] {
+			rows, err := service.ReadSources(kind)
+			return contracts.ReadResult[[]contracts.SourceRow]{Attempted: true, Value: rows, Err: err}
+		}
+		m := messages.SettingsInventoryMsg{DashboardID: dashboard, Generation: generation, Visit: visit, Request: request}
+		m.Puppets = read(contracts.SourcePuppets)
+		m.Workspaces = read(contracts.SourceWorkspaces)
+		m.Skills = read(contracts.SourceSkills)
+		m.Personas = read(contracts.SourcePersonas)
+		rows, err := service.ReadMCPRows()
+		m.MCPs = contracts.ReadResult[[]contracts.MCPRow]{Attempted: true, Value: rows, Err: err}
+		return m
+	}
+}
+
+// refreshAfterMCPMutation also updates Settings after an operation outlives its manager visit.
+func (c *Coordinator) refreshAfterMCPMutation() tea.Cmd {
+	if c.currentView == ViewSettings {
+		return tea.Batch(c.refreshDataSeeded(), c.loadSettingsInventory())
+	}
+	return c.refreshDataSeeded()
+}
