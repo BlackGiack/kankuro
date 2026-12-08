@@ -59,6 +59,7 @@ func (m *PuppetSelectorModal) SetPuppets(puppets []models.PuppetOption) {
 	for i, p := range puppets {
 		m.puppets[i] = p
 		m.puppets[i].Lines = append([]string(nil), p.Lines...)
+		m.puppets[i].Raster = p.Raster.Clone()
 	}
 	m.SetSelected(active)
 }
@@ -68,12 +69,10 @@ func (m *PuppetSelectorModal) Cursor() int { return m.cursor }
 func (m *PuppetSelectorModal) SetSelected(name string) {
 	m.selectedName = name
 	m.selectedMissing = true
-	for i, p := range m.puppets {
-		if p.Name == name {
-			m.cursor = i
-			m.selectedMissing = false
-			return
-		}
+	if index := models.PuppetOptionIndex(m.puppets, name); index >= 0 {
+		m.cursor = index
+		m.selectedMissing = false
+		return
 	}
 	m.cursor = 0
 }
@@ -83,6 +82,9 @@ func (m *PuppetSelectorModal) Selected() string {
 		return m.selectedName
 	}
 	if m.cursor >= 0 && m.cursor < len(m.puppets) {
+		if m.puppets[m.cursor].ID != "" {
+			return m.puppets[m.cursor].ID
+		}
 		return m.puppets[m.cursor].Name
 	}
 	return defaultPuppetStyle
@@ -154,7 +156,10 @@ func builtinCellSize() (int, int) {
 
 // puppetArt returns a puppet's art. User puppets come from files, so their
 // lines are made safe for one row each and are clipped by the caller.
-func puppetArt(p models.PuppetOption) string {
+func puppetArt(p models.PuppetOption, width, height int) string {
+	if p.Raster.Valid() {
+		return components.RenderRaster(p.Raster, width, height)
+	}
 	if p.Builtin {
 		puppet := characters.NewPuppet(func(c *ascii.Config) { c.Set("style", p.Name) })
 		w, h := puppet.Bounds()
@@ -185,7 +190,10 @@ func padBlock(block string, w, h int) string {
 // renderCell draws one puppet in its fixed cell, with a visible border only
 // when selected. Art is clipped to the cell, never wrapped (invariant 9).
 func (m *PuppetSelectorModal) renderCell(p models.PuppetOption, selected bool) string {
-	art := padBlock(components.ClipBlock(puppetArt(p), m.cellW, m.cellH), m.cellW, m.cellH)
+	art := padBlock(components.ClipBlock(puppetArt(p, m.cellW, m.cellH), m.cellW, m.cellH), m.cellW, m.cellH)
+	if p.Raster.Valid() {
+		art = lipgloss.Place(m.cellW, m.cellH, lipgloss.Center, lipgloss.Center, puppetArt(p, m.cellW, m.cellH))
+	}
 
 	style := lipgloss.NewStyle().Border(lipgloss.HiddenBorder())
 	if selected {

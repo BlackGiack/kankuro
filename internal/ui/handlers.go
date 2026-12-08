@@ -196,6 +196,7 @@ func (c *Coordinator) applyDisplayChoices(results contracts.DisplayChoicesResult
 		c.displayChoices.Puppets = append([]contracts.PuppetChoice(nil), results.Puppets.Value...)
 		for i := range c.displayChoices.Puppets {
 			c.displayChoices.Puppets[i].Lines = append([]string(nil), results.Puppets.Value[i].Lines...)
+			c.displayChoices.Puppets[i].Raster = results.Puppets.Value[i].Raster.Clone()
 		}
 	}
 }

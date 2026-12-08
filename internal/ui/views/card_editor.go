@@ -373,7 +373,10 @@ func (e *CardEditor) SetChoices(choices contracts.CardEditorChoices) {
 	if choices.Puppets.Attempted && choices.Puppets.Err == nil {
 		e.puppets = make([]models.PuppetOption, 0, len(choices.Puppets.Value))
 		for _, v := range choices.Puppets.Value {
-			e.puppets = append(e.puppets, models.PuppetOption{ID: v.ID, Name: v.Name, Lines: slices.Clone(v.Lines), Builtin: v.Builtin})
+			e.puppets = append(
+				e.puppets,
+				models.PuppetOption{ID: v.ID, Name: v.Name, Raster: v.Raster.Clone(), Lines: slices.Clone(v.Lines), Builtin: v.Builtin},
+			)
 		}
 		e.puppetSelector.SetPuppets(e.puppets)
 	}
@@ -1388,18 +1391,15 @@ func (e *CardEditor) puppetPreview(width int, art bool) string {
 	if e.puppet == "" {
 		options = builtinPuppetOptions()
 	}
-	for i := range options {
-		p := &options[i]
-		if p.Name == reference || (p.ID != "" && p.ID == reference) {
-			selected = p
-		}
+	if index := models.PuppetOptionIndex(options, reference); index >= 0 {
+		selected = &options[index]
 	}
 
 	if selected != nil {
 		if art {
 			photoInnerWidth := previewPhotoWidth - previewPhotoBorderCells
 			photoInnerHeight := previewPhotoHeight - previewPhotoBorderCells
-			artwork := components.ClipBlock(puppetArt(*selected), photoInnerWidth, photoInnerHeight)
+			artwork := components.ClipBlock(puppetArt(*selected, photoInnerWidth, photoInnerHeight), photoInnerWidth, photoInnerHeight)
 			artwork = padBlock(artwork, lipgloss.Width(artwork), lipgloss.Height(artwork))
 			centered := lipgloss.Place(photoInnerWidth, photoInnerHeight, lipgloss.Center, lipgloss.Center, artwork)
 			return lipgloss.NewStyle().Border(lipgloss.NormalBorder()).BorderForeground(styles.HighlightColor).Render(centered)
@@ -1784,7 +1784,14 @@ func (e *CardEditor) WorkspaceSummary() string { return e.workspaceFields.summar
 
 // renderPuppetLine renders the puppet selector line.
 func (e *CardEditor) renderPuppetLine() string {
-	line := puppetLabel + e.fitField(e.puppet, len(focusMarker)+len(puppetLabel))
+	name := e.puppet
+	for _, puppet := range e.puppets {
+		if puppet.ID != "" && puppet.ID == e.puppet {
+			name = puppet.Name
+			break
+		}
+	}
+	line := puppetLabel + e.fitField(name, len(focusMarker)+len(puppetLabel))
 
 	if e.focusIndex == FocusPuppet {
 		line = focusMarker + line

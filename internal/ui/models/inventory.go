@@ -6,8 +6,6 @@ import (
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 )
 
-const puppetLookupKeysPerPuppet = 2
-
 type DashboardRow struct {
 	ID, Name, Description              string
 	State                              contracts.DashboardState
@@ -22,6 +20,7 @@ type CardRow struct {
 	SkillNames, PersonaNames                  []string
 	PuppetName, FaceStyle                     string
 	PuppetBuiltin                             bool
+	PuppetRaster                              contracts.PuppetRaster
 	PuppetLines                               []string
 	DeletionState                             string
 	Launch, Edit, Delete, Retry, Inspect      contracts.Availability
@@ -38,6 +37,7 @@ type SessionRow struct {
 	CardDeleted, CardUnavailable                             bool
 	CardName, FaceStyle, PuppetName                          string
 	PuppetBuiltin                                            bool
+	PuppetRaster                                             contracts.PuppetRaster
 	PuppetLines                                              []string
 	Registration, RegistrationPersistence, RegistrationError string
 	ActiveConversationID, ActiveConversationName             string
@@ -64,6 +64,7 @@ func CloneCardRow(row CardRow) CardRow {
 	row.PersonaIDs = cloneStrings(row.PersonaIDs)
 	row.SkillNames = cloneStrings(row.SkillNames)
 	row.PersonaNames = cloneStrings(row.PersonaNames)
+	row.PuppetRaster = row.PuppetRaster.Clone()
 	row.PuppetLines = cloneStrings(row.PuppetLines)
 	return row
 }
@@ -79,6 +80,7 @@ func CloneCardRows(rows []CardRow) []CardRow {
 		cloned[i].PersonaIDs = cloneStrings(cloned[i].PersonaIDs)
 		cloned[i].SkillNames = cloneStrings(cloned[i].SkillNames)
 		cloned[i].PersonaNames = cloneStrings(cloned[i].PersonaNames)
+		cloned[i].PuppetRaster = cloned[i].PuppetRaster.Clone()
 		cloned[i].PuppetLines = cloneStrings(cloned[i].PuppetLines)
 	}
 	return cloned
@@ -91,6 +93,7 @@ func CloneSessionRows(rows []SessionRow) []SessionRow {
 	}
 	cloned := append([]SessionRow(nil), rows...)
 	for i := range cloned {
+		cloned[i].PuppetRaster = cloned[i].PuppetRaster.Clone()
 		cloned[i].PuppetLines = cloneStrings(cloned[i].PuppetLines)
 	}
 	return cloned
@@ -98,6 +101,7 @@ func CloneSessionRows(rows []SessionRow) []SessionRow {
 
 // CloneSessionRow detaches artwork lines in one presentation row.
 func CloneSessionRow(row SessionRow) SessionRow {
+	row.PuppetRaster = row.PuppetRaster.Clone()
 	row.PuppetLines = cloneStrings(row.PuppetLines)
 	return row
 }
@@ -106,11 +110,7 @@ func CloneSessionRow(row SessionRow) SessionRow {
 func CardRows(cards []contracts.CardSummary, choices contracts.DisplayChoices) []CardRow {
 	skills := choiceNames(choices.Skills)
 	personas := choiceNames(choices.Personas)
-	puppets := make(map[string]contracts.PuppetChoice, len(choices.Puppets))
-	for _, puppet := range choices.Puppets {
-		puppets[puppet.ID] = puppet
-		puppets[puppet.Name] = puppet
-	}
+	puppets := puppetChoicesByReference(choices.Puppets)
 	rows := make([]CardRow, 0, len(cards))
 	for _, card := range cards {
 		row := CardRow{
@@ -124,7 +124,9 @@ func CardRows(cards []contracts.CardSummary, choices contracts.DisplayChoices) [
 		row.SkillNames = resolveNames(card.SkillIDs, skills)
 		row.PersonaNames = resolveNames(card.PersonaIDs, personas)
 		if puppet, ok := puppets[card.Puppet]; ok {
+			row.PuppetName = puppet.Name
 			row.PuppetBuiltin = puppet.Builtin
+			row.PuppetRaster = puppet.Raster.Clone()
 			row.PuppetLines = cloneStrings(puppet.Lines)
 		}
 		row.FilterKey = card.Name + " " + card.Driver + " " + card.Model
@@ -139,11 +141,7 @@ func SessionRows(sessions []contracts.SessionSummary, cards []contracts.CardSumm
 	for _, card := range cards {
 		cardByID[card.ID] = card
 	}
-	puppets := make(map[string]contracts.PuppetChoice, len(choices.Puppets)*puppetLookupKeysPerPuppet)
-	for _, puppet := range choices.Puppets {
-		puppets[puppet.ID] = puppet
-		puppets[puppet.Name] = puppet
-	}
+	puppets := puppetChoicesByReference(choices.Puppets)
 	rows := make([]SessionRow, 0, len(sessions))
 	for _, session := range sessions {
 		row := SessionRow{
@@ -166,7 +164,9 @@ func SessionRows(sessions []contracts.SessionSummary, cards []contracts.CardSumm
 			row.CardName = card.Name
 			row.FaceStyle, row.PuppetName = card.FaceStyle, card.Puppet
 			if puppet, found := puppets[card.Puppet]; found {
+				row.PuppetName = puppet.Name
 				row.PuppetBuiltin = puppet.Builtin
+				row.PuppetRaster = puppet.Raster.Clone()
 				row.PuppetLines = cloneStrings(puppet.Lines)
 			}
 		} else {
@@ -201,4 +201,20 @@ func resolveNames(ids []string, choices map[string]string) []string {
 		}
 	}
 	return names
+}
+
+const puppetLookupKeysPerPuppet = 2
+
+// puppetChoicesByReference gives saved IDs precedence over legacy names.
+func puppetChoicesByReference(choices []contracts.PuppetChoice) map[string]contracts.PuppetChoice {
+	result := make(map[string]contracts.PuppetChoice, len(choices)*puppetLookupKeysPerPuppet)
+	for _, puppet := range choices {
+		result[puppet.Name] = puppet
+	}
+	for _, puppet := range choices {
+		if puppet.ID != "" {
+			result[puppet.ID] = puppet
+		}
+	}
+	return result
 }

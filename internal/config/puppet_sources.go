@@ -6,15 +6,18 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
+	"github.com/BlackGiack/kankuro/internal/artwork"
 	"github.com/BlackGiack/kankuro/internal/ascii/characters"
 )
 
 const (
-	maxPuppetLines     = 5
-	maxPuppetLineWidth = 11
+	maxPuppetLines      = 5
+	maxPuppetLineWidth  = 11
+	puppetRasterMaxSide = 32 // 4 KiB of packed pixels per cached puppet.
 )
 
 func (r *FileRepository) ListPuppetSources() ([]string, error) {
@@ -96,12 +99,21 @@ func (r *FileRepository) LoadPuppetsFile() (PuppetsFile, error) {
 	if f.Puppets == nil {
 		f.Puppets = []Puppet{}
 	}
+	fitPuppetRasters(f.Puppets)
 	return f, nil
 }
 
 func (r *FileRepository) WritePuppetsFile(f PuppetsFile) error {
 	f.SchemaVersion = SchemaVersion
+	f.Puppets = slices.Clone(f.Puppets)
+	fitPuppetRasters(f.Puppets)
 	return r.WriteAtomic(filepath.Join(r.dir, PuppetsFilename), f)
+}
+
+func fitPuppetRasters(puppets []Puppet) {
+	for i := range puppets {
+		puppets[i].Raster = puppets[i].Raster.Fit(puppetRasterMaxSide, puppetRasterMaxSide)
+	}
 }
 
 func (r *FileRepository) ListPuppets() ([]Puppet, error) {
@@ -187,6 +199,13 @@ func writePuppetsWithDedup(r *FileRepository, customPuppets []Puppet, invalidFil
 		builtinNames[b.Name] = true
 	}
 
+	// Text entries retain legacy name bindings even when a PNG sorts first.
+	preferredText := make(map[string]bool)
+	for _, p := range customPuppets {
+		if strings.EqualFold(filepath.Ext(p.Source), ".puppet") {
+			preferredText[p.Name] = true
+		}
+	}
 	var deduped []Puppet
 	customNames := make(map[string]bool)
 	for _, p := range customPuppets {
@@ -194,7 +213,7 @@ func writePuppetsWithDedup(r *FileRepository, customPuppets []Puppet, invalidFil
 			invalidFiles = append(invalidFiles, fmt.Sprintf("%s: name collides with built-in puppet", p.Name))
 			continue
 		}
-		if customNames[p.Name] {
+		if customNames[p.Name] || (preferredText[p.Name] && strings.EqualFold(filepath.Ext(p.Source), ".png")) {
 			invalidFiles = append(invalidFiles, fmt.Sprintf("%s: duplicate name across sources", p.Name))
 			continue
 		}
@@ -215,18 +234,41 @@ func writePuppetsWithDedup(r *FileRepository, customPuppets []Puppet, invalidFil
 	return nil
 }
 
-// readPuppetFile reads a single .puppet file, truncates oversized content,
-// and returns a Puppet value. Returns nil Puppet and empty string for hidden
-// files, directories, or non-.puppet extensions. Returns non-empty errStr on I/O error.
+// readPuppetFile reads a supported puppet file, skipping hidden and unrelated entries.
 func readPuppetFile(sourceDir string, entry os.DirEntry) (*Puppet, string) {
 	if strings.HasPrefix(entry.Name(), ".") {
 		return nil, ""
 	}
-	if entry.IsDir() || !strings.HasSuffix(strings.ToLower(entry.Name()), ".puppet") {
+	ext := strings.ToLower(filepath.Ext(entry.Name()))
+	if entry.IsDir() || (ext != ".puppet" && ext != ".png") {
 		return nil, ""
 	}
 
 	fullPath := filepath.Join(sourceDir, entry.Name())
+	if ext == ".png" {
+		info, err := os.Stat(fullPath)
+		if err != nil {
+			return nil, fmt.Sprintf("%s: %v", entry.Name(), err)
+		}
+		if !info.Mode().IsRegular() {
+			return nil, fmt.Sprintf("%s: not a regular file", entry.Name())
+		}
+		f, err := os.Open(fullPath)
+		if err != nil {
+			return nil, fmt.Sprintf("%s: %v", entry.Name(), err)
+		}
+		defer f.Close()
+		raster, err := artwork.Decode(f, puppetRasterMaxSide, puppetRasterMaxSide)
+		if err != nil {
+			return nil, fmt.Sprintf("%s: %v", entry.Name(), err)
+		}
+		return &Puppet{
+			ID:     puppetIDFromSource(fullPath),
+			Name:   strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name())),
+			Source: fullPath,
+			Raster: raster,
+		}, ""
+	}
 	data, fileErr := os.ReadFile(fullPath)
 	if fileErr != nil {
 		return nil, fmt.Sprintf("%s: %v", entry.Name(), fileErr)

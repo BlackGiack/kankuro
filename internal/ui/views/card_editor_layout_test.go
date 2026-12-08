@@ -14,6 +14,7 @@ import (
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/config"
 	"github.com/BlackGiack/kankuro/internal/ui/components"
+	"github.com/BlackGiack/kankuro/internal/ui/models"
 	"github.com/BlackGiack/kankuro/internal/ui/uitest"
 	"github.com/BlackGiack/kankuro/internal/ui/views"
 )
@@ -947,5 +948,51 @@ func assertPhotoWholeOrAbsent(t *testing.T, plain string) {
 		if strings.Count(line, "│") != 4 {
 			t.Fatalf("incomplete photo border:\n%s", plain)
 		}
+	}
+}
+
+func TestCardEditorPreviewPuppetIDPrecedesName(t *testing.T) {
+	choices := []contracts.PuppetChoice{
+		{ID: "builtin:cat", Name: "cat", Builtin: true},
+		{
+			ID:     "custom-id",
+			Name:   "builtin:cat",
+			Raster: contracts.PuppetRaster{Width: 1, Height: 2, Pixels: []uint32{0xff0000ff, 0x0000ffff}},
+		},
+	}
+	for _, tc := range []struct{ reference, want, absent string }{{"builtin:cat", "|  ^  |", "▀"}, {"custom-id", "▀", "|  ^  |"}} {
+		t.Run(tc.reference, func(t *testing.T) {
+			e := views.NewCardEditor(views.CardEditorCallbacks{})
+			e.LoadEditor(contracts.CardEditorData{CardID: "card", CanEdit: true, Values: contracts.CardValues{Puppet: tc.reference}})
+			e.SetChoices(
+				contracts.CardEditorChoices{Puppets: contracts.ReadResult[[]contracts.PuppetChoice]{Attempted: true, Value: choices}},
+			)
+			e.SetSize(80, cardEditorMinRows)
+			output := ansi.Strip(e.View())
+			if !strings.Contains(output, tc.want) || strings.Contains(output, tc.absent) {
+				t.Fatalf("preview %q:\n%s", tc.reference, output)
+			}
+		})
+	}
+}
+
+func TestPuppetRasterFitsCardAndPhotoIndependently(t *testing.T) {
+	raster := contracts.PuppetRaster{Width: 24, Height: 8, Pixels: make([]uint32, 24*8)}
+	for i := range raster.Pixels {
+		raster.Pixels[i] = 0xff0000ff
+	}
+	card := ansi.Strip(components.RenderCardItem(models.CardRow{Name: "Card", PuppetRaster: raster}, false, 40))
+	if !strings.Contains(card, strings.Repeat("▀", 10)) || strings.Contains(card, strings.Repeat("▀", 11)) {
+		t.Fatalf("expected 10 dashboard art columns:\n%s", card)
+	}
+	editor := views.NewCardEditor(views.CardEditorCallbacks{})
+	editor.LoadEditor(contracts.CardEditorData{CardID: "card", CanEdit: true, Values: contracts.CardValues{Puppet: "wide"}})
+	editor.SetChoices(contracts.CardEditorChoices{Puppets: contracts.ReadResult[[]contracts.PuppetChoice]{
+		Attempted: true, Value: []contracts.PuppetChoice{{ID: "wide", Name: "Wide puppet", Raster: raster}},
+	}})
+	editor.SetSize(120, 40)
+	photo := ansi.Strip(editor.View())
+	if !strings.Contains(photo, strings.Repeat("▀", 12)) || strings.Contains(photo, strings.Repeat("▀", 13)) {
+		t.Fatalf("expected 12 editor art columns:\n%s", photo)
 	}
 }

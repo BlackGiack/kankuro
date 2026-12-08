@@ -10,9 +10,11 @@ import (
 )
 
 const (
-	centerMinBodyRows  = 2
-	centerPuppetGap    = 3
-	centerMinTextWidth = 24
+	centerArtworkWidth  = 10
+	centerArtworkHeight = 5
+	centerMinBodyRows   = 2
+	centerPuppetGap     = 3
+	centerMinTextWidth  = 24
 )
 
 var (
@@ -27,12 +29,14 @@ func (p *SessionCenter) headerRows() []string {
 		return nil
 	}
 
-	art := RenderPuppetArtwork(p.session.PuppetName, p.session.PuppetBuiltin, p.session.PuppetLines)
-	artRows := strings.Split(art, "\n")
-	for i, line := range artRows {
-		artRows[i] = DisplayText(line)
-	}
-	art = strings.Join(artRows, "\n")
+	art := RenderArtwork(
+		p.session.PuppetName,
+		p.session.PuppetBuiltin,
+		p.session.PuppetLines,
+		p.session.PuppetRaster,
+		centerArtworkWidth,
+		centerArtworkHeight,
+	)
 	artWidth := lipgloss.Width(art)
 	showArt := artWidth > 0 && p.Width >= artWidth+centerPuppetGap+centerMinTextWidth
 
