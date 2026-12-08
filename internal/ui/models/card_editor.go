@@ -17,6 +17,7 @@ type EditorSettings struct{ ShowPersonas, ShowMCPs bool }
 type WorkspaceOption struct{ ID, Name, Path string }
 type EditorOption struct{ ID, Name, Description string }
 type PuppetOption struct {
+	Raster   contracts.PuppetRaster
 	ID, Name string
 	Lines    []string
 	Builtin  bool
@@ -38,4 +39,21 @@ func CloneCardEditorDraft(draft CardEditorDraft) CardEditorDraft {
 	draft.Changes.PersonaIDs.Value = slices.Clone(draft.Changes.PersonaIDs.Value)
 	draft.Changes.MCPIDs.Value = slices.Clone(draft.Changes.MCPIDs.Value)
 	return draft
+}
+
+// PuppetOptionIndex resolves a saved ID before falling back to an older name.
+func PuppetOptionIndex(options []PuppetOption, reference string) int {
+	if reference != "" {
+		for i := range options {
+			if options[i].ID == reference {
+				return i
+			}
+		}
+	}
+	for i := range options {
+		if options[i].Name == reference {
+			return i
+		}
+	}
+	return -1
 }

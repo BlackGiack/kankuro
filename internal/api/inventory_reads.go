@@ -180,7 +180,7 @@ func (s *Service) ReadDisplayChoices() contracts.DisplayChoicesResult {
 		result.Puppets.Value = make([]contracts.PuppetChoice, 0, len(puppets))
 		for _, v := range puppets {
 			result.Puppets.Value = append(result.Puppets.Value, contracts.PuppetChoice{
-				ID: v.ID, Name: v.Name, Lines: append([]string(nil), v.Lines...), Builtin: v.Builtin,
+				ID: v.ID, Name: v.Name, Raster: v.Raster.Clone(), Lines: append([]string(nil), v.Lines...), Builtin: v.Builtin,
 			})
 		}
 	}

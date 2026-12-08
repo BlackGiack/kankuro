@@ -356,3 +356,15 @@ Reviewed impacts are in `.maintenance/step6-ireview-refresh.json`; current
 logs/screenshots use `/tmp/kankuro-step6-ireview-*`. No application code or skill
 tooling was changed, and no commit was made. Independent code approval remains
 with the Reviewer.
+
+## PNG puppet artwork
+
+- Refreshed the guide for the PNG implementation at source snapshot `8b0f551` on
+  `sendmsg` base `580ad4a`. The update covers source sync, saved IDs, the
+  32×32 raster cache, independent terminal box bounds, and transparent cells
+  composited over the card background.
+- The model-free `TestPNGPuppetJourney` passed with the supplied fixture and
+  recorded eight captures at 120×40 and 80×24. The compact editor and session
+  captures establish selection and layout behavior within their visible bounds.
+- The Go statement coverage run completed with 11,664 of 15,278 statements
+  covered (76.35%). PNG terminal evidence is recorded separately from coverage.

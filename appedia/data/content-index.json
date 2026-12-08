@@ -811,7 +811,7 @@
         "internal/ui/components/session_list.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "bd9499b3523c8ad3ca144c5fe0a599c7b3cb77c1c344ef7429fd98e723800981"
+      "digest": "37fa2220836121613b58a63369de613f1605491c6977de4316b148cf0db3ffce"
     },
     {
       "kind": "flow",
@@ -1250,7 +1250,7 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "71d59b3bbea5f34cd606043e677aaa1258353e91903b96b15accf5edfa43e1ab"
+      "digest": "cef4ac5f1fa4a3e3dd430c42ae77e9e84872fafca340d6df215b1664ab5e0226"
     },
     {
       "kind": "flow",
@@ -1317,7 +1317,7 @@
         "internal/ui/views/card_editor_layout_test.go",
         "tests/e2e/duplicate_skills_test.go"
       ],
-      "digest": "307aaa13c71bf882e711ade515ecc0778ecaf0583019db9d93330f5c6d689d7f"
+      "digest": "8988ba17dcd177d8b3f4b36837ae39258994da265fec108aa2a952295da71388"
     },
     {
       "kind": "flow",
@@ -3122,6 +3122,107 @@
     },
     {
       "kind": "flow",
+      "id": "png-display-puppet",
+      "refs": [
+        "api.Service",
+        "api.Service.ReadDisplayChoices",
+        "components.RenderCardItem",
+        "components.SessionCenter",
+        "components.SessionCenter.SetSession",
+        "components.SessionCenter.headerRows",
+        "ui.Coordinator",
+        "views.Dashboard",
+        "views.Dashboard.SetInventory"
+      ],
+      "directRefs": [
+        "api.Service.ReadDisplayChoices",
+        "components.RenderCardItem",
+        "components.SessionCenter.SetSession",
+        "components.SessionCenter.headerRows",
+        "views.Dashboard.SetInventory"
+      ],
+      "participants": [
+        "api.Service",
+        "components.SessionCenter",
+        "ui.Coordinator",
+        "views.Dashboard"
+      ],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/service.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_center_header.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "d248e1f961f289c3f34cfa64ee9d7f19fc44c68d8405876a2d29935a76a6a7b6"
+    },
+    {
+      "kind": "flow",
+      "id": "png-select-puppet",
+      "refs": [
+        "api.Service",
+        "api.Service.ReadCardEditorChoices",
+        "views.CardEditor",
+        "views.CardEditor.puppetPreview",
+        "views.PuppetSelectorModal",
+        "views.PuppetSelectorModal.Selected",
+        "views.PuppetSelectorModal.SetPuppets",
+        "views.PuppetSelectorModal.renderCell"
+      ],
+      "directRefs": [
+        "api.Service.ReadCardEditorChoices",
+        "views.CardEditor.puppetPreview",
+        "views.PuppetSelectorModal.Selected",
+        "views.PuppetSelectorModal.SetPuppets",
+        "views.PuppetSelectorModal.renderCell"
+      ],
+      "participants": [
+        "api.Service",
+        "views.CardEditor",
+        "views.PuppetSelectorModal"
+      ],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/service.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/puppet_selector_modal.go"
+      ],
+      "digest": "00d443ed8eb433e45fd27d11579a0351dbe922b00dca557e8d8b051167b6677b"
+    },
+    {
+      "kind": "flow",
+      "id": "png-source-sync",
+      "refs": [
+        "artwork.Decode",
+        "config.FileRepository",
+        "config.FileRepository.syncPuppetsFromSourcesLocked",
+        "config.readPuppetFile",
+        "config.writePuppetsWithDedup"
+      ],
+      "directRefs": [
+        "artwork.Decode",
+        "config.FileRepository.syncPuppetsFromSourcesLocked",
+        "config.readPuppetFile",
+        "config.writePuppetsWithDedup"
+      ],
+      "participants": [
+        "artwork.Decode",
+        "config.FileRepository"
+      ],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/repository.go"
+      ],
+      "digest": "1db25293c08837ce4e4a510fa0b51dd9dcca3f10c5ef9f40c0eae10c15a25a68"
+    },
+    {
+      "kind": "flow",
       "id": "preview",
       "refs": [
         "api.Service",
@@ -4500,7 +4601,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "8944ec43c42ee9c6683b6cb032bece383008f392feb4dbeae02a2821add37b7a"
+      "digest": "3fcda3eb5bc2e7776243f1198e12623b1e069869d52fd0d21efbfbd0503e3809"
     },
     {
       "kind": "flow",
@@ -5349,7 +5450,25 @@
         "internal/api/service.go",
         "internal/api/session_actions.go"
       ],
-      "digest": "a9651de4a482cacc883c0e2f1c5aa58f02b388c23188910438e53987ea9767ba"
+      "digest": "64cfc719755a7899fb5623512110eb58c14ba6f5bfb0c4f326031490bfb8acc6"
+    },
+    {
+      "kind": "package",
+      "id": "artwork",
+      "refs": [
+        "artwork",
+        "artwork.Raster"
+      ],
+      "directRefs": [
+        "artwork",
+        "artwork.Raster"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go"
+      ],
+      "digest": "3cf2b0706a02989fba833b07ba247936dbb09ed7a543e82b1b3a5bad2e7977de"
     },
     {
       "kind": "package",
@@ -5467,7 +5586,7 @@
         "internal/ui/components/source_list.go",
         "internal/ui/components/text.go"
       ],
-      "digest": "4d52a93e74f14f8479b00a2f52860936268ddb49cf15e0d6df6d0c2a43d63301"
+      "digest": "94c94d82e46fc9b75ccd3b5e8d7f033aae1ecfc876e4c444c76ea48ede5f8906"
     },
     {
       "kind": "package",
@@ -5588,7 +5707,7 @@
         "internal/config/validation_helpers.go",
         "internal/config/workspaces.go"
       ],
-      "digest": "c95f1be646a524a1e0a42e3afa40663529851df4ceac43a25b87197bcccfb5c5"
+      "digest": "4fdd9776d5abcf072093687998eec346285e476f9589f6f829e22ac0d76bd706"
     },
     {
       "kind": "package",
@@ -5669,7 +5788,7 @@
         "internal/api/contracts/messaging.go",
         "internal/api/contracts/session_actions.go"
       ],
-      "digest": "5e5c50240972b954296c2c9a743b3c511f4eff789e09bd2442556d985ea66143"
+      "digest": "46e39ff16d88cbd9105b0fabd3d904e82c6dc59470feb01074e25c41fb5d1aab"
     },
     {
       "kind": "package",
@@ -5814,7 +5933,7 @@
         "internal/ui/models/inventory.go",
         "internal/ui/models/session_center.go"
       ],
-      "digest": "09f099467e337f5046ce07b57908d7af13890da08f896df10cb7b9017dfca1ab"
+      "digest": "70b893d7cf08e1b83d84ecbd0b342e00ddaf66f3e285b230ae9ef2f8843f10eb"
     },
     {
       "kind": "package",
@@ -6185,7 +6304,7 @@
         "internal/ui/session_ports.go",
         "internal/ui/size_guard.go"
       ],
-      "digest": "077211add0334ef7c66b406edd8ae0adf2283a41843f85cfa613994fdcc49e6b"
+      "digest": "af2e1221ce8f2739ef5f8588df89a13302ba978168004bbbb3da28438f4a5501"
     },
     {
       "kind": "package",
@@ -6390,7 +6509,7 @@
         "internal/ui/views/workspace_fields.go",
         "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "ebe61f4b96d707dc1a8aa3519e7f48073621adcc53975c460fef37756f9f3a83"
+      "digest": "e03fe9373d60b874e0a86243c9a8306e84a7d3ee8286ffb81021ba8352047480"
     },
     {
       "kind": "rule",
@@ -7127,20 +7246,23 @@
       "kind": "task",
       "id": "Add or change a puppet",
       "refs": [
-        "characters.TextPuppet",
-        "config.FileRepository.SyncPuppetsFromSources"
+        "artwork.Decode",
+        "config.FileRepository.SyncPuppetsFromSources",
+        "views.PuppetSelectorModal.Selected"
       ],
       "directRefs": [
-        "characters.TextPuppet",
-        "config.FileRepository.SyncPuppetsFromSources"
+        "artwork.Decode",
+        "config.FileRepository.SyncPuppetsFromSources",
+        "views.PuppetSelectorModal.Selected"
       ],
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "internal/ascii/characters/text_puppet.go",
-        "internal/config/puppet_sources.go"
+        "internal/artwork/raster.go",
+        "internal/config/puppet_sources.go",
+        "internal/ui/views/puppet_selector_modal.go"
       ],
-      "digest": "b4aefdc98d77d47bc8cf410225e56d0950e0a1e3408aa4a8cf01ea6ffe758d80"
+      "digest": "829655756c0c28ba971eb48c34296af3cb8825a83c39bcede0db426bb31e9a8d"
     },
     {
       "kind": "task",
@@ -7303,19 +7425,22 @@
       "refs": [
         "components.CardList.Pages",
         "components.NewCardList",
-        "components.RenderCardItem"
+        "components.RenderCardItem",
+        "components.RenderRasterOn"
       ],
       "directRefs": [
         "components.CardList.Pages",
         "components.NewCardList",
-        "components.RenderCardItem"
+        "components.RenderCardItem",
+        "components.RenderRasterOn"
       ],
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "internal/ui/components/card_list.go"
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/renderer.go"
       ],
-      "digest": "b6714827806d09deb710f6fd821eab760bb4c9cd9720b5265798a56eba5375b5"
+      "digest": "53431f894ccf7ba15a2c4e8667a43a81122962838d49fd358e12fdc53eabc88f"
     },
     {
       "kind": "task",
@@ -9016,6 +9141,47 @@
         "internal/session/storage.go"
       ],
       "digest": "13ef47f09e844d77ac780592e4adf9df22baf30d7717e8c3b55076205e874049"
+    },
+    {
+      "kind": "test-feature",
+      "id": "png-puppets",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/inventory_reads.go",
+        "internal/api/service.go",
+        "internal/architecture/boundary_test.go",
+        "internal/artwork/raster.go",
+        "internal/artwork/raster_test.go",
+        "internal/config/puppet_png_linux_test.go",
+        "internal/config/puppet_raster_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/repository.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/puppet_regression_test.go",
+        "internal/ui/components/renderer_png_test.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_center_header.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/card_editor_layout_test.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/puppet_selector_modal.go",
+        "tests/e2e/artifacts/png-puppet/dashboard-80.png",
+        "tests/e2e/artifacts/png-puppet/dashboard.png",
+        "tests/e2e/artifacts/png-puppet/editor-80.png",
+        "tests/e2e/artifacts/png-puppet/editor.png",
+        "tests/e2e/artifacts/png-puppet/selector-80.png",
+        "tests/e2e/artifacts/png-puppet/selector.png",
+        "tests/e2e/artifacts/png-puppet/session-80.png",
+        "tests/e2e/artifacts/png-puppet/session.png",
+        "tests/e2e/png_puppet_test.go"
+      ],
+      "digest": "fd6fd8c56ae8165a705519b9923e518d1258b55da83a69b74d62ff65ba37c8a2"
     },
     {
       "kind": "test-feature",
@@ -12659,6 +12825,93 @@
     },
     {
       "kind": "test-scenario",
+      "id": "png-puppets/fit",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/service.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_center_header.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/views/card_editor_layout_test.go",
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/artifacts/png-puppet/dashboard-80.png",
+        "tests/e2e/artifacts/png-puppet/dashboard.png",
+        "tests/e2e/artifacts/png-puppet/session-80.png",
+        "tests/e2e/artifacts/png-puppet/session.png",
+        "tests/e2e/png_puppet_test.go"
+      ],
+      "digest": "93577354ff1b50834bd9edda7d3998d78ae43d5d667d34e482503343631495d0"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/sample",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/service.go",
+        "internal/artwork/raster.go",
+        "internal/artwork/raster_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/repository.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/renderer_png_test.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_center_header.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "c7c99c8e5657f48123bd8f26df010191311fce7aec99965d1b1b507ac749e94a"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/save",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/card_editor.go",
+        "internal/api/service.go",
+        "internal/architecture/boundary_test.go",
+        "internal/ui/components/puppet_regression_test.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/card_editor_layout_test.go",
+        "internal/ui/views/puppet_selector_modal.go",
+        "tests/e2e/artifacts/png-puppet/editor-80.png",
+        "tests/e2e/artifacts/png-puppet/editor.png",
+        "tests/e2e/artifacts/png-puppet/selector-80.png",
+        "tests/e2e/artifacts/png-puppet/selector.png",
+        "tests/e2e/png_puppet_test.go"
+      ],
+      "digest": "8039f8a3d9e1a9097e887c58fc29a976fb12cebbdd5f651cb32e2cd3fadb532c"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/sync",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_png_linux_test.go",
+        "internal/config/puppet_raster_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/repository.go"
+      ],
+      "digest": "b7119f4dd2280464380dbb8cd58616473724b2587527c03068272b5d6fc3633c"
+    },
+    {
+      "kind": "test-scenario",
       "id": "protocol-skills/skills",
       "refs": [
         "api.appendKankuroAccessSkill",
@@ -15951,5 +16204,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "ecf3b5322fe9d8a1749c7c87c0128bb9f1b1d92e16089f2918bf28d3c3e801fa"
+  "digest": "317ed9bc7d5dda864b21e29655cfe038b9dbda28de416def000a7f7b583fc0a0"
 }

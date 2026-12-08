@@ -347,6 +347,7 @@ func (d *Dashboard) SetInventory(
 		d.displayChoices.Puppets = append([]contracts.PuppetChoice(nil), choices.Puppets.Value...)
 		for i := range d.displayChoices.Puppets {
 			d.displayChoices.Puppets[i].Lines = append([]string(nil), choices.Puppets.Value[i].Lines...)
+			d.displayChoices.Puppets[i].Raster = choices.Puppets.Value[i].Raster.Clone()
 		}
 		changed = true
 	}

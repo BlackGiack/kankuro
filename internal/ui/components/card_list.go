@@ -172,7 +172,20 @@ func RenderCardItem(card models.CardRow, selected bool, listWidth int) string {
 	truncateLen := max(minimumCardTextWidth, cardItemWidth-FaceBoxWidth-bordersPadding-1)
 	pills := renderPills(card.SkillNames, card.PersonaNames, infoBoxWidth)
 	skillsLine := lipgloss.JoinHorizontal(lipgloss.Top, pills...)
-	puppetStr := ClipBlock(RenderPuppetArtwork(card.PuppetName, card.PuppetBuiltin, card.PuppetLines), FaceBoxWidth-1, FaceBoxHeight)
+	faceBg := styles.DeepCharcoal
+	if selected {
+		faceBg = styles.PrimaryColor
+	}
+	var puppetStr string
+	if card.PuppetRaster.Valid() {
+		puppetStr = RenderRasterOn(card.PuppetRaster, FaceBoxWidth-1, FaceBoxHeight, faceBg)
+	} else {
+		puppetStr = ClipBlock(
+			RenderArtwork(card.PuppetName, card.PuppetBuiltin, card.PuppetLines, card.PuppetRaster, FaceBoxWidth-1, FaceBoxHeight),
+			FaceBoxWidth-1,
+			FaceBoxHeight,
+		)
+	}
 	driverLine := fmt.Sprintf("%s | %s", card.Driver, card.Model)
 	titleStyle := lipgloss.NewStyle().Bold(true)
 	descStyle := lipgloss.NewStyle().Foreground(styles.Gray)
@@ -186,10 +199,6 @@ func RenderCardItem(card models.CardRow, selected bool, listWidth int) string {
 		skillsLine,
 	}
 	infoBox := lipgloss.NewStyle().Width(infoBoxWidth).MaxWidth(infoBoxWidth).Height(InfoBoxHeight).Render(strings.Join(infoLines, "\n"))
-	faceBg := styles.DeepCharcoal
-	if selected {
-		faceBg = styles.PrimaryColor
-	}
 	faceBox := lipgloss.NewStyle().Border(lipgloss.NormalBorder(), false, false, false, true).BorderForeground(styles.PrimaryColor).
 		Background(styles.DeepCharcoal).Align(lipgloss.Center, lipgloss.Center).Width(FaceBoxWidth).MaxWidth(FaceBoxWidth).
 		Height(FaceBoxHeight).Background(faceBg).Foreground(styles.White).Render(puppetStr)

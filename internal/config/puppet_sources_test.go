@@ -1,10 +1,17 @@
 package config_test
 
 import (
+	"bytes"
+	"encoding/binary"
+	"hash/crc32"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/BlackGiack/kankuro/internal/api/contracts"
+	"github.com/BlackGiack/kankuro/internal/ui/components"
+	"github.com/BlackGiack/kankuro/internal/ui/models"
 
 	"github.com/BlackGiack/kankuro/internal/config"
 )
@@ -322,4 +329,210 @@ func TestListPuppets_Sorting(t *testing.T) {
 	if rest[0].Name != "aardvark" || rest[1].Name != "zebra" {
 		t.Errorf("expected custom puppets sorted alphabetically, got %v", rest)
 	}
+}
+
+//nolint:gocognit // This integration test checks mixed sources and their persisted result together.
+func TestSyncPNGPuppetsMixedAndInvalid(t *testing.T) {
+	repo, err := config.NewFileRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	data, err := os.ReadFile("../../tests/e2e/testdata/puppets/25.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, content := range map[string][]byte{"image.PNG": data, "collision.puppet": []byte("duplicate"), "collision.png": data, "kankuro.png": data, "broken.png": []byte("invalid"), "text.puppet": []byte("legacy")} {
+		if err = os.WriteFile(filepath.Join(dir, name), content, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err = repo.SavePuppetSources([]string{dir}); err != nil {
+		t.Fatal(err)
+	}
+	err = repo.SyncPuppetsFromSources()
+	if err == nil || !strings.Contains(err.Error(), "broken.png") || !strings.Contains(err.Error(), "duplicate") ||
+		!strings.Contains(err.Error(), "built-in") {
+		t.Fatalf("warnings: %v", err)
+	}
+	puppets, err := repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var imagePuppet config.Puppet
+	var textFound bool
+	for _, p := range puppets {
+		if p.Name == "image" {
+			imagePuppet = p
+		}
+		if p.Name == "text" && len(p.Lines) == 1 && p.Lines[0] == "legacy" {
+			textFound = true
+		}
+	}
+	if !imagePuppet.Raster.Valid() || !textFound {
+		t.Fatalf("registry: %+v", puppets)
+	}
+	id := imagePuppet.ID
+	err = repo.SyncPuppetsFromSources()
+	if err == nil {
+		t.Fatal("expected warnings")
+	}
+	puppets, err = repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range puppets {
+		if p.Name == "image" && (p.ID != id || !p.Raster.Valid()) {
+			t.Fatalf("unstable image: %+v", p)
+		}
+	}
+}
+
+//nolint:gocognit // This integration test checks both limits and legacy registry compatibility.
+func TestSyncPNGSizeLimitsAndLegacyRegistry(t *testing.T) {
+	dir := t.TempDir()
+	fixture, err := os.ReadFile("../../tests/e2e/testdata/puppets/25.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "valid.png"), fixture, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "bytes.png"), make([]byte, (8<<20)+1), 0600); err != nil {
+		t.Fatal(err)
+	}
+	// An IHDR with dimensions just over the source pixel limit; decoding pixels must not begin.
+	var header bytes.Buffer
+	header.WriteString("\x89PNG\r\n\x1a\n")
+	ihdr := make([]byte, 13)
+	binary.BigEndian.PutUint32(ihdr[0:4], 4001)
+	binary.BigEndian.PutUint32(ihdr[4:8], 4000)
+	ihdr[8] = 8
+	ihdr[9] = 6
+	if err = binary.Write(&header, binary.BigEndian, uint32(len(ihdr))); err != nil {
+		t.Fatal(err)
+	}
+	header.WriteString("IHDR")
+	header.Write(ihdr)
+	if err = binary.Write(&header, binary.BigEndian, crc32.ChecksumIEEE(append([]byte("IHDR"), ihdr...))); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "pixels.png"), header.Bytes(), 0600); err != nil {
+		t.Fatal(err)
+	}
+	repo, err := config.NewFileRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SavePuppetSources([]string{dir}); err != nil {
+		t.Fatal(err)
+	}
+	err = repo.SyncPuppetsFromSources()
+	if err == nil || !strings.Contains(err.Error(), "bytes.png: PNG exceeds byte limit") ||
+		!strings.Contains(err.Error(), "pixels.png: PNG exceeds pixel limit") {
+		t.Fatalf("warnings: %v", err)
+	}
+	puppets, err := repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, p := range puppets {
+		if p.Name == "valid" && p.Raster.Valid() {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("valid sibling missing")
+	}
+	// A record with no raster fields is the format used by pre-PNG registries.
+	legacy := []byte(
+		"schema_version: 1\npuppets:\n  - id: legacy-id\n    name: legacy\n    source: legacy.puppet\n    lines: [LEGACY ART]\n",
+	)
+	if err = os.WriteFile(filepath.Join(repo.Dir(), config.PuppetsFilename), legacy, 0600); err != nil {
+		t.Fatal(err)
+	}
+	puppets, err = repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range puppets {
+		if p.ID == "legacy-id" {
+			if got := components.RenderArtwork(p.Name, p.Builtin, p.Lines, p.Raster, 10, 5); !strings.Contains(got, "LEGACY ART") {
+				t.Fatalf("legacy render: %q", got)
+			}
+			return
+		}
+	}
+	t.Fatal("legacy record missing")
+}
+
+//nolint:gocognit // This integration test checks the legacy card before and after the sync.
+func TestSameStemPNGPreservesTextPuppet(t *testing.T) {
+	repo, err := config.NewFileRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	textPath := filepath.Join(dir, "fox.puppet")
+	if err = os.WriteFile(textPath, []byte("TEXT FOX"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SavePuppetSources([]string{dir}); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SyncPuppetsFromSources(); err != nil {
+		t.Fatal(err)
+	}
+	before, err := repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var textID string
+	for _, p := range before {
+		if p.Name == "fox" {
+			textID = p.ID
+		}
+	}
+	if textID == "" {
+		t.Fatal("text puppet missing")
+	}
+	pngData, err := os.ReadFile("../../tests/e2e/testdata/puppets/25.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "fox.png"), pngData, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SyncPuppetsFromSources(); err == nil || !strings.Contains(err.Error(), "duplicate") {
+		t.Fatalf("sync warning: %v", err)
+	}
+	after, err := repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var choices contracts.DisplayChoices
+	for _, p := range after {
+		choices.Puppets = append(
+			choices.Puppets,
+			contracts.PuppetChoice{ID: p.ID, Name: p.Name, Builtin: p.Builtin, Lines: p.Lines, Raster: p.Raster},
+		)
+	}
+	row := models.CardRows([]contracts.CardSummary{{Puppet: "fox"}}, choices)[0]
+	if row.PuppetRaster.Valid() ||
+		!strings.Contains(
+			components.RenderArtwork(row.PuppetName, row.PuppetBuiltin, row.PuppetLines, row.PuppetRaster, 10, 5),
+			"TEXT FOX",
+		) {
+		t.Fatalf("legacy card changed: %+v", row)
+	}
+	for _, p := range after {
+		if p.Name == "fox" {
+			if p.ID != textID || p.Source != textPath {
+				t.Fatalf("text identity changed: %+v", p)
+			}
+			return
+		}
+	}
+	t.Fatal("text puppet missing after sync")
 }

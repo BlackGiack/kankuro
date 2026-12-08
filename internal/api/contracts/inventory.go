@@ -1,6 +1,10 @@
 package contracts
 
-import "time"
+import (
+	"time"
+
+	"github.com/BlackGiack/kankuro/internal/artwork"
+)
 
 type Availability struct {
 	Enabled bool
@@ -50,6 +54,7 @@ type SessionSummary struct {
 type NamedChoice struct{ ID, Name string }
 
 type PuppetChoice struct {
+	Raster   PuppetRaster
 	ID, Name string
 	Lines    []string
 	Builtin  bool
@@ -81,3 +86,6 @@ type DashboardInventory struct {
 	Cards     []CardSummary
 	Sessions  []SessionSummary
 }
+
+// PuppetRaster is the artwork value carried by puppet choices.
+type PuppetRaster = artwork.Raster

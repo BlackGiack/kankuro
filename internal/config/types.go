@@ -2,6 +2,8 @@ package config
 
 import (
 	"time"
+
+	"github.com/BlackGiack/kankuro/internal/artwork"
 )
 
 const SchemaVersion = 1
@@ -134,11 +136,12 @@ func DefaultAppSettings() AppSettings {
 
 // Puppet represents a custom or built-in ASCII puppet character.
 type Puppet struct {
-	ID      string   `yaml:"id"`
-	Name    string   `yaml:"name"`
-	Source  string   `yaml:"source"`
-	Builtin bool     `yaml:"builtin,omitempty"`
-	Lines   []string `yaml:"lines"`
+	Raster  artwork.Raster `yaml:"raster,omitempty"`
+	ID      string         `yaml:"id"`
+	Name    string         `yaml:"name"`
+	Source  string         `yaml:"source"`
+	Builtin bool           `yaml:"builtin,omitempty"`
+	Lines   []string       `yaml:"lines"`
 }
 
 type PuppetsFile struct {

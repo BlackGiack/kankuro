@@ -21,6 +21,7 @@ import (
 )
 
 const module = "github.com/BlackGiack/kankuro/"
+const artworkPackage = module + "internal/artwork"
 
 type exception struct {
 	Path           string            `json:"path"`
@@ -64,6 +65,9 @@ func TestBoundaryRuleFixtures(t *testing.T) {
 		{"reverse backend import", "internal/api/service.go", "package api\nimport \"github.com/BlackGiack/kankuro/internal/ui/models\"", "backend imports frontend"},
 		{"child imports root", "internal/ui/views/view.go", "package views\nimport \"github.com/BlackGiack/kankuro/internal/ui\"", "child frontend imports root coordinator"},
 		{"framework contract import", "internal/api/contracts/types.go", "package contracts\nimport tea \"charm.land/bubbletea/v2\"\ntype Event tea.Msg", "contracts import implementation or presentation"},
+		{"artwork permits standard imports", "internal/artwork/raster.go", "package artwork\nimport \"image/png\"", ""},
+		{"artwork rejects internal imports", "internal/artwork/raster_windows.go", "//go:build windows\npackage artwork\nimport \"" + module + "internal/config\"", "artwork imports outside the standard library"},
+		{"artwork rejects external imports", "internal/artwork/raster.go", "package artwork\nimport \"github.com/google/uuid\"", "artwork imports outside the standard library"},
 		{"inactive build-tag import", "internal/ui/views/other_windows.go", "//go:build windows\npackage views\nimport \"github.com/BlackGiack/kankuro/internal/driver\"", "frontend imports backend implementation"},
 	}
 	for _, tt := range tests {
@@ -1708,6 +1712,12 @@ func directFinding(rel, dep string) *finding {
 	if strings.HasSuffix(rel, "_test.go") {
 		return nil
 	}
+	if filepath.ToSlash(filepath.Dir(rel)) == "internal/artwork" {
+		pkg, err := build.Default.Import(dep, "", build.FindOnly)
+		if err != nil || !pkg.Goroot || dep == "C" {
+			return &finding{path: rel, symbol: "import", rule: "artwork imports outside the standard library", dependency: dep}
+		}
+	}
 	if isFrontend(rel) {
 		if isContractPackagePath(dep) {
 			return nil
@@ -1720,7 +1730,7 @@ func directFinding(rel, dep string) *finding {
 		}
 	}
 	if strings.HasPrefix(rel, "internal/api/contracts/") {
-		if (strings.HasPrefix(dep, module+"internal/") && !isContractPackagePath(dep)) || forbiddenFramework(dep) {
+		if (strings.HasPrefix(dep, module+"internal/") && !isContractDependency(dep)) || forbiddenFramework(dep) {
 			return &finding{path: rel, symbol: "import", rule: "contracts import implementation or presentation", dependency: dep}
 		}
 	}
@@ -1859,7 +1869,12 @@ func contractFindings(root string, files []string) ([]finding, error) {
 		dirs = append(dirs, dir)
 	}
 	sort.Strings(dirs)
-	contexts, err := platformContexts(dirs...)
+	contextDirs := dirs
+	artworkDir := filepath.Join(root, "internal", "artwork")
+	if info, err := os.Stat(artworkDir); err == nil && info.IsDir() {
+		contextDirs = append(contextDirs, artworkDir)
+	}
+	contexts, err := platformContexts(contextDirs...)
 	if err != nil {
 		return nil, fmt.Errorf("discover contract contexts: %w", err)
 	}
@@ -1910,15 +1925,20 @@ func contractFindings(root string, files []string) ([]finding, error) {
 
 type contractFile struct{ name, path string }
 type contractImporter struct {
-	root    string
-	cache   map[string]*types.Package
-	loading map[string]bool
-	context build.Context
+	standard types.Importer
+	root     string
+	cache    map[string]*types.Package
+	loading  map[string]bool
+	context  build.Context
 }
 
 func (i *contractImporter) Import(path string) (*types.Package, error) {
-	if !isContractPackagePath(path) {
-		return importer.Default().Import(path)
+	if !isContractDependency(path) {
+		// Reuse imported package identities across direct and transitive standard imports.
+		if i.standard == nil {
+			i.standard = importer.Default()
+		}
+		return i.standard.Import(path)
 	}
 	rel := strings.TrimPrefix(path, module)
 	return i.load(filepath.Join(i.root, filepath.FromSlash(rel)), path)
@@ -1957,7 +1977,7 @@ func (i *contractImporter) effectiveVariantKey(importPath string, visiting map[s
 			if err != nil {
 				return "", err
 			}
-			if !isContractPackagePath(dep) {
+			if !isContractDependency(dep) {
 				continue
 			}
 			child, err := i.effectiveVariantKey(dep, visiting)
@@ -2246,7 +2266,7 @@ func walkContractType(t types.Type, chain string, seen map[types.Type]bool) stri
 }
 
 func forbiddenPackagePath(path string) bool {
-	if isContractPackagePath(path) {
+	if isContractDependency(path) {
 		return false
 	}
 	if strings.HasPrefix(path, module+"internal/") {
@@ -2258,4 +2278,8 @@ func forbiddenPackagePath(path string) bool {
 func isContractPackagePath(path string) bool {
 	base := module + "internal/api/contracts"
 	return path == base || strings.HasPrefix(path, base+"/")
+}
+
+func isContractDependency(path string) bool {
+	return isContractPackagePath(path) || path == artworkPackage
 }

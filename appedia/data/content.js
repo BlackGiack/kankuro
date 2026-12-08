@@ -69,6 +69,10 @@ window.APPEDIA_CONTENT = {
     "clock": [
       "Clock",
       "wall and elapsed time"
+    ],
+    "puppet-screen": [
+      "Terminal",
+      "Colored character cells"
     ]
   },
   "flowKinds": {
@@ -85,7 +89,7 @@ window.APPEDIA_CONTENT = {
       "comes back through Bubble Tea's Update"
     ]
   },
-  "snapshot": "Scheduled session messages and delivery feedback · source snapshot ca7a0b8",
+  "snapshot": "PNG puppet sources and terminal artwork · source snapshot 8b0f551",
   "pitch": "Organize agent configurations and sessions into independent dashboards. Share selected cards across dashboards while keeping each session, workspace identity and conversation binding in its creation dashboard.",
   "pitch2": "Bubble Tea uses independent application contracts through focused capabilities. The application service owns membership and operations. The center keeps the selected-session header above authored reports or bounded workspace information. Raw terminal output is available through the human attachment. Schedule dashboard prompts and follow their shared delivery path with MCP messages.",
   "concepts": [
@@ -229,7 +233,7 @@ window.APPEDIA_CONTENT = {
       0,
       0,
       1200,
-      880
+      1010
     ],
     "nodes": {
       "root": [
@@ -327,6 +331,10 @@ window.APPEDIA_CONTENT = {
       "terminal": [
         350,
         360
+      ],
+      "artwork": [
+        350,
+        920
       ]
     }
   },
@@ -334,7 +342,7 @@ window.APPEDIA_CONTENT = {
     "views": {
       "label": "Terminal views",
       "sub": "forms, lists and modals",
-      "role": "Owns terminal screens and their interaction state. The dashboard preserves launch focus through refreshed naming, filters and session-list rebuilds, and hosts the existing-session rename dialog. The launch form and card editor share workspace rows and pickers. The card editor labels same-name skills with their source folders. The card editor frames the draft, places the selected puppet in a compact photo box and keeps the focused field visible during resize. The dashboard offers duplication for an inspectable card and keeps the existing key hints at minimum width. Lowercase m opens the composer for a live session. Uppercase M opens the MCP server list.",
+      "role": "Owns terminal screens and their interaction state. The dashboard preserves launch focus through refreshed naming, filters and session-list rebuilds, and hosts the existing-session rename dialog. The launch form and card editor share workspace rows and pickers. The card editor labels same-name skills with their source folders. The card editor frames the draft, places the selected puppet in a compact photo box and keeps the focused field visible during resize. The dashboard offers duplication for an inspectable card and keeps the existing key hints at minimum width. Lowercase m opens the composer for a live session. Uppercase M opens the MCP server list. The selector and photo preview fit image artwork to their own boxes.",
       "files": {
         "dashboard.go": "Three panes, keys, search, launch-focus reconciliation and existing-session rename modal with pending-save/error handling",
         "card_editor.go": "card fields, one key switch, focused sub workspace clearing, source shortcuts, skills filter",
@@ -571,7 +579,7 @@ window.APPEDIA_CONTENT = {
     "components": {
       "label": "UI components",
       "sub": "lists, text and center",
-      "role": "Reusable terminal widgets; deleted-card sessions remain visible with an explanatory description. The Skills list reuses fitted labels until its items or width change. Capability lists provide their own selections, filtering and cursor windows for the editor’s responsive columns. The center uses the agent card name in a report header and adapts to narrow panes.",
+      "role": "Reusable terminal widgets; deleted-card sessions remain visible with an explanatory description. The Skills list reuses fitted labels until its items or width change. Capability lists provide their own selections, filtering and cursor windows for the editor’s responsive columns. The center uses the agent card name in a report header and adapts to narrow panes. The PNG renderer pairs pixel rows into Unicode half-blocks. On cards, transparent cells explicitly carry the card background.",
       "files": {
         "card_list.go": "Render ID cards, size pages from available rows and keep selection valid",
         "session_list.go": "sessions pane list",
@@ -728,7 +736,7 @@ window.APPEDIA_CONTENT = {
     "config": {
       "label": "Configuration",
       "sub": "registries and recovery",
-      "role": "Persists dashboards, owned/shared cards, tombstones and deletion manifests atomically; capability and workspace registries remain global.",
+      "role": "Persists dashboards, owned/shared cards, tombstones and deletion manifests atomically; capability and workspace registries remain global. The puppet registry accepts .puppet and .png files. Config retains up to 32×32 samples (4 KiB of packed pixels per image).",
       "files": {
         "repository.go": "FileRepository, interfaces, settings",
         "storage.go": "WriteAtomic, Fingerprint",
@@ -906,7 +914,7 @@ window.APPEDIA_CONTENT = {
     "api": {
       "label": "Application service",
       "sub": "membership and operations",
-      "role": "Coordinates scoped session operations, messaging and recoverable card and dashboard deletion. Cascades preserve temporary trust checkpoints across progress writes and overlapping retries. Card duplication shares the editor visibility check and projects a writable new-card draft. Workspace inspection reports tracked Git changes for the selected session. The scheduler owns timing and queues each due dashboard prompt through the existing runner. MCP sends enter the runner as immediate, activation-scoped operations.",
+      "role": "Coordinates scoped session operations, messaging and recoverable card and dashboard deletion. Cascades preserve temporary trust checkpoints across progress writes and overlapping retries. Card duplication shares the editor visibility check and projects a writable new-card draft. Workspace inspection reports tracked Git changes for the selected session. The scheduler owns timing and queues each due dashboard prompt through the existing runner. MCP sends enter the runner as immediate, activation-scoped operations. Puppet choices carry detached pixel samples in editor and inventory reads.",
       "key": [
         "Service",
         "membershipInventory",
@@ -1060,7 +1068,7 @@ window.APPEDIA_CONTENT = {
     "contracts": {
       "label": "api/contracts",
       "sub": "independent facts",
-      "role": "Define independent application inputs, outcomes and resource contracts consumed by the frontend. No backend storage records or terminal presentation types. Skill options carry source provenance for editor display. Message requests capture the selected process and delivery mode. Message events carry a scoped result to the dashboard.",
+      "role": "Define independent application inputs, outcomes and resource contracts consumed by the frontend. No backend storage records or terminal presentation types. Skill options carry source provenance for editor display. Message requests capture the selected process and delivery mode. Message events carry a scoped result to the dashboard. PuppetRaster aliases the shared artwork.Raster value.",
       "files": {
         "center.go": "Reports, workspace entries and subscription contract",
         "inventory.go": "Dashboard/card/session focused summaries",
@@ -1085,7 +1093,7 @@ window.APPEDIA_CONTENT = {
     "models": {
       "label": "ui/models",
       "sub": "presentation data",
-      "role": "Own display rows, local editor drafts and detached center presentation state. Application policy and persistence remain behind contracts. Session rows carry the process identity used by the composer.",
+      "role": "Own display rows, local editor drafts and detached center presentation state. Application policy and persistence remain behind contracts. Session rows carry the process identity used by the composer. Puppet references resolve by exact ID before legacy name lookup.",
       "files": {
         "session_center.go": "Center state and deep-copy boundary"
       },
@@ -1098,7 +1106,7 @@ window.APPEDIA_CONTENT = {
     "ui": {
       "label": "UI coordinator",
       "sub": "Scoped command routing",
-      "role": "Owns navigation, captured commands, request ordering, and selected-session resource ownership through consumer capability interfaces. The editor tracks the duplicate source for reload while using the standard create path. Composer visits scope async results. Delivery feedback reserves space within the dashboard height.",
+      "role": "Owns navigation, captured commands, request ordering, and selected-session resource ownership through consumer capability interfaces. The editor tracks the duplicate source for reload while using the standard create path. Composer visits scope async results. Delivery feedback reserves space within the dashboard height. The display-choice snapshot owns its copied puppet pixels.",
       "files": {
         "coordinator.go": "the Coordinator struct, Update, message routing",
         "navigation.go": "navigateTo (rule 2), initViews, resizeAll, broadcasts",
@@ -1191,6 +1199,17 @@ window.APPEDIA_CONTENT = {
       "files": {
         "attach.go": "Manages the human terminal, attachment input/output, resize and detach"
       }
+    },
+    "artwork": {
+      "label": "Image artwork",
+      "sub": "raster and PNG decoder",
+      "role": "Validates packed RGBA rasters, decodes bounded PNG inputs, and shrinks artwork to caller-supplied pixel bounds. Smaller rasters retain their dimensions.",
+      "files": {
+        "raster.go": "PNG decoding and alpha-aware area sampling"
+      },
+      "key": [
+        "Raster"
+      ]
     }
   },
   "flowGroups": [
@@ -1339,6 +1358,14 @@ window.APPEDIA_CONTENT = {
         "message-feedback",
         "message-cleanup"
       ]
+    },
+    {
+      "name": "PNG puppet artwork",
+      "flows": [
+        "png-source-sync",
+        "png-select-puppet",
+        "png-display-puppet"
+      ]
     }
   ],
   "flows": {
@@ -1429,7 +1456,7 @@ window.APPEDIA_CONTENT = {
           "repo",
           "call",
           "Sync puppet registry before the UI opens",
-          "Runs while holding the configuration lock. Missing or invalid sources are reported as startup warnings and the application continues.",
+          "PNG and text artwork sync before initial inventory. A skipped source file is reported and valid entries remain available.",
           "config.FileRepository.SyncPuppetsFromSources"
         ],
         [
@@ -2601,7 +2628,7 @@ window.APPEDIA_CONTENT = {
           "svc",
           "call",
           "Read skill source facts",
-          "The skill option keeps its original ID and name and carries its source root and built-in status.",
+          "Read skill source facts and puppet choices. PNG choices include detached pixels for the editor snapshot.",
           "api.Service.ReadCardEditorChoices"
         ],
         [
@@ -2617,7 +2644,7 @@ window.APPEDIA_CONTENT = {
           "ed",
           "call",
           "SetChoices(choices)",
-          "A successful skill read builds source labels. A failed read retains the previous items.",
+          "Refresh choices while retaining the current puppet reference.",
           "views.CardEditor.SetChoices"
         ],
         [
@@ -5003,7 +5030,7 @@ window.APPEDIA_CONTENT = {
           "dash",
           "call",
           "Apply contract inventory and retain identity selection",
-          "Failed inventory reads preserve valid data; successful empty snapshots clear it.",
+          "Resolve saved puppet references and carry detached PNG samples into card and session rows.",
           "views.Dashboard.SetInventory"
         ],
         [
@@ -8681,7 +8708,7 @@ window.APPEDIA_CONTENT = {
           "editor",
           "self",
           "Build the photo and fields",
-          "Center artwork in a 14-column by 7-row border. Mark the blank separator before Workspace as optional.",
+          "Center art in the 14×7 photo frame. Resolve the saved ID before the legacy name. Fit image pixels to the photo box without upscaling.",
           "views.CardEditor.fieldBlocks"
         ],
         [
@@ -10211,6 +10238,198 @@ window.APPEDIA_CONTENT = {
           "session.MessageStore.SetDeletionHooks"
         ]
       }
+    },
+    "png-source-sync": {
+      "title": "Discover and save puppet artwork",
+      "summary": "Startup and Puppet Sources updates scan configured directories and rebuild the registry.",
+      "participants": [
+        [
+          "repo",
+          "config.FileRepository"
+        ],
+        [
+          "disk",
+          "disk"
+        ],
+        [
+          "decode",
+          "artwork.Decode"
+        ]
+      ],
+      "steps": [
+        [
+          "repo",
+          "disk",
+          "io",
+          "Scan configured sources",
+          "Startup and settings updates both reach repository sync.",
+          "config.FileRepository.syncPuppetsFromSourcesLocked"
+        ],
+        [
+          "repo",
+          "disk",
+          "io",
+          "Read a .puppet file",
+          "Text artwork follows the existing row and width limits.",
+          "config.readPuppetFile"
+        ],
+        [
+          "repo",
+          "disk",
+          "io",
+          "Open regular PNG source",
+          "Case-insensitive extension and regular-file check.",
+          "config.readPuppetFile"
+        ],
+        [
+          "repo",
+          "decode",
+          "call",
+          "Decode and fit PNG",
+          "Check input limits and pass config’s 32×32 cache dimensions to the decoder.",
+          "artwork.Decode"
+        ],
+        [
+          "repo",
+          "disk",
+          "io",
+          "Persist deduplicated registry",
+          "Built-ins and same-stem text entries retain precedence. Valid siblings persist before the skipped-file warning returns.",
+          "config.writePuppetsWithDedup"
+        ]
+      ]
+    },
+    "png-select-puppet": {
+      "title": "Preview and save a puppet in the card editor",
+      "summary": "The card editor loads choices and applies the selection returned by its modal.",
+      "participants": [
+        [
+          "user",
+          "user"
+        ],
+        [
+          "svc",
+          "api.Service"
+        ],
+        [
+          "editor",
+          "views.CardEditor"
+        ],
+        [
+          "picker",
+          "views.PuppetSelectorModal"
+        ]
+      ],
+      "steps": [
+        [
+          "svc",
+          "editor",
+          "return",
+          "Supply editor choices",
+          "The response includes a detached raster when present.",
+          "api.Service.ReadCardEditorChoices"
+        ],
+        [
+          "editor",
+          "picker",
+          "call",
+          "Set available options",
+          "Keep the active choice through a refresh.",
+          "views.PuppetSelectorModal.SetPuppets"
+        ],
+        [
+          "user",
+          "picker",
+          "key",
+          "Open selector and move cursor",
+          "The fixed selector cells supply their own bounds and render smaller artwork at its original size.",
+          "views.PuppetSelectorModal.renderCell"
+        ],
+        [
+          "picker",
+          "editor",
+          "return",
+          "Return the selected artwork ID",
+          "The editor stores the reference with the card.",
+          "views.PuppetSelectorModal.Selected"
+        ],
+        [
+          "editor",
+          "editor",
+          "call",
+          "Render photo preview",
+          "Reopening resolves saved IDs first and preserves legacy names.",
+          "views.CardEditor.puppetPreview"
+        ]
+      ]
+    },
+    "png-display-puppet": {
+      "title": "Display artwork on dashboard cards and sessions",
+      "summary": "Display choices are resolved into the rows used by the dashboard and selected session.",
+      "participants": [
+        [
+          "svc",
+          "api.Service"
+        ],
+        [
+          "ui",
+          "ui.Coordinator"
+        ],
+        [
+          "dash",
+          "views.Dashboard"
+        ],
+        [
+          "center",
+          "components.SessionCenter"
+        ],
+        [
+          "terminal",
+          "puppet-screen"
+        ]
+      ],
+      "steps": [
+        [
+          "svc",
+          "ui",
+          "return",
+          "Provide display choices",
+          "Artwork samples accompany the choice metadata.",
+          "api.Service.ReadDisplayChoices"
+        ],
+        [
+          "ui",
+          "dash",
+          "call",
+          "Apply inventory snapshot",
+          "Card and session rows resolve a reference to artwork data.",
+          "views.Dashboard.SetInventory"
+        ],
+        [
+          "dash",
+          "terminal",
+          "io",
+          "Render artwork in card face",
+          "Fit the raster to the card box and paint transparent cells with the selected or unselected card background.",
+          "components.RenderCardItem"
+        ],
+        [
+          "dash",
+          "center",
+          "call",
+          "Supply selected session",
+          "The center receives its own presentation row.",
+          "components.SessionCenter.SetSession"
+        ],
+        [
+          "center",
+          "terminal",
+          "io",
+          "Render artwork beside header",
+          "PNG colors are kept through layout composition.",
+          "components.SessionCenter.headerRows"
+        ]
+      ]
     }
   },
   "rules": [
@@ -10736,19 +10955,21 @@ window.APPEDIA_CONTENT = {
     },
     {
       "q": "Change how cards look",
-      "a": "RenderCardItem, the puppet renderer and the palette. Rule 9 and the card sweep test. Keep the delegate height aligned with the rendered card so page counts follow the available rows.",
+      "a": "RenderCardItem, the puppet renderer and the palette. Rule 9 and the card sweep test. Keep the delegate height aligned with the rendered card so page counts follow the available rows. The dashboard passes its artwork bounds and card background to the PNG half-block renderer.",
       "refs": [
         "components.RenderCardItem",
         "components.NewCardList",
-        "components.CardList.Pages"
+        "components.CardList.Pages",
+        "components.RenderRasterOn"
       ]
     },
     {
       "q": "Add or change a puppet",
-      "a": "Built-in art in ascii/characters; user puppets are .puppet files found in puppet source dirs.",
+      "a": "Configure a Puppet Source directory in Settings with .puppet or .png files. Select artwork in the card editor. The registry caches PNG rasters separately from the terminal box dimensions.",
       "refs": [
-        "characters.TextPuppet",
-        "config.FileRepository.SyncPuppetsFromSources"
+        "config.FileRepository.SyncPuppetsFromSources",
+        "artwork.Decode",
+        "views.PuppetSelectorModal.Selected"
       ]
     },
     {
@@ -11381,7 +11602,7 @@ window.APPEDIA_CONTENT = {
     ]
   ],
   "tests": {
-    "scope": "Current Linux Go statement coverage includes the rebased Settings source. The Settings and MCP captures are from model-free journeys on this snapshot. Earlier terminal captures and model runs retain their recorded source provenance.",
+    "scope": "Current Linux Go statement coverage includes PNG puppet support. The PNG captures come from a model-free terminal journey on this source snapshot. Earlier captures and model runs retain their recorded source provenance.",
     "features": [
       {
         "id": "workspace-feature-dashboard",
@@ -16066,6 +16287,99 @@ window.APPEDIA_CONTENT = {
             ],
             "limit": "Uses isolated service and store fixtures.",
             "captures": []
+          }
+        ]
+      },
+      {
+        "id": "png-puppets",
+        "title": "PNG puppet artwork",
+        "area": "Puppet sources and cards",
+        "summary": "Discover, save, and render PNG artwork across the existing puppet surfaces.",
+        "scenarios": [
+          {
+            "id": "sync",
+            "title": "Sync sources with valid and rejected entries",
+            "dimension": "behavior",
+            "summary": "Valid siblings remain usable when source sync warns.",
+            "status": "tested",
+            "limit": "Local fixtures and one Linux-specific special-file test.",
+            "flows": [
+              "png-source-sync"
+            ],
+            "evidence": [
+              "png-limit",
+              "png-stem",
+              "png-text",
+              "png-fifo",
+              "png-storage",
+              "png-normalize"
+            ],
+            "captures": []
+          },
+          {
+            "id": "sample",
+            "title": "Preserve artwork detail and terminal colors",
+            "dimension": "behavior",
+            "summary": "Larger artwork is reduced to fit. Smaller images retain their original dimensions and pixel values.",
+            "status": "tested",
+            "limit": "Synthetic images and a direct ANSI256 writer assertion.",
+            "flows": [
+              "png-source-sync",
+              "png-display-puppet"
+            ],
+            "evidence": [
+              "png-stroke",
+              "png-colors",
+              "png-no-upscale",
+              "png-small-render",
+              "png-shape",
+              "png-transparent-cells"
+            ],
+            "captures": []
+          },
+          {
+            "id": "save",
+            "title": "Select and reopen a saved PNG",
+            "dimension": "interaction",
+            "summary": "Navigate the selector by keyboard and reopen the saved artwork by ID.",
+            "status": "tested",
+            "limit": "Single supplied fixture and one editor flow.",
+            "flows": [
+              "png-select-puppet"
+            ],
+            "evidence": [
+              "png-journey",
+              "png-id",
+              "png-photo-id",
+              "png-boundary"
+            ],
+            "captures": [
+              "png-selector",
+              "png-selector-80",
+              "png-editor",
+              "png-editor-80"
+            ]
+          },
+          {
+            "id": "fit",
+            "title": "Fit artwork in dashboard and session layouts",
+            "dimension": "layout",
+            "summary": "The dashboard and editor use independent widths, and the session retains its compact layout at 80×24.",
+            "status": "tested",
+            "limit": "Head captures only. The compact editor and session can hide the image.",
+            "flows": [
+              "png-display-puppet"
+            ],
+            "evidence": [
+              "png-journey",
+              "png-box-width"
+            ],
+            "captures": [
+              "png-dashboard",
+              "png-dashboard-80",
+              "png-session",
+              "png-session-80"
+            ]
           }
         ]
       }
@@ -22591,6 +22905,331 @@ window.APPEDIA_CONTENT = {
           "revision": "ca7a0b8e39cf46e24340e33e9c6d0aa15a3e3be1",
           "fingerprint": "95c4116d61d5204b57dfaf5541666c247eaf45f94eacd798a76e2e025d9514d7"
         }
+      },
+      {
+        "id": "png-journey",
+        "name": "TestPNGPuppetJourney",
+        "file": "tests/e2e/png_puppet_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "E2E",
+        "proves": "Selects the PNG, verifies its saved ID, reopens the editor, and checks a running session and terminal screenshots.",
+        "limits": "One indexed PNG, two terminal sizes, and a model-free agent process.",
+        "reviewedHash": "0bb5434cca8faccad05f7de9b37a7d361a2dd78609b8575ed82ba9549f41b277",
+        "result": {
+          "status": "passed",
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
+          "at": "2026-12-12T00:39:22.975629254Z",
+          "scope": "TestPNGPuppetJourney",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-limit",
+        "name": "TestSyncPNGSizeLimitsAndLegacyRegistry",
+        "file": "internal/config/puppet_sources_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Asserts rejection at both PNG limits, valid sibling persistence, and legacy registry rendering.",
+        "limits": "Isolated local files and registry.",
+        "reviewedHash": "f380ab9c9cdd765ff8e1e841f71f0fd15d3514a92f2dc894e8681570fe65f159",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:20.336196305Z",
+          "scope": "TestSyncPNGSizeLimitsAndLegacyRegistry",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-stem",
+        "name": "TestSameStemPNGPreservesTextPuppet",
+        "file": "internal/config/puppet_sources_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks that adding a same-stem PNG keeps the existing text puppet.",
+        "limits": "Synthetic source directory and one colliding stem.",
+        "reviewedHash": "f380ab9c9cdd765ff8e1e841f71f0fd15d3514a92f2dc894e8681570fe65f159",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:20.336221975Z",
+          "scope": "TestSameStemPNGPreservesTextPuppet",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-text",
+        "name": "TestSyncPuppetsFromSources_DiscoversValidFiles",
+        "file": "internal/config/puppet_sources_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks that the repository still discovers text files with expected names and lines.",
+        "limits": "Repository-level test with unchanged assertions.",
+        "reviewedHash": "f380ab9c9cdd765ff8e1e841f71f0fd15d3514a92f2dc894e8681570fe65f159",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:20.256585205Z",
+          "scope": "TestSyncPuppetsFromSources_DiscoversValidFiles",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        },
+        "line": 51,
+        "endLine": 101
+      },
+      {
+        "id": "png-fifo",
+        "name": "TestSyncPuppetPNGSkipsFIFO",
+        "file": "internal/config/puppet_png_linux_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Rejects a named pipe and retains a valid sibling.",
+        "limits": "Linux-only filesystem test.",
+        "reviewedHash": "c7ba2ea111cf85e89e451d423eb84321ec0087e103edbb3a906b740f8e846b71",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:20.232178775Z",
+          "scope": "TestSyncPuppetPNGSkipsFIFO",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-stroke",
+        "name": "TestDecodeKeepsThinTransparentStroke",
+        "file": "internal/artwork/raster_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks that area averaging retains a thin stroke over transparent pixels.",
+        "limits": "A generated raster with one thin stroke.",
+        "reviewedHash": "9bbe6f24625fd7f2e62f1001a577403e5e32690cbd7dccbbbf89699c5aba4bec",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:20.147967745Z",
+          "scope": "TestDecodeKeepsThinTransparentStroke",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-colors",
+        "name": "TestRenderRasterColorsAndPalette",
+        "file": "internal/ui/components/renderer_png_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks exact foreground and background colors, alpha composition, and conversion to ANSI256.",
+        "limits": "Exercises the color-profile writer in isolation.",
+        "reviewedHash": "aa817a5576bc294f7b9cb18f4deb47bbcee8c3ad5158543cce6e84144fc9959f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:22.645051264Z",
+          "scope": "TestRenderRasterColorsAndPalette",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-id",
+        "name": "TestPuppetIDPrecedesCollidingName",
+        "file": "internal/ui/components/puppet_regression_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks built-in and custom IDs through selector and inventory resolution when a display name collides.",
+        "limits": "Uses synthetic inventory inputs.",
+        "reviewedHash": "dcfdaec822e9c8b671ddf0eedc8e3efb4c9604022153cf4423ec797e5df9afb1",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:22.645006584Z",
+          "scope": "TestPuppetIDPrecedesCollidingName",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-photo-id",
+        "name": "TestCardEditorPreviewPuppetIDPrecedesName",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks the reopened editor artwork for colliding display names and exact IDs.",
+        "limits": "Exercises the editor at the preview size used by the test.",
+        "reviewedHash": "a77882d8c279b1594b9e6f6a6ce017b30118cf0eeaff7b4e9077686fc7675a01",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:26.867531583Z",
+          "scope": "TestCardEditorPreviewPuppetIDPrecedesName",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-storage",
+        "name": "TestPuppetSourceSyncStoresBoundedRaster",
+        "file": "internal/config/puppet_raster_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Verifies that source sync stores the supplied 40×40 PNG as 32×32 packed samples.",
+        "limits": "One square PNG fixture.",
+        "reviewedHash": "97a837fa8dd51e4e4012541b5c95318a219b8b547e1d636689c048ec20fc38a8",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:20.235514805Z",
+          "scope": "TestPuppetSourceSyncStoresBoundedRaster",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-normalize",
+        "name": "TestPuppetRegistryNormalizesRasters",
+        "file": "internal/config/puppet_raster_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Verifies the read and write policies for legacy, oversized, and malformed cached rasters.",
+        "limits": "Uses an isolated registry.",
+        "reviewedHash": "97a837fa8dd51e4e4012541b5c95318a219b8b547e1d636689c048ec20fc38a8",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:20.252339295Z",
+          "scope": "TestPuppetRegistryNormalizesRasters",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-no-upscale",
+        "name": "TestSampleFitsAndPreservesSmallImages",
+        "file": "internal/artwork/raster_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Verifies aspect-ratio fitting and that a smaller image retains its original dimensions and pixel values.",
+        "limits": "Synthetic inputs, including a 2×3 image within a 10×10 target.",
+        "reviewedHash": "9bbe6f24625fd7f2e62f1001a577403e5e32690cbd7dccbbbf89699c5aba4bec",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:20.147943175Z",
+          "scope": "TestSampleFitsAndPreservesSmallImages",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-small-render",
+        "name": "TestRenderRasterHalfBlocksAndBounds",
+        "file": "internal/ui/components/renderer_png_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Verifies that a 2×3 raster keeps its two columns and two half-block rows inside a larger terminal box.",
+        "limits": "Synthetic pixels and ANSI-aware output measurements.",
+        "reviewedHash": "aa817a5576bc294f7b9cb18f4deb47bbcee8c3ad5158543cce6e84144fc9959f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:22.645031944Z",
+          "scope": "TestRenderRasterHalfBlocksAndBounds",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-shape",
+        "name": "TestRasterShapeAndClone",
+        "file": "internal/artwork/raster_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Verifies that structural checks accept a 32×32 raster, reject malformed dimensions, and keep clones independent.",
+        "limits": "Exercises the shared artwork value directly.",
+        "reviewedHash": "9bbe6f24625fd7f2e62f1001a577403e5e32690cbd7dccbbbf89699c5aba4bec",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:20.148010815Z",
+          "scope": "TestRasterShapeAndClone",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-box-width",
+        "name": "TestPuppetRasterFitsCardAndPhotoIndependently",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Renders the same wide raster at 10 columns in the card and 12 in the editor photo.",
+        "limits": "Tests generated terminal output at a single larger size.",
+        "reviewedHash": "a77882d8c279b1594b9e6f6a6ce017b30118cf0eeaff7b4e9077686fc7675a01",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:26.871993963Z",
+          "scope": "TestPuppetRasterFitsCardAndPhotoIndependently",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-boundary",
+        "name": "TestFrontendBoundary",
+        "file": "internal/architecture/boundary_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Type-checks the allowed artwork alias and enforces the repository import boundaries.",
+        "limits": "Repository architecture test across source variants.",
+        "reviewedHash": "501d25dab2dd457bbdc0468281a439f38c2685216d8626852bd37aca9145d53c",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:21.754195604Z",
+          "scope": "TestFrontendBoundary",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
+      },
+      {
+        "id": "png-transparent-cells",
+        "name": "TestRenderRasterOnPaintsTransparentCells",
+        "file": "internal/ui/components/renderer_png_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Verifies explicit background color in cells with one or both halves transparent.",
+        "limits": "Checks the emitted terminal styling for a synthetic raster.",
+        "reviewedHash": "aa817a5576bc294f7b9cb18f4deb47bbcee8c3ad5158543cce6e84144fc9959f",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:39:22.645072564Z",
+          "scope": "TestRenderRasterOnPaintsTransparentCells",
+          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
+          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+        }
       }
     ],
     "captures": [
@@ -23977,6 +24616,182 @@ window.APPEDIA_CONTENT = {
         ],
         "evidence": [
           "msg-feedback-terminal"
+        ]
+      },
+      {
+        "id": "png-selector",
+        "title": "Selector at 120×40",
+        "file": "tests/e2e/artifacts/png-puppet/selector.png",
+        "state": "PNG half blocks appear in the puppet selector.",
+        "observation": "PNG half blocks appear in the puppet selector.",
+        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, truecolor",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
+        "at": "2026-12-12T00:39:21.846988224Z",
+        "assertions": [
+          "PNG half blocks appear in the puppet selector."
+        ],
+        "evidence": [
+          "png-journey"
+        ]
+      },
+      {
+        "id": "png-selector-80",
+        "title": "Selector at 80×24",
+        "file": "tests/e2e/artifacts/png-puppet/selector-80.png",
+        "state": "Selector keeps the PNG visible at the minimum size.",
+        "observation": "Selector keeps the PNG visible at the minimum size.",
+        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, truecolor",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
+        "at": "2026-12-12T00:39:21.996439704Z",
+        "assertions": [
+          "Selector keeps the PNG visible at the minimum size."
+        ],
+        "evidence": [
+          "png-journey"
+        ]
+      },
+      {
+        "id": "png-dashboard",
+        "title": "Dashboard at 120×40",
+        "file": "tests/e2e/artifacts/png-puppet/dashboard.png",
+        "state": "PNG half blocks appear on the saved card.",
+        "observation": "PNG half blocks appear on the saved card.",
+        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, truecolor",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
+        "at": "2026-12-12T00:39:22.149584574Z",
+        "assertions": [
+          "PNG half blocks appear on the saved card."
+        ],
+        "evidence": [
+          "png-journey"
+        ]
+      },
+      {
+        "id": "png-dashboard-80",
+        "title": "Dashboard at 80×24",
+        "file": "tests/e2e/artifacts/png-puppet/dashboard-80.png",
+        "state": "PNG artwork remains visible at 80×24.",
+        "observation": "PNG artwork remains visible at 80×24.",
+        "limits": "The run checks visible half-blocks at this size. Color is asserted on the larger dashboard.",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, truecolor",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
+        "at": "2026-12-12T00:39:22.268603364Z",
+        "assertions": [
+          "PNG artwork remains visible at 80×24."
+        ],
+        "evidence": [
+          "png-journey"
+        ]
+      },
+      {
+        "id": "png-editor",
+        "title": "Editor at 120×40",
+        "file": "tests/e2e/artifacts/png-puppet/editor.png",
+        "state": "Reopened editor displays the saved PNG in its photo frame.",
+        "observation": "Reopened editor displays the saved PNG in its photo frame.",
+        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, truecolor",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
+        "at": "2026-12-12T00:39:22.391869474Z",
+        "assertions": [
+          "Reopened editor displays the saved PNG in its photo frame."
+        ],
+        "evidence": [
+          "png-journey"
+        ]
+      },
+      {
+        "id": "png-editor-80",
+        "title": "Editor at 80×24",
+        "file": "tests/e2e/artifacts/png-puppet/editor-80.png",
+        "state": "Reopened editor retains the PNG selection at the minimum size.",
+        "observation": "Reopened editor retains the PNG selection at the minimum size.",
+        "limits": "Compact layout. The run checks the visible selection or session and terminal bounds.",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, truecolor",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
+        "at": "2026-12-12T00:39:22.438190204Z",
+        "assertions": [
+          "Reopened editor retains the PNG selection at the minimum size."
+        ],
+        "evidence": [
+          "png-journey"
+        ]
+      },
+      {
+        "id": "png-session",
+        "title": "Session at 120×40",
+        "file": "tests/e2e/artifacts/png-puppet/session.png",
+        "state": "Selected session header displays PNG artwork.",
+        "observation": "Selected session header displays PNG artwork.",
+        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, truecolor",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
+        "at": "2026-12-12T00:39:22.800109564Z",
+        "assertions": [
+          "Selected session header displays PNG artwork."
+        ],
+        "evidence": [
+          "png-journey"
+        ]
+      },
+      {
+        "id": "png-session-80",
+        "title": "Session at 80×24",
+        "file": "tests/e2e/artifacts/png-puppet/session-80.png",
+        "state": "Session header fits the minimum terminal size; compact layout may hide artwork.",
+        "observation": "Session header fits the minimum terminal size; compact layout may hide artwork.",
+        "limits": "Compact layout. The run checks the visible selection or session and terminal bounds.",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "environment": "tui-test, xterm-256color, truecolor",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
+        "at": "2026-12-12T00:39:22.854815524Z",
+        "assertions": [
+          "Session header fits the minimum terminal size; compact layout may hide artwork."
+        ],
+        "evidence": [
+          "png-journey"
         ]
       }
     ]
