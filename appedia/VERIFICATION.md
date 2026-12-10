@@ -368,3 +368,28 @@ with the Reviewer.
   captures establish selection and layout behavior within their visible bounds.
 - The Go statement coverage run completed with 11,664 of 15,278 statements
   covered (76.35%). PNG terminal evidence is recorded separately from coverage.
+
+## Larger puppet portraits
+
+- Source snapshot `99652dc` applies the bigger-puppets change to PNG-support
+  base `5dd3fb7`. The updated flows and tests cover 16×8 terminal artwork,
+  independent compact bounds, and the full editor portrait during Face Style
+  focus changes.
+- The package-local Go coverage run passed with 11,757 of 15,366 statements
+  covered (76.51%). `go vet ./...`, `TestPNGPuppetJourney` and
+  `TestCardEditorHeightJourney` passed, as did `TestDuplicateSkillLabelsJourney`.
+  The terminal journeys use
+  isolated configuration and no live model.
+- The PNG journey recorded eight captures at 120×40 and 80×24. The yellow
+  artwork is the synthetic fixture. Text width, expanded cards, whole
+  session-header text and Face Style focus are covered by Go assertions.
+
+## Adaptive card capability labels
+
+- The card layout, overflow summary, selection and pagination assertions
+  passed on the updated working tree. Coverage measured 11,764 of 15,387
+  statements (76.45%). `go vet ./...`, diff-scoped lint and the PNG,
+  editor height and duplicate-skill terminal journeys also passed.
+- A model-free capture with eight skills and seven personas shows nine
+  labels and +6 at 120×40, and three labels and +12 at 100×24.
+  The Tests tab links the capture and the independent component assertions.
