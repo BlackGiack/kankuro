@@ -23,9 +23,6 @@ const (
 	heightPadding = 1
 	widthPadding  = 2
 
-	dashboardSessionsWidthRatio = 4
-	dashboardCenterWidthRatio   = 2
-
 	switchModalDelegateHeight = 4
 
 	workspacePickerDelegateHeight = 3

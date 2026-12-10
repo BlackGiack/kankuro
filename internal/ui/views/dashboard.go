@@ -1094,20 +1094,15 @@ func (d *Dashboard) SetSize(width, height int) {
 		d.cardImpactViewport.SetHeight(max(1, min(height-cardImpactMargin, cardImpactMaxHeight)))
 	}
 
-	const cardListMinWidth = 46
-
-	d.sessionsWidth = width / dashboardSessionsWidthRatio
-	d.centerWidth = (width / dashboardSessionsWidthRatio) * dashboardCenterWidthRatio
-	d.cardsWidth = width - d.sessionsWidth - d.centerWidth
-
-	if d.cardsWidth < cardListMinWidth {
-		diff := cardListMinWidth - d.cardsWidth
-		d.cardsWidth += diff
-		d.centerWidth -= diff
-	}
-	// Below the minimum terminal size the coordinator shows a "too small"
-	// screen instead of this view, but it is still sized; never go negative.
-	d.centerWidth = max(0, d.centerWidth)
+	// Allocate each pane from its content minimum before distributing extra width.
+	const minSessionsPaneWidth = 20
+	const minCardsPaneWidth = 30
+	const sessionsWidthDivisor = 5
+	const cardsWidthNumerator = 34
+	const cardsWidthDenominator = 100
+	d.sessionsWidth = min(width, max(minSessionsPaneWidth, width/sessionsWidthDivisor))
+	d.cardsWidth = min(max(0, width-d.sessionsWidth), max(minCardsPaneWidth, width*cardsWidthNumerator/cardsWidthDenominator))
+	d.centerWidth = max(0, width-d.sessionsWidth-d.cardsWidth)
 
 	// The coordinator sizes the dashboard to (terminal rows - CoordinatorRows).
 	// For the whole render (header + body + footer) to fill the terminal with no
@@ -1298,6 +1293,7 @@ func (d *Dashboard) renderedHeight() int {
 func (d *Dashboard) renderPaneTitle(title, query string, searching bool, width int) string {
 	const searchLabel, filterLabel = "Search: ", "Filter: "
 
+	title = components.TruncateHead(title, max(0, width-paneBorderRing-paneTitlePadding))
 	label := filterLabel
 	switch {
 	case searching:
@@ -1329,7 +1325,7 @@ func (d *Dashboard) renderSessionsPane() string {
 	var content string
 	if len(d.sessionRows) == 0 && !d.search.IsActive && d.search.SessionsQuery == "" {
 		// Empty state
-		content = renderEmptySessionsState(d.sessionsWidth, d.sessionList.Height)
+		content = renderEmptySessionsState(max(0, d.sessionsWidth-paneBorderRing), d.sessionList.Height)
 	} else {
 		content = d.sessionList.View()
 	}
@@ -1445,7 +1441,7 @@ func renderEmptySessionsState(width, height int) string {
 		Height(height).
 		Align(lipgloss.Center, lipgloss.Center).
 		Foreground(styles.Gray).
-		Render(crowASCII)
+		Render(components.ClipBlock(crowASCII, width, height))
 }
 
 // Dashboard-specific theme colors.

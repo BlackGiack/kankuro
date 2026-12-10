@@ -63,7 +63,7 @@ func TestCardEditorHeightJourney(t *testing.T) {
 	j.press("Space")
 	j.expect("[x] resize-skill-18")
 	j.resize(80, 24)
-	captureCapabilityHeight(j, 1)
+	captureCapabilityHeight(j, 2)
 	j.expect("[x] resize-skill-18")
 	j.resize(160, 60)
 	j.expect("[x] resize-skill-18")

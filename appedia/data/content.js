@@ -89,7 +89,7 @@ window.APPEDIA_CONTENT = {
       "comes back through Bubble Tea's Update"
     ]
   },
-  "snapshot": "PNG puppet sources and terminal artwork · source snapshot 8b0f551",
+  "snapshot": "Larger puppets and adaptive card capability labels",
   "pitch": "Organize agent configurations and sessions into independent dashboards. Share selected cards across dashboards while keeping each session, workspace identity and conversation binding in its creation dashboard.",
   "pitch2": "Bubble Tea uses independent application contracts through focused capabilities. The application service owns membership and operations. The center keeps the selected-session header above authored reports or bounded workspace information. Raw terminal output is available through the human attachment. Schedule dashboard prompts and follow their shared delivery path with MCP messages.",
   "concepts": [
@@ -368,7 +368,8 @@ window.APPEDIA_CONTENT = {
         "After launching a card, the sessions pane selects the created session. A confirmed name is reconciled against fresh session data; only a filter hiding the target is cleared.",
         "MCPManager reuses SourceList and Modal; the coordinator owns scoped navigation and off-loop registry mutations.",
         "The dashboard keeps the card page count in the title row so the list body can show every complete card that fits.",
-        "Settings owns a read-only inventory viewport and an edit draft. Managers return with a visit-scoped Back message."
+        "Settings owns a read-only inventory viewport and an edit draft. Managers return with a visit-scoped Back message.",
+        "The puppet selector and editor photo budget artwork separately from labels, input fields and controls."
       ],
       "rules": [],
       "key": [
@@ -598,7 +599,9 @@ window.APPEDIA_CONTENT = {
         "Selected-only mode changes visible items, not the full item collection or selection map. Normalize the cursor after registry and selection changes.",
         "SourceList retains source-manager defaults while providing configurable labels and bounded MCP-list rendering.",
         "Extractor caveat: implements arrows use method-name matching. SessionCenter.SetData(SessionCenterData) does not satisfy messages.DataReceiver.SetData(DataLoadedMsg); that inferred arrow is false. Open source signatures for authority.",
-        "CardList uses the renderer’s seven-row height at zero spacing and reports its current page to the dashboard."
+        "CardList chooses seven-row compact cards or ten-row expanded cards at zero spacing and reports its current page to the dashboard.",
+        "Dashboard cards and the session header fit artwork up to sixteen columns by eight terminal rows while reserving room for metadata.",
+        "Agent cards pack skill and persona labels to the width beside the portrait and use the rows below the name, driver, and separator."
       ],
       "rules": [],
       "key": [],
@@ -758,7 +761,8 @@ window.APPEDIA_CONTENT = {
       "notes": [
         "Cards select Kankuro MCP and opt into Dashboard Control separately. The permission is captured at activation.",
         "Cards retain creation ownership and an explicit shared flag. Tombstones retain deleted identities without executable configuration.",
-        "File fingerprints include the four source-definition files as well as derived registry files."
+        "File fingerprints include the four source-definition files as well as derived registry files.",
+        "Text puppet sources normalize display characters and keep up to sixteen display columns by eight rows."
       ],
       "rules": [],
       "key": [
@@ -1679,7 +1683,7 @@ window.APPEDIA_CONTENT = {
           "cards",
           "call",
           "Recalculate card page capacity",
-          "Pass the height inside the pane borders and title block. The list repaginates for the available rows.",
+          "Pass the height inside the pane borders and title block. The list picks compact or expanded card geometry before recalculating the page. Displayed labels reflow inside the chosen card height.",
           "components.CardList.SetSize"
         ],
         [
@@ -8700,7 +8704,7 @@ window.APPEDIA_CONTENT = {
           "editor",
           "call",
           "SetSize",
-          "Size the inputs and modals, then recompute the form and its scroll position.",
+          "Give all text fields, including Face Style, the width beside the portrait. Reflow long inputs when the terminal changes while retaining the cursor position.",
           "views.CardEditor.SetSize"
         ],
         [
@@ -8708,7 +8712,7 @@ window.APPEDIA_CONTENT = {
           "editor",
           "self",
           "Build the photo and fields",
-          "Center art in the 14×7 photo frame. Resolve the saved ID before the legacy name. Fit image pixels to the photo box without upscaling.",
+          "Center artwork in an 18×10 outer frame (16×8 artwork cells) when space allows. A short editor can use the 14×7 outer frame. Resolve saved IDs first and fit PNGs without upscaling.",
           "views.CardEditor.fieldBlocks"
         ],
         [
@@ -9187,7 +9191,7 @@ window.APPEDIA_CONTENT = {
     },
     "card-pagination": {
       "title": "Fit complete ID cards in the dashboard",
-      "summary": "Resize and search recalculate the page from the available list rows. The title shows a page count when the filtered cards span multiple pages.",
+      "summary": "Resize and search recalculate the page from the available list rows. Each card uses its available width and height for skill and persona labels.",
       "participants": [
         [
           "dash",
@@ -9204,7 +9208,7 @@ window.APPEDIA_CONTENT = {
           "cards",
           "self",
           "Configure card sizing",
-          "The delegate uses the taller of the renderer’s boxes plus two border rows. The Bubbles list uses the full card list body.",
+          "Give the Bubbles list the full card list body. Use the same height in the card renderer and the delegate so pagination matches the visible rows.",
           "components.NewCardList"
         ],
         [
@@ -9212,7 +9216,7 @@ window.APPEDIA_CONTENT = {
           "cards",
           "call",
           "Size the card list",
-          "At 80×24 the cards have 17 list rows, enough for two complete seven-row cards. At 80×28 three fit.",
+          "The pane keeps compact seven-row cards at 80×24 and 80×28. Taller and wider panes can fit at least three ten-row cards with expanded artwork.",
           "views.Dashboard.SetSize"
         ],
         [
@@ -9232,6 +9236,22 @@ window.APPEDIA_CONTENT = {
           "components.CardList.Pages"
         ],
         [
+          "cards",
+          "cards",
+          "self",
+          "Fit capabilities beside the portrait",
+          "Measure each whole label including padding and margin. Use the rows below the driver and separator, currently up to two on compact cards and five on expanded cards.",
+          "components.renderPillRows"
+        ],
+        [
+          "cards",
+          "cards",
+          "self",
+          "Show one count for hidden capabilities",
+          "Fit +N after the last visible label. If space runs out, make room by removing trailing labels and recalculating the count.",
+          "components.addPillOverflow"
+        ],
+        [
           "dash",
           "dash",
           "self",
@@ -9243,7 +9263,13 @@ window.APPEDIA_CONTENT = {
       "sources": {
         "files": [
           "internal/ui/components/card_list_test.go",
-          "internal/ui/views/dashboard_layout_test.go"
+          "internal/ui/views/dashboard_layout_test.go",
+          "internal/ui/components/card_render_layout_test.go"
+        ],
+        "refs": [
+          "components.renderCardItem",
+          "components.cardGeometry",
+          "components.pillRow"
         ]
       }
     },
@@ -10270,7 +10296,7 @@ window.APPEDIA_CONTENT = {
           "disk",
           "io",
           "Read a .puppet file",
-          "Text artwork follows the existing row and width limits.",
+          "Normalize terminal text, then keep up to eight rows of sixteen display columns. The width budget counts displayed cells, including wide glyphs.",
           "config.readPuppetFile"
         ],
         [
@@ -10297,7 +10323,16 @@ window.APPEDIA_CONTENT = {
           "Built-ins and same-stem text entries retain precedence. Valid siblings persist before the skipped-file warning returns.",
           "config.writePuppetsWithDedup"
         ]
-      ]
+      ],
+      "sources": {
+        "refs": [
+          "config.normalizePuppetLine",
+          "config.truncatePuppetLine"
+        ],
+        "files": [
+          "internal/config/puppet_sources_test.go"
+        ]
+      }
     },
     "png-select-puppet": {
       "title": "Preview and save a puppet in the card editor",
@@ -10342,7 +10377,7 @@ window.APPEDIA_CONTENT = {
           "picker",
           "key",
           "Open selector and move cursor",
-          "The fixed selector cells supply their own bounds and render smaller artwork at its original size.",
+          "The selector gives both formats a viewport up to 16×8 terminal cells. Smaller PNGs keep their native size.",
           "views.PuppetSelectorModal.renderCell"
         ],
         [
@@ -10358,7 +10393,7 @@ window.APPEDIA_CONTENT = {
           "editor",
           "call",
           "Render photo preview",
-          "Reopening resolves saved IDs first and preserves legacy names.",
+          "Resolve saved IDs first and preserve legacy names. Center artwork in the 16×8 interior of the full photo, using a smaller photo or a label when space is limited.",
           "views.CardEditor.puppetPreview"
         ]
       ]
@@ -10410,8 +10445,8 @@ window.APPEDIA_CONTENT = {
           "terminal",
           "io",
           "Render artwork in card face",
-          "Fit the raster to the card box and paint transparent cells with the selected or unselected card background.",
-          "components.RenderCardItem"
+          "Use a 16×8 artwork box when the list can show three expanded cards. Compact cards typically use 10×5. Skill and persona labels fill the available space beside the portrait. Transparent PNG cells use the card background.",
+          "components.renderCardItem"
         ],
         [
           "dash",
@@ -10426,10 +10461,22 @@ window.APPEDIA_CONTENT = {
           "terminal",
           "io",
           "Render artwork beside header",
-          "PNG colors are kept through layout composition.",
+          "Reserve room for session metadata and the body. Fit PNGs within the remaining space, up to 16×8 cells, and show text artwork only when it fits whole.",
           "components.SessionCenter.headerRows"
         ]
-      ]
+      ],
+      "sources": {
+        "refs": [
+          "components.cardGeometry",
+          "components.RenderRasterOn",
+          "components.SessionCenter.headerRows"
+        ],
+        "files": [
+          "internal/ui/components/card_list_test.go",
+          "internal/ui/components/session_center_test.go",
+          "tests/e2e/png_puppet_test.go"
+        ]
+      }
     }
   },
   "rules": [
@@ -10955,17 +11002,19 @@ window.APPEDIA_CONTENT = {
     },
     {
       "q": "Change how cards look",
-      "a": "RenderCardItem, the puppet renderer and the palette. Rule 9 and the card sweep test. Keep the delegate height aligned with the rendered card so page counts follow the available rows. The dashboard passes its artwork bounds and card background to the PNG half-block renderer.",
+      "a": "Keep the delegate height aligned with the rendered card so page counts follow the available rows. The label renderer uses the left column’s width and the rows below the card metadata. The dashboard passes artwork bounds and the card background to the PNG half-block renderer.",
       "refs": [
         "components.RenderCardItem",
         "components.NewCardList",
         "components.CardList.Pages",
-        "components.RenderRasterOn"
+        "components.RenderRasterOn",
+        "components.cardGeometry",
+        "components.renderPillRows"
       ]
     },
     {
       "q": "Add or change a puppet",
-      "a": "Configure a Puppet Source directory in Settings with .puppet or .png files. Select artwork in the card editor. The registry caches PNG rasters separately from the terminal box dimensions.",
+      "a": "Configure a Puppet Source directory in Settings with .puppet or .png files, then select the artwork in the card editor. Text files support sixteen display columns by eight rows. Expanded views show PNGs at up to 16×16 pixels using two pixels per terminal row.",
       "refs": [
         "config.FileRepository.SyncPuppetsFromSources",
         "artwork.Decode",
@@ -12957,6 +13006,20 @@ window.APPEDIA_CONTENT = {
               "editcard"
             ],
             "status": "tested"
+          },
+          {
+            "id": "face-style-photo",
+            "title": "Keep the photo stable while editing Face Style",
+            "dimension": "interaction",
+            "status": "tested",
+            "summary": "Tab in and out, paste a long Face Style value, and narrow a tall editor. The full photo remains visible and the field retains the value.",
+            "flows": [
+              "editor-layout"
+            ],
+            "evidence": [
+              "editor-face-style-photo"
+            ],
+            "limit": "Rendered Go view at 120×40 and 80×40. The test drives key and paste messages directly."
           }
         ]
       },
@@ -15916,9 +15979,9 @@ window.APPEDIA_CONTENT = {
       },
       {
         "id": "card-pagination",
-        "title": "Dashboard ID card pagination",
+        "title": "Dashboard cards, capabilities and pagination",
         "area": "Dashboard",
-        "summary": "Page size follows the dashboard’s available rows and the rendered card height.",
+        "summary": "Fit complete cards and their capability labels while preserving selection through resize, filtering and refresh.",
         "sources": {
           "refs": [
             "components.NewCardList",
@@ -15977,6 +16040,28 @@ window.APPEDIA_CONTENT = {
               "pagination-dashboard"
             ],
             "limit": "The fixtures drive search and row refresh in process."
+          },
+          {
+            "id": "card-capabilities",
+            "title": "Use the card’s available rows for capabilities",
+            "summary": "Compact cards can show two rows of labels and expanded cards can show five. The final count accounts for every hidden label.",
+            "dimension": "layout",
+            "status": "tested",
+            "flows": [
+              "card-pagination"
+            ],
+            "evidence": [
+              "pagination-card-widths",
+              "capability-resize",
+              "capability-overflow",
+              "capability-wide",
+              "capability-terminal"
+            ],
+            "captures": [
+              "capability-head-wide",
+              "capability-head-compact"
+            ],
+            "limit": "Component assertions and two model-free terminal captures of a fixture with 15 labels."
           }
         ]
       },
@@ -16292,9 +16377,9 @@ window.APPEDIA_CONTENT = {
       },
       {
         "id": "png-puppets",
-        "title": "PNG puppet artwork",
+        "title": "Text and PNG puppet artwork",
         "area": "Puppet sources and cards",
-        "summary": "Discover, save, and render PNG artwork across the existing puppet surfaces.",
+        "summary": "Import .puppet and PNG files, save the artwork choice, and display portraits up to 16×8 terminal cells.",
         "scenarios": [
           {
             "id": "sync",
@@ -16333,7 +16418,8 @@ window.APPEDIA_CONTENT = {
               "png-no-upscale",
               "png-small-render",
               "png-shape",
-              "png-transparent-cells"
+              "png-transparent-cells",
+              "puppet-raster-viewport"
             ],
             "captures": []
           },
@@ -16364,15 +16450,18 @@ window.APPEDIA_CONTENT = {
             "id": "fit",
             "title": "Fit artwork in dashboard and session layouts",
             "dimension": "layout",
-            "summary": "The dashboard and editor use independent widths, and the session retains its compact layout at 80×24.",
+            "summary": "The selector, expanded cards, editor photo and session header have independent artwork bounds. A compact editor photo can show a centered 10×5 PNG, and the session header can omit art to keep its contents visible.",
             "status": "tested",
-            "limit": "Head captures only. The compact editor and session can hide the image.",
+            "limit": "Terminal tests use one synthetic PNG and two terminal sizes. Component assertions cover additional layout sizes and text artwork.",
             "flows": [
               "png-display-puppet"
             ],
             "evidence": [
               "png-journey",
-              "png-box-width"
+              "png-box-width",
+              "puppet-selector-resize",
+              "puppet-card-resize",
+              "puppet-session-text"
             ],
             "captures": [
               "png-dashboard",
@@ -16380,6 +16469,21 @@ window.APPEDIA_CONTENT = {
               "png-session",
               "png-session-80"
             ]
+          },
+          {
+            "id": "text-bounds",
+            "title": "Import text art up to 16×8 cells",
+            "dimension": "behavior",
+            "status": "tested",
+            "summary": "Import preserves up to eight rows and sixteen display columns, with a byte limit for unusually long grapheme sequences.",
+            "flows": [
+              "png-source-sync"
+            ],
+            "evidence": [
+              "puppet-text-size",
+              "puppet-text-normalize"
+            ],
+            "limit": "Local fixtures cover oversized input and special characters. The expanded-card assertion covers display separately."
           }
         ]
       }
@@ -17176,18 +17280,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/card_editor_layout_test.go",
-        "line": 271,
-        "endLine": 294,
+        "line": 272,
+        "endLine": 295,
         "proves": "Checks that focus remains visible at the minimum size with optional sections on and off and with empty and large inventories.",
         "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
-        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:58.584479125Z",
+          "at": "2026-12-12T00:51:56.892238514Z",
           "scope": "TestCardEditorFocusedFieldAlwaysVisible",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -17690,14 +17794,14 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:07.468160256Z",
+          "at": "2026-12-12T00:52:06.756043295Z",
           "scope": "TestDashboard_LaunchTerminalRouting",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
         "line": 493,
         "endLine": 541,
-        "reviewedHash": "112763806a19366171f6c92a18bdae27c367edcc165d885dd4980d797f0ce9a6"
+        "reviewedHash": "3e5ccd1052fd349fa21243de809543c2265e1261db086aff26c22f99625399af"
       },
       {
         "id": "launch-workspace-command-executes-in-workspace",
@@ -18108,14 +18212,14 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_test.go",
         "proves": "Esc, dashboard changes and generation changes close an edited draft without saving or changing the session name. Reopening starts from the original name and submits once.",
         "limits": "View-level callback spy; no native terminal key decoding or persistence is involved.",
-        "reviewedHash": "112763806a19366171f6c92a18bdae27c367edcc165d885dd4980d797f0ce9a6",
+        "reviewedHash": "3e5ccd1052fd349fa21243de809543c2265e1261db086aff26c22f99625399af",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:07.464488956Z",
+          "at": "2026-12-12T00:52:06.753348454Z",
           "scope": "TestDashboard_RenameSessionDiscardsDraftWithoutSaving",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
         "line": 438,
         "endLine": 442
@@ -18630,14 +18734,14 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:07.458663555Z",
+          "at": "2026-12-12T00:52:06.747086394Z",
           "scope": "TestDashboard_RenameSession",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
         "line": 363,
         "endLine": 410,
-        "reviewedHash": "112763806a19366171f6c92a18bdae27c367edcc165d885dd4980d797f0ce9a6"
+        "reviewedHash": "3e5ccd1052fd349fa21243de809543c2265e1261db086aff26c22f99625399af"
       },
       {
         "id": "rename-blank",
@@ -18650,14 +18754,14 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:07.459718205Z",
+          "at": "2026-12-12T00:52:06.748298005Z",
           "scope": "TestDashboard_RenameSessionEmptyUsesIDAndNoSelectionIsNoop",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
         "line": 412,
         "endLine": 436,
-        "reviewedHash": "112763806a19366171f6c92a18bdae27c367edcc165d885dd4980d797f0ce9a6"
+        "reviewedHash": "3e5ccd1052fd349fa21243de809543c2265e1261db086aff26c22f99625399af"
       },
       {
         "id": "rename-scoped",
@@ -18687,17 +18791,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_layout_test.go",
         "proves": "Long error bounds at 80×24 and 120×40, visible save/cancel controls and scoped rename footer.",
         "limits": "String and cell bounds, not a native terminal screenshot or pixel comparison.",
-        "reviewedHash": "d803dcd8b7244badc1f8799583e762bc0af3061056a5342b988a1d144c6cb2cf",
+        "reviewedHash": "f9477a512044206cff07f6fb12e08dfbec68edbc01f1d9476cc8331bc82eda91",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:01.258142597Z",
+          "at": "2026-12-12T00:51:59.986771283Z",
           "scope": "TestDashboardRenameLayoutAndScopedFooter",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
-        "line": 150,
-        "endLine": 175
+        "line": 151,
+        "endLine": 176
       },
       {
         "id": "rename-search",
@@ -18707,14 +18811,14 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_test.go",
         "proves": "Existing search consumes typed t/e/s/t and Esc exits search.",
         "limits": "Cards-pane search; does not explicitly exercise session-pane e search.",
-        "reviewedHash": "112763806a19366171f6c92a18bdae27c367edcc165d885dd4980d797f0ce9a6",
+        "reviewedHash": "3e5ccd1052fd349fa21243de809543c2265e1261db086aff26c22f99625399af",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:07.456697805Z",
+          "at": "2026-12-12T00:52:06.744904154Z",
           "scope": "TestDashboard_Search",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
         "line": 316,
         "endLine": 348
@@ -19088,14 +19192,14 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:07.455224364Z",
+          "at": "2026-12-12T00:52:06.742668545Z",
           "scope": "TestDashboard_FocusSessionWaitsForDataAndClearsOnlySessionSearch",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
         "line": 233,
         "endLine": 270,
-        "reviewedHash": "112763806a19366171f6c92a18bdae27c367edcc165d885dd4980d797f0ce9a6"
+        "reviewedHash": "3e5ccd1052fd349fa21243de809543c2265e1261db086aff26c22f99625399af"
       },
       {
         "id": "focus-epochs",
@@ -19408,14 +19512,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 49,
         "proves": "ANSI stripped; report text retained within 20×4; changing session clears it; zero size is safe.",
         "limits": "One explicit size plus zero-size boundary; no pixel comparison or complete resize/refetch journey.",
-        "reviewedHash": "47114bab743ca49ecf751f2992bcd12b2a55b4d2cb7bcb3c74f9aa7cb5365bed",
+        "reviewedHash": "28eba859936bc432e9337d071e86b9b2959ca034efc35a48552dbaed2503dec6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:55.424021885Z",
+          "at": "2026-12-12T00:51:51.372975729Z",
           "scope": "TestSessionCenterReportsFitAndSanitize",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -19768,14 +19872,14 @@ window.APPEDIA_CONTENT = {
         "limits": "200-column renderer fixture; not pixel comparison.",
         "line": 272,
         "endLine": 325,
-        "reviewedHash": "47114bab743ca49ecf751f2992bcd12b2a55b4d2cb7bcb3c74f9aa7cb5365bed",
+        "reviewedHash": "28eba859936bc432e9337d071e86b9b2959ca034efc35a48552dbaed2503dec6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:55.427755316Z",
+          "at": "2026-12-12T00:51:51.375683699Z",
           "scope": "TestSessionCenterWorkspaceNamesCannotForgeRows",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -19788,14 +19892,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Component render at 80×8, no native terminal.",
         "line": 327,
         "endLine": 337,
-        "reviewedHash": "47114bab743ca49ecf751f2992bcd12b2a55b4d2cb7bcb3c74f9aa7cb5365bed",
+        "reviewedHash": "28eba859936bc432e9337d071e86b9b2959ca034efc35a48552dbaed2503dec6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:55.427844315Z",
+          "at": "2026-12-12T00:51:51.375714679Z",
           "scope": "TestSessionCenterPreservesMultilineReport",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -19908,14 +20012,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Two explicit widths; does not assert every kind/width combination or screenshot comparison.",
         "line": 339,
         "endLine": 366,
-        "reviewedHash": "47114bab743ca49ecf751f2992bcd12b2a55b4d2cb7bcb3c74f9aa7cb5365bed",
+        "reviewedHash": "28eba859936bc432e9337d071e86b9b2959ca034efc35a48552dbaed2503dec6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:55.427871255Z",
+          "at": "2026-12-12T00:51:51.375781309Z",
           "scope": "TestSessionCenterReportHeaderKeepsKindWhenItFits",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -19926,16 +20030,16 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/components/session_center_test.go",
         "proves": "Verifies the legacy metadata order and artwork, live refresh of the same row, workspace-to-report takeover beneath the header, and rejection of old-session data.",
         "limits": "Component output and selection assertions. No pixel baseline comparison.",
-        "reviewedHash": "47114bab743ca49ecf751f2992bcd12b2a55b4d2cb7bcb3c74f9aa7cb5365bed",
+        "reviewedHash": "28eba859936bc432e9337d071e86b9b2959ca034efc35a48552dbaed2503dec6",
         "line": 172,
         "endLine": 233,
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:55.426473185Z",
+          "at": "2026-12-12T00:51:51.374714679Z",
           "scope": "TestSessionCenterKeepsSessionHeaderAboveBody",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -19946,16 +20050,16 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/components/session_center_test.go",
         "proves": "Checks bounded rows and columns, workspace-tail truncation, optional art and the body-derived report limit across sizes.",
         "limits": "Component dimensions. The separate E2E screenshot shows the 80×24 dashboard.",
-        "reviewedHash": "47114bab743ca49ecf751f2992bcd12b2a55b4d2cb7bcb3c74f9aa7cb5365bed",
+        "reviewedHash": "28eba859936bc432e9337d071e86b9b2959ca034efc35a48552dbaed2503dec6",
         "line": 235,
         "endLine": 269,
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:55.427051195Z",
+          "at": "2026-12-12T00:51:51.375058129Z",
           "scope": "TestSessionCenterReservesSpaceForBody",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -20150,14 +20254,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Component assertions at bounded sizes.",
         "line": 368,
         "endLine": 397,
-        "reviewedHash": "47114bab743ca49ecf751f2992bcd12b2a55b4d2cb7bcb3c74f9aa7cb5365bed",
+        "reviewedHash": "28eba859936bc432e9337d071e86b9b2959ca034efc35a48552dbaed2503dec6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:55.428067846Z",
+          "at": "2026-12-12T00:51:51.37587789Z",
           "scope": "TestSessionCenterOmitsUntimestampedReport",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -20188,18 +20292,18 @@ window.APPEDIA_CONTENT = {
         "kind": "unit",
         "method": "automated",
         "integration": "project",
-        "line": 271,
-        "endLine": 294,
+        "line": 272,
+        "endLine": 295,
         "proves": "Cycles all focus targets and asserts that the focused row stays visible and within the view at 80×24 and the smaller component fixture.",
         "limits": "Measures rendered text in the component.",
-        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:58.584479125Z",
+          "at": "2026-12-12T00:51:56.892238514Z",
           "scope": "TestCardEditorFocusedFieldAlwaysVisible",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21162,14 +21266,14 @@ window.APPEDIA_CONTENT = {
         "file": "tests/e2e/duplicate_skills_test.go",
         "line": 26,
         "endLine": 45,
-        "reviewedHash": "89a6c83cc9cbf6bc40b3b3bcca75bbda58c7b8f6baed8811a452f0f4df106fb5",
+        "reviewedHash": "d87a238c3e64ebfec87e23795727e411d8b865f4f96e09348e1f976e670587d8",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
-          "at": "2026-12-05T11:25:42.565927461Z",
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
+          "at": "2026-12-12T00:55:27.12011821Z",
           "scope": "TestDuplicateSkillLabelsJourney",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
         "proves": "Builds and drives the real Kankuro editor, discovers two copies of format, and checks that both source-labelled rows are visible before each screenshot.",
         "limits": "The isolated fixture hides the Personas and MCPs sections. The test exercises opening and resizing the editor without running an agent."
@@ -21181,14 +21285,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "kind": "Generated result.json",
         "file": "tmp/terminal-evidence/skills/result.json",
-        "reviewedHash": "f73b9f531f3e828925fc16d1771c0a10ad78f84bb6e9d70b9b94a954e5fd6e43",
+        "reviewedHash": "d9359d27ad2e7c5d11e797f74cd7bb8fed03fb962113d565293cb97f3a106652",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
-          "at": "2026-12-05T11:25:42.565927461Z",
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
+          "at": "2026-12-12T00:55:27.12011821Z",
           "scope": "TestDuplicateSkillLabelsJourney run record",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
         "proves": "Records the run command, source fingerprint, timestamps, result, and the two screenshot checkpoints with their terminal sizes and assertions.",
         "limits": "This record covers the model-free duplicate-skills journey. The screenshots document the reached states."
@@ -21199,18 +21303,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/card_editor_layout_test.go",
-        "line": 900,
-        "endLine": 926,
+        "line": 950,
+        "endLine": 976,
         "proves": "Checks the intact or absent photo across a scrolled resize, retained focus, and the separator when the taller size returns.",
         "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
-        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:01.136875365Z",
+          "at": "2026-12-12T00:51:59.852774522Z",
           "scope": "TestCardEditorScrolledResizeKeepsPhotoWhole",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21219,18 +21323,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/card_editor_layout_test.go",
-        "line": 834,
-        "endLine": 863,
-        "proves": "Checks the complete photo border and Workspace fields across short and tall sizes, and the optional separator at 120×40.",
+        "line": 839,
+        "endLine": 872,
+        "proves": "Checks the 14×7 and 18×10 outer frames, visible Workspace fields, and the optional separator at 120×40.",
         "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
-        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:01.042429138Z",
+          "at": "2026-12-12T00:51:59.733276361Z",
           "scope": "TestCardEditorPuppetPhotoFrameOnResize",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21239,18 +21343,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/card_editor_layout_test.go",
-        "line": 865,
-        "endLine": 898,
+        "line": 915,
+        "endLine": 948,
         "proves": "Checks that custom art is centered and wide text is clipped inside the frame.",
         "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
-        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:01.047428119Z",
+          "at": "2026-12-12T00:51:59.750800651Z",
           "scope": "TestCardEditorPuppetPhotoCentersAndClipsArt",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21259,18 +21363,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/card_editor_layout_test.go",
-        "line": 524,
-        "endLine": 541,
+        "line": 529,
+        "endLine": 546,
         "proves": "Checks frame and capability column placement on both sides of the three-column breakpoint.",
         "limits": "Rendered Go view and key messages. No pixel comparison or agent launch.",
-        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:00.975495176Z",
+          "at": "2026-12-12T00:51:59.658755761Z",
           "scope": "TestCardEditorFrameAndCapabilityColumns",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21281,16 +21385,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Checks that all three panes cap at twenty entries for inventories above twenty, including twenty-one and twenty-two, and that the frame reaches the last-row legend.",
         "limits": "Asserts the Go view and key messages. The project terminal journey independently checks a populated Skills pane.",
-        "line": 448,
-        "endLine": 468,
-        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "line": 449,
+        "endLine": 469,
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:00.951345741Z",
+          "at": "2026-12-12T00:51:59.636568771Z",
           "scope": "TestCardEditorGrowsCapabilityPanesUpToTwentyItems",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21299,18 +21403,18 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/card_editor_layout_test.go",
         "method": "automated",
         "integration": "project",
-        "proves": "Checks that blank separators disappear from the bottom up before list capacity shrinks, and return on a taller terminal.",
+        "proves": "Checks optional field gaps on the left of the portrait while the Skills list keeps twenty rows through the tested resizes.",
         "limits": "Asserts the Go view and key messages. The project terminal journey independently checks a populated Skills pane.",
-        "line": 490,
-        "endLine": 522,
-        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "line": 491,
+        "endLine": 527,
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:00.965067124Z",
+          "at": "2026-12-12T00:51:59.647565591Z",
           "scope": "TestCardEditorRemovesGapsBeforeShrinkingCapabilityPanes",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21342,17 +21446,17 @@ window.APPEDIA_CONTENT = {
         "kind": "End-to-end terminal test",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
-          "at": "2026-12-05T11:25:44.078435205Z",
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
+          "at": "2026-12-12T00:52:09.718858432Z",
           "scope": "TestCardEditorHeightJourney",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
-        "proves": "Checks twenty rows at 160×60 and one at 80×24, the last-row legend and list overflow, and selection past the first twenty rows across resizes.",
+        "proves": "Checks twenty skill rows at 160×60, two at 80×24, terminal legend placement, and selected skill retention across resizes.",
         "limits": "The isolated fixture displays Skills. The run makes no agent or model calls.",
         "line": 47,
         "endLine": 71,
-        "reviewedHash": "89a6c83cc9cbf6bc40b3b3bcca75bbda58c7b8f6baed8811a452f0f4df106fb5"
+        "reviewedHash": "d87a238c3e64ebfec87e23795727e411d8b865f4f96e09348e1f976e670587d8"
       },
       {
         "id": "editor-height-terminal-record",
@@ -21363,13 +21467,13 @@ window.APPEDIA_CONTENT = {
         "kind": "Generated result.json",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
-          "at": "2026-12-05T11:25:44.078435205Z",
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
+          "at": "2026-12-12T00:52:09.718858432Z",
           "scope": "TestCardEditorHeightJourney run record",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
-        "reviewedHash": "a19e689016b98507a770edd0e55daccaac72fd3b9b70d305cf07ea3a576095b6",
+        "reviewedHash": "0fe1b76eb171f266736b3c9aa55f7f2ea9dda959dca335d13efd3c0ecb9078f3",
         "proves": "Records the source fingerprint, execution result, and terminal dimensions and assertions for both captures.",
         "limits": "The rendered snapshots are recorded separately."
       },
@@ -21381,16 +21485,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Checks that the first item of an overflowing Skills pane lines up with a single MCP item.",
         "limits": "Measures rows of the rendered Go view.",
-        "line": 475,
-        "endLine": 488,
-        "reviewedHash": "02db74270d0e9aae883acd732e9e8e2fc98b154bb9965cad42306112ed20578f",
+        "line": 476,
+        "endLine": 489,
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:00.954500912Z",
+          "at": "2026-12-12T00:51:59.640009001Z",
           "scope": "TestCardEditorAlignsShortAndOverflowingLists",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21917,40 +22021,40 @@ window.APPEDIA_CONTENT = {
         "id": "duplicate-guide-shortcut",
         "file": "internal/ui/views/dashboard_test.go",
         "name": "TestDashboardDuplicateShortcut",
-        "line": 765,
-        "endLine": 824,
+        "line": 745,
+        "endLine": 804,
         "method": "automated",
         "integration": "project",
         "proves": "Covers search, filtered selection, Sessions focus, empty and deletion-retry cases, and visible card and navigation hints at 80 columns.",
         "limits": "Exercises the dashboard model and rendered text.",
-        "reviewedHash": "112763806a19366171f6c92a18bdae27c367edcc165d885dd4980d797f0ce9a6",
+        "reviewedHash": "3e5ccd1052fd349fa21243de809543c2265e1261db086aff26c22f99625399af",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:07.480237259Z",
+          "at": "2026-12-12T00:52:06.766757964Z",
           "scope": "TestDashboardDuplicateShortcut",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
         "id": "duplicate-guide-footer-back",
         "file": "internal/ui/views/dashboard_layout_test.go",
         "name": "TestScopedDashboardFooterKeepsBackNavigationAtMinimumWidth",
-        "line": 864,
-        "endLine": 877,
+        "line": 865,
+        "endLine": 878,
         "method": "automated",
         "integration": "project",
         "proves": "Checks Esc and quit in both panes. The unchanged assertion passed at both endpoints.",
         "limits": "Checks render text. The new shortcut test checks Duplicate specifically.",
-        "reviewedHash": "d803dcd8b7244badc1f8799583e762bc0af3061056a5342b988a1d144c6cb2cf",
+        "reviewedHash": "f9477a512044206cff07f6fb12e08dfbec68edbc01f1d9476cc8331bc82eda91",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:07.274126152Z",
+          "at": "2026-12-12T00:52:06.568736283Z",
           "scope": "TestScopedDashboardFooterKeepsBackNavigationAtMinimumWidth",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21983,14 +22087,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Uses a rendered component with retained report data.",
         "line": 51,
         "endLine": 101,
-        "reviewedHash": "47114bab743ca49ecf751f2992bcd12b2a55b4d2cb7bcb3c74f9aa7cb5365bed",
+        "reviewedHash": "28eba859936bc432e9337d071e86b9b2959ca034efc35a48552dbaed2503dec6",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:55.425445355Z",
+          "at": "2026-12-12T00:51:51.374009769Z",
           "scope": "TestSessionCenterReportAttribution",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -21999,18 +22103,18 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_layout_test.go",
         "method": "automated",
         "integration": "project",
-        "proves": "At 96×24 and 97×24, the agent card name remains above the older report’s timestamp and preview.",
+        "proves": "At 96×24 and 97×24, the agent card name and time share one row, followed by the older report preview.",
         "limits": "Checks the center region with a Unicode name and two reports.",
-        "line": 409,
-        "endLine": 444,
-        "reviewedHash": "d803dcd8b7244badc1f8799583e762bc0af3061056a5342b988a1d144c6cb2cf",
+        "line": 410,
+        "endLine": 445,
+        "reviewedHash": "f9477a512044206cff07f6fb12e08dfbec68edbc01f1d9476cc8331bc82eda91",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:05.919826017Z",
+          "at": "2026-12-12T00:52:05.198270615Z",
           "scope": "TestDashboardOlderReportAtHeaderBreakpoint",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -22021,16 +22125,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Checks that warnings leave room for the card name, timestamp and a real Unicode body excerpt.",
         "limits": "Uses fixed terminal sizes and a synthetic long warning.",
-        "line": 568,
-        "endLine": 596,
-        "reviewedHash": "d803dcd8b7244badc1f8799583e762bc0af3061056a5342b988a1d144c6cb2cf",
+        "line": 569,
+        "endLine": 597,
+        "reviewedHash": "f9477a512044206cff07f6fb12e08dfbec68edbc01f1d9476cc8331bc82eda91",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:05.9373646Z",
+          "at": "2026-12-12T00:52:05.213417755Z",
           "scope": "TestDashboardCompactWideReportPreview",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -22081,16 +22185,16 @@ window.APPEDIA_CONTENT = {
         "limits": "Uses isolated application fixtures without a model provider.",
         "method": "automated",
         "integration": "project",
-        "line": 344,
-        "endLine": 370,
-        "reviewedHash": "d803dcd8b7244badc1f8799583e762bc0af3061056a5342b988a1d144c6cb2cf",
+        "line": 345,
+        "endLine": 371,
+        "reviewedHash": "f9477a512044206cff07f6fb12e08dfbec68edbc01f1d9476cc8331bc82eda91",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:05.883583181Z",
+          "at": "2026-12-12T00:52:05.161217315Z",
           "scope": "TestDashboardReportsShowEachRecordedAgent",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         }
       },
       {
@@ -22099,18 +22203,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/components/card_list_test.go",
-        "line": 237,
-        "endLine": 247,
+        "line": 241,
+        "endLine": 251,
         "proves": "Checks that selected and unselected cards match the delegate height at three widths with a wide capability name.",
         "limits": "Uses a fixture card and the component renderer.",
-        "reviewedHash": "3b0eb4a32882a794418a490bab5f9d95553523b3ecf609a3218ffb8225097656",
+        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:54.811970154Z",
+          "at": "2026-12-12T21:59:52.504111415Z",
           "scope": "TestCardListRenderedHeight",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
         }
       },
       {
@@ -22119,18 +22223,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/components/card_list_test.go",
-        "line": 249,
-        "endLine": 275,
+        "line": 253,
+        "endLine": 279,
         "proves": "Checks page totals, visible names and complete borders at 13, 14, 20 and 21 rows.",
         "limits": "Checks the first page of a four-card fixture.",
-        "reviewedHash": "3b0eb4a32882a794418a490bab5f9d95553523b3ecf609a3218ffb8225097656",
+        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:54.815426285Z",
+          "at": "2026-12-12T21:59:52.508635035Z",
           "scope": "TestCardListPaginationCapacity",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
         }
       },
       {
@@ -22139,18 +22243,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/components/card_list_test.go",
-        "line": 277,
-        "endLine": 300,
+        "line": 281,
+        "endLine": 304,
         "proves": "Checks selected card identity after resize and refresh, one match, empty results and clearing the search.",
         "limits": "Uses the card list model directly.",
-        "reviewedHash": "3b0eb4a32882a794418a490bab5f9d95553523b3ecf609a3218ffb8225097656",
+        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:54.816269525Z",
+          "at": "2026-12-12T21:59:52.510422995Z",
           "scope": "TestCardListSelectionAfterRefreshAndFilter",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
         }
       },
       {
@@ -22159,18 +22263,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/dashboard_layout_test.go",
-        "line": 893,
-        "endLine": 939,
+        "line": 894,
+        "endLine": 940,
         "proves": "Checks visible card names, pane bounds, page count, navigation, resize and search at 80 columns.",
         "limits": "Uses a dashboard view fixture. The assertions inspect terminal text and geometry.",
-        "reviewedHash": "d803dcd8b7244badc1f8799583e762bc0af3061056a5342b988a1d144c6cb2cf",
+        "reviewedHash": "f9477a512044206cff07f6fb12e08dfbec68edbc01f1d9476cc8331bc82eda91",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:45:07.416836427Z",
+          "at": "2026-12-12T22:00:13.908306657Z",
           "scope": "TestDashboardCardPaginationAtMinimumSize",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
         }
       },
       {
@@ -22179,18 +22283,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/components/card_render_layout_test.go",
-        "line": 83,
-        "endLine": 106,
-        "proves": "Checks complete card rectangles and a single capability row across widths and selection states.",
-        "limits": "Preserves coverage from the existing card renderer sweep.",
-        "reviewedHash": "ca9cea2e9e9f6d5725516653ed41b5b5097d33ccc0acb1760f6ac2bc0db5614b",
+        "line": 61,
+        "endLine": 83,
+        "proves": "Checks exact card rectangles across widths and selection states with long labels, wide Unicode and empty capability lists.",
+        "limits": "Standalone renderer in compact geometry. The resize test covers expanded cards.",
+        "reviewedHash": "271d1f728679a372c2eda78129dc278af984ba70fa3e6743aa9932f9c2361fe0",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:55.362891804Z",
+          "at": "2026-12-12T21:59:53.276601757Z",
           "scope": "TestRenderCardItemStaysIntactAcrossWidths",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
         }
       },
       {
@@ -22913,17 +23017,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "kind": "E2E",
-        "proves": "Selects the PNG, verifies its saved ID, reopens the editor, and checks a running session and terminal screenshots.",
-        "limits": "One indexed PNG, two terminal sizes, and a model-free agent process.",
-        "reviewedHash": "0bb5434cca8faccad05f7de9b37a7d361a2dd78609b8575ed82ba9549f41b277",
+        "proves": "Checks the saved ID, 16×8 artwork in the selector, expanded card, editor and session header, and the 10×5 compact editor portrait.",
+        "limits": "One synthetic 16×16 yellow PNG, two terminal sizes, and a model-free agent process.",
+        "reviewedHash": "70e7b645f5b8c30be8f210905f201baeff9ee46630206970f3e2896d30335ca2",
         "result": {
           "status": "passed",
           "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-          "at": "2026-12-12T00:39:22.975629254Z",
+          "at": "2026-12-12T00:52:07.57741076Z",
           "scope": "TestPNGPuppetJourney",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 20,
+        "endLine": 166
       },
       {
         "id": "png-limit",
@@ -22934,15 +23040,17 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Asserts rejection at both PNG limits, valid sibling persistence, and legacy registry rendering.",
         "limits": "Isolated local files and registry.",
-        "reviewedHash": "f380ab9c9cdd765ff8e1e841f71f0fd15d3514a92f2dc894e8681570fe65f159",
+        "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:20.336196305Z",
+          "at": "2026-12-12T00:51:23.589412838Z",
           "scope": "TestSyncPNGSizeLimitsAndLegacyRegistry",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 393,
+        "endLine": 469
       },
       {
         "id": "png-stem",
@@ -22953,15 +23061,17 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Checks that adding a same-stem PNG keeps the existing text puppet.",
         "limits": "Synthetic source directory and one colliding stem.",
-        "reviewedHash": "f380ab9c9cdd765ff8e1e841f71f0fd15d3514a92f2dc894e8681570fe65f159",
+        "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:20.336221975Z",
+          "at": "2026-12-12T00:51:23.590957028Z",
           "scope": "TestSameStemPNGPreservesTextPuppet",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 472,
+        "endLine": 539
       },
       {
         "id": "png-text",
@@ -22972,17 +23082,17 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Checks that the repository still discovers text files with expected names and lines.",
         "limits": "Repository-level test with unchanged assertions.",
-        "reviewedHash": "f380ab9c9cdd765ff8e1e841f71f0fd15d3514a92f2dc894e8681570fe65f159",
+        "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:20.256585205Z",
+          "at": "2026-12-12T00:51:23.541038898Z",
           "scope": "TestSyncPuppetsFromSources_DiscoversValidFiles",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
         },
-        "line": 51,
-        "endLine": 101
+        "line": 52,
+        "endLine": 102
       },
       {
         "id": "png-fifo",
@@ -22997,11 +23107,13 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:20.232178775Z",
+          "at": "2026-12-12T00:51:23.524466518Z",
           "scope": "TestSyncPuppetPNGSkipsFIFO",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 15,
+        "endLine": 48
       },
       {
         "id": "png-stroke",
@@ -23016,11 +23128,13 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:20.147967745Z",
+          "at": "2026-12-12T00:51:22.486852891Z",
           "scope": "TestDecodeKeepsThinTransparentStroke",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 29,
+        "endLine": 49
       },
       {
         "id": "png-colors",
@@ -23031,15 +23145,17 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Checks exact foreground and background colors, alpha composition, and conversion to ANSI256.",
         "limits": "Exercises the color-profile writer in isolation.",
-        "reviewedHash": "aa817a5576bc294f7b9cb18f4deb47bbcee8c3ad5158543cce6e84144fc9959f",
+        "reviewedHash": "621c296640ef36185bf0a9968ab73acad8e9b5c5f22089e52016f4c4f51b18f3",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:22.645051264Z",
+          "at": "2026-12-12T00:51:51.371697089Z",
           "scope": "TestRenderRasterColorsAndPalette",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 33,
+        "endLine": 50
       },
       {
         "id": "png-id",
@@ -23054,11 +23170,13 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:22.645006584Z",
+          "at": "2026-12-12T00:51:51.371643599Z",
           "scope": "TestPuppetIDPrecedesCollidingName",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 38,
+        "endLine": 64
       },
       {
         "id": "png-photo-id",
@@ -23069,15 +23187,17 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Checks the reopened editor artwork for colliding display names and exact IDs.",
         "limits": "Exercises the editor at the preview size used by the test.",
-        "reviewedHash": "a77882d8c279b1594b9e6f6a6ce017b30118cf0eeaff7b4e9077686fc7675a01",
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:26.867531583Z",
+          "at": "2026-12-12T00:51:59.856247522Z",
           "scope": "TestCardEditorPreviewPuppetIDPrecedesName",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 1008,
+        "endLine": 1031
       },
       {
         "id": "png-storage",
@@ -23092,11 +23212,13 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:20.235514805Z",
+          "at": "2026-12-12T00:51:23.527933948Z",
           "scope": "TestPuppetSourceSyncStoresBoundedRaster",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 12,
+        "endLine": 40
       },
       {
         "id": "png-normalize",
@@ -23111,11 +23233,13 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:20.252339295Z",
+          "at": "2026-12-12T00:51:23.537308558Z",
           "scope": "TestPuppetRegistryNormalizesRasters",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 42,
+        "endLine": 72
       },
       {
         "id": "png-no-upscale",
@@ -23130,11 +23254,13 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:20.147943175Z",
+          "at": "2026-12-12T00:51:22.486019341Z",
           "scope": "TestSampleFitsAndPreservesSmallImages",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 14,
+        "endLine": 27
       },
       {
         "id": "png-small-render",
@@ -23145,15 +23271,17 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Verifies that a 2×3 raster keeps its two columns and two half-block rows inside a larger terminal box.",
         "limits": "Synthetic pixels and ANSI-aware output measurements.",
-        "reviewedHash": "aa817a5576bc294f7b9cb18f4deb47bbcee8c3ad5158543cce6e84144fc9959f",
+        "reviewedHash": "621c296640ef36185bf0a9968ab73acad8e9b5c5f22089e52016f4c4f51b18f3",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:22.645031944Z",
+          "at": "2026-12-12T00:51:51.371665119Z",
           "scope": "TestRenderRasterHalfBlocksAndBounds",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 16,
+        "endLine": 31
       },
       {
         "id": "png-shape",
@@ -23168,11 +23296,13 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:20.148010815Z",
+          "at": "2026-12-12T00:51:22.486911911Z",
           "scope": "TestRasterShapeAndClone",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 61,
+        "endLine": 81
       },
       {
         "id": "png-box-width",
@@ -23181,17 +23311,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "kind": "Go test",
-        "proves": "Renders the same wide raster at 10 columns in the card and 12 in the editor photo.",
+        "proves": "Renders the same wide raster at ten columns in the compact card renderer and sixteen in the full editor photo.",
         "limits": "Tests generated terminal output at a single larger size.",
-        "reviewedHash": "a77882d8c279b1594b9e6f6a6ce017b30118cf0eeaff7b4e9077686fc7675a01",
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:26.871993963Z",
+          "at": "2026-12-12T00:51:59.860397672Z",
           "scope": "TestPuppetRasterFitsCardAndPhotoIndependently",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 1033,
+        "endLine": 1052
       },
       {
         "id": "png-boundary",
@@ -23206,11 +23338,13 @@ window.APPEDIA_CONTENT = {
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:21.754195604Z",
+          "at": "2026-12-12T00:51:22.169549029Z",
           "scope": "TestFrontendBoundary",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
-        }
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 40,
+        "endLine": 57
       },
       {
         "id": "png-transparent-cells",
@@ -23221,14 +23355,245 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Verifies explicit background color in cells with one or both halves transparent.",
         "limits": "Checks the emitted terminal styling for a synthetic raster.",
-        "reviewedHash": "aa817a5576bc294f7b9cb18f4deb47bbcee8c3ad5158543cce6e84144fc9959f",
+        "reviewedHash": "621c296640ef36185bf0a9968ab73acad8e9b5c5f22089e52016f4c4f51b18f3",
         "result": {
           "status": "passed",
           "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T00:39:22.645072564Z",
+          "at": "2026-12-12T00:51:51.371727439Z",
           "scope": "TestRenderRasterOnPaintsTransparentCells",
-          "revision": "8b0f551c80031fae11a4e76d557227f0546f56c5",
-          "fingerprint": "a8cdafddca2fb01bbb6d32e3b5b6351f46d46f85f68c23916da0f70007980e47"
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        },
+        "line": 52,
+        "endLine": 64
+      },
+      {
+        "id": "puppet-text-size",
+        "name": "TestSyncPuppetsFromSources_TruncatesOversized",
+        "file": "internal/config/puppet_sources_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Asserts eight saved rows and a sixteen-column truncation boundary on oversized text fixtures.",
+        "limits": "Synthetic local source files.",
+        "line": 142,
+        "endLine": 187,
+        "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:51:23.544068958Z",
+          "scope": "TestSyncPuppetsFromSources_TruncatesOversized",
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        }
+      },
+      {
+        "id": "puppet-text-normalize",
+        "name": "TestPuppetSourceNormalizesAndBoundsText",
+        "file": "internal/config/puppet_sources_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks normalized tab spacing, valid UTF-8 and the 256-byte cap for a long combining sequence.",
+        "limits": "Synthetic local source files.",
+        "line": 571,
+        "endLine": 604,
+        "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:51:23.593331588Z",
+          "scope": "TestPuppetSourceNormalizesAndBoundsText",
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        }
+      },
+      {
+        "id": "puppet-raster-viewport",
+        "name": "TestRenderRasterPreferredViewport",
+        "file": "internal/ui/components/renderer_png_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks PNG rendering against the preferred viewport, a compact viewport and a small native raster.",
+        "limits": "Synthetic pixels and ANSI-aware cell measurements.",
+        "line": 66,
+        "endLine": 99,
+        "reviewedHash": "621c296640ef36185bf0a9968ab73acad8e9b5c5f22089e52016f4c4f51b18f3",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:51:51.372931339Z",
+          "scope": "TestRenderRasterPreferredViewport",
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        }
+      },
+      {
+        "id": "puppet-selector-resize",
+        "name": "TestPuppetSelectorFullRasterAcrossResize",
+        "file": "internal/ui/views/modals_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks the sixteen-column fixture, selected ID and modal bounds at 80×20 and 140×40 and after resizing back.",
+        "limits": "Rendered Go view with an exact-size raster fixture.",
+        "line": 457,
+        "endLine": 476,
+        "reviewedHash": "584842f0f41c22de0204729e33b3daec2df19b75ba038c05095cda595742b6fe",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:52:07.76884737Z",
+          "scope": "TestPuppetSelectorFullRasterAcrossResize",
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        }
+      },
+      {
+        "id": "puppet-card-resize",
+        "name": "TestCardListResizePreservesSelectionAndArtworkBudget",
+        "file": "internal/ui/components/card_list_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks compact and expanded PNG widths, eight complete text rows on the expanded card and preserved card selection.",
+        "limits": "Uses the list component with three synthetic cards.",
+        "line": 306,
+        "endLine": 340,
+        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T21:59:52.516344445Z",
+          "scope": "TestCardListResizePreservesSelectionAndArtworkBudget",
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+        }
+      },
+      {
+        "id": "puppet-session-text",
+        "name": "TestSessionHeaderTextArtworkFitsWhole",
+        "file": "internal/ui/components/session_center_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks that text artwork returns whole when the pane gets wider and the report body remains visible at both sizes.",
+        "limits": "Rendered Go view at widths on either side of the text-art threshold.",
+        "line": 441,
+        "endLine": 458,
+        "reviewedHash": "28eba859936bc432e9337d071e86b9b2959ca034efc35a48552dbaed2503dec6",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:51:51.37762645Z",
+          "scope": "TestSessionHeaderTextArtworkFitsWhole",
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        }
+      },
+      {
+        "id": "editor-face-style-photo",
+        "name": "TestCardEditorFaceStyleFocusKeepsFullPuppetPhoto",
+        "file": "internal/ui/views/card_editor_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks the full frame while focusing, editing and leaving Face Style, including after narrowing the editor. The field retains the long value and keeps its end visible.",
+        "limits": "Rendered Go view and key and paste messages.",
+        "line": 874,
+        "endLine": 913,
+        "reviewedHash": "1f2801b9407a71e3335bde4e04aea8e4377d813485b7ee9ad738d59fd2d307a4",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T00:51:59.745289301Z",
+          "scope": "TestCardEditorFaceStyleFocusKeepsFullPuppetPhoto",
+          "revision": "99652dc",
+          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+        }
+      },
+      {
+        "id": "capability-resize",
+        "name": "TestCardListReflowsCapabilitiesOnResize",
+        "file": "internal/ui/components/card_list_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks two compact capability rows and five expanded rows, the exact hidden counts, skills and personas, consistent borders, selection and pagination across resize.",
+        "limits": "Uses an in-memory dashboard list with 15 labels on one card.",
+        "line": 350,
+        "endLine": 391,
+        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T21:59:52.521345165Z",
+          "scope": "TestCardListReflowsCapabilitiesOnResize",
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+        }
+      },
+      {
+        "id": "capability-overflow",
+        "name": "TestRenderCardItemRemeasuresTwoDigitOverflow",
+        "file": "internal/ui/components/card_render_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks that making room for the summary grows it from +9 to +10 and that a three-column text area can show a plain count.",
+        "limits": "Standalone card renderer at deliberately narrow widths.",
+        "line": 113,
+        "endLine": 127,
+        "reviewedHash": "271d1f728679a372c2eda78129dc278af984ba70fa3e6743aa9932f9c2361fe0",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T21:59:53.278701877Z",
+          "scope": "TestRenderCardItemRemeasuresTwoDigitOverflow",
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+        }
+      },
+      {
+        "id": "capability-wide",
+        "name": "TestRenderCardItemSummarisesPillsThatDoNotFit",
+        "file": "internal/ui/components/card_render_layout_test.go",
+        "method": "automated",
+        "integration": "project",
+        "kind": "Go test",
+        "proves": "Checks that hidden names are counted on a narrow card and all names appear when the card is wide enough.",
+        "limits": "Standalone compact-height card with six skills.",
+        "line": 87,
+        "endLine": 111,
+        "reviewedHash": "271d1f728679a372c2eda78129dc278af984ba70fa3e6743aa9932f9c2361fe0",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
+          "at": "2026-12-12T21:59:53.278404127Z",
+          "scope": "TestRenderCardItemSummarisesPillsThatDoNotFit",
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+        }
+      },
+      {
+        "id": "capability-terminal",
+        "name": "TestCapabilityCardCaptures",
+        "file": "tmp/captures/capability-cards/capture-journey.txt",
+        "method": "scripted",
+        "integration": "fallback",
+        "fallbackReason": "A temporary Go overlay reuses the project terminal harness to record both card sizes with a fixed set of labels.",
+        "proves": "Checks the number of visible and hidden labels and card height at both terminal sizes, then captures the current layout.",
+        "limits": "One model-free fixture with eight skills and seven personas.",
+        "reviewedHash": "ec7f5c493c86aa3c90ef7ad9bcdae97dbe626aa8a22b6a49510e3f6eaf0d3b0f",
+        "result": {
+          "status": "passed",
+          "command": "go test -overlay=<overlay.json> -tags=e2e ./tests/e2e -run '^TestCapabilityCardCaptures$' -count=1 -timeout=3m",
+          "at": "2026-12-12T21:59:15.199932977Z",
+          "scope": "TestCapabilityCardCaptures on the working tree",
+          "revision": "WORKTREE",
+          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
         }
       }
     ],
@@ -24210,9 +24575,9 @@ window.APPEDIA_CONTENT = {
         "assertions": [
           "Both format rows and their distinct team-skills and local-skills source labels are visible."
         ],
-        "at": "2026-12-05T11:25:42.336034759Z",
+        "at": "2026-12-12T00:55:26.93930727Z",
         "environment": "Kankuro executable driven by tui-test in an isolated model-free fixture",
-        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
         "limits": "The fixture hides the optional Personas and MCPs sections. The journey asserts terminal rows, with no pixel-baseline comparison.",
         "evidence": [
           "duplicate-skills-duplicate-skill-e2e",
@@ -24233,9 +24598,9 @@ window.APPEDIA_CONTENT = {
         "assertions": [
           "Both format rows and their distinct team-skills and local-skills source labels are visible."
         ],
-        "at": "2026-12-05T11:25:42.350217029Z",
+        "at": "2026-12-12T00:55:26.95315057Z",
         "environment": "Kankuro executable driven by tui-test in an isolated model-free fixture",
-        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestDuplicateSkillLabelsJourney$' -count=1 -timeout=3m -v",
         "limits": "The fixture hides the optional Personas and MCPs sections. The journey asserts terminal rows, with no pixel-baseline comparison.",
         "evidence": [
           "duplicate-skills-duplicate-skill-e2e",
@@ -24255,8 +24620,8 @@ window.APPEDIA_CONTENT = {
         "assertions": [
           "Shows 20 skill rows, overflow, and the frame border immediately above the legend on the last row."
         ],
-        "at": "2026-12-05T11:25:43.634924701Z",
-        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+        "at": "2026-12-12T00:52:09.32269368Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
         "environment": "Kankuro executable driven by the tui-test Go binding in an isolated Linux terminal.",
         "limits": "Terminal cell assertions. The fixture enables Skills only.",
         "evidence": [
@@ -24276,10 +24641,10 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "state": "Editor with 1 visible skills and more available by keyboard.",
         "assertions": [
-          "Shows 1 skill rows, overflow, and the frame border immediately above the legend on the last row."
+          "Shows 2 skill rows, overflow, and the frame border immediately above the legend on the last row."
         ],
-        "at": "2026-12-05T11:25:43.856589724Z",
-        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+        "at": "2026-12-12T00:52:09.546305981Z",
+        "command": "go test -tags=e2e ./tests/e2e -run '^TestCardEditorHeightJourney$' -count=1 -timeout=3m -v",
         "environment": "Kankuro executable driven by the tui-test Go binding in an isolated Linux terminal.",
         "limits": "Terminal cell assertions. The fixture enables Skills only.",
         "evidence": [
@@ -24623,8 +24988,8 @@ window.APPEDIA_CONTENT = {
         "title": "Selector at 120×40",
         "file": "tests/e2e/artifacts/png-puppet/selector.png",
         "state": "PNG half blocks appear in the puppet selector.",
-        "observation": "PNG half blocks appear in the puppet selector.",
-        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "observation": "The solid yellow square is the synthetic PNG fixture.",
+        "limits": "One synthetic fixture; the capture documents the asserted terminal state.",
         "size": [
           120,
           40
@@ -24632,9 +24997,9 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "environment": "tui-test, xterm-256color, truecolor",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-        "at": "2026-12-12T00:39:21.846988224Z",
+        "at": "2026-12-12T00:52:06.623290094Z",
         "assertions": [
-          "PNG half blocks appear in the puppet selector."
+          "The selector shows the 16×8 half-block fixture in a 16-column viewport, with fixture color in the capture."
         ],
         "evidence": [
           "png-journey"
@@ -24645,8 +25010,8 @@ window.APPEDIA_CONTENT = {
         "title": "Selector at 80×24",
         "file": "tests/e2e/artifacts/png-puppet/selector-80.png",
         "state": "Selector keeps the PNG visible at the minimum size.",
-        "observation": "Selector keeps the PNG visible at the minimum size.",
-        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "observation": "The solid yellow square is the synthetic PNG fixture.",
+        "limits": "One synthetic fixture; the capture documents the asserted terminal state.",
         "size": [
           80,
           24
@@ -24654,9 +25019,9 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "environment": "tui-test, xterm-256color, truecolor",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-        "at": "2026-12-12T00:39:21.996439704Z",
+        "at": "2026-12-12T00:52:06.713027404Z",
         "assertions": [
-          "Selector keeps the PNG visible at the minimum size."
+          "The selector retains the full 16×8 fixture and its color at 80×24."
         ],
         "evidence": [
           "png-journey"
@@ -24667,8 +25032,8 @@ window.APPEDIA_CONTENT = {
         "title": "Dashboard at 120×40",
         "file": "tests/e2e/artifacts/png-puppet/dashboard.png",
         "state": "PNG half blocks appear on the saved card.",
-        "observation": "PNG half blocks appear on the saved card.",
-        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "observation": "The solid yellow square is the synthetic PNG fixture.",
+        "limits": "One synthetic fixture; the capture documents the asserted terminal state.",
         "size": [
           120,
           40
@@ -24676,9 +25041,9 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "environment": "tui-test, xterm-256color, truecolor",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-        "at": "2026-12-12T00:39:22.149584574Z",
+        "at": "2026-12-12T00:52:06.814841655Z",
         "assertions": [
-          "PNG half blocks appear on the saved card."
+          "The saved card shows the 16×8 fixture, and the capture contains its color."
         ],
         "evidence": [
           "png-journey"
@@ -24689,8 +25054,8 @@ window.APPEDIA_CONTENT = {
         "title": "Dashboard at 80×24",
         "file": "tests/e2e/artifacts/png-puppet/dashboard-80.png",
         "state": "PNG artwork remains visible at 80×24.",
-        "observation": "PNG artwork remains visible at 80×24.",
-        "limits": "The run checks visible half-blocks at this size. Color is asserted on the larger dashboard.",
+        "observation": "The solid yellow square is the synthetic PNG fixture.",
+        "limits": "One synthetic fixture; the capture documents the asserted terminal state.",
         "size": [
           80,
           24
@@ -24698,9 +25063,9 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "environment": "tui-test, xterm-256color, truecolor",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-        "at": "2026-12-12T00:39:22.268603364Z",
+        "at": "2026-12-12T00:52:06.902375856Z",
         "assertions": [
-          "PNG artwork remains visible at 80×24."
+          "The dashboard still shows half-block artwork at 80×24."
         ],
         "evidence": [
           "png-journey"
@@ -24711,8 +25076,8 @@ window.APPEDIA_CONTENT = {
         "title": "Editor at 120×40",
         "file": "tests/e2e/artifacts/png-puppet/editor.png",
         "state": "Reopened editor displays the saved PNG in its photo frame.",
-        "observation": "Reopened editor displays the saved PNG in its photo frame.",
-        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "observation": "The solid yellow square is the synthetic PNG fixture.",
+        "limits": "One synthetic fixture; the capture documents the asserted terminal state.",
         "size": [
           120,
           40
@@ -24720,9 +25085,9 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "environment": "tui-test, xterm-256color, truecolor",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-        "at": "2026-12-12T00:39:22.391869474Z",
+        "at": "2026-12-12T00:52:06.989874056Z",
         "assertions": [
-          "Reopened editor displays the saved PNG in its photo frame."
+          "Reopening shows the saved ID’s 16×8 portrait in the full frame. The right of the capture contains the fixture color."
         ],
         "evidence": [
           "png-journey"
@@ -24733,8 +25098,8 @@ window.APPEDIA_CONTENT = {
         "title": "Editor at 80×24",
         "file": "tests/e2e/artifacts/png-puppet/editor-80.png",
         "state": "Reopened editor retains the PNG selection at the minimum size.",
-        "observation": "Reopened editor retains the PNG selection at the minimum size.",
-        "limits": "Compact layout. The run checks the visible selection or session and terminal bounds.",
+        "observation": "The solid yellow square is the synthetic PNG fixture.",
+        "limits": "One synthetic fixture; the capture documents the asserted terminal state.",
         "size": [
           80,
           24
@@ -24742,9 +25107,9 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "environment": "tui-test, xterm-256color, truecolor",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-        "at": "2026-12-12T00:39:22.438190204Z",
+        "at": "2026-12-12T00:52:07.079601616Z",
         "assertions": [
-          "Reopened editor retains the PNG selection at the minimum size."
+          "The compact editor still shows the saved artwork name and a 10×5 portrait within 80×24."
         ],
         "evidence": [
           "png-journey"
@@ -24755,8 +25120,8 @@ window.APPEDIA_CONTENT = {
         "title": "Session at 120×40",
         "file": "tests/e2e/artifacts/png-puppet/session.png",
         "state": "Selected session header displays PNG artwork.",
-        "observation": "Selected session header displays PNG artwork.",
-        "limits": "Head-only capture. The journey checks the fixture in this state.",
+        "observation": "The solid yellow square is the synthetic PNG fixture.",
+        "limits": "One synthetic fixture; the capture documents the asserted terminal state.",
         "size": [
           120,
           40
@@ -24764,9 +25129,9 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "environment": "tui-test, xterm-256color, truecolor",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-        "at": "2026-12-12T00:39:22.800109564Z",
+        "at": "2026-12-12T00:52:07.421338058Z",
         "assertions": [
-          "Selected session header displays PNG artwork."
+          "The session header shows the session metadata and a 16×8 fixture. The center region contains its color."
         ],
         "evidence": [
           "png-journey"
@@ -24777,8 +25142,8 @@ window.APPEDIA_CONTENT = {
         "title": "Session at 80×24",
         "file": "tests/e2e/artifacts/png-puppet/session-80.png",
         "state": "Session header fits the minimum terminal size; compact layout may hide artwork.",
-        "observation": "Session header fits the minimum terminal size; compact layout may hide artwork.",
-        "limits": "Compact layout. The run checks the visible selection or session and terminal bounds.",
+        "observation": "Minimum-size session header.",
+        "limits": "One synthetic fixture; the capture documents the asserted terminal state.",
         "size": [
           80,
           24
@@ -24786,12 +25151,56 @@ window.APPEDIA_CONTENT = {
         "unit": "cells",
         "environment": "tui-test, xterm-256color, truecolor",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-        "at": "2026-12-12T00:39:22.854815524Z",
+        "at": "2026-12-12T00:52:07.463033409Z",
         "assertions": [
-          "Session header fits the minimum terminal size; compact layout may hide artwork."
+          "The session name remains visible and the output stays within 80×24."
         ],
         "evidence": [
           "png-journey"
+        ]
+      },
+      {
+        "id": "capability-head-wide",
+        "title": "Expanded card · 120×40",
+        "file": "tmp/captures/capability-cards/head/wide.png",
+        "state": "Agent card with 15 capabilities",
+        "observation": "The persona label appears below the skills, aligned with the left side of the card.",
+        "limits": "Same local card with eight skills and seven personas. No live agent.",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "environment": "Linux amd64 · tui-test",
+        "command": "go test -overlay=<overlay.json> -tags=e2e ./tests/e2e -run '^TestCapabilityCardCaptures$' -count=1 -timeout=3m",
+        "at": "2026-12-12T21:59:15.06016118Z",
+        "assertions": [
+          "The 10-row card shows 9 of 15 labels across 5 rows with +6."
+        ],
+        "evidence": [
+          "capability-terminal"
+        ]
+      },
+      {
+        "id": "capability-head-compact",
+        "title": "Compact card · 100×24",
+        "file": "tmp/captures/capability-cards/head/compact.png",
+        "state": "Agent card with 15 capabilities",
+        "observation": "The final label and overflow count fit beside the portrait’s bottom line.",
+        "limits": "Same local card with eight skills and seven personas. No live agent.",
+        "size": [
+          100,
+          24
+        ],
+        "unit": "cells",
+        "environment": "Linux amd64 · tui-test",
+        "command": "go test -overlay=<overlay.json> -tags=e2e ./tests/e2e -run '^TestCapabilityCardCaptures$' -count=1 -timeout=3m",
+        "at": "2026-12-12T21:59:15.113989189Z",
+        "assertions": [
+          "The 7-row card shows 3 of 15 labels across 2 rows with +12."
+        ],
+        "evidence": [
+          "capability-terminal"
         ]
       }
     ]

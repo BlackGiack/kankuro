@@ -49,28 +49,6 @@ func assertIntactCard(t *testing.T, out, label string) {
 	uitest.AssertExactRect(t, out, ansi.StringWidth(strings.SplitN(out, "\n", 2)[0]), renderedCardHeight, label)
 }
 
-// assertSinglePillRow fails if the capability pills spill past their one row.
-// The info box holds name, driver, a blank line and the pill row (lines 1-4
-// inside the border); line 5 is only there because the face box is taller,
-// so its info-box half must stay blank. Pills wrapping onto it is how a pill
-// ends up split in two ("api-" / "pat...").
-func assertSinglePillRow(t *testing.T, out, label string) {
-	t.Helper()
-	lines := strings.Split(ansi.Strip(out), "\n")
-	if len(lines) != renderedCardHeight {
-		return // assertIntactCard reports this
-	}
-	// "│ info box │ face box │" - the info box is the first cell.
-	cells := strings.Split(lines[components.InfoBoxHeight+1], "│")
-	if len(cells) < 3 {
-		t.Errorf("%s: unexpected row shape %q", label, lines[components.InfoBoxHeight+1])
-		return
-	}
-	if strings.TrimSpace(cells[1]) != "" {
-		t.Errorf("%s: pills spilled onto a second row %q:\n%s", label, cells[1], ansi.Strip(out))
-	}
-}
-
 // TestRenderCardItemStaysIntactAcrossWidths is the regression test for the
 // card that shattered only for particular skill sets at particular list
 // widths: each pill ends in two columns of whitespace, lipgloss word-wrap
@@ -99,43 +77,52 @@ func TestRenderCardItemStaysIntactAcrossWidths(t *testing.T) {
 				out := components.RenderCardItem(cardRowsFromConfig([]config.IDCard{card}, skills, nil, puppets)[0], selected, width)
 				label := fmt.Sprintf("skills=%v selected=%v width=%d", names, selected, width)
 				assertIntactCard(t, out, label)
-				assertSinglePillRow(t, out, label)
 			}
 		}
 	}
 }
 
 // TestRenderCardItemSummarisesPillsThatDoNotFit checks the "+N" summary:
-// capabilities that do not fit on the row are counted, not silently dropped,
-// and the count accounts for everything hidden.
+// capabilities that do not fit are counted and wider cards can show all names.
 func TestRenderCardItemSummarisesPillsThatDoNotFit(t *testing.T) {
 	puppets := builtinPuppets(t)
 	names := []string{"architecture", "clean-code", "golang", "plan-writing", "api-patterns", "rust-pro"}
 	card, skills := cardWithSkills(names)
 
 	rows := cardRowsFromConfig([]config.IDCard{card}, skills, nil, puppets)
-	narrow := ansi.Strip(components.RenderCardItem(rows[0], false, components.CardListMinWidth))
-	wide := ansi.Strip(components.RenderCardItem(cardRowsFromConfig([]config.IDCard{card}, skills, nil, puppets)[0], false, 160))
+	narrow := ansi.Strip(components.RenderCardItem(rows[0], false, 30))
+	wide := ansi.Strip(components.RenderCardItem(rows[0], false, 160))
 
-	for label, out := range map[string]string{"narrow": narrow, "wide": wide} {
-		shown := 0
-		for _, n := range []string{"archite", "clean-code", "golang", "plan-wr", "api-pat", "rust-pro"} {
-			if strings.Contains(out, n) {
-				shown++
-			}
+	shown := 0
+	for _, name := range []string{"arch", "clean", "golang", "plan", "api", "rust"} {
+		if strings.Contains(narrow, name) {
+			shown++
 		}
-		hidden := len(names) - shown
-		if hidden == 0 {
-			continue
-		}
-		if want := fmt.Sprintf("+%d", hidden); !strings.Contains(out, want) {
-			t.Errorf("%s: %d of %d skills shown, expected a %q summary pill:\n%s", label, shown, len(names), want, out)
+		if !strings.Contains(wide, name) {
+			t.Errorf("wide card missing %q:\n%s", name, wide)
 		}
 	}
+	if want := fmt.Sprintf("+%d", len(names)-shown); shown == len(names) || !strings.Contains(narrow, want) {
+		t.Errorf("narrow card shows %d of %d skills, expected %q:\n%s", shown, len(names), want, narrow)
+	}
+	if strings.Contains(wide, "+") {
+		t.Errorf("wide card has room for every skill:\n%s", wide)
+	}
+}
 
-	// MaxPillsShown still caps a wide card, so six skills can never all show.
-	if !strings.Contains(wide, "+") {
-		t.Errorf("wide card should summarise skills beyond MaxPillsShown (%d):\n%s", components.MaxPillsShown, wide)
+func TestRenderCardItemRemeasuresTwoDigitOverflow(t *testing.T) {
+	names := []string{"wide", "next", "s002", "s003", "s004", "s005", "s006", "s007", "s008", "s009", "s010"}
+	card, skills := cardWithSkills(names)
+	row := cardRowsFromConfig([]config.IDCard{card}, skills, nil, nil)[0]
+	out := components.RenderCardItem(row, false, 13)
+	assertIntactCard(t, out, "two-digit overflow")
+	plain := ansi.Strip(out)
+	if !strings.Contains(plain, "wide") || strings.Contains(plain, "next") || strings.Count(plain, "+10") != 1 {
+		t.Fatalf("card should trade the second label for a two-digit summary:\n%s", plain)
+	}
+	plain = ansi.Strip(components.RenderCardItem(row, false, 9))
+	if !strings.Contains(plain, "+11") {
+		t.Fatalf("3-column text area should show an unpadded summary:\n%s", plain)
 	}
 }
 
@@ -208,6 +195,28 @@ func TestCardListUsesBalancedCellGuttersAcrossSelectionAndFiltering(t *testing.T
 				}
 				break
 			}
+		}
+	}
+}
+
+func TestCardItemNarrowWidthsRemainBounded(t *testing.T) {
+	row := cardRowsFromConfig([]config.IDCard{{Name: "Long card name", Driver: "driver", Puppet: "cat"}}, nil, nil, nil)[0]
+	for width := 8; width < 46; width++ {
+		out := components.RenderCardItem(row, true, width)
+		for line := range strings.SplitSeq(out, "\n") {
+			if ansi.StringWidth(line) > width-2 {
+				t.Fatalf("width %d overflow: %q", width, line)
+			}
+		}
+	}
+}
+
+func TestCardWithoutCapabilitiesKeepsDelegateHeight(t *testing.T) {
+	row := cardRowsFromConfig([]config.IDCard{{Name: "Card", Puppet: "cat"}}, nil, nil, nil)[0]
+	for width := 18; width <= 50; width++ {
+		out := components.RenderCardItem(row, false, width)
+		if got := len(strings.Split(out, "\n")); got != components.CardDelegateHeight {
+			t.Fatalf("width %d: got %d rows, want %d:\n%s", width, got, components.CardDelegateHeight, out)
 		}
 	}
 }

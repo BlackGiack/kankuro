@@ -1,6 +1,7 @@
 package components_test
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 	"testing"
@@ -10,8 +11,11 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/config"
 	"github.com/BlackGiack/kankuro/internal/ui/components"
+	"github.com/BlackGiack/kankuro/internal/ui/models"
+	"github.com/BlackGiack/kankuro/internal/ui/uitest"
 )
 
 func TestCardList_New(t *testing.T) {
@@ -297,4 +301,103 @@ func TestCardListSelectionAfterRefreshAndFilter(t *testing.T) {
 	if _, ok := c.Selected(); !ok {
 		t.Fatal("missing selection after clearing filter")
 	}
+}
+
+func TestCardListResizePreservesSelectionAndArtworkBudget(t *testing.T) {
+	raster := contracts.PuppetRaster{Width: 16, Height: 16, Pixels: make([]uint32, 256)}
+	for i := range raster.Pixels {
+		raster.Pixels[i] = 0xff0000ff
+	}
+	textRow := "[12345678901234]"
+	textArt := []string{textRow, textRow, textRow, textRow, textRow, textRow, textRow, textRow}
+	cards := []models.CardRow{
+		{ID: "one", Name: "First", PuppetRaster: raster},
+		{ID: "two", Name: "Second", PuppetBuiltin: true, PuppetName: "cat"},
+		{ID: "three", Name: "Third", PuppetName: "custom", PuppetLines: textArt},
+	}
+	list := components.NewCardList(components.CardListCallbacks{})
+	list.SetRows(cards)
+	list.Select(1)
+	for _, tc := range []struct{ width, height, art int }{{28, 17, 7}, {45, 37, 16}, {28, 21, 7}} {
+		list.SetSize(tc.width, tc.height)
+		if selected, ok := list.Selected(); !ok || selected.ID != "two" {
+			t.Fatalf("selection changed on resize: %+v", selected)
+		}
+		list.Select(0)
+		view := ansi.Strip(list.View())
+		if !strings.Contains(view, strings.Repeat("▀", tc.art)) {
+			t.Errorf("%dx%d missing %d-column art:\n%s", tc.width, tc.height, tc.art, view)
+		}
+		if tc.art == 16 && strings.Count(view, textRow) != len(textArt) {
+			t.Errorf("%dx%d missing full text artwork:\n%s", tc.width, tc.height, view)
+		}
+		list.Select(1)
+		list.SetRows(cards)
+		if selected, ok := list.Selected(); !ok || selected.ID != "two" {
+			t.Fatalf("selection changed on resize/refresh: %+v", selected)
+		}
+	}
+}
+
+func TestCardOmitsBuiltinArtworkWhenTooNarrow(t *testing.T) {
+	card := models.CardRow{ID: "cat", Name: "Cat", PuppetName: "cat", PuppetBuiltin: true}
+	out := ansi.Strip(components.RenderCardItem(card, false, 24))
+	if strings.Contains(out, "o o") || !strings.Contains(out, "Cat") {
+		t.Fatalf("narrow card should omit the portrait and keep the text:\n%s", out)
+	}
+}
+
+func TestCardListReflowsCapabilitiesOnResize(t *testing.T) {
+	var names []string
+	for i := range 15 {
+		names = append(names, fmt.Sprintf("cap-%02d", i))
+	}
+	list := components.NewCardList(components.CardListCallbacks{})
+	list.SetSize(45, 14)
+	list.SetRows([]models.CardRow{
+		{ID: "one", Name: "First"},
+		{ID: "two", Name: "Second"},
+		{ID: "three", Name: "Capabilities", PuppetName: "cat", PuppetBuiltin: true, SkillNames: names[:6], PersonaNames: names[6:]},
+	})
+	list.Select(2)
+	for _, tc := range []struct {
+		height, cardHeight, page, pages, shown, lastRow int
+	}{
+		{14, 7, 2, 2, 5, 5},
+		{37, 10, 1, 1, 9, 8},
+		{14, 7, 2, 2, 5, 5},
+	} {
+		list.SetSize(45, tc.height)
+		if selected, ok := list.Selected(); !ok || selected.ID != "three" {
+			t.Fatalf("height %d: selected card changed: %+v", tc.height, selected)
+		}
+		if p, n := list.Pages(); p != tc.page || n != tc.pages {
+			t.Fatalf("height %d: page %d/%d, want %d/%d", tc.height, p, n, tc.page, tc.pages)
+		}
+		cardLines := capabilityCardLines(t, list.View(), tc.cardHeight)
+		out := strings.Join(cardLines, "\n")
+		uitest.AssertExactRect(t, out, ansi.StringWidth(cardLines[0]), tc.cardHeight, "capability card")
+		for i, name := range names {
+			if strings.Contains(out, name) != (i < tc.shown) {
+				t.Errorf("height %d: unexpected visibility of %q:\n%s", tc.height, name, out)
+			}
+		}
+		summary := fmt.Sprintf("+%d", len(names)-tc.shown)
+		if strings.Count(out, "+") != 1 || !strings.Contains(cardLines[tc.lastRow], names[tc.shown-1]) ||
+			!strings.Contains(cardLines[tc.lastRow], summary) || !strings.Contains(cardLines[tc.cardHeight-1], "╯") {
+			t.Errorf("height %d: expected %q after the last visible label in a complete card:\n%s", tc.height, summary, out)
+		}
+	}
+}
+
+func capabilityCardLines(t *testing.T, view string, cardHeight int) []string {
+	t.Helper()
+	lines := strings.Split(ansi.Strip(view), "\n")
+	for i, line := range lines {
+		if i > 0 && i-1+cardHeight <= len(lines) && strings.Contains(line, "Capabilities") {
+			return lines[i-1 : i-1+cardHeight]
+		}
+	}
+	t.Fatalf("missing complete capability card of height %d:\n%s", cardHeight, view)
+	return nil
 }
