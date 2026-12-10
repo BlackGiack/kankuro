@@ -395,3 +395,64 @@ func TestSessionCenterOmitsUntimestampedReport(t *testing.T) {
 		t.Fatalf("expected a compact timestamp and clipped body together: %q", view)
 	}
 }
+
+func TestSessionHeaderFitsFullAndCompactArtwork(t *testing.T) {
+	raster := contracts.PuppetRaster{Width: 16, Height: 16, Pixels: make([]uint32, 256)}
+	for i := range raster.Pixels {
+		raster.Pixels[i] = 0xff0000ff
+	}
+	center := components.NewSessionCenter()
+	center.SetSession(&models.SessionRow{ID: "s", Name: "Session", PuppetRaster: raster})
+	center.SetData(models.SessionCenterData{SessionID: "s", Reports: []contracts.SessionReport{{Text: "body"}}})
+	for _, tc := range []struct{ width, height, art int }{{50, 20, 16}, {35, 20, 8}, {20, 12, 0}, {50, 20, 16}} {
+		center.SetSize(tc.width, tc.height)
+		view := ansi.Strip(center.View())
+		if !strings.Contains(view, "body") || !strings.Contains(view, "─") {
+			t.Fatalf("%dx%d missing body or divider:\n%s", tc.width, tc.height, view)
+		}
+		if tc.art > 0 && !strings.Contains(view, strings.Repeat("▀", tc.art)) {
+			t.Errorf("%dx%d missing %d-column artwork:\n%s", tc.width, tc.height, tc.art, view)
+		}
+		if tc.art == 0 && strings.Contains(view, "▀") {
+			t.Errorf("%dx%d artwork should be omitted", tc.width, tc.height)
+		}
+	}
+}
+
+func TestSessionHeaderBuiltinArtworkIsWholeOrOmitted(t *testing.T) {
+	center := components.NewSessionCenter()
+	center.SetSession(&models.SessionRow{ID: "s", Name: "Session", PuppetName: "cat", PuppetBuiltin: true})
+	center.SetData(models.SessionCenterData{SessionID: "s", Reports: []contracts.SessionReport{{Text: "body"}}})
+	for _, tc := range []struct {
+		width int
+		show  bool
+	}{{34, false}, {36, false}, {37, true}, {34, false}} {
+		center.SetSize(tc.width, 20)
+		output := ansi.Strip(center.View())
+		if strings.Contains(output, "o o") != tc.show || (tc.show && !strings.Contains(output, "(  o o  )")) {
+			t.Fatalf("width %d: built-in artwork was cropped or missing:\n%s", tc.width, output)
+		}
+		if !strings.Contains(output, "body") {
+			t.Fatalf("width %d: body missing: %s", tc.width, output)
+		}
+	}
+}
+
+func TestSessionHeaderTextArtworkFitsWhole(t *testing.T) {
+	center := components.NewSessionCenter()
+	center.SetSession(&models.SessionRow{ID: "s", Name: "Session", PuppetName: "owl", PuppetLines: []string{"[owl-eyes]", "[owl-body]"}})
+	center.SetData(models.SessionCenterData{SessionID: "s", Reports: []contracts.SessionReport{{Text: "body"}}})
+	for _, tc := range []struct {
+		width int
+		show  bool
+	}{{37, true}, {36, false}, {37, true}} {
+		center.SetSize(tc.width, 20)
+		output := ansi.Strip(center.View())
+		if strings.Contains(output, "[owl-") != tc.show || (tc.show && !strings.Contains(output, "[owl-eyes]")) {
+			t.Fatalf("width %d: text artwork was cropped or missing:\n%s", tc.width, output)
+		}
+		if !strings.Contains(output, "body") {
+			t.Fatalf("width %d: body missing: %s", tc.width, output)
+		}
+	}
+}

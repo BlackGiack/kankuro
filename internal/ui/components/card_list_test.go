@@ -10,8 +10,10 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/config"
 	"github.com/BlackGiack/kankuro/internal/ui/components"
+	"github.com/BlackGiack/kankuro/internal/ui/models"
 )
 
 func TestCardList_New(t *testing.T) {
@@ -296,5 +298,49 @@ func TestCardListSelectionAfterRefreshAndFilter(t *testing.T) {
 	c.SetSearchQuery("")
 	if _, ok := c.Selected(); !ok {
 		t.Fatal("missing selection after clearing filter")
+	}
+}
+
+func TestCardListResizePreservesSelectionAndArtworkBudget(t *testing.T) {
+	raster := contracts.PuppetRaster{Width: 16, Height: 16, Pixels: make([]uint32, 256)}
+	for i := range raster.Pixels {
+		raster.Pixels[i] = 0xff0000ff
+	}
+	textRow := "[12345678901234]"
+	textArt := []string{textRow, textRow, textRow, textRow, textRow, textRow, textRow, textRow}
+	cards := []models.CardRow{
+		{ID: "one", Name: "First", PuppetRaster: raster},
+		{ID: "two", Name: "Second", PuppetBuiltin: true, PuppetName: "cat"},
+		{ID: "three", Name: "Third", PuppetName: "custom", PuppetLines: textArt},
+	}
+	list := components.NewCardList(components.CardListCallbacks{})
+	list.SetRows(cards)
+	list.Select(1)
+	for _, tc := range []struct{ width, height, art int }{{28, 17, 7}, {45, 37, 16}, {28, 21, 7}} {
+		list.SetSize(tc.width, tc.height)
+		if selected, ok := list.Selected(); !ok || selected.ID != "two" {
+			t.Fatalf("selection changed on resize: %+v", selected)
+		}
+		list.Select(0)
+		view := ansi.Strip(list.View())
+		if !strings.Contains(view, strings.Repeat("▀", tc.art)) {
+			t.Errorf("%dx%d missing %d-column art:\n%s", tc.width, tc.height, tc.art, view)
+		}
+		if tc.art == 16 && strings.Count(view, textRow) != len(textArt) {
+			t.Errorf("%dx%d missing full text artwork:\n%s", tc.width, tc.height, view)
+		}
+		list.Select(1)
+		list.SetRows(cards)
+		if selected, ok := list.Selected(); !ok || selected.ID != "two" {
+			t.Fatalf("selection changed on resize/refresh: %+v", selected)
+		}
+	}
+}
+
+func TestCardOmitsBuiltinArtworkWhenTooNarrow(t *testing.T) {
+	card := models.CardRow{ID: "cat", Name: "Cat", PuppetName: "cat", PuppetBuiltin: true}
+	out := ansi.Strip(components.RenderCardItem(card, false, 24))
+	if strings.Contains(out, "o o") || !strings.Contains(out, "Cat") {
+		t.Fatalf("narrow card should omit the portrait and keep the text:\n%s", out)
 	}
 }

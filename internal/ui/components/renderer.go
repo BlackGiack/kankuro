@@ -45,23 +45,26 @@ func RenderPuppetArtwork(puppetName string, builtin bool, lines []string) string
 func maxLineWidth(lines []string) int {
 	w := 0
 	for _, l := range lines {
-		if len(l) > w {
-			w = len(l)
+		if lipgloss.Width(l) > w {
+			w = lipgloss.Width(l)
 		}
 	}
 	return w
 }
 
-// RenderRaster renders a bounded raster as terminal half blocks.
+// PreferredArtworkWidth and PreferredArtworkHeight bound the PNG viewport in terminal cells.
 const (
-	pixelsPerCell = 2
-	colorMask     = 255
-	colorByteBits = 8
-	redShift      = 24
-	greenShift    = 16
-	blueShift     = 8
+	PreferredArtworkWidth  = 16
+	PreferredArtworkHeight = 8
+	pixelsPerCell          = 2
+	colorMask              = 255
+	colorByteBits          = 8
+	redShift               = 24
+	greenShift             = 16
+	blueShift              = 8
 )
 
+// RenderRaster renders a bounded raster as terminal half blocks.
 func RenderRaster(r contracts.PuppetRaster, width, height int) string {
 	return RenderRasterOn(r, width, height, nil)
 }
@@ -130,9 +133,16 @@ func RenderArtwork(name string, builtin bool, lines []string, raster contracts.P
 	if raster.Valid() {
 		return RenderRaster(raster, width, height)
 	}
+	return ClipBlock(renderTextArtwork(name, builtin, lines), width, height)
+}
+
+func renderTextArtwork(name string, builtin bool, lines []string) string {
+	if builtin || name == "" {
+		return RenderPuppetArtwork(name, builtin, nil)
+	}
 	safe := make([]string, len(lines))
 	for i, line := range lines {
 		safe[i] = DisplayText(line)
 	}
-	return RenderPuppetArtwork(name, builtin, safe)
+	return strings.Join(safe, "\n")
 }

@@ -495,9 +495,9 @@ func TestCardEditorRemovesGapsBeforeShrinkingCapabilityPanes(t *testing.T) {
 		beforeWorkspace, beforeSkills bool
 	}{
 		{47, 20, true, true},
-		{46, 20, true, false},
-		{43, 20, false, false},
-		{42, 19, false, false},
+		{46, 20, true, true},
+		{43, 20, true, false},
+		{42, 20, true, false},
 		{47, 20, true, true},
 	} {
 		e.SetSize(80, tc.height)
@@ -511,7 +511,11 @@ func TestCardEditorRemovesGapsBeforeShrinkingCapabilityPanes(t *testing.T) {
 			if row < 1 {
 				t.Fatalf("%d rows: missing %q:\n%s", tc.height, check.label, plain)
 			}
-			blank := strings.Trim(strings.TrimSpace(lines[row-1]), "│ ") == ""
+			previous := lines[row-1]
+			if check.label == "│ Workspace:" {
+				previous = strings.Split(previous, "│")[1]
+			}
+			blank := strings.Trim(strings.TrimSpace(previous), "│ ") == ""
 			if blank != check.gap {
 				t.Errorf("%d rows: blank before %q = %t, want %t", tc.height, check.label, blank, check.gap)
 			}
@@ -705,7 +709,7 @@ func assertEmptyRowBeforeWorkspace(t *testing.T, plain string) {
 	if workspace < 1 {
 		t.Fatalf("workspace row missing:\n%s", plain)
 	}
-	row := strings.TrimSpace(strings.Trim(strings.TrimSpace(lines[workspace-1]), "│"))
+	row := strings.TrimSpace(strings.Split(lines[workspace-1], "│")[1])
 	if row != "" {
 		t.Errorf("expected empty separator before workspace, got %q:\n%s", row, plain)
 	}
@@ -839,8 +843,12 @@ func TestCardEditorPuppetPhotoFrameOnResize(t *testing.T) {
 		e.SetSize(size[0], size[1])
 		plain := ansi.Strip(e.View())
 		lines := strings.Split(plain, "\n")
-		top, bottom := rowOf(plain, "┌────────────┐"), rowOf(plain, "└────────────┘")
-		if top < 0 || bottom-top != 6 {
+		topBorder, bottomBorder, height := "┌────────────┐", "└────────────┘", 7
+		if size[1] == 40 {
+			topBorder, bottomBorder, height = "┌────────────────┐", "└────────────────┘", 10
+		}
+		top, bottom := rowOf(plain, topBorder), rowOf(plain, bottomBorder)
+		if top < 0 || bottom-top != height-1 {
 			t.Fatalf("%dx%d: photo is not a 14x7 frame:\n%s", size[0], size[1], plain)
 		}
 		if !strings.Contains(plain, "|| ||") {
@@ -863,6 +871,47 @@ func TestCardEditorPuppetPhotoFrameOnResize(t *testing.T) {
 	}
 }
 
+func TestCardEditorFaceStyleFocusKeepsFullPuppetPhoto(t *testing.T) {
+	e := views.NewCardEditor(views.CardEditorCallbacks{})
+	e.SetSize(120, 40)
+	loadEditor(e, config.IDCard{ID: "c1", Puppet: "cat"})
+	for e.FocusIndex() != views.FocusUseTmp {
+		pressKey(e, tea.KeyTab, 1)
+	}
+	const topBorder = "┌────────────────┐"
+	const bottomBorder = "└────────────────┘"
+	before := rowOf(ansi.Strip(e.View()), topBorder)
+	if before < 0 {
+		t.Fatal("full puppet photo missing before focusing Face Style")
+	}
+	assertPhoto := func(action string) {
+		t.Helper()
+		plain := ansi.Strip(e.View())
+		if rowOf(plain, topBorder) != before || rowOf(plain, bottomBorder) != before+9 {
+			t.Fatalf("full puppet photo changed after %s:\n%s", action, plain)
+		}
+	}
+	pressKey(e, tea.KeyTab, 1)
+	if e.FocusIndex() != views.FocusFaceStyle {
+		t.Fatal("Tab did not focus Face Style")
+	}
+	assertPhoto("focusing Face Style")
+
+	style := strings.Repeat("w", 100) + "end"
+	e.Update(tea.PasteMsg{Content: style})
+	if !strings.Contains(ansi.Strip(e.View()), "wwwend") || e.Draft().Values.FaceStyle != style {
+		t.Fatal("Face Style did not keep the full value and show the end while editing")
+	}
+	assertPhoto("editing Face Style")
+	e.SetSize(80, 40)
+	assertPhoto("resizing while editing Face Style")
+	if !strings.Contains(ansi.Strip(e.View()), "wwwend") {
+		t.Fatal("end of the Face Style value disappeared after resize")
+	}
+	pressKey(e, tea.KeyTab, 1)
+	assertPhoto("leaving Face Style")
+}
+
 func TestCardEditorPuppetPhotoCentersAndClipsArt(t *testing.T) {
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
 	e.SetChoices(
@@ -876,8 +925,8 @@ func TestCardEditorPuppetPhotoCentersAndClipsArt(t *testing.T) {
 	e.SetSize(120, 40)
 	plain := ansi.Strip(e.View())
 	lines := strings.Split(plain, "\n")
-	top, dot := rowOf(plain, "┌────────────┐"), rowOf(plain, "X")
-	if dot-top != 3 {
+	top, dot := rowOf(plain, "┌────────────────┐"), rowOf(plain, "X")
+	if dot-top != 4 {
 		t.Fatalf("art not vertically centered:\n%s", plain)
 	}
 	photoPrefix, _, photoFound := strings.Cut(lines[top], "┌")
@@ -887,12 +936,12 @@ func TestCardEditorPuppetPhotoCentersAndClipsArt(t *testing.T) {
 	}
 	photoStart := ansi.StringWidth(photoPrefix)
 	dotColumn := ansi.StringWidth(dotPrefix)
-	if offset := dotColumn - photoStart; offset < 6 || offset > 7 {
+	if offset := dotColumn - photoStart; offset < 8 || offset > 9 {
 		t.Fatalf("art not horizontally centered (offset %d):\n%s", offset, plain)
 	}
 	e.SetPuppet("wide")
 	plain = ansi.Strip(e.View())
-	if !strings.Contains(plain, strings.Repeat("界", 6)) || strings.Contains(plain, strings.Repeat("界", 7)) {
+	if !strings.Contains(plain, strings.Repeat("界", 8)) || strings.Contains(plain, strings.Repeat("界", 9)) {
 		t.Fatalf("wide art not clipped to photo:\n%s", plain)
 	}
 	uitest.AssertWithin(t, e.View(), 120, 40, "wide framed puppet")
@@ -930,6 +979,11 @@ func assertPhotoWholeOrAbsent(t *testing.T, plain string) {
 	t.Helper()
 	lines := strings.Split(plain, "\n")
 	top, bottom := rowOf(plain, "┌────────────┐"), rowOf(plain, "└────────────┘")
+	height := 7
+	if top < 0 && bottom < 0 {
+		top, bottom = rowOf(plain, "┌────────────────┐"), rowOf(plain, "└────────────────┘")
+		height = 10
+	}
 	if top < 0 && bottom < 0 {
 		if strings.Contains(plain, "|| ||") || strings.Contains(plain, "/|||||\\") {
 			t.Fatalf("partial puppet artwork without photo frame:\n%s", plain)
@@ -941,7 +995,7 @@ func assertPhotoWholeOrAbsent(t *testing.T, plain string) {
 		}
 		return
 	}
-	if top < 0 || bottom-top != 6 {
+	if top < 0 || bottom-top != height-1 {
 		t.Fatalf("partial photo frame:\n%s", plain)
 	}
 	for _, line := range lines[top+1 : bottom] {
@@ -992,7 +1046,64 @@ func TestPuppetRasterFitsCardAndPhotoIndependently(t *testing.T) {
 	}})
 	editor.SetSize(120, 40)
 	photo := ansi.Strip(editor.View())
-	if !strings.Contains(photo, strings.Repeat("▀", 12)) || strings.Contains(photo, strings.Repeat("▀", 13)) {
-		t.Fatalf("expected 12 editor art columns:\n%s", photo)
+	if !strings.Contains(photo, strings.Repeat("▀", 16)) || strings.Contains(photo, strings.Repeat("▀", 17)) {
+		t.Fatalf("expected 16 editor art columns:\n%s", photo)
 	}
+}
+
+func TestCardEditorPreviewPreservesFocusedFields(t *testing.T) {
+	e := newLayoutEditor(false, false, 20, false)
+	setEditorData(e, editorTestData{Workspaces: []config.Workspace{{ID: "sub", Name: "project-backend"}}})
+	loadEditor(e, config.IDCard{ID: "card", Puppet: "cat", SubWorkspaceIDs: []string{"sub"}})
+	e.SetSize(80, 24-views.CoordinatorRows)
+	for e.FocusIndex() != views.FocusSubWorkspaces {
+		e.CycleFocus(1)
+	}
+	out := ansi.Strip(e.View())
+	for _, want := range []string{"project-backend", "ctrl+e=sources", "ctrl+x=clear"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("missing %q:\n%s", want, out)
+		}
+	}
+	e.SetSize(80, 30-views.CoordinatorRows)
+	for e.FocusIndex() != views.FocusDashboardControl {
+		e.CycleFocus(1)
+	}
+	out = ansi.Strip(e.View())
+	if !strings.Contains(out, "requires Kankuro MCP") {
+		t.Fatalf("control hint clipped:\n%s", out)
+	}
+	uitest.AssertWithin(t, e.View(), 80, 30-views.CoordinatorRows, "focused control")
+}
+
+func TestCardEditorUnfocusedSubWorkspaceShortcutFits(t *testing.T) {
+	e := newLayoutEditor(false, false, 20, false)
+	setEditorData(e, editorTestData{Workspaces: []config.Workspace{{ID: "sub", Name: "abcdefghijklmnopqrstuvwx-project-backend"}}})
+	loadEditor(e, config.IDCard{ID: "card", Puppet: "cat", SubWorkspaceIDs: []string{"sub"}})
+	e.SetSize(80, 30-views.CoordinatorRows)
+	for line := range strings.SplitSeq(ansi.Strip(e.View()), "\n") {
+		if strings.Contains(line, "Sub Workspaces:") {
+			if !strings.Contains(line, " (ctrl+e=sources)") {
+				t.Errorf("workspace action lost: %s", line)
+			}
+			return
+		}
+	}
+	t.Fatal("workspace field missing")
+}
+
+func TestCardEditorUnfocusedPrimaryWorkspaceShortcutFits(t *testing.T) {
+	e := newLayoutEditor(false, false, 20, false)
+	setEditorData(e, editorTestData{Workspaces: []config.Workspace{{ID: "ws", Name: "abcdefghijklmnopqrstuvwx-project-backend"}}})
+	loadEditor(e, config.IDCard{ID: "card", Puppet: "cat", WorkspaceID: "ws"})
+	e.SetSize(80, 30-views.CoordinatorRows)
+	for line := range strings.SplitSeq(ansi.Strip(e.View()), "\n") {
+		if strings.Contains(line, "Workspace: abc") {
+			if !strings.Contains(line, " (ctrl+e=sources)") {
+				t.Fatalf("workspace shortcut clipped: %s", line)
+			}
+			return
+		}
+	}
+	t.Fatal("workspace field missing")
 }

@@ -8,15 +8,19 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/BlackGiack/kankuro/internal/artwork"
 	"github.com/BlackGiack/kankuro/internal/ascii/characters"
+	"github.com/clipperhouse/displaywidth"
 )
 
 const (
-	maxPuppetLines      = 5
-	maxPuppetLineWidth  = 11
+	// Text sources can fill the expanded terminal artwork box.
+	maxPuppetLines      = 8
+	maxPuppetLineWidth  = 16
+	maxPuppetLineBytes  = 256
 	puppetRasterMaxSide = 32 // 4 KiB of packed pixels per cached puppet.
 )
 
@@ -281,9 +285,7 @@ func readPuppetFile(sourceDir string, entry os.DirEntry) (*Puppet, string) {
 		lines = lines[:maxPuppetLines]
 	}
 	for i, line := range lines {
-		if len(line) > maxPuppetLineWidth {
-			lines[i] = line[:maxPuppetLineWidth]
-		}
+		lines[i] = truncatePuppetLine(strings.ToValidUTF8(line, "�"), maxPuppetLineWidth)
 	}
 
 	stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
@@ -315,4 +317,46 @@ func builtinPuppets() []Puppet {
 func puppetIDFromSource(path string) string {
 	sum := sha256.Sum256([]byte(path))
 	return hex.EncodeToString(sum[:])
+}
+
+// truncatePuppetLine normalizes controls and limits complete graphemes by display width and bytes.
+func truncatePuppetLine(line string, width int) string {
+	eastAsian, _ := strconv.ParseBool(os.Getenv("RUNEWIDTH_EASTASIAN"))
+	options := displaywidth.Options{EastAsianWidth: eastAsian}
+	normalized := normalizePuppetLine(line)
+	graphemes := options.StringGraphemes(normalized)
+	var result strings.Builder
+	used := 0
+	for graphemes.Next() {
+		value := graphemes.Value()
+		used += graphemes.Width()
+		if used > width || result.Len()+len(value) > maxPuppetLineBytes {
+			break
+		}
+		result.WriteString(value)
+	}
+	return result.String()
+}
+
+// Strip escapes and normalize whitespace before graphemes are measured.
+func normalizePuppetLine(line string) string {
+	graphemes := (displaywidth.Options{ControlSequences: true}).StringGraphemes(line)
+	var result strings.Builder
+	for graphemes.Next() {
+		value := graphemes.Value()
+		if value == "\x1b" {
+			break
+		}
+		if strings.HasPrefix(value, "\x1b") {
+			continue
+		}
+		if value == "\t" || value == "\r" || value == "\n" {
+			value = " "
+		}
+		if len(value) == 1 && (value[0] < ' ' || value[0] == 0x7f) {
+			continue
+		}
+		result.WriteString(value)
+	}
+	return result.String()
 }

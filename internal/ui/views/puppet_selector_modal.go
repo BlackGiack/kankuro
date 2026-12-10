@@ -7,7 +7,6 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/BlackGiack/kankuro/internal/ascii"
 	"github.com/BlackGiack/kankuro/internal/ascii/characters"
 	"github.com/BlackGiack/kankuro/internal/ui/component"
 	"github.com/BlackGiack/kankuro/internal/ui/components"
@@ -24,13 +23,13 @@ type PuppetSelectorModal struct {
 	selectedName    string
 	selectedMissing bool
 
-	// cellW, cellH are the art area of every cell, fixed at construction.
+	// cellW and cellH are the shared artwork area, recalculated on resize.
 	cellW, cellH int
 }
 
 // NewPuppetSelectorModal creates a new puppet selector.
 func NewPuppetSelectorModal() *PuppetSelectorModal {
-	cellW, cellH := builtinCellSize()
+	cellW, cellH := components.PreferredArtworkWidth, components.PreferredArtworkHeight
 	return &PuppetSelectorModal{
 		puppets: builtinPuppetOptions(),
 		cellW:   cellW,
@@ -129,8 +128,7 @@ func (m *PuppetSelectorModal) Update(msg tea.Msg) (component.Model, tea.Cmd) {
 	return m, nil
 }
 
-// Layout of the selector. Every puppet is drawn in a cell of the same size -
-// the largest built-in puppet's - with a border ring that is only visible on
+// Every puppet is drawn in the same-sized cell, with a border ring visible on
 // the selected one, so moving the cursor never shifts the others. Cells that
 // do not fit the modal's width scroll horizontally, with an arrow at the edge
 // that has more.
@@ -143,35 +141,14 @@ const (
 
 const puppetHint = "← → to navigate, Enter to confirm, Esc=back"
 
-// builtinCellSize is the largest built-in puppet's bounds: the art area of
-// every cell.
-func builtinCellSize() (int, int) {
-	var cw, ch int
-	for _, d := range characters.BuiltinPuppetLines() {
-		w, h := characters.NewPuppet(func(c *ascii.Config) { c.Set("style", d.Name) }).Bounds()
-		cw, ch = max(cw, w), max(ch, h)
-	}
-	return cw, ch
+func (m *PuppetSelectorModal) SetSize(width, height int) {
+	m.Base.SetSize(width, height)
+	m.cellW = min(components.PreferredArtworkWidth, max(1, width-puppetBoxChrome-puppetCellRing-puppetArrows*puppetArrowWidth))
+	m.cellH = min(components.PreferredArtworkHeight, max(1, height-2-2*heightPadding-4-puppetCellRing))
 }
 
-// puppetArt returns a puppet's art. User puppets come from files, so their
-// lines are made safe for one row each and are clipped by the caller.
 func puppetArt(p models.PuppetOption, width, height int) string {
-	if p.Raster.Valid() {
-		return components.RenderRaster(p.Raster, width, height)
-	}
-	if p.Builtin {
-		puppet := characters.NewPuppet(func(c *ascii.Config) { c.Set("style", p.Name) })
-		w, h := puppet.Bounds()
-		canvas := ascii.NewCanvas(w, h)
-		puppet.Render(canvas, 0, 0)
-		return canvas.String()
-	}
-	lines := make([]string, len(p.Lines))
-	for i, l := range p.Lines {
-		lines[i] = components.DisplayText(l)
-	}
-	return strings.Join(lines, "\n")
+	return components.RenderArtwork(p.Name, p.Builtin, p.Lines, p.Raster, width, height)
 }
 
 // padBlock pads a block with spaces on the right and blank lines at the bottom
@@ -190,9 +167,11 @@ func padBlock(block string, w, h int) string {
 // renderCell draws one puppet in its fixed cell, with a visible border only
 // when selected. Art is clipped to the cell, never wrapped (invariant 9).
 func (m *PuppetSelectorModal) renderCell(p models.PuppetOption, selected bool) string {
-	art := padBlock(components.ClipBlock(puppetArt(p, m.cellW, m.cellH), m.cellW, m.cellH), m.cellW, m.cellH)
+	art := puppetArt(p, m.cellW, m.cellH)
 	if p.Raster.Valid() {
-		art = lipgloss.Place(m.cellW, m.cellH, lipgloss.Center, lipgloss.Center, puppetArt(p, m.cellW, m.cellH))
+		art = lipgloss.Place(m.cellW, m.cellH, lipgloss.Center, lipgloss.Center, art)
+	} else {
+		art = padBlock(art, m.cellW, m.cellH)
 	}
 
 	style := lipgloss.NewStyle().Border(lipgloss.HiddenBorder())
@@ -231,6 +210,19 @@ func arrowColumn(arrow string, height int, show bool) string {
 }
 
 func (m *PuppetSelectorModal) View() string {
+	minimumWidth := max(
+		puppetBoxChrome+puppetCellRing+puppetArrows*puppetArrowWidth+1,
+		puppetBoxChrome+lipgloss.Width("Select Puppet:"),
+	)
+	minimumHeight := 2 + 2*heightPadding + 4 + puppetCellRing + 1
+	if m.Width > 0 && m.Height > 0 && (m.Width < minimumWidth || m.Height < minimumHeight) {
+		name := m.Selected()
+		if m.cursor >= 0 && m.cursor < len(m.puppets) && !m.selectedMissing {
+			name = m.puppets[m.cursor].Name
+		}
+		return components.ClipBlock("Select Puppet:\n"+components.DisplayText(name)+"\n"+puppetHint, m.Width, m.Height)
+	}
+
 	cellOuterW, cellOuterH := m.cellW+puppetCellRing, m.cellH+puppetCellRing
 
 	first, count := m.visibleWindow(cellOuterW)

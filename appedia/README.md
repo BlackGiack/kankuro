@@ -1,10 +1,14 @@
 # KANKURO Appedia
 
-Open [index.html](index.html) directly in a browser. This snapshot covers the
-responsive card editor on duplicate-skills base `5d564c5`. The
-[editor layout flow](index.html#flow-editor-layout) traces pane sizing and the
-pinned legend. The [card editor tests](index.html#tests-card-editor) include
-terminal captures at 160×60 and 80×24.
+Open [index.html](index.html) directly in a browser. The guide covers
+[puppet source sync](index.html#flow-png-source-sync),
+[selection and preview](index.html#flow-png-select-puppet), and
+[dashboard and session artwork](index.html#flow-png-display-puppet).
+Text artwork supports sixteen display columns by eight rows. Expanded views
+can show a 16×16 PNG in the same terminal space. The
+[editor layout flow](index.html#flow-editor-layout) explains portrait sizing
+and Face Style focus. The [Tests assessment](index.html#tests-png-puppets)
+links the model-free PNG terminal captures and the text artwork assertions.
 
 Follow [workspace selection](index.html#flow-launch-workspace-selection) for the
 dashboard launch form. [MCP workspace discovery](index.html#flow-mcp-workspace-discovery)

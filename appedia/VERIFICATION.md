@@ -368,3 +368,18 @@ with the Reviewer.
   captures establish selection and layout behavior within their visible bounds.
 - The Go statement coverage run completed with 11,664 of 15,278 statements
   covered (76.35%). PNG terminal evidence is recorded separately from coverage.
+
+## Larger puppet portraits
+
+- Source snapshot `99652dc` applies the bigger-puppets change to PNG-support
+  base `5dd3fb7`. The updated flows and tests cover 16×8 terminal artwork,
+  independent compact bounds, and the full editor portrait during Face Style
+  focus changes.
+- The package-local Go coverage run passed with 11,757 of 15,366 statements
+  covered (76.51%). `go vet ./...`, `TestPNGPuppetJourney` and
+  `TestCardEditorHeightJourney` passed, as did `TestDuplicateSkillLabelsJourney`.
+  The terminal journeys use
+  isolated configuration and no live model.
+- The PNG journey recorded eight captures at 120×40 and 80×24. The yellow
+  artwork is the synthetic fixture. Text width, expanded cards, whole
+  session-header text and Face Style focus are covered by Go assertions.

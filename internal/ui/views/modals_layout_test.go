@@ -8,7 +8,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/config"
+	"github.com/BlackGiack/kankuro/internal/ui/models"
 	"github.com/BlackGiack/kankuro/internal/ui/uitest"
 	"github.com/BlackGiack/kankuro/internal/ui/views"
 )
@@ -448,6 +450,56 @@ func TestWorkspacePickerLegendRowIsStable(t *testing.T) {
 			if got := measurePicker(pv.view()).legendRow; got != want {
 				t.Errorf("%s %dx%d after clearing the search: legend on row %d, want %d", name, sz[0], sz[1], got, want)
 			}
+		}
+	}
+}
+
+func TestPuppetSelectorFullRasterAcrossResize(t *testing.T) {
+	raster := contracts.PuppetRaster{Width: 16, Height: 16, Pixels: make([]uint32, 256)}
+	for i := range raster.Pixels {
+		raster.Pixels[i] = 0xff0000ff
+	}
+	modal := views.NewPuppetSelectorModal()
+	modal.SetPuppets([]models.PuppetOption{{ID: "image", Name: "Image", Raster: raster}, {ID: "cat", Name: "cat", Builtin: true}})
+	modal.SetSelected("image")
+	for _, size := range [][2]int{{80, 20}, {140, 40}, {80, 20}} {
+		modal.SetSize(size[0], size[1])
+		out := ansi.Strip(modal.View())
+		if !strings.Contains(out, strings.Repeat("▀", 16)) {
+			t.Fatalf("%v: full image missing:\n%s", size, out)
+		}
+		if modal.Selected() != "image" {
+			t.Fatalf("%v: selection changed", size)
+		}
+		uitest.AssertWithin(t, modal.View(), size[0], size[1], "selector")
+	}
+}
+
+func TestPuppetSelectorSmallNameFallback(t *testing.T) {
+	modal := views.NewPuppetSelectorModal()
+	modal.SetPuppets([]models.PuppetOption{{ID: "p", Name: "Selected puppet"}})
+	modal.SetSelected("p")
+	for _, size := range [][2]int{{15, 9}, {8, 3}, {13, 11}, {15, 11}, {19, 20}} {
+		modal.SetSize(size[0], size[1])
+		out := modal.View()
+		uitest.AssertWithin(t, out, size[0], size[1], "small selector")
+		if !strings.Contains(ansi.Strip(out), "Select") {
+			t.Fatalf("missing fallback: %s", out)
+		}
+		if modal.Selected() != "p" {
+			t.Fatal("selection changed")
+		}
+	}
+}
+
+func TestPuppetSelectorHeadingWidthThreshold(t *testing.T) {
+	modal := views.NewPuppetSelectorModal()
+	for _, width := range []int{19, 20, 21} {
+		modal.SetSize(width, 20)
+		output := modal.View()
+		uitest.AssertWithin(t, output, width, 20, "selector heading")
+		if !strings.Contains(ansi.Strip(output), "Select Puppet:") {
+			t.Fatalf("width %d: heading missing: %s", width, output)
 		}
 	}
 }

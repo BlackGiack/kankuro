@@ -52,7 +52,13 @@ Workspace sources may point to one workspace or to a root whose direct child
 directories become selectable workspaces. Cards reference entries by stable ID,
 rather than storing their own raw working-directory path.
 
-Skills, personas and puppets are discovered from configured source directories. Puppet sources support `.puppet` text files and `.png` images. PNG artwork is previewed in the puppet selector, card editor, dashboard cards and session center.
+Skills, personas and puppets are discovered from configured source directories.
+Puppet sources support `.puppet` text files up to 16 display columns by 8 rows
+and `.png` images displayed at up to 16×16 image pixels (16 columns by 8 terminal
+rows). Both formats appear in the puppet selector, card editor, dashboard cards
+and session center. PNGs retain their proportions and smaller PNGs keep their
+native size. Compact views can clip text artwork or omit a portrait when
+metadata or controls need the room.
 MCP servers are entered directly. Selecting the built-in Kankuro MCP deploys its
 runtime endpoint/credential and the built-in MCP usage and registration/reporting
 skills. Selection and Dashboard Control are separate choices.

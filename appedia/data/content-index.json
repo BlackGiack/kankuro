@@ -434,7 +434,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_layout_test.go"
       ],
-      "digest": "e9e1393455fbb9abde5e9520fcf759fe3e95bf2432ef14035ba97bbabbe5ab6a"
+      "digest": "9198c9174abf9032b050f393eb8d1bf7096781bdb2138fab11a5b9f90ee9c4e3"
     },
     {
       "kind": "flow",
@@ -1317,7 +1317,7 @@
         "internal/ui/views/card_editor_layout_test.go",
         "tests/e2e/duplicate_skills_test.go"
       ],
-      "digest": "8988ba17dcd177d8b3f4b36837ae39258994da265fec108aa2a952295da71388"
+      "digest": "fa42bca0939dcc39971ca009cd618399f2c1ef1adbff09ba46352a0259e5fc22"
     },
     {
       "kind": "flow",
@@ -3126,19 +3126,21 @@
       "refs": [
         "api.Service",
         "api.Service.ReadDisplayChoices",
-        "components.RenderCardItem",
+        "components.RenderRasterOn",
         "components.SessionCenter",
         "components.SessionCenter.SetSession",
         "components.SessionCenter.headerRows",
+        "components.cardGeometry",
+        "components.renderCardItem",
         "ui.Coordinator",
         "views.Dashboard",
         "views.Dashboard.SetInventory"
       ],
       "directRefs": [
         "api.Service.ReadDisplayChoices",
-        "components.RenderCardItem",
         "components.SessionCenter.SetSession",
         "components.SessionCenter.headerRows",
+        "components.renderCardItem",
         "views.Dashboard.SetInventory"
       ],
       "participants": [
@@ -3147,17 +3149,25 @@
         "ui.Coordinator",
         "views.Dashboard"
       ],
-      "supportingRefs": [],
+      "supportingRefs": [
+        "components.RenderRasterOn",
+        "components.SessionCenter.headerRows",
+        "components.cardGeometry"
+      ],
       "files": [
         "internal/api/inventory_reads.go",
         "internal/api/service.go",
         "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/components/renderer.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_center_header.go",
+        "internal/ui/components/session_center_test.go",
         "internal/ui/coordinator.go",
-        "internal/ui/views/dashboard.go"
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/png_puppet_test.go"
       ],
-      "digest": "d248e1f961f289c3f34cfa64ee9d7f19fc44c68d8405876a2d29935a76a6a7b6"
+      "digest": "4629662c34f9a4a26e898fb61a739599b3b7ace35c2061a79f5f1bfb30815493"
     },
     {
       "kind": "flow",
@@ -3191,7 +3201,7 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/puppet_selector_modal.go"
       ],
-      "digest": "00d443ed8eb433e45fd27d11579a0351dbe922b00dca557e8d8b051167b6677b"
+      "digest": "8b0452c967b4fffecbdeec239159b19b423added2a93160c7ee7303afc7436d5"
     },
     {
       "kind": "flow",
@@ -3200,7 +3210,9 @@
         "artwork.Decode",
         "config.FileRepository",
         "config.FileRepository.syncPuppetsFromSourcesLocked",
+        "config.normalizePuppetLine",
         "config.readPuppetFile",
+        "config.truncatePuppetLine",
         "config.writePuppetsWithDedup"
       ],
       "directRefs": [
@@ -3213,13 +3225,17 @@
         "artwork.Decode",
         "config.FileRepository"
       ],
-      "supportingRefs": [],
+      "supportingRefs": [
+        "config.normalizePuppetLine",
+        "config.truncatePuppetLine"
+      ],
       "files": [
         "internal/artwork/raster.go",
         "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
         "internal/config/repository.go"
       ],
-      "digest": "1db25293c08837ce4e4a510fa0b51dd9dcca3f10c5ef9f40c0eae10c15a25a68"
+      "digest": "96c480a9ce4ba6be328786e096d9eeaa2598b0a36b75dc57f550260d531710d0"
     },
     {
       "kind": "flow",
@@ -3820,7 +3836,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/settings_test.go"
       ],
-      "digest": "ec60cdfafd9e9f044ef6f9bcd8333019d5c528c999defbe147275f92874c3757"
+      "digest": "428127c635461a57660494aa6e31a4c5cbfebcc80444ea779442deca63a21acd"
     },
     {
       "kind": "flow",
@@ -5586,7 +5602,7 @@
         "internal/ui/components/source_list.go",
         "internal/ui/components/text.go"
       ],
-      "digest": "94c94d82e46fc9b75ccd3b5e8d7f033aae1ecfc876e4c444c76ea48ede5f8906"
+      "digest": "00f855975e1e0e955a68e677c8b9481ea849f23c003f505fbc668c633d8586ef"
     },
     {
       "kind": "package",
@@ -5707,7 +5723,7 @@
         "internal/config/validation_helpers.go",
         "internal/config/workspaces.go"
       ],
-      "digest": "4fdd9776d5abcf072093687998eec346285e476f9589f6f829e22ac0d76bd706"
+      "digest": "bf543a8e0c34b45bb668020312cda1795751c45fc072633d8d280133cf679644"
     },
     {
       "kind": "package",
@@ -6509,7 +6525,7 @@
         "internal/ui/views/workspace_fields.go",
         "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "e03fe9373d60b874e0a86243c9a8306e84a7d3ee8286ffb81021ba8352047480"
+      "digest": "2b0b5cc3c7b2c1b881c18fcce1ac2c87ffb00387c00cfcefedd918ce4fa836b4"
     },
     {
       "kind": "rule",
@@ -7262,7 +7278,7 @@
         "internal/config/puppet_sources.go",
         "internal/ui/views/puppet_selector_modal.go"
       ],
-      "digest": "829655756c0c28ba971eb48c34296af3cb8825a83c39bcede0db426bb31e9a8d"
+      "digest": "091cd7f85efc740db2578c7a53066011c26f8d1ab042ae66eb9b8523461b567c"
     },
     {
       "kind": "task",
@@ -7426,13 +7442,15 @@
         "components.CardList.Pages",
         "components.NewCardList",
         "components.RenderCardItem",
-        "components.RenderRasterOn"
+        "components.RenderRasterOn",
+        "components.cardGeometry"
       ],
       "directRefs": [
         "components.CardList.Pages",
         "components.NewCardList",
         "components.RenderCardItem",
-        "components.RenderRasterOn"
+        "components.RenderRasterOn",
+        "components.cardGeometry"
       ],
       "participants": [],
       "supportingRefs": [],
@@ -7440,7 +7458,7 @@
         "internal/ui/components/card_list.go",
         "internal/ui/components/renderer.go"
       ],
-      "digest": "53431f894ccf7ba15a2c4e8667a43a81122962838d49fd358e12fdc53eabc88f"
+      "digest": "1467eebaff38f935200aac9d52ee395dfe13060622ab6a9fa11ec593bd4eaf53"
     },
     {
       "kind": "task",
@@ -8259,7 +8277,7 @@
         "tmp/terminal-evidence/skills/card-editor-height/card-editor-160x60.png",
         "tmp/terminal-evidence/skills/card-editor-height/card-editor-80x24.png"
       ],
-      "digest": "f23c6e356c880107e3c273a3d484e59f0235630e9fd7d35c11d05165a7b35a24"
+      "digest": "56278c9ceaee3f142ed6c3fb4e115ac763fe2c54e44553d71ce029829ff469a0"
     },
     {
       "kind": "test-feature",
@@ -9162,14 +9180,18 @@
         "internal/config/puppet_sources_test.go",
         "internal/config/repository.go",
         "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
         "internal/ui/components/puppet_regression_test.go",
+        "internal/ui/components/renderer.go",
         "internal/ui/components/renderer_png_test.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_center_header.go",
+        "internal/ui/components/session_center_test.go",
         "internal/ui/coordinator.go",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_layout_test.go",
         "internal/ui/views/dashboard.go",
+        "internal/ui/views/modals_layout_test.go",
         "internal/ui/views/puppet_selector_modal.go",
         "tests/e2e/artifacts/png-puppet/dashboard-80.png",
         "tests/e2e/artifacts/png-puppet/dashboard.png",
@@ -9181,7 +9203,7 @@
         "tests/e2e/artifacts/png-puppet/session.png",
         "tests/e2e/png_puppet_test.go"
       ],
-      "digest": "fd6fd8c56ae8165a705519b9923e518d1258b55da83a69b74d62ff65ba37c8a2"
+      "digest": "304266a0eb1bea3072cfd828db607b2e361c7396850aea715b0dbc8bd4ed6f95"
     },
     {
       "kind": "test-feature",
@@ -10484,6 +10506,25 @@
         "internal/ui/views/dashboard.go"
       ],
       "digest": "af26c7fde100ffc19e8742bf587c40fe35af9cc8e7a3e027f136bf42dee94352"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-editor/face-style-photo",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/ui/card_editor_async_internal_test.go",
+        "internal/ui/components/capability_list.go",
+        "internal/ui/components/capability_list_layout_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/navigation.go",
+        "internal/ui/views/card_editor.go",
+        "internal/ui/views/card_editor_layout_test.go",
+        "tests/e2e/duplicate_skills_test.go"
+      ],
+      "digest": "3c4bc30f2614e49f948e7711dda62326b668afaf9ab55f51bd1ec8c2ed385642"
     },
     {
       "kind": "test-scenario",
@@ -12834,18 +12875,22 @@
         "internal/api/inventory_reads.go",
         "internal/api/service.go",
         "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/components/renderer.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_center_header.go",
+        "internal/ui/components/session_center_test.go",
         "internal/ui/coordinator.go",
         "internal/ui/views/card_editor_layout_test.go",
         "internal/ui/views/dashboard.go",
+        "internal/ui/views/modals_layout_test.go",
         "tests/e2e/artifacts/png-puppet/dashboard-80.png",
         "tests/e2e/artifacts/png-puppet/dashboard.png",
         "tests/e2e/artifacts/png-puppet/session-80.png",
         "tests/e2e/artifacts/png-puppet/session.png",
         "tests/e2e/png_puppet_test.go"
       ],
-      "digest": "93577354ff1b50834bd9edda7d3998d78ae43d5d667d34e482503343631495d0"
+      "digest": "54091b0ebdfe79ae78432f43adc2da2e9e0a1725e2e77b44be46a3861f29ac25"
     },
     {
       "kind": "test-scenario",
@@ -12860,15 +12905,20 @@
         "internal/artwork/raster.go",
         "internal/artwork/raster_test.go",
         "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
         "internal/config/repository.go",
         "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/components/renderer.go",
         "internal/ui/components/renderer_png_test.go",
         "internal/ui/components/session_center.go",
         "internal/ui/components/session_center_header.go",
+        "internal/ui/components/session_center_test.go",
         "internal/ui/coordinator.go",
-        "internal/ui/views/dashboard.go"
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/png_puppet_test.go"
       ],
-      "digest": "c7c99c8e5657f48123bd8f26df010191311fce7aec99965d1b1b507ac749e94a"
+      "digest": "a740c3a5769db73b06591af7280b57b1bbca727e01d486e66fba668c048bf786"
     },
     {
       "kind": "test-scenario",
@@ -12909,6 +12959,21 @@
         "internal/config/repository.go"
       ],
       "digest": "b7119f4dd2280464380dbb8cd58616473724b2587527c03068272b5d6fc3633c"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/text-bounds",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/repository.go"
+      ],
+      "digest": "534906b0dc8d712dea499329f575699c284dc50d756c9f65ec56c6504a7fb73c"
     },
     {
       "kind": "test-scenario",
@@ -16204,5 +16269,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "317ed9bc7d5dda864b21e29655cfe038b9dbda28de416def000a7f7b583fc0a0"
+  "digest": "e76143eeb429103de25cd4c245ed340f30f5d408137a60619cb7597aeda4ae17"
 }

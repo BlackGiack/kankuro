@@ -211,3 +211,25 @@ func TestCardListUsesBalancedCellGuttersAcrossSelectionAndFiltering(t *testing.T
 		}
 	}
 }
+
+func TestCardItemNarrowWidthsRemainBounded(t *testing.T) {
+	row := cardRowsFromConfig([]config.IDCard{{Name: "Long card name", Driver: "driver", Puppet: "cat"}}, nil, nil, nil)[0]
+	for width := 8; width < 46; width++ {
+		out := components.RenderCardItem(row, true, width)
+		for line := range strings.SplitSeq(out, "\n") {
+			if ansi.StringWidth(line) > width-2 {
+				t.Fatalf("width %d overflow: %q", width, line)
+			}
+		}
+	}
+}
+
+func TestCardWithoutCapabilitiesKeepsDelegateHeight(t *testing.T) {
+	row := cardRowsFromConfig([]config.IDCard{{Name: "Card", Puppet: "cat"}}, nil, nil, nil)[0]
+	for width := 18; width <= 50; width++ {
+		out := components.RenderCardItem(row, false, width)
+		if got := len(strings.Split(out, "\n")); got != components.CardDelegateHeight {
+			t.Fatalf("width %d: got %d rows, want %d:\n%s", width, got, components.CardDelegateHeight, out)
+		}
+	}
+}

@@ -3,6 +3,8 @@
 package e2e_test
 
 import (
+	"image"
+	"image/color"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -34,8 +36,18 @@ func TestPNGPuppetJourney(t *testing.T) {
 			"session-80.png",
 		},
 	)
-	source, err := filepath.Abs("testdata/puppets")
+	source := t.TempDir()
+	fixture := image.NewRGBA(image.Rect(0, 0, 16, 16))
+	for y := 0; y < 16; y++ {
+		for x := 0; x < 16; x++ {
+			fixture.Set(x, y, color.RGBA{R: 255, G: 200, B: 0, A: 255})
+		}
+	}
+	file, err := os.Create(filepath.Join(source, "25.png"))
 	must(t, err)
+	must(t, png.Encode(file, fixture))
+	must(t, file.Close())
+
 	must(t, j.repo.SavePuppetSources([]string{source}))
 	must(t, j.repo.SyncPuppetsFromSources())
 	workspace := t.TempDir()
@@ -66,10 +78,14 @@ func TestPNGPuppetJourney(t *testing.T) {
 		j.press("Right")
 	}
 	j.expect("▀")
+	j.expect("╭────────────────╮")
+	assertArtworkCells(t, j, 0, 120, 16, 8)
 	captureSettings(t, j, "selector", "PNG half blocks appear in the puppet selector.")
 	assertPuppetColor(t, filepath.Join(j.artifacts, "selector.png"))
 	j.resize(80, 24)
 	j.expect("▀")
+	j.expect("╭────────────────╮")
+	assertArtworkCells(t, j, 0, 80, 16, 8)
 	assertTerminalBounds(t, j, 80, 24)
 	captureSettings(t, j, "selector-80", "Selector keeps the PNG visible at the minimum size.")
 	assertPuppetColor(t, filepath.Join(j.artifacts, "selector-80.png"))
@@ -79,6 +95,7 @@ func TestPNGPuppetJourney(t *testing.T) {
 	j.expect("Active Sessions")
 	j.expect("PNG test")
 	j.expect("▀")
+	assertArtworkCells(t, j, 0, 40, 16, 8)
 	captureSettings(t, j, "dashboard", "PNG half blocks appear on the saved card.")
 	assertPuppetColor(t, filepath.Join(j.artifacts, "dashboard.png"))
 	j.resize(80, 24)
@@ -102,10 +119,13 @@ func TestPNGPuppetJourney(t *testing.T) {
 	j.expect("PNG test")
 	j.expect("25")
 	j.expect("▀")
+	j.expect("┌────────────────┐")
+	assertArtworkCells(t, j, 60, 120, 16, 8)
 	captureSettings(t, j, "editor", "Reopened editor displays the saved PNG in its photo frame.")
 	assertPuppetColorRegion(t, filepath.Join(j.artifacts, "editor.png"), 0.75, 1.0)
 	j.resize(80, 24)
 	j.expect("25")
+	assertArtworkCells(t, j, 40, 80, 10, 5)
 	assertTerminalBounds(t, j, 80, 24)
 	captureSettings(t, j, "editor-80", "Reopened editor retains the PNG selection at the minimum size.")
 	j.resize(120, 40)
@@ -132,6 +152,7 @@ func TestPNGPuppetJourney(t *testing.T) {
 	if !found {
 		t.Fatalf("session header artwork missing: %s", screen)
 	}
+	assertArtworkCells(t, j, 40, 96, 16, 8)
 	captureSettings(t, j, "session", "Selected session header displays PNG artwork.")
 	assertPuppetColorRegion(t, filepath.Join(j.artifacts, "session.png"), 0.40, 0.73)
 	j.resize(80, 24)
@@ -196,4 +217,37 @@ func assertTerminalBounds(t *testing.T, j *mcpJourney, width, height int) {
 			t.Fatalf("terminal row exceeds %d columns: %q", width, row)
 		}
 	}
+}
+
+func assertArtworkCells(t *testing.T, j *mcpJourney, left, right, width, height int) {
+	t.Helper()
+	screen, err := j.terminal.Text(tuitest.TextOptions{})
+	must(t, err)
+	consecutive, start := 0, -1
+	for line := range strings.SplitSeq(screen, "\n") {
+		runes := []rune(ansi.Strip(line))
+		if left >= len(runes) {
+			consecutive, start = 0, -1
+			continue
+		}
+		region := string(runes[left:min(right, len(runes))])
+		artwork := strings.Repeat("▀", width)
+		index := strings.Index(region, artwork)
+		exact := index >= 0 && !strings.HasSuffix(region[:index], "▀") &&
+			(index+len(artwork) == len(region) || !strings.HasPrefix(region[index+len(artwork):], "▀"))
+		if !exact {
+			consecutive, start = 0, -1
+			continue
+		}
+		column := ansi.StringWidth(region[:index])
+		if column != start {
+			start, consecutive = column, 0
+		}
+		consecutive++
+		if consecutive == height {
+			return
+		}
+	}
+
+	t.Fatalf("missing %dx%d artwork in columns %d-%d:\n%s", width, height, left, right, screen)
 }

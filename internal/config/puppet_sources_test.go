@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/ui/components"
@@ -145,8 +146,8 @@ func TestSyncPuppetsFromSources_TruncatesOversized(t *testing.T) {
 	}
 
 	sourceRoot := t.TempDir()
-	tooManyLines := strings.Repeat("x\n", 7)
-	tooWide := "1234567890123\n"
+	tooManyLines := strings.Repeat("x\n", 9)
+	tooWide := "12345678901234567\n"
 
 	if err = os.WriteFile(filepath.Join(sourceRoot, "tall.puppet"), []byte(tooManyLines), 0o644); err != nil {
 		t.Fatalf("write tall: %v", err)
@@ -174,12 +175,12 @@ func TestSyncPuppetsFromSources_TruncatesOversized(t *testing.T) {
 	for _, p := range puppets {
 		switch p.Name {
 		case "tall":
-			if len(p.Lines) != 5 {
-				t.Errorf("tall: expected 5 lines, got %d", len(p.Lines))
+			if len(p.Lines) != 8 {
+				t.Errorf("tall: expected 8 lines, got %d", len(p.Lines))
 			}
 		case "wide":
-			if len(p.Lines) != 1 || len(p.Lines[0]) > 11 {
-				t.Errorf("wide: expected 1 line <=11 chars, got %d lines, first line %d chars", len(p.Lines), len(p.Lines[0]))
+			if len(p.Lines) != 1 || p.Lines[0] != "1234567890123456" {
+				t.Errorf("wide: expected one 16-column line, got %q", p.Lines)
 			}
 		}
 	}
@@ -535,4 +536,133 @@ func TestSameStemPNGPreservesTextPuppet(t *testing.T) {
 		}
 	}
 	t.Fatal("text puppet missing after sync")
+}
+
+func TestPuppetSourceTruncatesByDisplayWidth(t *testing.T) {
+	repo, err := config.NewFileRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := t.TempDir()
+	if err = os.WriteFile(filepath.Join(source, "wide.puppet"), []byte("12345678901234界X\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SavePuppetSources([]string{source}); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SyncPuppetsFromSources(); err != nil {
+		t.Fatal(err)
+	}
+	puppets, err := repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, puppet := range puppets {
+		if puppet.Name == "wide" {
+			if puppet.Lines[0] != "12345678901234界" {
+				t.Fatalf("got %q", puppet.Lines[0])
+			}
+			return
+		}
+	}
+	t.Fatal("puppet missing")
+}
+
+func TestPuppetSourceNormalizesAndBoundsText(t *testing.T) {
+	repo, err := config.NewFileRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := t.TempDir()
+	content := strings.Repeat("A\t", 11) + "\n" + "A" + strings.Repeat("\u0301", 4096) + "\n"
+	if err = os.WriteFile(filepath.Join(source, "controls.puppet"), []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SavePuppetSources([]string{source}); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SyncPuppetsFromSources(); err != nil {
+		t.Fatal(err)
+	}
+	puppets, err := repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, puppet := range puppets {
+		if puppet.Name != "controls" {
+			continue
+		}
+		if puppet.Lines[0] != strings.Repeat("A ", 8) {
+			t.Fatalf("normalized line: %q", puppet.Lines[0])
+		}
+		if len(puppet.Lines[1]) > 256 || !utf8.ValidString(puppet.Lines[1]) {
+			t.Fatalf("invalid or oversized line: %d bytes", len(puppet.Lines[1]))
+		}
+		return
+	}
+	t.Fatal("puppet missing")
+}
+
+func TestPuppetSourceKeycapsAndCharsetEscape(t *testing.T) {
+	repo, err := config.NewFileRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := t.TempDir()
+	content := strings.Repeat("1️⃣", 11) + "\n\x1b(Babcdefgh\n"
+	if err = os.WriteFile(filepath.Join(source, "unicode.puppet"), []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SavePuppetSources([]string{source}); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SyncPuppetsFromSources(); err != nil {
+		t.Fatal(err)
+	}
+	puppets, err := repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, puppet := range puppets {
+		if puppet.Name != "unicode" {
+			continue
+		}
+		if puppet.Lines[0] != strings.Repeat("1️⃣", 8) || components.DisplayText(puppet.Lines[1]) != "abcdefgh" {
+			t.Fatalf("unexpected imported lines: %q", puppet.Lines)
+		}
+		return
+	}
+	t.Fatal("puppet missing")
+}
+
+func TestPuppetSourceMeasuresAfterNormalizingEscapes(t *testing.T) {
+	repo, err := config.NewFileRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := t.TempDir()
+	content := "1234567890123451\x1b[0m\uFE0F\u20E3\nabc\x1b[31\n"
+	if err = os.WriteFile(filepath.Join(source, "escaped.puppet"), []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SavePuppetSources([]string{source}); err != nil {
+		t.Fatal(err)
+	}
+	if err = repo.SyncPuppetsFromSources(); err != nil {
+		t.Fatal(err)
+	}
+	puppets, err := repo.ListPuppets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, puppet := range puppets {
+		if puppet.Name != "escaped" {
+			continue
+		}
+		if puppet.Lines[0] != "123456789012345" || puppet.Lines[1] != "abc" {
+			t.Fatalf("unexpected imported lines: %q", puppet.Lines)
+		}
+		return
+	}
+	t.Fatal("puppet missing")
 }
