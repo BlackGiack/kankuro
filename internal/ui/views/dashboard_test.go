@@ -632,33 +632,13 @@ func TestDashboard_DeleteModal_CancelWithEsc(t *testing.T) {
 func TestDashboard_SetSize_Flexible(t *testing.T) {
 	d := views.NewDashboard(views.DashboardCallbacks{})
 
-	// Test wide terminal
-	// width=200, dashboardSessionsWidthRatio=4, dashboardCenterWidthRatio=2
-	// sessionsWidth = 200 / 4 = 50
-	// previewWidth = 50 * 2 = 100
-	// cardsWidth = 200 - 50 - 100 = 50
-	// cardsWidth (50) >= 46, so no diff adjustment.
-	d.SetSize(200, 40)
-	if d.CardsWidth() != 50 {
-		t.Errorf("Expected cards width 50, got %d", d.CardsWidth())
+	for _, tc := range []struct{ width, cards, center int }{{200, 68, 92}, {80, 30, 30}} {
+		d.SetSize(tc.width, 40)
+		if d.CardsWidth() != tc.cards || d.CenterWidth() != tc.center {
+			t.Errorf("width %d: cards=%d center=%d, want %d and %d", tc.width, d.CardsWidth(), d.CenterWidth(), tc.cards, tc.center)
+		}
 	}
 
-	// Test narrow terminal
-	// width=80
-	// sessionsWidth = 80 / 4 = 20
-	// previewWidth = 20 * 2 = 40
-	// cardsWidth = 80 - 20 - 40 = 20
-	// cardsWidth (20) < 46, so:
-	// diff = 46 - 20 = 26
-	// cardsWidth = 20 + 26 = 46
-	// previewWidth = 40 - 26 = 14
-	d.SetSize(80, 40)
-	if d.CardsWidth() != 46 {
-		t.Errorf("Expected cards width 46, got %d", d.CardsWidth())
-	}
-	if d.CenterWidth() != 14 {
-		t.Errorf("Expected preview width 14, got %d", d.CenterWidth())
-	}
 }
 
 func TestDashboard_PreviewPersistence(t *testing.T) {
@@ -730,11 +710,11 @@ func TestDashboard_MCPActions(t *testing.T) {
 	d.Init()
 
 	// Press 'm' to open MCP
-	keyMsg := tea.KeyPressMsg{Code: 0, Text: "m"}
+	keyMsg := tea.KeyPressMsg{Code: 0, Text: "M"}
 	d.Update(keyMsg)
 
 	if !mcpOpened {
-		t.Error("Expected MCP form to open on 'm'")
+		t.Error("Expected MCP form to open on 'M'")
 	}
 }
 

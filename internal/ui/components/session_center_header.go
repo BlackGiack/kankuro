@@ -22,32 +22,46 @@ var (
 )
 
 func (p *SessionCenter) headerRows() []string {
-	maxHeight := p.Height - centerMinBodyRows
+	maxHeight := p.Height - min(p.Height, centerMinBodyRows+1)
 	if p.session.ID == "" || maxHeight <= 0 {
 		return nil
 	}
 
-	art := RenderPuppetArtwork(p.session.PuppetName, p.session.PuppetBuiltin, p.session.PuppetLines)
-	artRows := strings.Split(art, "\n")
-	for i, line := range artRows {
-		artRows[i] = DisplayText(line)
+	artWidthLimit := min(PreferredArtworkWidth, max(0, p.Width-centerPuppetGap-centerMinTextWidth))
+	artHeightLimit := min(PreferredArtworkHeight, max(0, maxHeight-1))
+	var art string
+	if !p.session.PuppetRaster.Valid() {
+		text := renderTextArtwork(p.session.PuppetName, p.session.PuppetBuiltin, p.session.PuppetLines)
+		if lipgloss.Width(text) <= artWidthLimit && lipgloss.Height(text) <= artHeightLimit {
+			art = text
+		}
+	} else {
+		art = RenderArtwork(p.session.PuppetName, p.session.PuppetBuiltin, p.session.PuppetLines,
+			p.session.PuppetRaster, artWidthLimit, artHeightLimit)
 	}
-	art = strings.Join(artRows, "\n")
+
 	artWidth := lipgloss.Width(art)
 	showArt := artWidth > 0 && p.Width >= artWidth+centerPuppetGap+centerMinTextWidth
 
 	fields := sessionHeaderFields(p.session, p.Width)
-	// Keep the original blank row and divider when the full header fits.
-	if len(fields)+2 > maxHeight || (showArt && lipgloss.Height(art)+1 > maxHeight) {
-		return fields[:min(len(fields), maxHeight)]
+	// Reserve the divider whenever at least one header row is available.
+	if maxHeight == 1 {
+		return []string{centerSessionField.Render(strings.Repeat(lipgloss.NormalBorder().Top, p.Width))}
+	}
+	if len(fields)+1 > maxHeight {
+		fields = fields[:maxHeight-1]
+		showArt = false
 	}
 	if showArt {
 		textWidth := p.Width - artWidth - centerPuppetGap
-		artFields := append(sessionHeaderFields(p.session, textWidth), "")
-		text := lipgloss.NewStyle().Width(textWidth).Render(strings.Join(artFields, "\n"))
+		fields = sessionHeaderFields(p.session, textWidth)
+		if len(fields)+1 < maxHeight {
+			fields = append(fields, "")
+		}
+		text := lipgloss.NewStyle().Width(textWidth).Render(strings.Join(fields, "\n"))
 		top := lipgloss.JoinHorizontal(lipgloss.Top, text, strings.Repeat(" ", centerPuppetGap), art)
 		fields = strings.Split(top, "\n")
-	} else {
+	} else if len(fields)+1 < maxHeight {
 		fields = append(fields, "")
 	}
 	return append(fields, centerSessionField.Render(strings.Repeat(lipgloss.NormalBorder().Top, p.Width)))

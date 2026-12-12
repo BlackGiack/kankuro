@@ -80,7 +80,7 @@ func (f *mcpGapFixture) key(t *testing.T, code rune) tea.Cmd {
 
 func (f *mcpGapFixture) open(t *testing.T) {
 	t.Helper()
-	_, cmd := f.coord.Update(tea.KeyPressMsg{Text: "m"})
+	_, cmd := f.coord.Update(tea.KeyPressMsg{Text: "M"})
 	drive(t, f.coord, cmd)
 	if f.coord.CurrentView() != app.ViewMCPManager {
 		t.Fatal("MCP manager did not open")
@@ -319,8 +319,11 @@ func checkMCPManagerWriteFailuresRetainDataAndAllowRetry(t *testing.T, action st
 func TestMCPManagerDuplicateOpenReturnsToDashboard(t *testing.T) {
 	f := newMCPGapFixture(t)
 	drive(t, f.coord, f.key(t, tea.KeyEsc))
-	_, first := f.coord.Update(tea.KeyPressMsg{Text: "m"})
-	_, second := f.coord.Update(tea.KeyPressMsg{Text: "m"})
+	_, first := f.coord.Update(tea.KeyPressMsg{Text: "M"})
+	_, second := f.coord.Update(tea.KeyPressMsg{Text: "M"})
+	if first == nil || second == nil {
+		t.Fatal("MCP manager shortcut did not emit both open commands")
+	}
 	drive(t, f.coord, first)
 	drive(t, f.coord, second)
 	drive(t, f.coord, f.key(t, tea.KeyEsc))

@@ -17,6 +17,7 @@ import (
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 	"github.com/BlackGiack/kankuro/internal/config"
 	"github.com/BlackGiack/kankuro/internal/session"
+	"github.com/BlackGiack/kankuro/internal/ui/components"
 	"github.com/BlackGiack/kankuro/internal/ui/models"
 	"github.com/BlackGiack/kankuro/internal/ui/styles"
 	"github.com/BlackGiack/kankuro/internal/ui/uitest"
@@ -432,7 +433,7 @@ func TestDashboardOlderReportAtHeaderBreakpoint(t *testing.T) {
 			found := false
 			for i := 1; i < len(rows); i++ {
 				if strings.HasPrefix(strings.TrimSpace(rows[i-1]), "界 Worker") &&
-					strings.HasPrefix(strings.TrimSpace(rows[i]), "12:34 Older body") {
+					strings.HasPrefix(strings.TrimSpace(rows[i]), "Older body") && strings.Contains(rows[i-1], "12:34") {
 					found = true
 				}
 			}
@@ -458,7 +459,7 @@ func TestDashboardTwoRowReportPreservesKind(t *testing.T) {
 	}})
 	rows := uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24)
 	for i := 1; i < len(rows); i++ {
-		if strings.TrimSpace(rows[i-1]) == "界 Worker [blocked]" && strings.TrimSpace(rows[i]) == "12:34 Older body" {
+		if strings.Contains(rows[i-1], "界 Worker [blocked]") && strings.Contains(rows[i-1], "12:34") && strings.TrimSpace(rows[i]) == "Older body" {
 			return
 		}
 	}
@@ -516,7 +517,7 @@ func TestDashboardTwoRowReportKindOnPreviewRow(t *testing.T) {
 	}})
 	rows := uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 24)
 	for i := 1; i < len(rows); i++ {
-		if strings.TrimSpace(rows[i-1]) == "Integration Agent" && strings.TrimSpace(rows[i]) == "12:34 [blocked] Go" {
+		if strings.Contains(rows[i-1], "Integration Agent [blocked]") && strings.Contains(rows[i-1], "12:34") && strings.TrimSpace(rows[i]) == "Go" {
 			return
 		}
 	}
@@ -854,7 +855,7 @@ func TestDashboardFooterShowsFocusedPaneKeys(t *testing.T) {
 	d := newDashboard(t, 200, 30, dashboardData{sessions: 1, cards: 1})
 	lines := strings.Split(ansi.Strip(d.View()), "\n")
 	footer := lines[len(lines)-1]
-	for _, want := range []string{"[Nav] Tab", "[Card] Enter=Launch n=New e=Edit", "[Global] m=MCP w=Workspaces c=Settings q=Quit"} {
+	for _, want := range []string{"[Nav] Tab", "[Card] Enter=Launch n=New e=Edit", "[Global] M=MCP w=Workspaces c=Settings q=Quit"} {
 		if !strings.Contains(footer, want) {
 			t.Errorf("wide footer %q is missing %q", footer, want)
 		}
@@ -936,4 +937,65 @@ func TestDashboardCardPaginationAtMinimumSize(t *testing.T) {
 		d.Update(tea.KeyPressMsg{Code: tea.KeyBackspace})
 	}
 	check([]string{"Card 1", "Card 2", "1/2"}, nil)
+}
+
+func TestDashboardRetainsCatFaceAtMinimumWidth(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(80, 24-views.CoordinatorRows)
+	c := components.NewCardList(components.CardListCallbacks{})
+	c.SetRows([]models.CardRow{{ID: "cat", Name: "Cat", PuppetName: "cat", PuppetBuiltin: true}})
+	c.SetSize(d.CardsWidth()-2, 18)
+	out := ansi.Strip(c.View())
+	if !strings.Contains(out, "(  o o  )") {
+		t.Errorf("cat face cropped at card pane width %d:\n%s", d.CardsWidth(), out)
+	}
+}
+
+func TestDashboardFitsCardsWithoutCapabilities(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(80, 28-views.CoordinatorRows)
+	data := dashboardFixtures(t, dashboardData{cards: 3})
+	for i := range data.Cards {
+		data.Cards[i].SkillIDs = nil
+	}
+	setDashboardData(d, data)
+	assertDashboardShape(t, d, 80, 28, "three cards without capabilities")
+}
+
+func TestDashboardSessionHeaderDoesNotCropBuiltin(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(90, 30-views.CoordinatorRows)
+	data := dashboardFixtures(t, dashboardData{cards: 1, sessions: 1})
+	data.Cards[0].Puppet = "cat"
+	setDashboardData(d, data)
+	d.FocusSession(data.Sessions[0].ID)
+	center := strings.Join(uitest.Region(d.View(), d.CardsWidth()+1, 0, d.CenterWidth()-2, 30), "\n")
+	if strings.Contains(center, "o o") && !strings.Contains(center, "(  o o  )") {
+		t.Fatalf("session portrait cropped at 90x30:\n%s", center)
+	}
+}
+
+func TestDashboardSessionHeaderKeepsWholeTextPuppet(t *testing.T) {
+	d := views.NewDashboard(views.DashboardCallbacks{})
+	d.SetSize(120, 30-views.CoordinatorRows)
+	data := dashboardFixtures(t, dashboardData{cards: 1, sessions: 1})
+	data.Puppets = append(data.Puppets, config.Puppet{
+		ID: "external-owl", Name: "owl", Lines: []string{"[owl-eyes]", "[owl-body]"},
+	})
+	data.Cards[0].Puppet = "external-owl"
+	setDashboardData(d, data)
+	d.FocusSession(data.Sessions[0].ID)
+	for _, width := range []int{120, 90, 120} {
+		d.SetSize(width, 30-views.CoordinatorRows)
+		center := ansi.Strip(d.Center().View())
+		if !strings.Contains(center, "Started:") {
+			t.Fatalf("no session fields at %d columns:\n%s", width, center)
+		}
+		if width == 120 && !strings.Contains(center, "[owl-eyes]") {
+			t.Errorf("text puppet absent at %d columns:\n%s", width, center)
+		}
+		if width == 90 && strings.Contains(center, "[owl-") && !strings.Contains(center, "[owl-eyes]") {
+			t.Errorf("text puppet cropped at %d columns:\n%s", width, center)
+		}
+	}
 }

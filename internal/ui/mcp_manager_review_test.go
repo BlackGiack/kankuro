@@ -26,7 +26,7 @@ func TestMCPManagerStaleRequests(t *testing.T) {
 		t.Fatal(err)
 	}
 	coord.Update(messages.DataLoadedMsg{DashboardID: "default", Generation: 1, MCPRows: mcpRowsForTest(servers)})
-	open := func() { t.Helper(); _, cmd := coord.Update(tea.KeyPressMsg{Text: "m"}); coord.Update(cmd()) }
+	open := func() { t.Helper(); _, cmd := coord.Update(tea.KeyPressMsg{Text: "M"}); coord.Update(cmd()) }
 	leave := func() { t.Helper(); _, cmd := coord.Update(tea.KeyPressMsg{Code: tea.KeyEsc}); coord.Update(cmd()) }
 	open()
 	_, heldEdit := coord.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
@@ -86,7 +86,7 @@ func TestMCPManagerEditPreservesMetadataAndNewIsBlank(t *testing.T) {
 		t.Fatal(err)
 	}
 	coord.Update(messages.DataLoadedMsg{DashboardID: "default", Generation: 1, MCPRows: mcpRowsForTest(servers)})
-	_, cmd := coord.Update(tea.KeyPressMsg{Text: "m"})
+	_, cmd := coord.Update(tea.KeyPressMsg{Text: "M"})
 	coord.Update(cmd())
 	_, cmd = coord.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	_, load := coord.Update(cmd())
@@ -153,7 +153,7 @@ func TestMCPManagerReferencedDeleteReportsError(t *testing.T) {
 		t.Fatal(err)
 	}
 	coord.Update(messages.DataLoadedMsg{DashboardID: "default", Generation: 1, MCPRows: mcpRowsForTest(servers)})
-	_, cmd := coord.Update(tea.KeyPressMsg{Text: "m"})
+	_, cmd := coord.Update(tea.KeyPressMsg{Text: "M"})
 	coord.Update(cmd())
 	coord.Update(tea.KeyPressMsg{Code: tea.KeyDelete})
 	_, cmd = coord.Update(tea.KeyPressMsg{Code: tea.KeyEnter})

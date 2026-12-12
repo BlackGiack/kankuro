@@ -108,7 +108,8 @@ func summarizeCard(card config.IDCard, dashboardID string) contracts.CardSummary
 func summarizeSession(item session.Snapshot, cards map[string]config.IDCard) contracts.SessionSummary {
 	row := contracts.SessionSummary{
 		ID: item.ID, DashboardID: item.DashboardID, CardID: item.CardID, Name: item.Name,
-		Status: string(item.Status), StartedAt: item.StartedAt, PID: item.PID, WorkingDir: item.WorkingDir,
+		ActivationID: item.ProcessActivationID,
+		Status:       string(item.Status), StartedAt: item.StartedAt, PID: item.PID, WorkingDir: item.WorkingDir,
 		OriginalDir: item.OriginalDir, TemporaryWorkspace: item.UseTmpWorkspace, CardDeleted: item.CardDeleted,
 		Registration: string(item.Registration), RegistrationPersistence: string(item.RegistrationPersistence),
 		RegistrationError: item.RegistrationErr, ActiveConversationID: item.ActiveConversationID,
@@ -179,7 +180,7 @@ func (s *Service) ReadDisplayChoices() contracts.DisplayChoicesResult {
 		result.Puppets.Value = make([]contracts.PuppetChoice, 0, len(puppets))
 		for _, v := range puppets {
 			result.Puppets.Value = append(result.Puppets.Value, contracts.PuppetChoice{
-				ID: v.ID, Name: v.Name, Lines: append([]string(nil), v.Lines...), Builtin: v.Builtin,
+				ID: v.ID, Name: v.Name, Raster: v.Raster.Clone(), Lines: append([]string(nil), v.Lines...), Builtin: v.Builtin,
 			})
 		}
 	}

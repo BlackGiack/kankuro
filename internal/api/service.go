@@ -102,6 +102,7 @@ type Service struct {
 	confirmationMu         sync.Mutex
 	confirmations          map[string]cardConfirmation
 	dashboardConfirmations map[string]dashboardConfirmation
+	humanEvents            chan MessageEvent
 }
 
 type cardBundle struct {
@@ -115,7 +116,7 @@ type cardBundle struct {
 type RegistrationResult = session.RegistrationResult
 
 func New(repo Repository, sessions *session.Manager) *Service {
-	service := &Service{repo: repo, sessions: sessions}
+	service := &Service{repo: repo, sessions: sessions, humanEvents: make(chan MessageEvent, 128)}
 	service.scope = persistedDashboardScope{service: service}
 	return service
 }

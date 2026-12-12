@@ -373,7 +373,10 @@ func (e *CardEditor) SetChoices(choices contracts.CardEditorChoices) {
 	if choices.Puppets.Attempted && choices.Puppets.Err == nil {
 		e.puppets = make([]models.PuppetOption, 0, len(choices.Puppets.Value))
 		for _, v := range choices.Puppets.Value {
-			e.puppets = append(e.puppets, models.PuppetOption{ID: v.ID, Name: v.Name, Lines: slices.Clone(v.Lines), Builtin: v.Builtin})
+			e.puppets = append(
+				e.puppets,
+				models.PuppetOption{ID: v.ID, Name: v.Name, Raster: v.Raster.Clone(), Lines: slices.Clone(v.Lines), Builtin: v.Builtin},
+			)
 		}
 		e.puppetSelector.SetPuppets(e.puppets)
 	}
@@ -1274,11 +1277,14 @@ const (
 	editorHeaderMaxRows            = 3
 	editorFrameChrome              = 4 // Two borders and one space of padding on each side.
 	previewArtMinInnerWidth        = 50
-	previewAreaWidth               = 22
+	previewAreaWidth               = 18
+	previewLabelWidth              = 22
+	compactPhotoWidth              = 14
+	compactPhotoHeight             = 7
+	fullPhotoMinWindow             = 22
 	previewTextMinWidth            = 20
-	previewInputRows               = 4
-	previewPhotoWidth              = 14 // Terminal cells are roughly twice as tall as they are wide.
-	previewPhotoHeight             = 7
+	previewPhotoWidth              = 18 // Terminal cells are roughly twice as tall as they are wide.
+	previewPhotoHeight             = 10
 	previewPhotoBorderCells        = 2
 	compactUnavailableSuffix       = " ?"
 	capabilityMinPaneWidth         = 36
@@ -1324,9 +1330,12 @@ func (e *CardEditor) outerWidth() int {
 // Narrow editors show the name instead, using a smaller area.
 func (e *CardEditor) previewGeometry() (int, bool) {
 	if e.innerWidth() >= previewArtMinInnerWidth {
+		if e.formWindow() > 0 && e.formWindow() < fullPhotoMinWindow {
+			return compactPhotoWidth, true
+		}
 		return previewAreaWidth, true
 	}
-	return min(previewAreaWidth, max(0, e.innerWidth()-previewTextMinWidth)), false
+	return min(previewLabelWidth, max(0, e.innerWidth()-previewTextMinWidth)), false
 }
 
 func (e *CardEditor) innerWidth() int {
@@ -1348,23 +1357,11 @@ func (e *CardEditor) fieldBlocks() ([]formBlock, int) {
 		blockOf(FocusFaceStyle, "Face Style: "+e.inputs[faceStyleInputIdx].View()),
 		blockOf(FocusPuppet, e.renderPuppetLine()),
 	}
-	// The preview shares the four input rows and, when needed, extra rows.
-	// Position its bounding block once to preserve internal alignment.
-	previewWidth, art := e.previewGeometry()
+	// Overlay the preview after the form rows have been laid out, so it shares
+	// existing field and spacing rows without changing the form's height.
 	previewRows := 0
-	if previewWidth > 0 {
-		preview := e.puppetPreview(previewWidth, art)
-		lines := strings.Split(preview, "\n")
-		previewRows = len(lines)
-		artWidth := lipgloss.Width(preview)
-		for i, line := range lines {
-			blockIndex, lineIndex := min(i, previewInputRows-1), max(0, i-(previewInputRows-1))
-			for len(blocks[blockIndex].lines) <= lineIndex {
-				blocks[blockIndex].lines = append(blocks[blockIndex].lines, "")
-			}
-			left := components.ClipBlock(blocks[blockIndex].lines[lineIndex], max(0, e.innerWidth()-previewWidth-1), 1)
-			blocks[blockIndex].lines[lineIndex] = left + strings.Repeat(" ", max(1, e.innerWidth()-artWidth-lipgloss.Width(left))) + line
-		}
+	if width, art := e.previewGeometry(); width > 0 {
+		previewRows = lipgloss.Height(e.puppetPreview(width, art))
 	}
 
 	if e.sharingEnabled {
@@ -1388,23 +1385,27 @@ func (e *CardEditor) puppetPreview(width int, art bool) string {
 	if e.puppet == "" {
 		options = builtinPuppetOptions()
 	}
-	for i := range options {
-		p := &options[i]
-		if p.Name == reference || (p.ID != "" && p.ID == reference) {
-			selected = p
-		}
+	if index := models.PuppetOptionIndex(options, reference); index >= 0 {
+		selected = &options[index]
 	}
 
 	if selected != nil {
 		if art {
 			photoInnerWidth := previewPhotoWidth - previewPhotoBorderCells
 			photoInnerHeight := previewPhotoHeight - previewPhotoBorderCells
-			artwork := components.ClipBlock(puppetArt(*selected), photoInnerWidth, photoInnerHeight)
+			if width < previewPhotoWidth {
+				photoInnerWidth = compactPhotoWidth - previewPhotoBorderCells
+				photoInnerHeight = compactPhotoHeight - previewPhotoBorderCells
+			}
+			artwork := components.ClipBlock(puppetArt(*selected, photoInnerWidth, photoInnerHeight), photoInnerWidth, photoInnerHeight)
 			artwork = padBlock(artwork, lipgloss.Width(artwork), lipgloss.Height(artwork))
 			centered := lipgloss.Place(photoInnerWidth, photoInnerHeight, lipgloss.Center, lipgloss.Center, artwork)
 			return lipgloss.NewStyle().Border(lipgloss.NormalBorder()).BorderForeground(styles.HighlightColor).Render(centered)
 		}
 		return components.TruncateTail(components.DisplayText(selected.Name), width)
+	}
+	if art {
+		width = max(width, previewLabelWidth)
 	}
 	const unavailable = " (unavailable)"
 	if width <= len(unavailable) {
@@ -1565,6 +1566,7 @@ type formLayout struct {
 	focusStart  int // first line of the focused block
 	focusEnd    int // one past its last non-blank line
 	previewRows int // leading rows occupied by the preview
+	rawRows     []string
 }
 
 // layout budgets the field and list rows in the form window before rendering.
@@ -1579,8 +1581,15 @@ func (e *CardEditor) layout(win int) formLayout {
 	for _, row := range rows {
 		fields = append(fields, row.block(win > 0))
 	}
+	workspaceRow, subWorkspaceRow := -1, -1
 	for _, b := range fields {
 		start := len(l.rows)
+		if b.focus == FocusWorkspace {
+			workspaceRow = start
+		}
+		if b.focus == FocusSubWorkspaces {
+			subWorkspaceRow = start
+		}
 		l.rows = append(l.rows, b.lines...)
 		if b.focus == e.focusIndex || slices.Contains(b.focuses, e.focusIndex) {
 			l.focusStart = start
@@ -1593,6 +1602,47 @@ func (e *CardEditor) layout(win int) formLayout {
 			l.rows = append(l.rows, "")
 		}
 	}
+	l.rawRows = slices.Clone(l.rows)
+	width, art := e.previewGeometry()
+	for width > 0 {
+		preview := strings.Split(e.puppetPreview(width, art), "\n")
+		actualWidth := lipgloss.Width(strings.Join(preview, "\n"))
+		available := max(0, e.innerWidth()-actualWidth-1)
+		collision := false
+		for i := range min(len(preview), len(l.rows)) {
+			essential := (i >= l.focusStart && i < l.focusEnd) || strings.Contains(l.rows[i], "Dashboard Control:")
+			if essential && lipgloss.Width(l.rows[i]) > available {
+				collision = true
+				break
+			}
+		}
+		if collision {
+			if art && width > compactPhotoWidth {
+				width = compactPhotoWidth
+				continue
+			}
+			l.previewRows = 0
+			break
+		}
+		l.previewRows = len(preview)
+		for i, line := range preview {
+			if i >= len(l.rows) {
+				break
+			}
+			left := components.ClipBlock(l.rows[i], available, 1)
+			switch i {
+			case workspaceRow:
+				left = components.ClipBlock(e.workspaceFields.renderWorkspaceLine(available, e.focusIndex == FocusWorkspace), available, 1)
+			case subWorkspaceRow:
+				left = components.ClipBlock(
+					e.workspaceFields.renderSubWorkspacesLine(available, e.focusIndex == FocusSubWorkspaces), available, 1,
+				)
+			}
+			l.rows[i] = left + strings.Repeat(" ", max(1, e.innerWidth()-lipgloss.Width(line)-lipgloss.Width(left))) + line
+		}
+		break
+	}
+
 	return l
 }
 
@@ -1706,14 +1756,13 @@ func (e *CardEditor) visibleRows(l formLayout, win int) []string {
 		}
 	}
 	if visibleStart > 0 || visibleEnd < l.previewRows {
-		previewWidth, _ := e.previewGeometry()
-		fieldWidth := max(0, e.innerWidth()-previewWidth-1)
 		for i := range rows {
-			if e.scrollOffset+i < l.previewRows {
-				rows[i] = components.ClipBlock(rows[i], fieldWidth, 1)
+			if index := e.scrollOffset + i; index < l.previewRows {
+				rows[i] = l.rawRows[index]
 			}
 		}
 	}
+
 	if win < minIndicatorWindow {
 		return rows
 	}
@@ -1784,7 +1833,14 @@ func (e *CardEditor) WorkspaceSummary() string { return e.workspaceFields.summar
 
 // renderPuppetLine renders the puppet selector line.
 func (e *CardEditor) renderPuppetLine() string {
-	line := puppetLabel + e.fitField(e.puppet, len(focusMarker)+len(puppetLabel))
+	name := e.puppet
+	for _, puppet := range e.puppets {
+		if puppet.ID != "" && puppet.ID == e.puppet {
+			name = puppet.Name
+			break
+		}
+	}
+	line := puppetLabel + e.fitField(name, len(focusMarker)+len(puppetLabel))
 
 	if e.focusIndex == FocusPuppet {
 		line = focusMarker + line
@@ -1852,16 +1908,21 @@ func (e *CardEditor) SetSize(width, height int) {
 	// Update input widths. A text input draws its prompt and cursor on top of
 	// the width it is given, and sits after the widest label.
 	previewWidth, _ := e.previewGeometry()
-	calculatedWidth := min(
+	inputWidth := max(1, min(
 		e.innerWidth()-previewWidth-1-widestInputLabel-inputChrome,
 		max(preferredInputMinWidth, width*preferredInputWidthNumerator/preferredInputWidthDenominator),
-	)
+	))
 	for i := range e.inputs {
-		inputWidth := calculatedWidth
-		if i == faceStyleInputIdx {
-			inputWidth = e.innerWidth() - widestInputLabel - inputChrome
+		input := &e.inputs[i]
+		if input.Width() == inputWidth {
+			continue
 		}
-		e.inputs[i].SetWidth(max(1, inputWidth))
+		position := input.Position()
+		input.SetWidth(inputWidth)
+		// SetWidth leaves the old horizontal viewport in place. Moving to the
+		// end recomputes it at the new width before we restore the cursor.
+		input.CursorEnd()
+		input.SetCursor(position)
 	}
 
 	e.syncScroll()

@@ -235,7 +235,13 @@ func (s *Service) ReadCardEditorChoices() contracts.CardEditorChoices {
 			for _, v := range puppets {
 				result.Puppets.Value = append(
 					result.Puppets.Value,
-					contracts.PuppetChoice{ID: v.ID, Name: v.Name, Lines: slices.Clone(v.Lines), Builtin: v.Builtin},
+					contracts.PuppetChoice{
+						ID:      v.ID,
+						Name:    v.Name,
+						Raster:  v.Raster.Clone(),
+						Lines:   slices.Clone(v.Lines),
+						Builtin: v.Builtin,
+					},
 				)
 			}
 		}

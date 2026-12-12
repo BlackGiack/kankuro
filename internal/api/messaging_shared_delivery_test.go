@@ -287,3 +287,56 @@ func TestNotificationJournalRejectionRollsBackAndReusesAttempt(t *testing.T) {
 		t.Fatalf("reservation blocked stop: %v", err)
 	}
 }
+
+func TestHumanAndMCPPromptsShareProcessOrder(t *testing.T) {
+	for _, firstHuman := range []bool{false, true} {
+		name := "mcp first"
+		if firstHuman {
+			name = "human first"
+		}
+		t.Run(name, func(t *testing.T) {
+			h := newMessagingHarness(t)
+			runner := newStoppedDeliveryRunner(t, h)
+			defer startDeliveryWorker(runner)
+			target, ok := h.manager.GetSession(h.recipientID)
+			if !ok {
+				t.Fatal("target missing")
+			}
+			human := func() string {
+				t.Helper()
+				op, err := h.service.EnqueueHumanMessage(target.DashboardID, target.ID, target.ProcessActivationID, uuid.NewString(), "human")
+				if err != nil {
+					t.Fatal(err)
+				}
+				return op.Result.MessageID
+			}
+			mcp := func() string {
+				t.Helper()
+				ctx, cancel := context.WithCancel(context.Background())
+				cancel()
+				op, err := h.service.SendMessage(ctx, h.callerToken, uuid.NewString(), target.ID, h.inspection.ActivationID, "agent")
+				if err != nil {
+					t.Fatal(err)
+				}
+				return op.Result.MessageID
+			}
+			var first, second string
+			if firstHuman {
+				first, second = human(), mcp()
+			} else {
+				first, second = mcp(), human()
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+			if err := h.manager.Messages().WaitTurn(ctx, second); !errors.Is(err, context.Canceled) {
+				t.Fatalf("later message passed earlier intent: %v", err)
+			}
+			if err := h.manager.Messages().UpdateDelivery(first, session.MessageNotSubmitted, ""); err != nil {
+				t.Fatal(err)
+			}
+			if err := h.manager.Messages().WaitTurn(ctx, second); err != nil {
+				t.Fatalf("later message remained blocked: %v", err)
+			}
+		})
+	}
+}

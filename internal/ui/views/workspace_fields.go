@@ -80,11 +80,12 @@ func (w *workspaceFields) summary() string {
 	return w.workspaceID
 }
 func (w *workspaceFields) renderWorkspaceLine(width int, focused bool) string {
-	value := components.DisplayText(w.summary() + " (ctrl+e=sources)")
+	value := components.DisplayText(w.summary())
+	const hint = " (ctrl+e=sources)"
 	if width > 0 {
-		value = components.TruncateHead(value, width-len(focusMarker)-len(workspaceLabel))
+		value = components.TruncateHead(value, width-len(focusMarker)-len(workspaceLabel)-lipgloss.Width(hint))
 	}
-	line := workspaceLabel + value
+	line := workspaceLabel + value + hint
 	if focused {
 		return lipgloss.NewStyle().Foreground(styles.HighlightColor).Bold(true).Render(focusMarker + line)
 	}

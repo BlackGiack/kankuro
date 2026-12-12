@@ -3,6 +3,9 @@ package ui
 import (
 	"context"
 	"errors"
+	"fmt"
+	"maps"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -30,7 +33,35 @@ const (
 	ViewAgentSwitch
 	ViewConversationChoice
 	ViewDashboardList
+	ViewMessageComposer
 )
+
+type messageOpen struct {
+	dashboardID, sessionID, activationID, name string
+	generation                                 uint64
+}
+type messageSubmit struct {
+	draft views.MessageDraft
+	visit uint64
+}
+type messageSubmitted struct {
+	visit  uint64
+	result contracts.MessageScheduleResult
+	err    error
+}
+type messageCancel struct{ visit uint64 }
+
+const messageStatusTimeout = 6 * time.Second
+
+type deliveryStatus struct {
+	text      string
+	expiresAt time.Time
+}
+
+type messagePort interface {
+	Schedule(contracts.MessageRequest) (contracts.MessageScheduleResult, error)
+	Events() <-chan contracts.MessageEvent
+}
 
 type Coordinator struct {
 	// --- coordinator-goroutine state: never read or written from a tea.Cmd closure ---
@@ -75,6 +106,9 @@ type Coordinator struct {
 	mcpSaving                                                                                   bool
 	mcpManagerVisit                                                                             uint64
 	mcpDeleteRequest                                                                            uint64
+	messageVisit                                                                                uint64
+	messageStatus                                                                               map[string]deliveryStatus
+	messaging                                                                                   messagePort
 
 	configFingerprint           contracts.RegistryChangeToken
 	displayChoices              contracts.DisplayChoices
@@ -104,6 +138,7 @@ type Capabilities struct {
 	Actions       sessionActionPort
 	Attachment    attachmentPort
 	Deletion      deletionPort
+	Messaging     messagePort
 }
 
 func NewCoordinator(ports Capabilities, startupError error) *Coordinator {
@@ -117,6 +152,8 @@ func NewCoordinator(ports Capabilities, startupError error) *Coordinator {
 		deletion:        ports.Deletion,
 		deletionWorkers: &deletionWorkers{},
 		attachment:      ports.Attachment,
+		messaging:       ports.Messaging,
+		messageStatus:   make(map[string]deliveryStatus),
 		attachmentOwner: &attachmentOwner{},
 		views:           make(map[ViewType]component.Model),
 		currentView:     ViewDashboardList,
@@ -181,6 +218,7 @@ func (c *Coordinator) Init() tea.Cmd {
 
 func (c *Coordinator) Update(msg tea.Msg) (*Coordinator, tea.Cmd) {
 	defer c.resizeCardEditor()
+	defer c.resizeMessageDashboard()
 	if handled, cmd := c.handleCenter(msg); handled {
 		return c, cmd
 	}
@@ -228,7 +266,70 @@ func (c *Coordinator) handleSpecialMessages(msg tea.Msg) (bool, tea.Cmd) {
 		if c.currentView == ViewDashboardList {
 			listCmd = c.refreshDashboardList()
 		}
+		now := time.Time(m)
+		maps.DeleteFunc(c.messageStatus, func(_ string, status deliveryStatus) bool {
+			return !now.Before(status.expiresAt)
+		})
+		if c.messaging != nil {
+			select {
+			case event := <-c.messaging.Events():
+				text := event.Message
+				if event.Err != nil {
+					text = event.Err.Error()
+				}
+				c.messageStatus[event.DashboardID] = deliveryStatus{
+					text:      fmt.Sprintf("Session %s: %s", event.SessionID, text),
+					expiresAt: now.Add(messageStatusTimeout),
+				}
+			default:
+			}
+		}
 		return true, tea.Batch(c.refreshSessions(), c.maybeRefreshConfig(), listCmd, tick())
+
+	case messageOpen:
+		if c.messaging == nil || c.currentView != ViewDashboard || m.dashboardID != c.activeDashboard || m.generation != c.viewGeneration {
+			return true, nil
+		}
+		c.messageVisit++
+		visit := c.messageVisit
+		draft := views.MessageDraft{DashboardID: m.dashboardID, SessionID: m.sessionID, ActivationID: m.activationID, Name: m.name}
+		composer := views.NewMessageComposer(draft, func(d views.MessageDraft) tea.Cmd {
+			return func() tea.Msg { return messageSubmit{draft: d, visit: visit} }
+		}, func() tea.Cmd { return func() tea.Msg { return messageCancel{visit: visit} } })
+		composer.SetSize(c.width, c.height-views.CoordinatorRows)
+		c.views[ViewMessageComposer] = composer
+		return true, c.navigateTo(ViewMessageComposer)
+	case messageSubmit:
+		if c.messaging == nil || c.currentView != ViewMessageComposer || m.visit != c.messageVisit {
+			return true, nil
+		}
+		port, draft, visit := c.messaging, m.draft, m.visit
+		return true, func() tea.Msg {
+			result, err := port.Schedule(contracts.MessageRequest{DashboardID: draft.DashboardID, SessionID: draft.SessionID, ActivationID: draft.ActivationID, Text: draft.Text, Value: draft.Value, Mode: contracts.MessageMode(draft.Mode)})
+			return messageSubmitted{visit: visit, result: result, err: err}
+		}
+	case messageSubmitted:
+		if c.currentView != ViewMessageComposer || m.visit != c.messageVisit {
+			return true, nil
+		}
+		if composer, ok := c.views[ViewMessageComposer].(*views.MessageComposer); ok {
+			status := ""
+			if m.err == nil {
+				if m.result.Due.IsZero() {
+					status = "Message queued; Esc returns to dashboard"
+				} else {
+					status = "Scheduled for " + m.result.Due.Local().Format("2006-01-02 15:04:05 MST") + "; Esc returns to dashboard"
+				}
+			}
+			composer.SetResult(status, m.err)
+		}
+		return true, nil
+	case messageCancel:
+		if c.currentView != ViewMessageComposer || m.visit != c.messageVisit {
+			return true, nil
+		}
+		c.messageVisit++
+		return true, c.navigateTo(ViewDashboard)
 
 	case messages.DashboardListLoadedMsg:
 
@@ -354,6 +455,7 @@ func (c *Coordinator) handleSpecialMessages(msg tea.Msg) (bool, tea.Cmd) {
 		if dashboard, ok := c.views[ViewDashboard].(*views.Dashboard); ok {
 			dashboard.SetDashboardScope("", c.viewGeneration+1)
 		}
+		delete(c.messageStatus, c.activeDashboard)
 		c.activeDashboard = ""
 		c.viewGeneration++
 		return true, tea.Batch(c.navigateTo(ViewDashboardList), c.refreshDashboardList())
@@ -1069,7 +1171,11 @@ func (c *Coordinator) View() string {
 	if c.tooSmall() {
 		return c.tooSmallView()
 	}
-	return c.errorBanner() + c.currentViewView()
+	status := ""
+	if text := c.messageStatus[c.activeDashboard].text; c.currentView == ViewDashboard && text != "" {
+		status = components.TruncateHead(components.DisplayText(text), c.width) + "\n"
+	}
+	return c.errorBanner() + status + c.currentViewView()
 }
 
 func (c *Coordinator) errorBanner() string {
