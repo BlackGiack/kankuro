@@ -509,13 +509,13 @@ func TestReadDashboardOverviewReturnsFocusedOwnedRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	card := saveCard(t, repo.FileRepository, config.IDCard{
-		Name: "Card", Driver: "cat", Model: "m", WorkspaceID: workspaceID, DashboardID: "a",
+		Name: "Card", Driver: "cat", Model: "m", ReasoningEffort: "high", WorkspaceID: workspaceID, DashboardID: "a",
 	})
 	data, err := service.ReadDashboardOverview("a")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if data.Dashboard.ID != "a" || len(data.Cards) != 1 || data.Cards[0].ID != card.ID || !data.Cards[0].Launch.Enabled {
+	if data.Dashboard.ID != "a" || len(data.Cards) != 1 || data.Cards[0].ID != card.ID || data.Cards[0].ReasoningEffort != "high" || !data.Cards[0].Launch.Enabled {
 		t.Fatalf("unexpected inventory: %+v", data)
 	}
 }

@@ -2,6 +2,340 @@
   "version": 1,
   "items": [
     {
+      "kind": "capability",
+      "id": "dashboard-cards",
+      "refs": [
+        "api.Service",
+        "api.summarizeCard",
+        "components.CardList",
+        "components.CardList.SetRows",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "config.IDCard",
+        "models.CardRow",
+        "models.CardRows",
+        "views.Dashboard",
+        "views.Dashboard.SetInventory"
+      ],
+      "directRefs": [
+        "api.Service",
+        "api.summarizeCard",
+        "components.CardList",
+        "components.CardList.SetRows",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "config.IDCard",
+        "models.CardRow",
+        "models.CardRows",
+        "views.Dashboard",
+        "views.Dashboard.SetInventory"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/membership_internal_test.go",
+        "internal/api/service.go",
+        "internal/config/types.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/components/card_render_layout_test.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/launch_focus_test.go",
+        "tmp/appedia-reasoning/launch-verified/card-effort-120.png",
+        "tmp/appedia-reasoning/launch-verified/card-effort-80.png",
+        "tmp/appedia-reasoning/launch-verified/card-effort-dashboard.png",
+        "tmp/appedia-reasoning/launch-verified/card-minimal-120.png",
+        "tmp/appedia-reasoning/launch-verified/card-minimal-80.png"
+      ],
+      "digest": "3c5d7e089873d6297f4aa3ae067af3336e0958aefa0e2317e3e11eead32457d9"
+    },
+    {
+      "kind": "capability",
+      "id": "scoped-messaging",
+      "refs": [
+        "api.MessageScheduler",
+        "api.MessageScheduler.Schedule",
+        "api.OperationRunner",
+        "api.OperationRunner.accept",
+        "api.OperationRunner.dispatchNotification",
+        "api.OperationRunner.startDispatcher",
+        "api.Service",
+        "api.Service.ReportReply",
+        "api.Service.SetOperationRunner",
+        "api.dueNotifications",
+        "api.notificationSchedule",
+        "api.preparedDelivery",
+        "api.preparedDelivery.arguments",
+        "api.preparedDelivery.publish",
+        "api.summarizeSession",
+        "contracts.SessionSummary",
+        "mcp.addMessagingTools",
+        "mcp.messageError",
+        "models.SessionRows",
+        "session.Manager",
+        "session.Manager.ReportMessage",
+        "session.Manager.ReserveReportNotification",
+        "session.MessageReply",
+        "session.MessageStore",
+        "session.MessageStore.Notifications",
+        "session.MessageStore.RecordReplyWithAuthor",
+        "session.MessageStore.UpdateNotification",
+        "session.MessageStore.createIntent",
+        "session.MessageStore.signalLocked",
+        "session.NotificationState",
+        "session.PendingNotification",
+        "session.ReplyNotification",
+        "ui.Capabilities",
+        "ui.Coordinator",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.messageCancel",
+        "ui.messageOpen",
+        "ui.messagePort",
+        "ui.messageSubmit",
+        "ui.messageSubmitted",
+        "views.Dashboard",
+        "views.Dashboard.handleKey",
+        "views.MessageComposer",
+        "views.MessageComposer.Init",
+        "views.MessageComposer.SetResult",
+        "views.MessageComposer.SetSize",
+        "views.MessageComposer.Update",
+        "views.MessageComposer.View",
+        "views.MessageComposer.confirm",
+        "views.MessageComposer.moveFocus",
+        "views.MessageComposer.setFocus",
+        "views.MessageDraft",
+        "views.NewMessageComposer"
+      ],
+      "directRefs": [
+        "api.MessageScheduler",
+        "api.MessageScheduler.Schedule",
+        "api.OperationRunner",
+        "api.OperationRunner.accept",
+        "api.OperationRunner.dispatchNotification",
+        "api.OperationRunner.startDispatcher",
+        "api.Service",
+        "api.Service.ReportReply",
+        "api.Service.SetOperationRunner",
+        "api.dueNotifications",
+        "api.notificationSchedule",
+        "api.preparedDelivery",
+        "api.preparedDelivery.arguments",
+        "api.preparedDelivery.publish",
+        "api.summarizeSession",
+        "contracts.SessionSummary",
+        "mcp.addMessagingTools",
+        "mcp.messageError",
+        "models.SessionRows",
+        "session.Manager",
+        "session.Manager.ReportMessage",
+        "session.Manager.ReserveReportNotification",
+        "session.MessageReply",
+        "session.MessageStore",
+        "session.MessageStore.Notifications",
+        "session.MessageStore.RecordReplyWithAuthor",
+        "session.MessageStore.UpdateNotification",
+        "session.MessageStore.createIntent",
+        "session.MessageStore.signalLocked",
+        "session.NotificationState",
+        "session.PendingNotification",
+        "session.ReplyNotification",
+        "ui.Capabilities",
+        "ui.Coordinator",
+        "ui.Coordinator.handleSpecialMessages",
+        "ui.messageCancel",
+        "ui.messageOpen",
+        "ui.messagePort",
+        "ui.messageSubmit",
+        "ui.messageSubmitted",
+        "views.Dashboard",
+        "views.Dashboard.handleKey",
+        "views.MessageComposer",
+        "views.MessageComposer.Init",
+        "views.MessageComposer.SetResult",
+        "views.MessageComposer.SetSize",
+        "views.MessageComposer.Update",
+        "views.MessageComposer.View",
+        "views.MessageComposer.confirm",
+        "views.MessageComposer.moveFocus",
+        "views.MessageComposer.setFocus",
+        "views.MessageDraft",
+        "views.NewMessageComposer"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/contracts/inventory.go",
+        "internal/api/inventory_reads.go",
+        "internal/api/message_scheduler.go",
+        "internal/api/messaging.go",
+        "internal/api/notifications.go",
+        "internal/api/operations.go",
+        "internal/api/service.go",
+        "internal/mcp/server.go",
+        "internal/session/manager.go",
+        "internal/session/message_notifications.go",
+        "internal/session/messaging.go",
+        "internal/session/messaging_review_test.go",
+        "internal/session/messaging_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/message_composer.go",
+        "kankuro_skills/kankuro-puppet/SKILL.md"
+      ],
+      "digest": "c999bd8e8f2684c4883b7aff3399a223dfa6480771e4a7725c426e86c40c9f3d"
+    },
+    {
+      "kind": "capability",
+      "id": "session-terminals",
+      "refs": [
+        "api.Service",
+        "api.Service.LaunchSession",
+        "api.Service.cardWithWorkspaceOverrides",
+        "components.SessionCenter",
+        "components.SessionList",
+        "components.SessionList.refreshItems",
+        "driver.GenericCLIDriver",
+        "messages.SessionsRefreshedMsg",
+        "session.CardPendingReference",
+        "session.CardReferenceImpact",
+        "session.CardSessionReference",
+        "session.Manager",
+        "session.Manager.CancelPendingCardReferences",
+        "session.Manager.CardReferences",
+        "session.Manager.LaunchInDashboardWithIDResult",
+        "session.Manager.List",
+        "session.Manager.ReserveCardReferenceForDashboardWithCancel",
+        "session.Manager.SetNameDetailedChecked",
+        "session.Manager.ShutdownStarted",
+        "session.Manager.TemporaryWorkspaceRoot",
+        "session.Manager.WaitCardReferences",
+        "session.Manager.WithCardReferencesAndSnapshot",
+        "session.Manager.bindPendingWorkspace",
+        "session.Manager.cardReferencesLocked",
+        "session.Manager.initializeWorkspaceTrust",
+        "session.Manager.listLocked",
+        "session.Manager.notifyCardReferencesLocked",
+        "session.Manager.reserveCardReference",
+        "session.Manager.startSession",
+        "session.NewManager",
+        "session.Session.data",
+        "session.Session.snapshot",
+        "session.activationArgs",
+        "session.cardReservation",
+        "ui.Coordinator",
+        "ui.Coordinator.handleDataLoaded",
+        "ui.Coordinator.handleSessionMessages",
+        "ui.Coordinator.handleSessionsRefreshed",
+        "ui.Coordinator.hasStaleSessionSnapshot",
+        "ui.refresher",
+        "views.Dashboard",
+        "views.Dashboard.FocusSession",
+        "views.Dashboard.FocusSessionAfterRename",
+        "views.Dashboard.SetInventory",
+        "views.Dashboard.applyPendingSessionFocus",
+        "views.Dashboard.syncCenterSelection",
+        "views.SessionLauncher",
+        "views.SessionLauncher.Reset",
+        "views.SessionLauncher.SetNameResult",
+        "views.SessionLauncher.handleNameSubmit",
+        "views.SessionLauncher.updateWorkspaceForm",
+        "views.SessionLauncherCallbacks",
+        "views.matchesSessionQuery"
+      ],
+      "directRefs": [
+        "api.Service",
+        "api.Service.LaunchSession",
+        "api.Service.cardWithWorkspaceOverrides",
+        "components.SessionCenter",
+        "components.SessionList",
+        "components.SessionList.refreshItems",
+        "driver.GenericCLIDriver",
+        "messages.SessionsRefreshedMsg",
+        "session.CardPendingReference",
+        "session.CardReferenceImpact",
+        "session.CardSessionReference",
+        "session.Manager",
+        "session.Manager.CancelPendingCardReferences",
+        "session.Manager.CardReferences",
+        "session.Manager.LaunchInDashboardWithIDResult",
+        "session.Manager.List",
+        "session.Manager.ReserveCardReferenceForDashboardWithCancel",
+        "session.Manager.SetNameDetailedChecked",
+        "session.Manager.ShutdownStarted",
+        "session.Manager.TemporaryWorkspaceRoot",
+        "session.Manager.WaitCardReferences",
+        "session.Manager.WithCardReferencesAndSnapshot",
+        "session.Manager.bindPendingWorkspace",
+        "session.Manager.cardReferencesLocked",
+        "session.Manager.initializeWorkspaceTrust",
+        "session.Manager.listLocked",
+        "session.Manager.notifyCardReferencesLocked",
+        "session.Manager.reserveCardReference",
+        "session.Manager.startSession",
+        "session.NewManager",
+        "session.Session.data",
+        "session.Session.snapshot",
+        "session.activationArgs",
+        "session.cardReservation",
+        "ui.Coordinator",
+        "ui.Coordinator.handleDataLoaded",
+        "ui.Coordinator.handleSessionMessages",
+        "ui.Coordinator.handleSessionsRefreshed",
+        "ui.Coordinator.hasStaleSessionSnapshot",
+        "ui.refresher",
+        "views.Dashboard",
+        "views.Dashboard.FocusSession",
+        "views.Dashboard.FocusSessionAfterRename",
+        "views.Dashboard.SetInventory",
+        "views.Dashboard.applyPendingSessionFocus",
+        "views.Dashboard.syncCenterSelection",
+        "views.SessionLauncher",
+        "views.SessionLauncher.Reset",
+        "views.SessionLauncher.SetNameResult",
+        "views.SessionLauncher.handleNameSubmit",
+        "views.SessionLauncher.updateWorkspaceForm",
+        "views.SessionLauncherCallbacks",
+        "views.matchesSessionQuery"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "appedia/evidence/current/codex/dashboard.png",
+        "internal/api/membership.go",
+        "internal/api/service.go",
+        "internal/api/session_actions.go",
+        "internal/driver/driver.go",
+        "internal/session/activation_result.go",
+        "internal/session/card_references.go",
+        "internal/session/lifecycle.go",
+        "internal/session/manager.go",
+        "internal/session/workspace.go",
+        "internal/session/workspace_trust.go",
+        "internal/ui/components/session_center.go",
+        "internal/ui/components/session_list.go",
+        "internal/ui/components/session_list_test.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/handlers.go",
+        "internal/ui/inline_rename_refresh_internal_test.go",
+        "internal/ui/launch_focus_internal_test.go",
+        "internal/ui/messages/messages.go",
+        "internal/ui/refresh.go",
+        "internal/ui/views/dashboard.go",
+        "internal/ui/views/dashboard_test.go",
+        "internal/ui/views/session_launcher.go",
+        "tests/e2e/artifacts/launch-focus/attached.png",
+        "tests/e2e/artifacts/launch-focus/reattached.png",
+        "tests/e2e/launch_focus_test.go",
+        "tmp/appediff/runs/codex/attached.png",
+        "tmp/appediff/runs/codex/reattached.png"
+      ],
+      "digest": "bcb9f82cf91d67aa98c21eb3733299c9567f1b05cf2145abc4a6c61acc7c03d6"
+    },
+    {
       "kind": "concept",
       "id": "Activation",
       "refs": [
@@ -446,7 +780,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_layout_test.go"
       ],
-      "digest": "d9180cddc908faa05e0460dd38ec88660ffb696e0626dff64bc93296c18dd7de"
+      "digest": "df066550082aba7a933af8479eaf0eb4464b49fafdff06825ee98d0612ffa02d"
     },
     {
       "kind": "flow",
@@ -823,7 +1157,46 @@
         "internal/ui/components/session_list.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "37fa2220836121613b58a63369de613f1605491c6977de4316b148cf0db3ffce"
+      "digest": "a0230f91feede9ed7981f1c9fa265a23c048f9b083d1ce50ea52c2a6cac30c65"
+    },
+    {
+      "kind": "flow",
+      "id": "dashboard-card-metadata",
+      "refs": [
+        "api.Service",
+        "api.summarizeCard",
+        "components.CardList",
+        "components.CardList.SetRows",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRow",
+        "models.CardRows",
+        "views.Dashboard",
+        "views.Dashboard.SetInventory"
+      ],
+      "directRefs": [
+        "api.summarizeCard",
+        "components.CardList.SetRows",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows",
+        "views.Dashboard.SetInventory"
+      ],
+      "participants": [
+        "api.Service",
+        "components.CardList",
+        "models.CardRow",
+        "views.Dashboard"
+      ],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/service.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "3507896766827e485db24db518eb244e8d41c93b2564aebdf95fef4f0981ad6d"
     },
     {
       "kind": "flow",
@@ -5478,7 +5851,7 @@
         "internal/api/service.go",
         "internal/api/session_actions.go"
       ],
-      "digest": "64cfc719755a7899fb5623512110eb58c14ba6f5bfb0c4f326031490bfb8acc6"
+      "digest": "6b1bd845475fcaeeb3ca5d4c8127a6a4181d00aa42e5e47af7ed6ffa37e24b6f"
     },
     {
       "kind": "package",
@@ -5614,7 +5987,7 @@
         "internal/ui/components/source_list.go",
         "internal/ui/components/text.go"
       ],
-      "digest": "8c91342b641396c08d250a9321072fafb1617ceb680b900714e98e14199a202c"
+      "digest": "25cb55e4ebf8f63cf64d9ea50b1ed2698443aed77162f497abd8a563b5508215"
     },
     {
       "kind": "package",
@@ -5816,7 +6189,7 @@
         "internal/api/contracts/messaging.go",
         "internal/api/contracts/session_actions.go"
       ],
-      "digest": "46e39ff16d88cbd9105b0fabd3d904e82c6dc59470feb01074e25c41fb5d1aab"
+      "digest": "0847789bddc8f527c29ac43612cf65e5046ae861c661745c4d46450405e66ca2"
     },
     {
       "kind": "package",
@@ -5961,7 +6334,7 @@
         "internal/ui/models/inventory.go",
         "internal/ui/models/session_center.go"
       ],
-      "digest": "70b893d7cf08e1b83d84ecbd0b342e00ddaf66f3e285b230ae9ef2f8843f10eb"
+      "digest": "efbde735329114431a219cf89b5edebde6ec063b53f6c60b69fc8271e7d601af"
     },
     {
       "kind": "package",
@@ -7456,6 +7829,7 @@
         "components.RenderCardItem",
         "components.RenderRasterOn",
         "components.cardGeometry",
+        "components.cardMetadata",
         "components.renderPillRows"
       ],
       "directRefs": [
@@ -7464,6 +7838,7 @@
         "components.RenderCardItem",
         "components.RenderRasterOn",
         "components.cardGeometry",
+        "components.cardMetadata",
         "components.renderPillRows"
       ],
       "participants": [],
@@ -7472,7 +7847,7 @@
         "internal/ui/components/card_list.go",
         "internal/ui/components/renderer.go"
       ],
-      "digest": "cab5f335a2c59c93870f796bf92e062c3c184c341c82a8d59d6ad44969ed1f90"
+      "digest": "cee412935295c9dc318391ec5bf299ceb1010bbe15c4a131010b26b522e4fa4b"
     },
     {
       "kind": "task",
@@ -8343,6 +8718,41 @@
     },
     {
       "kind": "test-feature",
+      "id": "card-reasoning",
+      "refs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/membership_internal_test.go",
+        "internal/api/service.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/components/card_render_layout_test.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/launch_focus_test.go",
+        "tmp/appedia-reasoning/launch-verified/card-effort-120.png",
+        "tmp/appedia-reasoning/launch-verified/card-effort-80.png",
+        "tmp/appedia-reasoning/launch-verified/card-effort-dashboard.png",
+        "tmp/appedia-reasoning/launch-verified/card-minimal-120.png",
+        "tmp/appedia-reasoning/launch-verified/card-minimal-80.png"
+      ],
+      "digest": "429939ffc8fa368d308309fa65bf6695b93818462d49c31845dc5aa74875b31c"
+    },
+    {
+      "kind": "test-feature",
       "id": "card-save",
       "refs": [],
       "directRefs": [],
@@ -8890,9 +9300,9 @@
         "internal/ui/views/card_editor_test.go",
         "internal/ui/views/dashboard.go",
         "tests/e2e/launch_focus_test.go",
-        "tmp/terminal-evidence/native/card-effort-reopened.png"
+        "tmp/appedia-reasoning/launch-verified/card-effort-reopened.png"
       ],
-      "digest": "38bcd5e56304e90f24685155161427309e6bf34d5976ac82c4e5e28b3ea69fde"
+      "digest": "90ac29530616f9efb1cc46ce14a93f221adc8acd66ef4cd7cd5ff1aad03aa6cf"
     },
     {
       "kind": "test-feature",
@@ -10820,6 +11230,124 @@
     },
     {
       "kind": "test-scenario",
+      "id": "card-reasoning/launch",
+      "refs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/service.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/launch_focus_test.go"
+      ],
+      "digest": "84f56881d9f11d28eb3e8a42aaa5c9bd842eb932d375497b51f688e14c31a38c"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-reasoning/optional",
+      "refs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/service.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go"
+      ],
+      "digest": "e9cbe56428256719953d623d95f8fb84b95151249cdac37b0ffbdc37c08ca356"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-reasoning/saved",
+      "refs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/membership_internal_test.go",
+        "internal/api/service.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/launch_focus_test.go",
+        "tmp/appedia-reasoning/launch-verified/card-effort-dashboard.png"
+      ],
+      "digest": "a3ab14bb88b658d277d90c816d6895fe3dcc62789d8effbf06ab5fffe17af874"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "card-reasoning/widths",
+      "refs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [
+        "api.summarizeCard",
+        "components.cardMetadata",
+        "components.renderCardItem",
+        "models.CardRows"
+      ],
+      "files": [
+        "internal/api/inventory_reads.go",
+        "internal/api/service.go",
+        "internal/ui/components/card_list.go",
+        "internal/ui/components/card_list_test.go",
+        "internal/ui/components/card_render_layout_test.go",
+        "internal/ui/models/inventory.go",
+        "internal/ui/views/dashboard.go",
+        "tests/e2e/launch_focus_test.go",
+        "tmp/appedia-reasoning/launch-verified/card-effort-120.png",
+        "tmp/appedia-reasoning/launch-verified/card-effort-80.png",
+        "tmp/appedia-reasoning/launch-verified/card-effort-dashboard.png",
+        "tmp/appedia-reasoning/launch-verified/card-minimal-120.png",
+        "tmp/appedia-reasoning/launch-verified/card-minimal-80.png"
+      ],
+      "digest": "6c1dbbb4262d6a558bcfb3f0d2c29b2618639cd7d2acb6cf0ed55f0163469232"
+    },
+    {
+      "kind": "test-scenario",
       "id": "card-save/assertion",
       "refs": [],
       "directRefs": [],
@@ -12113,9 +12641,9 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go",
         "tests/e2e/launch_focus_test.go",
-        "tmp/terminal-evidence/native/card-effort-reopened.png"
+        "tmp/appedia-reasoning/launch-verified/card-effort-reopened.png"
       ],
-      "digest": "7728b13eb604378aaed96b7bf93a74a912465465ab1ee09fc0a0ed5c61471eef"
+      "digest": "7c72de2ace2304719750e220d081fe93d7333c1343dd48ab6366db8a7ff5c51f"
     },
     {
       "kind": "test-scenario",
@@ -16315,5 +16843,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "ac56c6559f9b206c17875c71e241c385acddb7c01d9c7cbf180fad31b8bf0007"
+  "digest": "af4cdf09aa15df1c012d15b8907a871e5b0855fbd8221db01fadefd3a793c178"
 }

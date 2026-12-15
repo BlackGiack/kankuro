@@ -86,7 +86,7 @@ func (s *Service) ReadDashboardOverview(dashboardID string) (contracts.Dashboard
 func summarizeCard(card config.IDCard, dashboardID string) contracts.CardSummary {
 	row := contracts.CardSummary{
 		ID: card.ID, OwnerDashboardID: card.DashboardID, Shared: card.Shared, Name: card.Name,
-		Driver: card.Driver, Model: card.Model, SkillIDs: append([]string(nil), card.SkillIDs...),
+		Driver: card.Driver, Model: card.Model, ReasoningEffort: card.ReasoningEffort, SkillIDs: append([]string(nil), card.SkillIDs...),
 		PersonaIDs: append([]string(nil), card.PersonaIDs...), Puppet: card.Puppet, FaceStyle: card.FaceStyle,
 		DeletionState: card.DeletionState,
 	}

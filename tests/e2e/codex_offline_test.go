@@ -63,7 +63,8 @@ func checkOfflineWorkspace(j *nativeJourney, workspace, mode string) {
 		must(t, j.terminal.Resize(80, 24))
 		j.expect("Active Sessions")
 		j.expect("ID:")
-		j.expect("Direc...")
+		j.expect("Directory:")
+		j.expect(file)
 		j.capture("supported-minimum", "At 80×24 the selected session header and directory body remain visible.")
 	}
 	must(t, j.terminal.Resize(60, 20))

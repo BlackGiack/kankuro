@@ -27,12 +27,12 @@ type DashboardSummary struct {
 }
 
 type CardSummary struct {
-	ID, OwnerDashboardID, Name, Driver, Model string
-	Shared                                    bool
-	SkillIDs, PersonaIDs                      []string
-	Puppet, FaceStyle                         string
-	DeletionState                             string
-	Launch, Edit, Delete, Retry, Inspect      Availability
+	ID, OwnerDashboardID, Name, Driver, Model, ReasoningEffort string
+	Shared                                                     bool
+	SkillIDs, PersonaIDs                                       []string
+	Puppet, FaceStyle                                          string
+	DeletionState                                              string
+	Launch, Edit, Delete, Retry, Inspect                       Availability
 }
 
 type SessionSummary struct {

@@ -211,7 +211,7 @@ func renderCardItem(card models.CardRow, selected bool, listWidth int, geometry 
 			geometry.artHeight,
 		)
 	}
-	driverLine := fmt.Sprintf("%s | %s", card.Driver, card.Model)
+	driverLine := cardMetadata(card.Driver, card.Model, card.ReasoningEffort, truncateLen)
 	titleStyle := lipgloss.NewStyle().Bold(true)
 	descStyle := lipgloss.NewStyle().Foreground(styles.Gray)
 	if selected {
@@ -219,7 +219,7 @@ func renderCardItem(card models.CardRow, selected bool, listWidth int, geometry 
 	}
 	infoLines := []string{
 		titleStyle.Render(truncate(DisplayText(card.Name), truncateLen)),
-		descStyle.Render(truncate(DisplayText(driverLine), truncateLen)),
+		descStyle.Render(driverLine),
 		"",
 	}
 	infoLines = append(infoLines, renderPillRows(card.SkillNames, card.PersonaNames, infoBoxWidth, infoBoxHeight-len(infoLines))...)
@@ -237,6 +237,44 @@ func renderCardItem(card models.CardRow, selected bool, listWidth int, geometry 
 		borderColor = styles.PrimaryColor
 	}
 	return lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(borderColor).Width(cardItemWidth).Render(content)
+}
+
+// cardMetadata reserves room for effort and prioritizes the model over the driver.
+func cardMetadata(driver, model, effort string, width int) string {
+	prefix := DisplayText(fmt.Sprintf("%s | %s", driver, model))
+	effort = strings.TrimSpace(DisplayText(effort))
+	if effort == "" {
+		return truncate(prefix, width)
+	}
+	prefix = strings.TrimRight(prefix, " ")
+	model = DisplayText(model)
+	suffix := "(" + effort + ")"
+	// Keep fragments of both values when the full effort leaves too little
+	// room to identify the model. Omit ellipses so short slots carry text.
+	if model != "" && width >= 5 && width-ansi.StringWidth(suffix)-1 < min(3, ansi.StringWidth(model)) {
+		modelWidth := min(3, (width-3)/2, ansi.StringWidth(model))
+		modelPart := ansi.Truncate(model, modelWidth, "")
+		effortWidth := width - ansi.StringWidth(modelPart) - 3
+		return modelPart + " (" + ansi.Truncate(effort, effortWidth, "") + ")"
+	}
+	if ansi.StringWidth(suffix) >= width {
+		if width < 2 {
+			return truncate(suffix, width)
+		}
+		return "(" + truncate(effort, width-2) + ")"
+	}
+	available := width - ansi.StringWidth(suffix) - 1
+	if model != "" && ansi.StringWidth(prefix) > available {
+		if modelWidth := ansi.StringWidth(model); available > modelWidth+3 {
+			driverWidth := available - modelWidth - 3
+			prefix = truncate(DisplayText(driver), driverWidth) + " | " + model
+		} else {
+			prefix = ansi.Truncate(model, available, "")
+		}
+	} else {
+		prefix = truncate(prefix, available)
+	}
+	return prefix + " " + suffix
 }
 
 type pillRow struct {

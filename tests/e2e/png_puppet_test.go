@@ -213,7 +213,7 @@ func assertTerminalBounds(t *testing.T, j *mcpJourney, width, height int) {
 		t.Fatalf("got %d terminal rows, want <= %d", len(rows), height)
 	}
 	for _, row := range rows {
-		if ansi.StringWidth(row) > width {
+		if ansi.StringWidth(terminalDisplayRow(row)) > width {
 			t.Fatalf("terminal row exceeds %d columns: %q", width, row)
 		}
 	}
@@ -225,12 +225,7 @@ func assertArtworkCells(t *testing.T, j *mcpJourney, left, right, width, height 
 	must(t, err)
 	consecutive, start := 0, -1
 	for line := range strings.SplitSeq(screen, "\n") {
-		runes := []rune(ansi.Strip(line))
-		if left >= len(runes) {
-			consecutive, start = 0, -1
-			continue
-		}
-		region := string(runes[left:min(right, len(runes))])
+		region := ansi.Cut(terminalDisplayRow(line), left, right)
 		artwork := strings.Repeat("▀", width)
 		index := strings.Index(region, artwork)
 		exact := index >= 0 && !strings.HasSuffix(region[:index], "▀") &&
@@ -250,4 +245,10 @@ func assertArtworkCells(t *testing.T, j *mcpJourney, left, right, width, height 
 	}
 
 	t.Fatalf("missing %dx%d artwork in columns %d-%d:\n%s", width, height, left, right, screen)
+}
+
+// tui-test may report a blank terminal cell as a tab. Normalize each cell
+// before measuring the displayed columns.
+func terminalDisplayRow(line string) string {
+	return strings.ReplaceAll(ansi.Strip(line), "\t", " ")
 }

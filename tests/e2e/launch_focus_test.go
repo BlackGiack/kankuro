@@ -39,10 +39,20 @@ func editAndReopenReasoningEffort(j *nativeJourney) {
 	j.expect("Edit ID Card")
 	j.press("Tab") // Driver
 	j.press("Tab") // Model
+	must(j.t, j.terminal.Type("gpt-6-sol"))
 	j.press("Tab") // Reasoning effort
 	must(j.t, j.terminal.Type("high"))
 	j.press("Enter")
 	j.expect("Active Sessions")
+	j.expect("gpt-6-s (high)")
+	j.capture("card-effort-120", "The model and reasoning effort remain visible at 120×40.")
+	must(j.t, j.terminal.Resize(80, 24))
+	j.expect("gpt (high)")
+	j.capture("card-effort-80", "The model and reasoning effort remain visible at 80×24.")
+	must(j.t, j.terminal.Resize(200, 40))
+	j.expect("codex | gpt-6-sol (high)")
+	j.capture("card-effort-dashboard", "The saved model and reasoning effort appear on the dashboard card.")
+	must(j.t, j.terminal.Resize(120, 40))
 
 	j.press("e")
 	j.expect("Edit ID Card")
@@ -53,6 +63,25 @@ func editAndReopenReasoningEffort(j *nativeJourney) {
 	j.capture("card-effort-reopened", "Reopening the saved card shows high on the Reasoning effort row.")
 	j.press("Escape")
 	j.expect("Active Sessions")
+
+	j.press("e")
+	j.expect("Edit ID Card")
+	j.press("Tab") // Driver
+	j.press("Tab") // Model
+	j.press("Tab") // Reasoning effort
+	j.press("Ctrl+A")
+	j.press("Ctrl+K")
+	must(j.t, j.terminal.Type("minimal"))
+	j.press("Enter")
+	j.expect("Active Sessions")
+	must(j.t, j.terminal.Resize(80, 24))
+	j.expect("gpt (mini)")
+	j.capture("card-minimal-80", "The model and minimal reasoning effort both remain identifiable at 80×24.")
+	must(j.t, j.terminal.Resize(117, 40))
+	j.expect("gpt (minimal)")
+	must(j.t, j.terminal.Resize(120, 40))
+	j.expect("gpt- (minimal)")
+	j.capture("card-minimal-120", "A wider card retains the model fragment beside minimal reasoning effort.")
 }
 
 func runLaunchFocus(j *nativeJourney) session.Data {

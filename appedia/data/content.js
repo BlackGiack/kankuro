@@ -89,9 +89,63 @@ window.APPEDIA_CONTENT = {
       "comes back through Bubble Tea's Update"
     ]
   },
-  "snapshot": "Larger puppets and adaptive card capability labels",
+  "snapshot": "Reasoning effort on dashboard cards",
   "pitch": "Organize agent configurations and sessions into independent dashboards. Share selected cards across dashboards while keeping each session, workspace identity and conversation binding in its creation dashboard.",
   "pitch2": "Bubble Tea uses independent application contracts through focused capabilities. The application service owns membership and operations. The center keeps the selected-session header above authored reports or bounded workspace information. Raw terminal output is available through the human attachment. Schedule dashboard prompts and follow their shared delivery path with MCP messages.",
+  "capabilities": [
+    {
+      "id": "dashboard-cards",
+      "title": "Configure reusable ID cards",
+      "description": "Save a CLI, model, reasoning effort and workspace for future sessions.",
+      "behavior": "The dashboard shows the model and saved reasoning effort together. Narrow cards keep a fragment of each value when both cannot fit.",
+      "example": "Edit a Codex card to use gpt-6-sol with high reasoning effort, then return to the dashboard.",
+      "technical": "Dashboard inventory copies the saved effort into the card row. The terminal formatter fits the model and effort to the available display columns.",
+      "refs": [
+        "config.IDCard",
+        "components.cardMetadata"
+      ],
+      "flows": [
+        "dashboard-card-metadata"
+      ],
+      "tests": [
+        "card-reasoning"
+      ]
+    },
+    {
+      "id": "session-terminals",
+      "title": "Launch and reattach to agent sessions",
+      "description": "Start a configured agent in a workspace and return to it later.",
+      "behavior": "The dashboard retains the selected session after a terminal detach, so you can reopen the same process.",
+      "example": "Launch a card, name its session, press Ctrl+K to return to the dashboard, then press Enter to reattach.",
+      "technical": "The session manager owns the process and attachment lifecycle. The dashboard tracks focus after publication.",
+      "refs": [
+        "session.Manager"
+      ],
+      "flows": [
+        "launch",
+        "launch-focus"
+      ],
+      "tests": [
+        "launch-focus"
+      ]
+    },
+    {
+      "id": "scoped-messaging",
+      "title": "Send dashboard messages and collect reports",
+      "description": "Coordinate work using agent prompts, schedules and correlated replies.",
+      "behavior": "Send a prompt to a selected session and see retained reports in the dashboard center. A qualifying report can wake its original sender.",
+      "example": "Schedule a prompt for an agent, then select that session to inspect its latest reports.",
+      "technical": "The API and manager share scoped messaging rules, a delivery runner and persisted report history.",
+      "refs": [
+        "api.Service"
+      ],
+      "flows": [
+        "message-compose",
+        "reports",
+        "notification-dispatch"
+      ]
+    }
+  ],
   "concepts": [
     [
       "Dashboard",
@@ -147,6 +201,10 @@ window.APPEDIA_CONTENT = {
     [
       "Open a dashboard and return safely to the list.",
       "flow-navigation"
+    ],
+    [
+      "Trace the model and reasoning effort on a dashboard card.",
+      "flow-dashboard-card-metadata"
     ],
     [
       "Trace scoped launch through publication, confirmed naming and session-focus restoration.",
@@ -580,7 +638,7 @@ window.APPEDIA_CONTENT = {
     "components": {
       "label": "UI components",
       "sub": "lists, text and center",
-      "role": "Reusable terminal widgets; deleted-card sessions remain visible with an explanatory description. The Skills list reuses fitted labels until its items or width change. Capability lists provide their own selections, filtering and cursor windows for the editor’s responsive columns. The center uses the agent card name in a report header and adapts to narrow panes. The PNG renderer pairs pixel rows into Unicode half-blocks. On cards, transparent cells explicitly carry the card background.",
+      "role": "Reusable terminal widgets; deleted-card sessions remain visible with an explanatory description. The Skills list reuses fitted labels until its items or width change. Capability lists provide their own selections, filtering and cursor windows for the editor’s responsive columns. The center uses the agent card name in a report header and adapts to narrow panes. The PNG renderer pairs pixel rows into Unicode half-blocks. On cards, transparent cells explicitly carry the card background. The ID Cards metadata row fits the model and optional reasoning effort to the available columns.",
       "files": {
         "card_list.go": "Render ID cards, size pages from available rows and keep selection valid",
         "session_list.go": "sessions pane list",
@@ -918,7 +976,7 @@ window.APPEDIA_CONTENT = {
     "api": {
       "label": "Application service",
       "sub": "membership and operations",
-      "role": "Coordinates scoped session operations, messaging and recoverable card and dashboard deletion. Cascades preserve temporary trust checkpoints across progress writes and overlapping retries. Card duplication shares the editor visibility check and projects a writable new-card draft. Workspace inspection reports tracked Git changes for the selected session. The scheduler owns timing and queues each due dashboard prompt through the existing runner. MCP sends enter the runner as immediate, activation-scoped operations. Puppet choices carry detached pixel samples in editor and inventory reads.",
+      "role": "Coordinates scoped session operations, messaging and recoverable card and dashboard deletion. Cascades preserve temporary trust checkpoints across progress writes and overlapping retries. Card duplication shares the editor visibility check and projects a writable new-card draft. Workspace inspection reports tracked Git changes for the selected session. The scheduler owns timing and queues each due dashboard prompt through the existing runner. MCP sends enter the runner as immediate, activation-scoped operations. Puppet choices carry detached pixel samples in editor and inventory reads. Dashboard inventory reads carry saved model and reasoning effort for owned and shared cards.",
       "key": [
         "Service",
         "membershipInventory",
@@ -1072,7 +1130,7 @@ window.APPEDIA_CONTENT = {
     "contracts": {
       "label": "api/contracts",
       "sub": "independent facts",
-      "role": "Define independent application inputs, outcomes and resource contracts consumed by the frontend. No backend storage records or terminal presentation types. Skill options carry source provenance for editor display. Message requests capture the selected process and delivery mode. Message events carry a scoped result to the dashboard. PuppetRaster aliases the shared artwork.Raster value.",
+      "role": "Define independent application inputs, outcomes and resource contracts consumed by the frontend. No backend storage records or terminal presentation types. Skill options carry source provenance for editor display. Message requests capture the selected process and delivery mode. Message events carry a scoped result to the dashboard. PuppetRaster aliases the shared artwork.Raster value. Card summaries include saved reasoning effort for dashboard reads.",
       "files": {
         "center.go": "Reports, workspace entries and subscription contract",
         "inventory.go": "Dashboard/card/session focused summaries",
@@ -1097,7 +1155,7 @@ window.APPEDIA_CONTENT = {
     "models": {
       "label": "ui/models",
       "sub": "presentation data",
-      "role": "Own display rows, local editor drafts and detached center presentation state. Application policy and persistence remain behind contracts. Session rows carry the process identity used by the composer. Puppet references resolve by exact ID before legacy name lookup.",
+      "role": "Own display rows, local editor drafts and detached center presentation state. Application policy and persistence remain behind contracts. Session rows carry the process identity used by the composer. Puppet references resolve by exact ID before legacy name lookup. Card rows carry the optional reasoning effort into the list.",
       "files": {
         "session_center.go": "Center state and deep-copy boundary"
       },
@@ -1279,6 +1337,7 @@ window.APPEDIA_CONTENT = {
         "recovery",
         "quit",
         "dashboard",
+        "dashboard-card-metadata",
         "card-pagination",
         "watch"
       ]
@@ -5009,7 +5068,7 @@ window.APPEDIA_CONTENT = {
     },
     "dashboard": {
       "title": "Render owned sessions, cards and session center",
-      "summary": "The dashboard keeps its three-pane layout. Center reports or workspace facts replace terminal artwork/output; session actions remain in the session list. A scoped message status temporarily reserves one row at the top of the dashboard.",
+      "summary": "The dashboard keeps its three-pane layout. Center reports or workspace facts replace terminal artwork/output; session actions remain in the session list. A scoped message status temporarily reserves one row at the top of the dashboard. The ID Cards pane shows a card’s saved reasoning effort beside the model.",
       "participants": [
         [
           "dash",
@@ -9191,7 +9250,7 @@ window.APPEDIA_CONTENT = {
     },
     "card-pagination": {
       "title": "Fit complete ID cards in the dashboard",
-      "summary": "Resize and search recalculate the page from the available list rows. Each card uses its available width and height for skill and persona labels.",
+      "summary": "Resize and search recalculate the page from the available list rows. Each card uses its available width and height for skill and persona labels. Narrow cards give the model and reasoning effort space before the driver.",
       "participants": [
         [
           "dash",
@@ -10477,6 +10536,82 @@ window.APPEDIA_CONTENT = {
           "tests/e2e/png_puppet_test.go"
         ]
       }
+    },
+    "dashboard-card-metadata": {
+      "title": "Show saved reasoning effort on a dashboard card",
+      "summary": "A dashboard refresh reads the saved card and renders its metadata within the available terminal columns.",
+      "participants": [
+        [
+          "svc",
+          "api.Service"
+        ],
+        [
+          "dash",
+          "views.Dashboard"
+        ],
+        [
+          "row",
+          "models.CardRow"
+        ],
+        [
+          "list",
+          "components.CardList"
+        ],
+        [
+          "term",
+          "puppet-screen"
+        ]
+      ],
+      "steps": [
+        [
+          "svc",
+          "svc",
+          "call",
+          "Summarize card for inventory",
+          "The summary also copies ReasoningEffort from the saved ID card.",
+          "api.summarizeCard"
+        ],
+        [
+          "svc",
+          "dash",
+          "return",
+          "Apply inventory",
+          "The dashboard refresh rebuilds presentation rows.",
+          "views.Dashboard.SetInventory"
+        ],
+        [
+          "dash",
+          "row",
+          "call",
+          "Build card row",
+          "The row also carries the optional effort string.",
+          "models.CardRows"
+        ],
+        [
+          "dash",
+          "list",
+          "call",
+          "Set dashboard card rows",
+          "",
+          "components.CardList.SetRows"
+        ],
+        [
+          "list",
+          "list",
+          "call",
+          "Fit metadata in display columns",
+          "The formatter sanitizes text and reserves space for both fields at supported narrow widths.",
+          "components.cardMetadata"
+        ],
+        [
+          "list",
+          "term",
+          "call",
+          "Show card metadata",
+          "The renderer puts effort beside the model, with the full driver line when it fits.",
+          "components.renderCardItem"
+        ]
+      ]
     }
   },
   "rules": [
@@ -11002,14 +11137,15 @@ window.APPEDIA_CONTENT = {
     },
     {
       "q": "Change how cards look",
-      "a": "Keep the delegate height aligned with the rendered card so page counts follow the available rows. The label renderer uses the left column’s width and the rows below the card metadata. The dashboard passes artwork bounds and the card background to the PNG half-block renderer.",
+      "a": "Keep the delegate height aligned with the rendered card so page counts follow the available rows. The label renderer uses the left column’s width and the rows below the card metadata. The dashboard passes artwork bounds and the card background to the PNG half-block renderer. The card metadata gives the model and reasoning effort priority when space is tight.",
       "refs": [
         "components.RenderCardItem",
         "components.NewCardList",
         "components.CardList.Pages",
         "components.RenderRasterOn",
         "components.cardGeometry",
-        "components.renderPillRows"
+        "components.renderPillRows",
+        "components.cardMetadata"
       ]
     },
     {
@@ -16486,6 +16622,97 @@ window.APPEDIA_CONTENT = {
             "limit": "Local fixtures cover oversized input and special characters. The expanded-card assertion covers display separately."
           }
         ]
+      },
+      {
+        "id": "card-reasoning",
+        "area": "Dashboard",
+        "title": "Read reasoning effort on an ID card",
+        "summary": "The dashboard displays the card model and optional effort on the same row.",
+        "sources": {
+          "refs": [
+            "api.summarizeCard",
+            "models.CardRows",
+            "components.renderCardItem",
+            "components.cardMetadata"
+          ]
+        },
+        "scenarios": [
+          {
+            "id": "saved",
+            "title": "Display the saved effort",
+            "dimension": "behavior",
+            "summary": "Confirm the stored value reaches the rendered card and persists after editing.",
+            "status": "tested",
+            "limit": "One owned card is asserted through the API and terminal journey.",
+            "evidence": [
+              "dashboard-reasoning-inventory",
+              "dashboard-reasoning-metadata",
+              "dashboard-reasoning-terminal"
+            ],
+            "captures": [
+              "dashboard-reasoning-high-200"
+            ],
+            "flows": [
+              "dashboard-card-metadata"
+            ]
+          },
+          {
+            "id": "optional",
+            "title": "Use default formatting when fields are omitted",
+            "dimension": "behavior",
+            "summary": "Check empty or whitespace-only effort and the explicit effort with a CLI default model.",
+            "status": "tested",
+            "limit": "Renderer assertions use a wide card for the exact text.",
+            "evidence": [
+              "dashboard-reasoning-metadata",
+              "dashboard-reasoning-narrow"
+            ],
+            "captures": [],
+            "flows": [
+              "dashboard-card-metadata"
+            ]
+          },
+          {
+            "id": "widths",
+            "title": "Keep the model and effort visible while resizing",
+            "dimension": "layout",
+            "summary": "Check supported dashboard sizes and preservation of the card rectangle with clipped values.",
+            "status": "tested",
+            "limit": "The journey samples the listed viewport sizes. Unit tests cover adjacent widths and one long Unicode effort.",
+            "evidence": [
+              "dashboard-reasoning-terminal",
+              "dashboard-reasoning-narrow",
+              "dashboard-reasoning-resize",
+              "dashboard-reasoning-sanitize",
+              "dashboard-reasoning-geometry"
+            ],
+            "captures": [
+              "dashboard-reasoning-high-80",
+              "dashboard-reasoning-high-120",
+              "dashboard-reasoning-high-200",
+              "dashboard-reasoning-minimal-80",
+              "dashboard-reasoning-minimal-120"
+            ],
+            "flows": [
+              "dashboard-card-metadata"
+            ]
+          },
+          {
+            "id": "launch",
+            "title": "Launch and reattach after editing the card",
+            "dimension": "interaction",
+            "summary": "Check ordinary keyboard actions and reattachment to the original live process.",
+            "status": "tested",
+            "limit": "The CLI runs offline with no agent prompts.",
+            "evidence": [
+              "e2e-launch-focus"
+            ],
+            "captures": [],
+            "flows": [
+              "dashboard-card-metadata"
+            ]
+          }
+        ]
       }
     ],
     "evidence": [
@@ -16736,19 +16963,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "tests/e2e/codex_offline_test.go",
-        "proves": "Starts idle Codex and checks directory refresh, resize and retained report text. After restart the report shows the agent card name.",
+        "proves": "Starts idle Codex and checks directory refresh, resize and retained report text. After restart the report shows the agent card name. The supported minimum size shows the directory label and the refreshed file.",
         "limits": "Linux only. The report is seeded through the real store. Codex receives no model prompts.",
-        "reviewedHash": "af38bbc0278ad052b4ce779363938c406c925c0fce9a6be64763912746046b81",
+        "reviewedHash": "179c7e3e4f7660982fd4e2f96121985d069311d4e68b5a77df1c6210c2cf31c1",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
-          "at": "2026-12-06T11:13:13.710756501Z",
-          "scope": "Starts idle Codex and checks directory refresh, resize and retained report text. After restart the report shows the agent card name.",
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports/directory$' -count=1 -timeout=3m -v",
+          "at": "2026-12-14T21:23:50.918926516Z",
+          "scope": "TestCodexOfflineWorkspaceAndReports/directory",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         },
         "line": 20,
-        "endLine": 74
+        "endLine": 75
       },
       {
         "id": "tui-launch-focus",
@@ -16758,15 +16985,15 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "file": "tests/e2e/launch_focus_test.go",
         "proves": "Checks dashboard focus after detach and reattaches to the same Codex PID.",
-        "limits": "Codex starts with a dummy credential and receives no prompt. Execution shown here is from the earlier checkout. This refresh compiled the tagged package and ran the model-free capture check.",
-        "reviewedHash": "b3322556b2918002831d1c7c5b35f9616ad746410f268d53a633f8d6ad461edb",
+        "limits": "The real terminal uses offline Codex and submits no agent prompt. Checkpoints assert terminal text and launch focus.",
+        "reviewedHash": "c2bca0f2fc660eef69d4890492b59af7ab5673a4e74fc20684d7f66f1b26eb57",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
-          "at": "2026-12-05T11:25:46.65678873Z",
-          "scope": "TestNativeLaunchFocusReturn",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+          "at": "2026-12-14T21:23:21.0359149Z",
+          "scope": "TestNativeLaunchFocusReturn with offline Codex",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         },
         "line": 28,
         "endLine": 33
@@ -16780,17 +17007,17 @@ window.APPEDIA_CONTENT = {
         "file": "tests/e2e/codex_offline_test.go",
         "proves": "Starts idle Codex and checks the Git empty state, the staged addition after refresh, and exclusion of the untracked sentinel. After restart the report shows the agent card name.",
         "limits": "Linux only. The report is seeded through the real store. Codex receives no model prompts.",
-        "reviewedHash": "af38bbc0278ad052b4ce779363938c406c925c0fce9a6be64763912746046b81",
+        "reviewedHash": "179c7e3e4f7660982fd4e2f96121985d069311d4e68b5a77df1c6210c2cf31c1",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$/^git$' -count=1 -timeout=3m -v",
-          "at": "2026-12-06T11:14:32.661251101Z",
-          "scope": "Starts idle Codex and checks the Git empty state, the staged addition after refresh, and exclusion of the untracked sentinel. After restart the report shows the agent card name.",
+          "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports/git$' -count=1 -timeout=3m -v",
+          "at": "2026-12-14T21:24:50.1080802Z",
+          "scope": "TestCodexOfflineWorkspaceAndReports/git",
           "revision": "WORKTREE",
-          "fingerprint": "ad1dec870ba029bfb2d4a57210441cce23c39fe5e8a45ca0101ff61cf29affcd"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         },
         "line": 20,
-        "endLine": 74
+        "endLine": 75
       },
       {
         "id": "tui-mcp",
@@ -16920,16 +17147,16 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/membership_internal_test.go",
-        "reviewedHash": "c87969fee4dfc1c9298b4816c20b219dafaa07c8651dde6743035470ae63ce17",
+        "reviewedHash": "9f8d35d705a41394334f103f27ede879607de876307938f9eb3aed32886253cc",
         "proves": "Creates and updates dashboard details, then checks the single returned inventory entry equals the update and retains the created identity.",
         "limits": "Service/repository test; no dashboard-list form key journey.",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:29.865093427Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.550638744Z",
           "scope": "TestDashboardDetailsThroughService",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         },
         "line": 348,
         "endLine": 369
@@ -16982,14 +17209,14 @@ window.APPEDIA_CONTENT = {
         "file": "internal/api/membership_internal_test.go",
         "proves": "Checks private/shared visibility, consumer edit denial, dashboard-local sessions, stale/foreign deletion confirmation, surviving foreign sessions and switching away from a deleted card.",
         "limits": "Service/repository/manager fixture with cat processes; no keyboard or MCP transport assertions.",
-        "reviewedHash": "c87969fee4dfc1c9298b4816c20b219dafaa07c8651dde6743035470ae63ce17",
+        "reviewedHash": "9f8d35d705a41394334f103f27ede879607de876307938f9eb3aed32886253cc",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:29.862544547Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.547906174Z",
           "scope": "TestReadDashboardDataScopesCardsAndSessions",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         },
         "line": 139,
         "endLine": 308
@@ -17002,14 +17229,14 @@ window.APPEDIA_CONTENT = {
         "file": "internal/api/membership_internal_test.go",
         "proves": "Blocks copying, changes sharing, then asserts no publication and release of the pending reservation.",
         "limits": "Injected workspace-copy gate; does not simulate every registry mutation.",
-        "reviewedHash": "c87969fee4dfc1c9298b4816c20b219dafaa07c8651dde6743035470ae63ce17",
+        "reviewedHash": "9f8d35d705a41394334f103f27ede879607de876307938f9eb3aed32886253cc",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:29.874727238Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.573082444Z",
           "scope": "TestScopedLaunchRevalidatesChangedCardBeforePublication",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         },
         "line": 403,
         "endLine": 458
@@ -17082,14 +17309,14 @@ window.APPEDIA_CONTENT = {
         "file": "internal/api/membership_internal_test.go",
         "proves": "Asserts foreign pending impact, required confirmation, cancelled launch and no published session.",
         "limits": "Controlled copier and service entry points; no confirmation-modal rendering.",
-        "reviewedHash": "c87969fee4dfc1c9298b4816c20b219dafaa07c8651dde6743035470ae63ce17",
+        "reviewedHash": "9f8d35d705a41394334f103f27ede879607de876307938f9eb3aed32886253cc",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:29.881440658Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.585027304Z",
           "scope": "TestConfirmedCardDeletionCancelsForeignPendingLaunch",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         },
         "line": 461,
         "endLine": 501
@@ -19329,18 +19556,18 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "kind": "E2E",
         "proves": "Real Codex startup screen after launch/name; detach restores selected created session; Enter reattaches to same live process, preserving exactly one older terminated session.",
-        "limits": "Startup-only; no agent prompt/provider inference or pixel-baseline comparison. Requires Codex installed. Historical observation retained in Appedia. Execution shown here is from the earlier checkout. This refresh compiled the tagged package and ran the model-free capture check.",
+        "limits": "The real terminal uses offline Codex and submits no agent prompt. Checkpoints assert terminal text and launch focus.",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
-          "at": "2026-12-05T11:25:46.65678873Z",
-          "scope": "TestNativeLaunchFocusReturn",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+          "at": "2026-12-14T21:23:21.0359149Z",
+          "scope": "TestNativeLaunchFocusReturn with offline Codex",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         },
         "line": 28,
         "endLine": 33,
-        "reviewedHash": "b3322556b2918002831d1c7c5b35f9616ad746410f268d53a633f8d6ad461edb"
+        "reviewedHash": "c2bca0f2fc660eef69d4890492b59af7ab5673a4e74fc20684d7f66f1b26eb57"
       },
       {
         "id": "center-author-order",
@@ -20398,17 +20625,17 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "line": 35,
-        "endLine": 56,
-        "reviewedHash": "b3322556b2918002831d1c7c5b35f9616ad746410f268d53a633f8d6ad461edb",
-        "proves": "Saves high with the terminal editor, reopens the saved card and matches high on the Reasoning effort row.",
-        "limits": "Covers an existing card at 120×40. The journey uses offline Codex and submits no model prompt. Clearing and stale saves are exercised by service tests.",
+        "endLine": 85,
+        "reviewedHash": "c2bca0f2fc660eef69d4890492b59af7ab5673a4e74fc20684d7f66f1b26eb57",
+        "proves": "Saves high, checks the dashboard and reopens the editor to verify persistence. A second save checks minimal at narrow widths.",
+        "limits": "The real terminal uses offline Codex and submits no agent prompt. Checkpoints assert terminal text and launch focus.",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
-          "at": "2026-12-05T11:25:46.65678873Z",
-          "scope": "TestNativeLaunchFocusReturn",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+          "at": "2026-12-14T21:23:21.0359149Z",
+          "scope": "TestNativeLaunchFocusReturn with offline Codex",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -20525,16 +20752,16 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "line": 28,
         "endLine": 33,
-        "reviewedHash": "b3322556b2918002831d1c7c5b35f9616ad746410f268d53a633f8d6ad461edb",
+        "reviewedHash": "c2bca0f2fc660eef69d4890492b59af7ab5673a4e74fc20684d7f66f1b26eb57",
         "proves": "Opens the card editor, saves high and reopens the card before launching offline Codex. Detach and reattach preserve the same live process.",
-        "limits": "Uses idle Codex and submits no prompt. The automated assertions check the editor value and launch behavior. Execution shown here is from the earlier checkout. This refresh compiled the tagged package and ran the model-free capture check.",
+        "limits": "The real terminal uses offline Codex and submits no agent prompt. Checkpoints assert terminal text and launch focus.",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
-          "at": "2026-12-05T11:25:46.65678873Z",
-          "scope": "TestNativeLaunchFocusReturn",
-          "revision": "fbe253bc18015f04dd348f68da858c5d99aede8a",
-          "fingerprint": "931c29d46edd8cf652ac6893a93c5be55f758279bd8d35fc8238488a2ee6c5e7"
+          "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+          "at": "2026-12-14T21:23:21.0359149Z",
+          "scope": "TestNativeLaunchFocusReturn with offline Codex",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -20827,14 +21054,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 458,
         "proves": "A card changed during activation cannot publish an obsolete launch.",
         "limits": "Exercises the retained admission rule on the default path.",
-        "reviewedHash": "c87969fee4dfc1c9298b4816c20b219dafaa07c8651dde6743035470ae63ce17",
+        "reviewedHash": "9f8d35d705a41394334f103f27ede879607de876307938f9eb3aed32886253cc",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-08T21:44:29.874727238Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.573082444Z",
           "scope": "TestScopedLaunchRevalidatesChangedCardBeforePublication",
-          "revision": "a5d3aa74e1af4dd4230d2da3b2771c06eb8aec42",
-          "fingerprint": "f3a693b372d1b737dcf18da1d64bd6773dc73f112b76cc328dca0c6bd94df8e7"
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -22207,14 +22434,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 251,
         "proves": "Checks that selected and unselected cards match the delegate height at three widths with a wide capability name.",
         "limits": "Uses a fixture card and the component renderer.",
-        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
+        "reviewedHash": "cfb802efefe218d54de8b2f9ad91a7f1b426b96d407a0618629bdd416b20cda8",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T21:59:52.504111415Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.306926239Z",
           "scope": "TestCardListRenderedHeight",
           "revision": "WORKTREE",
-          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -22227,14 +22454,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 279,
         "proves": "Checks page totals, visible names and complete borders at 13, 14, 20 and 21 rows.",
         "limits": "Checks the first page of a four-card fixture.",
-        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
+        "reviewedHash": "cfb802efefe218d54de8b2f9ad91a7f1b426b96d407a0618629bdd416b20cda8",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T21:59:52.508635035Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.320440109Z",
           "scope": "TestCardListPaginationCapacity",
           "revision": "WORKTREE",
-          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -22247,14 +22474,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 304,
         "proves": "Checks selected card identity after resize and refresh, one match, empty results and clearing the search.",
         "limits": "Uses the card list model directly.",
-        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
+        "reviewedHash": "cfb802efefe218d54de8b2f9ad91a7f1b426b96d407a0618629bdd416b20cda8",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T21:59:52.510422995Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.320463919Z",
           "scope": "TestCardListSelectionAfterRefreshAndFilter",
           "revision": "WORKTREE",
-          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -22287,14 +22514,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 83,
         "proves": "Checks exact card rectangles across widths and selection states with long labels, wide Unicode and empty capability lists.",
         "limits": "Standalone renderer in compact geometry. The resize test covers expanded cards.",
-        "reviewedHash": "271d1f728679a372c2eda78129dc278af984ba70fa3e6743aa9932f9c2361fe0",
+        "reviewedHash": "afba1755ef5e67ea9ec02db224baedf22c8b60cb5f9d7b90312ecbf8d341ca67",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T21:59:53.276601757Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:35.236516707Z",
           "scope": "TestRenderCardItemStaysIntactAcrossWidths",
           "revision": "WORKTREE",
-          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -23017,16 +23244,16 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "kind": "E2E",
-        "proves": "Checks the saved ID, 16×8 artwork in the selector, expanded card, editor and session header, and the 10×5 compact editor portrait.",
+        "proves": "Checks the saved ID, 16×8 artwork in the selector, expanded card, editor and session header, and the 10×5 compact editor portrait. Artwork bounds are checked in display columns after normalizing blank terminal cells.",
         "limits": "One synthetic 16×16 yellow PNG, two terminal sizes, and a model-free agent process.",
-        "reviewedHash": "70e7b645f5b8c30be8f210905f201baeff9ee46630206970f3e2896d30335ca2",
+        "reviewedHash": "f2093562ca45b084158e7d828b7716bdd07fff91e2e58173323c1485dbad83ca",
         "result": {
           "status": "passed",
-          "command": "go test -tags=e2e ./tests/e2e -run '^TestPNGPuppetJourney$' -count=1 -timeout=3m",
-          "at": "2026-12-12T00:52:07.57741076Z",
+          "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+          "at": "2026-12-14T21:23:26.348499606Z",
           "scope": "TestPNGPuppetJourney",
-          "revision": "99652dc",
-          "fingerprint": "dba0b7c1280cf9875ba0fc0eeac696dae1b98d49b62ed7c958e95bff74c3b809"
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         },
         "line": 20,
         "endLine": 166
@@ -23462,14 +23689,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Uses the list component with three synthetic cards.",
         "line": 306,
         "endLine": 340,
-        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
+        "reviewedHash": "cfb802efefe218d54de8b2f9ad91a7f1b426b96d407a0618629bdd416b20cda8",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T21:59:52.516344445Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.325098059Z",
           "scope": "TestCardListResizePreservesSelectionAndArtworkBudget",
           "revision": "WORKTREE",
-          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -23525,14 +23752,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Uses an in-memory dashboard list with 15 labels on one card.",
         "line": 350,
         "endLine": 391,
-        "reviewedHash": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
+        "reviewedHash": "cfb802efefe218d54de8b2f9ad91a7f1b426b96d407a0618629bdd416b20cda8",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T21:59:52.521345165Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.334696099Z",
           "scope": "TestCardListReflowsCapabilitiesOnResize",
           "revision": "WORKTREE",
-          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -23546,14 +23773,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Standalone card renderer at deliberately narrow widths.",
         "line": 113,
         "endLine": 127,
-        "reviewedHash": "271d1f728679a372c2eda78129dc278af984ba70fa3e6743aa9932f9c2361fe0",
+        "reviewedHash": "afba1755ef5e67ea9ec02db224baedf22c8b60cb5f9d7b90312ecbf8d341ca67",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T21:59:53.278701877Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:35.239266727Z",
           "scope": "TestRenderCardItemRemeasuresTwoDigitOverflow",
           "revision": "WORKTREE",
-          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -23567,14 +23794,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Standalone compact-height card with six skills.",
         "line": 87,
         "endLine": 111,
-        "reviewedHash": "271d1f728679a372c2eda78129dc278af984ba70fa3e6743aa9932f9c2361fe0",
+        "reviewedHash": "afba1755ef5e67ea9ec02db224baedf22c8b60cb5f9d7b90312ecbf8d341ca67",
         "result": {
           "status": "passed",
-          "command": "go test -json -count=1 -timeout=3m -covermode=atomic -coverprofile=<profile> ./...",
-          "at": "2026-12-12T21:59:53.278404127Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:35.239007427Z",
           "scope": "TestRenderCardItemSummarisesPillsThatDoNotFit",
           "revision": "WORKTREE",
-          "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       },
       {
@@ -23594,6 +23821,153 @@ window.APPEDIA_CONTENT = {
           "scope": "TestCapabilityCardCaptures on the working tree",
           "revision": "WORKTREE",
           "fingerprint": "ff698271e3aeda5883568a22187075aaf824e65eae34f8637565354be283641f"
+        }
+      },
+      {
+        "id": "dashboard-reasoning-inventory",
+        "name": "TestReadDashboardOverviewReturnsFocusedOwnedRows",
+        "kind": "Integration",
+        "file": "internal/api/membership_internal_test.go",
+        "line": 502,
+        "endLine": 521,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Reads a saved owned card through the real dashboard inventory service and checks its high effort.",
+        "limits": "Asserts one owned card. Shared cards use the same summary mapper.",
+        "reviewedHash": "9f8d35d705a41394334f103f27ede879607de876307938f9eb3aed32886253cc",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.592764664Z",
+          "scope": "TestReadDashboardOverviewReturnsFocusedOwnedRows",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
+        }
+      },
+      {
+        "id": "dashboard-reasoning-metadata",
+        "name": "TestCardMetadataReasoningEffort",
+        "kind": "Unit",
+        "file": "internal/ui/components/card_list_test.go",
+        "line": 405,
+        "endLine": 422,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks the exact line with a configured effort, omitted effort, whitespace-only effort and the CLI default model.",
+        "limits": "Renders a card from an inventory summary at a wide width.",
+        "reviewedHash": "cfb802efefe218d54de8b2f9ad91a7f1b426b96d407a0618629bdd416b20cda8",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.337164329Z",
+          "scope": "TestCardMetadataReasoningEffort",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
+        }
+      },
+      {
+        "id": "dashboard-reasoning-narrow",
+        "name": "TestCardMetadataReservesSpaceForEffort",
+        "kind": "Unit",
+        "file": "internal/ui/components/card_list_test.go",
+        "line": 424,
+        "endLine": 444,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks visible model and effort in narrow cards for high, minimal and a long Unicode effort.",
+        "limits": "Exercises the card renderer at selected widths. The dashboard owns the pane sizes.",
+        "reviewedHash": "cfb802efefe218d54de8b2f9ad91a7f1b426b96d407a0618629bdd416b20cda8",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.339496999Z",
+          "scope": "TestCardMetadataReservesSpaceForEffort",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
+        }
+      },
+      {
+        "id": "dashboard-reasoning-resize",
+        "name": "TestCardMetadataModelFragmentGrowsWithWidth",
+        "kind": "Unit",
+        "file": "internal/ui/components/card_list_test.go",
+        "line": 446,
+        "endLine": 464,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks that the visible model grows across five adjacent widths while minimal stays visible.",
+        "limits": "Uses one model and effort at the listed card widths.",
+        "reviewedHash": "cfb802efefe218d54de8b2f9ad91a7f1b426b96d407a0618629bdd416b20cda8",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:34.34091195Z",
+          "scope": "TestCardMetadataModelFragmentGrowsWithWidth",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
+        }
+      },
+      {
+        "id": "dashboard-reasoning-sanitize",
+        "name": "TestCardReasoningEffortClippedAndSanitized",
+        "kind": "Unit",
+        "file": "internal/ui/components/card_render_layout_test.go",
+        "line": 224,
+        "endLine": 233,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Checks a long Unicode effort with control characters, an intact card rectangle and a clipped suffix.",
+        "limits": "Uses the compact renderer with one adversarial string.",
+        "reviewedHash": "afba1755ef5e67ea9ec02db224baedf22c8b60cb5f9d7b90312ecbf8d341ca67",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:35.317902509Z",
+          "scope": "TestCardReasoningEffortClippedAndSanitized",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
+        }
+      },
+      {
+        "id": "dashboard-reasoning-geometry",
+        "name": "TestRenderCardItemStaysIntactAcrossWidths",
+        "kind": "Unit",
+        "file": "internal/ui/components/card_render_layout_test.go",
+        "line": 61,
+        "endLine": 83,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Sweeps card widths and checks card borders and height for selected and unselected cards across skill sets.",
+        "limits": "This existing check establishes the card geometry baseline with no explicit effort.",
+        "reviewedHash": "afba1755ef5e67ea9ec02db224baedf22c8b60cb5f9d7b90312ecbf8d341ca67",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-14T21:22:35.236516707Z",
+          "scope": "TestRenderCardItemStaysIntactAcrossWidths",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
+        }
+      },
+      {
+        "id": "dashboard-reasoning-terminal",
+        "name": "editAndReopenReasoningEffort",
+        "kind": "E2E",
+        "file": "tests/e2e/launch_focus_test.go",
+        "line": 35,
+        "endLine": 85,
+        "method": "automated",
+        "integration": "project",
+        "proves": "Uses the keyboard to save the model and effort, checks the dashboard at supported widths, and reopens the editor to verify persistence.",
+        "limits": "Runs the real TUI and an offline Codex launch. Captures document asserted checkpoints with no visual baseline comparison.",
+        "reviewedHash": "c2bca0f2fc660eef69d4890492b59af7ab5673a4e74fc20684d7f66f1b26eb57",
+        "result": {
+          "status": "passed",
+          "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+          "at": "2026-12-14T21:23:21.0359149Z",
+          "scope": "TestNativeLaunchFocusReturn with offline Codex",
+          "revision": "WORKTREE",
+          "fingerprint": "b5594ec1ff1e7e90cf80206c921f0b0e27f8552f3bc89faf3ca28f8444b2019a"
         }
       }
     ],
@@ -24543,7 +24917,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "e2e-card-effort-reopened",
         "title": "Saved reasoning effort after reopening",
-        "file": "tmp/terminal-evidence/native/card-effort-reopened.png",
+        "file": "tmp/appedia-reasoning/launch-verified/card-effort-reopened.png",
         "state": "Edit ID Card after saving and reopening the launch card.",
         "observation": "The Reasoning effort row reads high, directly below the Model row.",
         "limits": "The checkpoint covers saving and reopening an existing card at 120×40.",
@@ -24553,13 +24927,14 @@ window.APPEDIA_CONTENT = {
         ],
         "unit": "cells",
         "environment": "Kankuro terminal driven by the project tui-test Go harness",
-        "command": "go test -tags=e2e ./tests/e2e -count=1 -timeout=5m -json",
+        "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
         "assertions": [
           "Reopening the saved card shows high on the Reasoning effort row."
         ],
         "evidence": [
           "e2e-card-effort"
-        ]
+        ],
+        "at": "2026-12-14T21:23:21.0359149Z"
       },
       {
         "id": "duplicate-skills-120x40",
@@ -25201,6 +25576,116 @@ window.APPEDIA_CONTENT = {
         ],
         "evidence": [
           "capability-terminal"
+        ]
+      },
+      {
+        "id": "dashboard-reasoning-high-80",
+        "title": "High effort at 80×24",
+        "file": "tmp/appedia-reasoning/launch-verified/card-effort-80.png",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "state": "Dashboard after saving the card editor",
+        "observation": "The compact card keeps a model fragment and the full high effort on one line.",
+        "assertions": [
+          "The terminal contains gpt (high)."
+        ],
+        "limits": "Head capture from the project journey. The assertion checks terminal text.",
+        "at": "2026-12-14T21:23:21.0359149Z",
+        "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "environment": "Project tui-test with isolated Kankuro configuration and offline Codex",
+        "evidence": [
+          "dashboard-reasoning-terminal"
+        ]
+      },
+      {
+        "id": "dashboard-reasoning-high-120",
+        "title": "High effort at 120×40",
+        "file": "tmp/appedia-reasoning/launch-verified/card-effort-120.png",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "state": "Dashboard after saving the card editor",
+        "observation": "The wider card shows more of the model beside high.",
+        "assertions": [
+          "The terminal contains gpt-6-s (high)."
+        ],
+        "limits": "Head capture from the project journey. The assertion checks terminal text.",
+        "at": "2026-12-14T21:23:21.0359149Z",
+        "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "environment": "Project tui-test with isolated Kankuro configuration and offline Codex",
+        "evidence": [
+          "dashboard-reasoning-terminal"
+        ]
+      },
+      {
+        "id": "dashboard-reasoning-high-200",
+        "title": "Full metadata at 200×40",
+        "file": "tmp/appedia-reasoning/launch-verified/card-effort-dashboard.png",
+        "size": [
+          200,
+          40
+        ],
+        "unit": "cells",
+        "state": "Dashboard after saving the card editor",
+        "observation": "The driver, full model and effort fit on the existing metadata row.",
+        "assertions": [
+          "The terminal contains codex | gpt-6-sol (high)."
+        ],
+        "limits": "Head capture from the project journey. The assertion checks terminal text.",
+        "at": "2026-12-14T21:23:21.0359149Z",
+        "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "environment": "Project tui-test with isolated Kankuro configuration and offline Codex",
+        "evidence": [
+          "dashboard-reasoning-terminal"
+        ]
+      },
+      {
+        "id": "dashboard-reasoning-minimal-80",
+        "title": "Minimal effort at 80×24",
+        "file": "tmp/appedia-reasoning/launch-verified/card-minimal-80.png",
+        "size": [
+          80,
+          24
+        ],
+        "unit": "cells",
+        "state": "Dashboard after saving the card editor",
+        "observation": "Both fields retain text in the smallest supported view.",
+        "assertions": [
+          "The terminal contains gpt (mini)."
+        ],
+        "limits": "Head capture from the project journey. The assertion checks terminal text.",
+        "at": "2026-12-14T21:23:21.0359149Z",
+        "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "environment": "Project tui-test with isolated Kankuro configuration and offline Codex",
+        "evidence": [
+          "dashboard-reasoning-terminal"
+        ]
+      },
+      {
+        "id": "dashboard-reasoning-minimal-120",
+        "title": "Minimal effort at 120×40",
+        "file": "tmp/appedia-reasoning/launch-verified/card-minimal-120.png",
+        "size": [
+          120,
+          40
+        ],
+        "unit": "cells",
+        "state": "Dashboard after saving the card editor",
+        "observation": "The available width accommodates the complete effort and part of the model.",
+        "assertions": [
+          "The terminal contains gpt- (minimal)."
+        ],
+        "limits": "Head capture from the project journey. The assertion checks terminal text.",
+        "at": "2026-12-14T21:23:21.0359149Z",
+        "command": "go test -tags=e2e ./tests/e2e -skip '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
+        "environment": "Project tui-test with isolated Kankuro configuration and offline Codex",
+        "evidence": [
+          "dashboard-reasoning-terminal"
         ]
       }
     ]

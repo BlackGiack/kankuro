@@ -401,3 +401,64 @@ func capabilityCardLines(t *testing.T, view string, cardHeight int) []string {
 	t.Fatalf("missing complete capability card of height %d:\n%s", cardHeight, view)
 	return nil
 }
+
+func TestCardMetadataReasoningEffort(t *testing.T) {
+	for _, tc := range []struct{ name, model, effort, want string }{
+		{"configured", "gpt-6", "high", "codex | gpt-6 (high)"},
+		{"omitted", "gpt-6", "", "codex | gpt-6"},
+		{"whitespace", "gpt-6", " \t\n", "codex | gpt-6"},
+		{"default model", "", "high", "codex | (high)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows := models.CardRows([]contracts.CardSummary{{Name: "Card", Driver: "codex", Model: tc.model, ReasoningEffort: tc.effort}}, contracts.DisplayChoices{})
+			out := ansi.Strip(components.RenderCardItem(rows[0], false, 80))
+			line := strings.Split(out, "\n")[2]
+			content := strings.TrimSpace(strings.Split(line, "│")[1])
+			if content != tc.want {
+				t.Fatalf("metadata = %q, want %q; output:\n%s", content, tc.want, out)
+			}
+		})
+	}
+}
+
+func TestCardMetadataReservesSpaceForEffort(t *testing.T) {
+	for _, tc := range []struct {
+		width                       int
+		driver, model, effort, want string
+	}{
+		{80, "codex", "gpt-6-sol", "high", "codex | gpt-6-sol (high)"},
+		{25, "codex", "gpt-6-sol", "high", "gpt (high)"},
+		{30, "codex", "gpt-6-sol", "high", "gpt-6 (high)"},
+		{25, "codex", "", "high", "cod (high)"},
+		{25, "codex", "gpt-6-sol", "", "codex |..."},
+		{25, "codex", "gpt-6-sol", "minimal", "gpt (mini)"},
+		{25, "codex", "gpt-6-sol", "非常に長い推論強度", "gpt (非常)"},
+	} {
+		row := models.CardRow{Name: "Card", Driver: tc.driver, Model: tc.model, ReasoningEffort: tc.effort}
+		out := ansi.Strip(components.RenderCardItem(row, false, tc.width))
+		line := strings.Split(out, "\n")[2]
+		if !strings.Contains(line, tc.want) {
+			t.Errorf("width %d: missing %q in %q", tc.width, tc.want, line)
+		}
+	}
+}
+
+func TestCardMetadataModelFragmentGrowsWithWidth(t *testing.T) {
+	row := models.CardRow{Name: "Card", Driver: "codex", Model: "gpt-6-sol", ReasoningEffort: "minimal"}
+	for _, tc := range []struct {
+		width int
+		want  string
+	}{
+		{31, "gpt (minimal)"},
+		{32, "gpt- (minimal)"},
+		{33, "gpt-6 (minimal)"},
+		{34, "gpt-6- (minimal)"},
+		{35, "gpt-6-s (minimal)"},
+	} {
+		out := ansi.Strip(components.RenderCardItem(row, false, tc.width))
+		line := strings.Split(out, "\n")[2]
+		if !strings.Contains(line, tc.want) {
+			t.Errorf("width %d: missing %q in %q", tc.width, tc.want, line)
+		}
+	}
+}
