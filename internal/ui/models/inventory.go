@@ -14,17 +14,17 @@ type DashboardRow struct {
 }
 
 type CardRow struct {
-	ID, OwnerDashboardID, Name, Driver, Model string
-	Shared                                    bool
-	SkillIDs, PersonaIDs                      []string
-	SkillNames, PersonaNames                  []string
-	PuppetName, FaceStyle                     string
-	PuppetBuiltin                             bool
-	PuppetRaster                              contracts.PuppetRaster
-	PuppetLines                               []string
-	DeletionState                             string
-	Launch, Edit, Delete, Retry, Inspect      contracts.Availability
-	FilterKey                                 string
+	ID, OwnerDashboardID, Name, Driver, Model, ReasoningEffort string
+	Shared                                                     bool
+	SkillIDs, PersonaIDs                                       []string
+	SkillNames, PersonaNames                                   []string
+	PuppetName, FaceStyle                                      string
+	PuppetBuiltin                                              bool
+	PuppetRaster                                               contracts.PuppetRaster
+	PuppetLines                                                []string
+	DeletionState                                              string
+	Launch, Edit, Delete, Retry, Inspect                       contracts.Availability
+	FilterKey                                                  string
 }
 
 type SessionRow struct {
@@ -115,7 +115,7 @@ func CardRows(cards []contracts.CardSummary, choices contracts.DisplayChoices) [
 	for _, card := range cards {
 		row := CardRow{
 			ID: card.ID, OwnerDashboardID: card.OwnerDashboardID, Name: card.Name, Driver: card.Driver,
-			Model: card.Model, Shared: card.Shared, SkillIDs: cloneStrings(card.SkillIDs),
+			Model: card.Model, ReasoningEffort: card.ReasoningEffort, Shared: card.Shared, SkillIDs: cloneStrings(card.SkillIDs),
 			PersonaIDs: cloneStrings(card.PersonaIDs), PuppetName: card.Puppet, FaceStyle: card.FaceStyle,
 			DeletionState: card.DeletionState, Launch: card.Launch, Edit: card.Edit,
 			Delete: card.Delete, Retry: card.Retry, Inspect: card.Inspect,

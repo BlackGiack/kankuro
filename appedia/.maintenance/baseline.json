@@ -7,7 +7,7 @@
     "python": "",
     "infra": ""
   },
-  "tools": "cba2a756c0830b1ed67b33a893141de13a3ddcf89b1b01a4458bdaa0b328ffc9",
+  "tools": "57392857992d244006acc5cd42814f7231138ab0f9d35019841d9b4b4ee544d2",
   "toolchain": {
     "node": "v20.19.4",
     "dot": "dot - graphviz version 2.42.4 (0)",
@@ -15,7 +15,7 @@
     "go": "go version go1.27.3 linux/amd64"
   },
   "git": {
-    "commit": "b89369443d44d35728cebcc41a65ad178fe844c4",
+    "commit": "d552687639510bedf4dc1e710b1c5c0fda4faf45",
     "dirty": true
   },
   "files": {
@@ -55,8 +55,8 @@
     "docs/frontend-boundary.md": "aa36344ceb732e60244724b411c5c9801e8da938aa045fab824b7c5d70bf7404",
     "docs/screenshots/dashboard.png": "148224fd01aa8ece2224376864bfaa1d89357cd2068ea49a7df9a054af729f0b",
     "docs/screenshots/native-codex.png": "df216dd168b11adb22f06ae0acec5e5b6ef5ddb3f8bbf880bef8a3841c824a5f",
-    "go.mod": "6206e88bae281b081f81332afcbd7c9abba15abc00b3af9a49b4057fb46afa83",
-    "go.sum": "757eb425c6d8b505cc1da953c2de1b06b7cca362dfd097c9cc773c2722edf6d9",
+    "go.mod": "0d4896a45e0e5947172e6afa2b8dc6be64fabcc7cac0c4a96033f5abe674ef8a",
+    "go.sum": "df661516e89546edc58dc25ae515c7c600340370f38413442b9aaa182ee643da",
     "internal/api/attachment_test.go": "303a4cd5797b143da24464df00fd9d4c59049a5fc6255869d813501233027e4a",
     "internal/api/attachment.go": "9e88ea74509764a5f63ac6fb5acdc5f9d5ee6ba18cdfdf5b199d6e8ae8bcf9fa",
     "internal/api/card_cleanup_internal_test.go": "b52f2d3dd2585929ba9f1192713254a8539d9ecb307988d26e7abb7ea592589e",
@@ -88,7 +88,7 @@
     "internal/api/contracts/conversation.go": "87bd5d9be64fe459308004bca4d095d428ba348e48c53de79085c70ee764975f",
     "internal/api/contracts/deletion.go": "c56d0cbdcb2c651c48d9fb4c4b02c0401ddef2fbfc647b47dc2dbc88078eef29",
     "internal/api/contracts/doc.go": "e087ff40180c3a974209d7708c9c70dcc9c4af657ff46b195744fc68addfd658",
-    "internal/api/contracts/inventory.go": "104bd20a0404a2ca67f78930647071a37236c40df04bdfb871c360c070310cec",
+    "internal/api/contracts/inventory.go": "aaac82a9f1bacb6cd90abd7ae0ad6c546fb3a770b9afc561aee5369eee664006",
     "internal/api/contracts/messaging.go": "8195d69601535318cc2c4711cc316206bc2e5323051dc691ac7e93f6df1942b7",
     "internal/api/contracts/session_actions_test.go": "0d438815b5611d65f3cd66d5c96361bf4ca7ed8b46bce1ea37d9fa4a13d62638",
     "internal/api/contracts/session_actions.go": "e75ff6104b43b31ff3e0b692f30e7db3c43eda17fc3d8fd9d3c1a64b907349f3",
@@ -102,9 +102,9 @@
     "internal/api/human_messaging_test.go": "de33b2b3100bd7e3c6b602fcbd544495d2757cdb2df87a226d9a7f838a900160",
     "internal/api/human_messaging.go": "483882c29dc3104321d9a129c2502c50fdf46c86c7ec634931bc07f281c6dc61",
     "internal/api/inspection_runtime_test.go": "6df6907a9f82ded9c9630b78044cc58fe22938ac554baadb19ec322a3efaa60a",
-    "internal/api/inventory_reads.go": "a181d3f6271025bde7ea7c154c4e879e81618e389945fddf8584b889d48bdb04",
+    "internal/api/inventory_reads.go": "0312a33a45a85b5b2800626f61d22cedc26771d36577c927b43a89a8de4e6fd2",
     "internal/api/launch_fixture_test.go": "c8b6904317c8ceafcc140cab543324f524cab1a77b28ca411bde79f0d3ab31a4",
-    "internal/api/membership_internal_test.go": "c87969fee4dfc1c9298b4816c20b219dafaa07c8651dde6743035470ae63ce17",
+    "internal/api/membership_internal_test.go": "9f8d35d705a41394334f103f27ede879607de876307938f9eb3aed32886253cc",
     "internal/api/membership.go": "6b11f09102843bd3c13cd38ea26b43cd3f56370a8eb40ad80455c106c40487a9",
     "internal/api/message_scheduler_test.go": "c7182150983dc1513ce6f5e4495489e222b14b2f7af2272d97dace4cf9fd261d",
     "internal/api/message_scheduler.go": "af8cc7ac0146d50158d7076abca27dc0dda0def24e66b1211b3a2a33888f0e95",
@@ -290,10 +290,10 @@
     "internal/ui/components/capability_labels_cache_test.go": "458471ef2afeef0cf32b2b3320efb73ebd220a8fe7a7002d38327882ce3ea223",
     "internal/ui/components/capability_list_layout_test.go": "8e12f971e0712d6ea16462ab0fdebe127e0c0900010e78859afa4390ec9467e7",
     "internal/ui/components/capability_list.go": "aaf60e725c84bbf5831e835ab4caff9ce239d697ce6712f030359251e042076a",
-    "internal/ui/components/card_list_test.go": "7ad9f4efef1eff5ea2b037c2a849b680455e46217fac66f067f156519bec008a",
-    "internal/ui/components/card_list.go": "3bfdef71de6cc339d6bcdc6edeaebb94ca2ab081269c064b427fc8b5a186fa68",
-    "internal/ui/components/card_render_layout_test.go": "271d1f728679a372c2eda78129dc278af984ba70fa3e6743aa9932f9c2361fe0",
-    "internal/ui/components/component_rows_test.go": "6d9ac51b65239ba0bd1f3d3e5a7ff3b3f90d40d209355850afe846e090ac3ce0",
+    "internal/ui/components/card_list_test.go": "cfb802efefe218d54de8b2f9ad91a7f1b426b96d407a0618629bdd416b20cda8",
+    "internal/ui/components/card_list.go": "1ecab7bc25489235e52641fee7401c2d5b39fd14760ac8c615743e0b87aafcb0",
+    "internal/ui/components/card_render_layout_test.go": "afba1755ef5e67ea9ec02db224baedf22c8b60cb5f9d7b90312ecbf8d341ca67",
+    "internal/ui/components/component_rows_test.go": "a76755703d214cad2cf7d430a70c79f1fb6f2be8303d52edcb2c36493f0a6b00",
     "internal/ui/components/constants.go": "f10be2a74c9776a91ad2cfa42113544c8a6d57fd58e90c8e2baad4d00d6f4ac7",
     "internal/ui/components/filter.go": "15e699bd2a088726c6fa539bbfacef525aa8e0eb52a8363ea31f5b680064c978",
     "internal/ui/components/modal_test.go": "b906d1eecb9152ea1cc5abec5cd68e281544f1d022c070ac083b540a2eeb694a",
@@ -345,7 +345,7 @@
     "internal/ui/messages/messages.go": "18ea9857fc667b4d9a98b0b2f853ea28003de01f452ecc56c46969f21432867e",
     "internal/ui/models/card_editor.go": "abbfc14f57ad13fb14d40dfbdef7f6b940cbf68aae698cd174e53fa2103b0c80",
     "internal/ui/models/doc.go": "b0ed4b401290d7b0cc581fb8afad5eeb16b7a32a5c18b0d4278f5dcf37845b47",
-    "internal/ui/models/inventory.go": "44576a61f6b014c53efc4d3728d5213411e93fe6e7df2517a388931949a6efa5",
+    "internal/ui/models/inventory.go": "ee1d1e5ec08c4c1fe24270a72a1eba40e3491b9fe9dbd7985221ee5a16cf1dd2",
     "internal/ui/models/session_center.go": "49402589170bbb2d79f613c5c289f987578cb5257aa79363ceac1bb8eb7f8e85",
     "internal/ui/multi_dashboard_internal_test.go": "c90628f27e691c7c0b4aefbdeaaf4e4a0c2e774835ae9246bd541724a0927368",
     "internal/ui/navigation_test.go": "98939003809f765980af09bdf0f7a119d6a09b71409c9ed67eabd6da42a637aa",
@@ -430,15 +430,15 @@
     "README.md": "8eb6532c1a8d3e2d118e1d7596782a61c94a1694897a3d4ae8bd2003422d47f0",
     "tests/e2e/AGENTS.md": "f8a05d66b86652cae8abdfda6bd61549b2b87e0e116e967353c6bbf1659c5924",
     "tests/e2e/capture_test.go": "ffa002eb159ea6d7df4ab880987d48b76d9e2f5005983c0b2824f073d1227019",
-    "tests/e2e/codex_offline_test.go": "af38bbc0278ad052b4ce779363938c406c925c0fce9a6be64763912746046b81",
+    "tests/e2e/codex_offline_test.go": "179c7e3e4f7660982fd4e2f96121985d069311d4e68b5a77df1c6210c2cf31c1",
     "tests/e2e/codex_token_usage_test.go": "32d2db4028633b144215cd8e07c54073a63aca29dce22d8d0f1c5495728d9292",
     "tests/e2e/duplicate_skills_test.go": "d87a238c3e64ebfec87e23795727e411d8b865f4f96e09348e1f976e670587d8",
     "tests/e2e/environment_test.go": "cbdfafdec83c7e38a5c254ca25e25494e43c4b35bb9099b1409e429cdb3d7566",
-    "tests/e2e/launch_focus_test.go": "640763999345451fc2d5f85473cc0b682cb685599024e7a8fab673e73f4175cd",
+    "tests/e2e/launch_focus_test.go": "c2bca0f2fc660eef69d4890492b59af7ab5673a4e74fc20684d7f66f1b26eb57",
     "tests/e2e/mcp_manager_test.go": "ba1ccee4ce79fd4dc5b53cd91740f3383f2d6e2068e189bde4f7e466f3ec3ba5",
     "tests/e2e/native_agent_test.go": "7c2c33c6dec032a1babc0439321f2456a659a3504b690db8383dcedbf3305175",
     "tests/e2e/opencode_test.go": "8ddc67039685d99ee3b893760bec2ab399a7c59535676c45e2088ad68c32db29",
-    "tests/e2e/png_puppet_test.go": "70e7b645f5b8c30be8f210905f201baeff9ee46630206970f3e2896d30335ca2",
+    "tests/e2e/png_puppet_test.go": "f2093562ca45b084158e7d828b7716bdd07fff91e2e58173323c1485dbad83ca",
     "tests/e2e/provenance_test.go": "246912801d5a06c1923a1f574842f698a9f386183a80f3604876e8396079225d",
     "tests/e2e/README.md": "08f39950ed1f3ad6d7677effb32f5a313a512fd0fe91a4c9186fb05ff5207d55",
     "tests/e2e/run": "862a25c674c7d91f86cc86870735f51d4362ae03f24de60583dfa300a63d8029",
@@ -446,10 +446,10 @@
     "tests/e2e/settings_journey_test.go": "245df5e5c24175caeb5a178203872ff1e38f1a84f951cff71370eac836e064f7",
     "tests/e2e/testdata/puppets/25.png": "e4de9d13f74993458704988f26b60670143a63444115bad98069c23d69e7038f"
   },
-  "contentDigest": "42da6e04e51558763eefbbe3ab170181eeaa4c1fe32ff6504b41d5bd28a82f4b",
+  "contentDigest": "65592bba662f4abb7c7d1570659eb9e67996eab5ebbc182f40699ac54984dfa4",
   "models": {
     "code": "baseline-model.json",
     "infra": null
   },
-  "acceptedAt": "2026-12-12T22:31:54.880Z"
+  "acceptedAt": "2026-12-15T21:45:01.170Z"
 }

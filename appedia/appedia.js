@@ -246,7 +246,7 @@
     if (h.startsWith("infra/") && MODEL_INFRA) { bindSpace("infra"); lastInfra = h; setMode("explore", "infra"); renderExplore(h.slice(6) || "map"); return; }
     bindSpace("code");
     if (FILESYSTEM_ROUTE.test(h) || EXPLORE_ROUTE.test(h)) { lastExplore = h; setMode("explore"); renderExplore(h); }
-    else if (h === "presentation") { setMode("presentation"); renderIntroPanel($("#presentation")); }
+    else if (h === "presentation") { setMode("presentation"); renderPresentation(); }
     else if (h.startsWith("flow-")) { lastFlow = h; setMode("flows"); renderFlows(h.slice(5)); }
     else if (h === "rules" || h.startsWith("rule-")) { setMode("rules"); renderRules(h.startsWith("rule-") ? h.slice(5) : null); }
     else if (h === "tests" || h.startsWith("tests-")) { setMode("tests"); window.APPEDIA_TEST_UI.render(h); }
@@ -620,6 +620,59 @@
     zoomOutFrom = null;
     if (SPACE === "infra") renderIntroPanel(panel);
   }
+  function renderPresentation() {
+    const target = $("#presentation");
+    if (target.dataset.built) return;
+    target.dataset.built = "1";
+    const disclosure = (label, body, className) => el("details", { class: className },
+      el("summary", {}, label), el("div", { class: "presentation-detail" }, body));
+    const link = (label, route) => route ? el("a", { href: "#" + route }, label) : null;
+    const links = items => el("ul", { class: "presentation-links" }, items.filter(Boolean).map(item => el("li", {}, item)));
+    const paragraph = (text, className) => text ? el("p", { class: className, text }) : null;
+    const stats = MODEL_CODE.lineStats;
+    const metrics = [["total", "Total source lines"], ["tests", "Test lines"], ["comments", "Comment lines"], ["testComments", "Comments in tests"]];
+    const number = new Intl.NumberFormat();
+    const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
+    const statistics = el("section", { class: "presentation-stats" },
+      el("h2", { text: "Source at a glance" }),
+      stats ? el("dl", {}, metrics.map(([key, label]) => el("div", {},
+        el("dt", { text: label }),
+        el("dd", {}, el("strong", { text: number.format(stats[key]) }),
+          key !== "total" && stats.total ? el("small", { text: percent.format(stats[key] / stats.total) }) : null)))) : null,
+      paragraph(stats ? "Counts include blank lines. Comments in tests are included in both categories." : "Line counts are unavailable for this snapshot.", "muted"),
+      stats?.skipped ? paragraph(`${number.format(stats.skipped)} source files could not be counted.`, "muted") : null);
+    const capabilities = C.capabilities || [];
+    const capabilityList = capabilities.length ? el("section", { class: "presentation-capabilities" },
+      el("h2", { text: "What you can do" }),
+      capabilities.map(cap => disclosure([
+        el("strong", { text: cap.title }),
+        el("span", { class: "muted", text: cap.description }),
+      ], [
+        paragraph(cap.behavior),
+        paragraph(cap.example, "presentation-example"),
+        disclosure("How it works internally", [
+          paragraph(cap.technical),
+          links([
+            ...(cap.refs || []).map(ref => link(ref, resolveRef(ref)?.route)),
+            ...(cap.flows || []).map(id => link(C.flows[id]?.title || id, "flow-" + id)),
+            ...(cap.tests || []).map(id => link(C.tests?.features?.find(feature => feature.id === id)?.title || id, "tests-" + id)),
+          ]),
+        ], "presentation-internals"),
+      ], "presentation-capability"))) : null;
+    const technicalGuide = disclosure("Architecture and reading guide", [
+      paragraph(C.pitch2),
+      C.path.length ? links(C.path.map(([title, route]) => link(title, route))) : null,
+      C.concepts.length ? el("dl", { class: "presentation-concepts" }, C.concepts.map(([title, description, ref]) => [
+        el("dt", {}, (ref && link(title, resolveRef(ref)?.route)) || title), el("dd", { text: description }),
+      ])) : null,
+      paragraph("Use Explore for the package and filesystem maps, Flows for behavior, and Tests for evidence and coverage.", "muted"),
+    ], "presentation-guide");
+    target.replaceChildren(
+      el("header", { class: "presentation-intro" }, el("h1", { text: C.app }), paragraph(C.tagline, "presentation-tagline"), paragraph(C.pitch)),
+      statistics, capabilityList, technicalGuide,
+      C.snapshot ? paragraph(C.snapshot, "presentation-snapshot muted") : null);
+  }
+
   function renderIntroPanel(target) {
     target.replaceChildren(...[
       el("div", { class: "eyebrow", text: SPACE === "infra" ? "Infrastructure" : "Onboarding" }),

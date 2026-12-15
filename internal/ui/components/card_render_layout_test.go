@@ -220,3 +220,14 @@ func TestCardWithoutCapabilitiesKeepsDelegateHeight(t *testing.T) {
 		}
 	}
 }
+
+func TestCardReasoningEffortClippedAndSanitized(t *testing.T) {
+	card := config.IDCard{Name: "Card", Driver: "codex", Model: "gpt-6", ReasoningEffort: "高\t\x1b[31m" + strings.Repeat("理由", 40) + "\nEND"}
+	row := cardRowsFromConfig([]config.IDCard{card}, nil, nil, nil)[0]
+	out := components.RenderCardItem(row, false, components.CardListMinWidth)
+	assertIntactCard(t, out, "long reasoning effort")
+	plain := ansi.Strip(out)
+	if strings.ContainsAny(plain, "\t\r\x1b") || strings.Contains(plain, "END") || !strings.Contains(plain, "gpt (高 理由") {
+		t.Fatalf("effort was not sanitized and clipped: %q", plain)
+	}
+}
