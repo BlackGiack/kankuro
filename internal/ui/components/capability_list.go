@@ -375,7 +375,7 @@ func (c *CapabilityList) resolveRenderedLabels(width int) {
 	}
 	slices.Sort(ids)
 	for index, id := range ids {
-		if counts[labels[id]] < 2 {
+		if counts[labels[id]] <= 1 {
 			continue
 		}
 		for n := index + 1; ; n++ {

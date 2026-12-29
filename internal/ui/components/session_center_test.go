@@ -140,9 +140,15 @@ func TestSessionCenterNarrowReportAttribution(t *testing.T) {
 func TestSessionCenterVeryNarrowReport(t *testing.T) {
 	p := components.NewSessionCenter()
 	p.SetSession(&models.SessionRow{ID: "s", Name: "Session", CardName: "Worker A"})
-	p.SetData(models.SessionCenterData{SessionID: "s", Reports: []contracts.SessionReport{{
-		AuthorSessionID: "s", AuthorCardName: "Worker A", Kind: "completed", Text: "Body", CreatedAt: time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
-	}}})
+	p.SetData(models.SessionCenterData{SessionID: "s", Reports: []contracts.SessionReport{
+		{
+			AuthorSessionID: "s",
+			AuthorCardName:  "Worker A",
+			Kind:            "completed",
+			Text:            "Body",
+			CreatedAt:       time.Date(2026, 11, 16, 12, 34, 0, 0, time.Local),
+		},
+	}})
 	for _, height := range []int{2, 3} {
 		p.SetSize(8, height)
 		got := ansi.Strip(p.View())

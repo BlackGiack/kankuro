@@ -116,7 +116,7 @@ func captureSkillLabels(j *mcpJourney, name string) {
 	screen, err := j.terminal.Text(tuitest.TextOptions{})
 	must(j.t, err)
 	found := map[string]bool{}
-	for _, row := range strings.Split(screen, "\n") {
+	for row := range strings.SplitSeq(screen, "\n") {
 		for _, label := range []string{"format (team-skills)", "format (local-skills)"} {
 			if strings.Contains(row, label) && strings.Contains(row, "[ ]") {
 				found[label] = true
@@ -128,7 +128,15 @@ func captureSkillLabels(j *mcpJourney, name string) {
 	}
 	_, err = j.terminal.Screenshot(filepath.Join(j.artifacts, name+".png"), tuitest.ScreenshotOptions{})
 	must(j.t, err)
-	j.run.Captures = append(j.run.Captures, mcpCapture{File: name + ".png", Size: j.size, Assertion: "Both format rows and their distinct team-skills and local-skills source labels are visible.", At: time.Now().UTC()})
+	j.run.Captures = append(
+		j.run.Captures,
+		mcpCapture{
+			File:      name + ".png",
+			Size:      j.size,
+			Assertion: "Both format rows and their distinct team-skills and local-skills source labels are visible.",
+			At:        time.Now().UTC(),
+		},
+	)
 }
 
 func seedSkillLabels(t *testing.T, sandbox, configDir string, extraSkills int) *config.FileRepository {

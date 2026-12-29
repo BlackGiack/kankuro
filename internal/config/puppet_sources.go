@@ -3,25 +3,28 @@ package config
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/BlackGiack/kankuro/internal/artwork"
 	"github.com/BlackGiack/kankuro/internal/ascii/characters"
+	"github.com/BlackGiack/kankuro/internal/config/puppetcache"
 	"github.com/clipperhouse/displaywidth"
 )
 
 const (
 	// Text sources can fill the expanded terminal artwork box.
-	maxPuppetLines      = 8
-	maxPuppetLineWidth  = 16
-	maxPuppetLineBytes  = 256
-	puppetRasterMaxSide = 32 // 4 KiB of packed pixels per cached puppet.
+	maxPuppetLines     = 8
+	maxPuppetLineWidth = 16
+	maxPuppetLineBytes = 256
 )
 
 func (r *FileRepository) ListPuppetSources() ([]string, error) {
@@ -70,7 +73,7 @@ func (r *FileRepository) UpdatePuppetSources(fn func([]string) ([]string, error)
 	if err != nil {
 		return err
 	}
-	updated, err := fn(current)
+	updated, err := fn(slices.Clone(current))
 	if err != nil {
 		return err
 	}
@@ -84,6 +87,11 @@ func (r *FileRepository) UpdatePuppetSources(fn func([]string) ([]string, error)
 		return &SyncFailedError{Err: err}
 	}
 	return nil
+}
+
+func isPuppetCandidate(entry os.DirEntry) bool {
+	ext := strings.ToLower(filepath.Ext(entry.Name()))
+	return !strings.HasPrefix(entry.Name(), ".") && (ext == ".puppet" || ext == ".png")
 }
 
 func (r *FileRepository) WritePuppetSourcesFile(f PuppetSourcesFile) error {
@@ -111,12 +119,12 @@ func (r *FileRepository) WritePuppetsFile(f PuppetsFile) error {
 	f.SchemaVersion = SchemaVersion
 	f.Puppets = slices.Clone(f.Puppets)
 	fitPuppetRasters(f.Puppets)
-	return r.WriteAtomic(filepath.Join(r.dir, PuppetsFilename), f)
+	return r.writeGenerated(filepath.Join(r.dir, PuppetsFilename), f)
 }
 
 func fitPuppetRasters(puppets []Puppet) {
 	for i := range puppets {
-		puppets[i].Raster = puppets[i].Raster.Fit(puppetRasterMaxSide, puppetRasterMaxSide)
+		puppets[i].Raster = puppets[i].Raster.Fit(puppetcache.MaxSide, puppetcache.MaxSide)
 	}
 }
 
@@ -165,6 +173,21 @@ func (r *FileRepository) syncPuppetsFromSourcesLocked() error {
 		return err
 	}
 
+	cache := puppetcache.Open(r.dir)
+	customPuppets, invalidFiles := scanPuppetSources(sources, cache)
+	result := writePuppetsWithDedup(r, customPuppets, invalidFiles)
+	if result.writeErr != nil {
+		return result.writeErr
+	}
+	cacheErr := cache.Publish()
+	warnings := result.warning
+	if cacheErr != nil {
+		cacheErr = fmt.Errorf("puppet raster cache: %w", cacheErr)
+	}
+	return errors.Join(warnings, cacheErr)
+}
+
+func scanPuppetSources(sources []string, cache *puppetcache.Cache) ([]Puppet, []string) {
 	var customPuppets []Puppet
 	var invalidFiles []string
 
@@ -175,12 +198,13 @@ func (r *FileRepository) syncPuppetsFromSourcesLocked() error {
 			continue
 		}
 		entries, dirErr := os.ReadDir(expanded)
+		cache.ObserveDirectory(expanded, dirErr)
 		if dirErr != nil {
 			invalidFiles = append(invalidFiles, fmt.Sprintf("%s: %v", src, dirErr))
 			continue
 		}
 		for _, entry := range entries {
-			puppet, errStr := readPuppetFile(expanded, entry)
+			puppet, errStr := readPuppetFile(expanded, entry, cache)
 			if errStr != "" {
 				invalidFiles = append(invalidFiles, errStr)
 				continue
@@ -191,12 +215,17 @@ func (r *FileRepository) syncPuppetsFromSourcesLocked() error {
 		}
 	}
 
-	return writePuppetsWithDedup(r, customPuppets, invalidFiles)
+	return customPuppets, invalidFiles
 }
 
 // writePuppetsWithDedup merges custom puppets with builtins, deduplicating
 // by name (builtins win), and returns an error describing any skipped files.
-func writePuppetsWithDedup(r *FileRepository, customPuppets []Puppet, invalidFiles []string) error {
+type puppetSyncResult struct {
+	writeErr error
+	warning  error
+}
+
+func writePuppetsWithDedup(r *FileRepository, customPuppets []Puppet, invalidFiles []string) puppetSyncResult {
 	builtins := builtinPuppets()
 	builtinNames := make(map[string]bool, len(builtins))
 	for _, b := range builtins {
@@ -228,52 +257,52 @@ func writePuppetsWithDedup(r *FileRepository, customPuppets []Puppet, invalidFil
 	allPuppets := make([]Puppet, 0, len(builtins)+len(deduped))
 	allPuppets = append(allPuppets, deduped...)
 
-	if writeErr := r.WritePuppetsFile(PuppetsFile{SchemaVersion: SchemaVersion, Puppets: allPuppets}); writeErr != nil {
-		return writeErr
+	if writeErr := r.WritePuppetsFile(PuppetsFile{Puppets: allPuppets}); writeErr != nil {
+		return puppetSyncResult{writeErr: writeErr}
 	}
 
 	if len(invalidFiles) > 0 {
-		return fmt.Errorf("skipped invalid puppet files: %s", strings.Join(invalidFiles, "; "))
+		return puppetSyncResult{warning: fmt.Errorf("skipped invalid puppet files: %s", strings.Join(invalidFiles, "; "))}
 	}
-	return nil
+	return puppetSyncResult{}
 }
 
 // readPuppetFile reads a supported puppet file, skipping hidden and unrelated entries.
-func readPuppetFile(sourceDir string, entry os.DirEntry) (*Puppet, string) {
-	if strings.HasPrefix(entry.Name(), ".") {
+func readPuppetFile(sourceDir string, entry os.DirEntry, cache *puppetcache.Cache) (*Puppet, string) {
+	if entry.IsDir() {
+		cache.ObserveEntry(sourceDir, entry, nil, nil)
 		return nil, ""
 	}
-	ext := strings.ToLower(filepath.Ext(entry.Name()))
-	if entry.IsDir() || (ext != ".puppet" && ext != ".png") {
+	fullPath := filepath.Join(sourceDir, entry.Name())
+	info, statErr := os.Stat(fullPath) //nolint:gosec // Source paths are explicitly configured.
+	cache.ObserveEntry(sourceDir, entry, info, statErr)
+	if !isPuppetCandidate(entry) {
 		return nil, ""
+	}
+	if statErr != nil {
+		return nil, fmt.Sprintf("%s: %v", entry.Name(), statErr)
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Sprintf("%s: not a regular file", entry.Name())
+	}
+	f, fileErr := os.OpenFile(fullPath, os.O_RDONLY|syscall.O_NONBLOCK, 0) //nolint:gosec // Source paths are explicitly configured.
+	if fileErr != nil {
+		return nil, fmt.Sprintf("%s: %v", entry.Name(), fileErr)
+	}
+	defer f.Close()
+	opened, statErr := f.Stat()
+	cache.ObserveOpened(opened, statErr)
+	if statErr != nil {
+		return nil, fmt.Sprintf("%s: %v", entry.Name(), statErr)
+	}
+	if !opened.Mode().IsRegular() {
+		return nil, fmt.Sprintf("%s: not a regular file", entry.Name())
 	}
 
-	fullPath := filepath.Join(sourceDir, entry.Name())
-	if ext == ".png" {
-		info, err := os.Stat(fullPath)
-		if err != nil {
-			return nil, fmt.Sprintf("%s: %v", entry.Name(), err)
-		}
-		if !info.Mode().IsRegular() {
-			return nil, fmt.Sprintf("%s: not a regular file", entry.Name())
-		}
-		f, err := os.Open(fullPath)
-		if err != nil {
-			return nil, fmt.Sprintf("%s: %v", entry.Name(), err)
-		}
-		defer f.Close()
-		raster, err := artwork.Decode(f, puppetRasterMaxSide, puppetRasterMaxSide)
-		if err != nil {
-			return nil, fmt.Sprintf("%s: %v", entry.Name(), err)
-		}
-		return &Puppet{
-			ID:     puppetIDFromSource(fullPath),
-			Name:   strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name())),
-			Source: fullPath,
-			Raster: raster,
-		}, ""
+	if strings.EqualFold(filepath.Ext(entry.Name()), ".png") {
+		return readPuppetPNG(fullPath, f, cache)
 	}
-	data, fileErr := os.ReadFile(fullPath)
+	data, fileErr := io.ReadAll(f)
 	if fileErr != nil {
 		return nil, fmt.Sprintf("%s: %v", entry.Name(), fileErr)
 	}
@@ -295,6 +324,26 @@ func readPuppetFile(sourceDir string, entry os.DirEntry) (*Puppet, string) {
 		Source:  fullPath,
 		Builtin: false,
 		Lines:   lines,
+	}, ""
+}
+
+func readPuppetPNG(fullPath string, f *os.File, cache *puppetcache.Cache) (*Puppet, string) {
+	name := filepath.Base(fullPath)
+	data, err := artwork.ReadPNG(f)
+	if err != nil {
+		// The opened regular descriptor is already recorded, even when its bytes
+		// exceed the PNG limit or cannot be read.
+		return nil, fmt.Sprintf("%s: %v", name, err)
+	}
+	raster, err := cache.Raster(data)
+	if err != nil {
+		return nil, fmt.Sprintf("%s: %v", name, err)
+	}
+	return &Puppet{
+		ID:     puppetIDFromSource(fullPath),
+		Name:   strings.TrimSuffix(name, filepath.Ext(name)),
+		Source: fullPath,
+		Raster: raster,
 	}, ""
 }
 

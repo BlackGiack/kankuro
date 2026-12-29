@@ -56,15 +56,15 @@ func TestOutputDrainsBeforeEOF(t *testing.T) {
 
 func TestDetachAndShortInput(t *testing.T) {
 	a := &testAttachment{}
-	c := &Command{handle: a, stop: make(chan struct{})}
-	if err := c.forwardInput([]byte("hi\x0bignored")); !errors.Is(err, errDetach) {
+	decoder := inputDecoder{command: &Command{handle: a, stop: make(chan struct{})}}
+	if err := decoder.forward([]byte("hi\x0bignored")); !errors.Is(err, errDetach) {
 		t.Fatalf("detach = %v", err)
 	}
 	if a.input.String() != "hi" {
 		t.Fatalf("input = %q", a.input.String())
 	}
 	a.short = true
-	if err := c.forwardInput([]byte("x")); !errors.Is(err, io.ErrShortWrite) {
+	if err := decoder.forward([]byte("x")); !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("short write = %v", err)
 	}
 }

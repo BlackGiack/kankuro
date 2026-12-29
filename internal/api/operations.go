@@ -994,7 +994,7 @@ func (r *OperationRunner) pruneHumanOperationsLocked() {
 		}
 	}
 	sort.Slice(terminal, func(i, j int) bool { return terminal[i].op.UpdatedAt.Before(terminal[j].op.UpdatedAt) })
-	for i := 0; i < len(terminal)-retain; i++ {
+	for i := range len(terminal) - retain {
 		item := terminal[i]
 		path := filepath.Join(r.dir, item.op.CallerSession+"-"+item.op.RequestID+".json")
 		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {

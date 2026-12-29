@@ -304,9 +304,9 @@ func TestLaunchCardAbortsOnRegistryReadError(t *testing.T) {
 		t.Fatalf("list workspaces: %v (%d)", err, len(workspaces))
 	}
 
-	skill, err := base.UpsertSkill(config.Skill{Name: "a skill"})
-	if err != nil {
-		t.Fatalf("upsert skill: %v", err)
+	skill := config.Skill{ID: "skill", Name: "a skill"}
+	if writeErr := base.WriteSkillsFile(config.SkillsFile{Skills: []config.Skill{skill}}); writeErr != nil {
+		t.Fatal(writeErr)
 	}
 
 	card, err := base.CreateIDCard(config.IDCard{

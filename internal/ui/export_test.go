@@ -7,7 +7,6 @@ import (
 
 // These adapters expose the same coordinator behavior to external-package tests.
 func (c *Coordinator) NavigateTo(v ViewType) tea.Cmd                { return c.navigateTo(v) }
-func (c *Coordinator) ResizeAll()                                   { c.resizeAll() }
 func (c *Coordinator) DashboardCallbacks() views.DashboardCallbacks { return c.dashboardCallbacks() }
 func (c *Coordinator) SourceManagerCallbacks(t views.SourceType) views.SourceManagerCallbacks {
 	return c.sourceManagerCallbacks(t)

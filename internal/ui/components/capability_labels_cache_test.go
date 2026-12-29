@@ -1,9 +1,11 @@
-package components
+package components_test
 
 import (
-	"fmt"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/BlackGiack/kankuro/internal/ui/components"
 )
 
 type measuredLabel struct {
@@ -16,15 +18,15 @@ func (i measuredLabel) GetLabel() string       { return i.label }
 func (i measuredLabel) GetDescription() string { return "" }
 func (i measuredLabel) LabelForWidth(width int) string {
 	*i.calls++
-	return TruncateHead(i.label, width)
+	return components.TruncateHead(i.label, width)
 }
 
 func TestFittedLabelsCachedAcrossRedraws(t *testing.T) {
-	list := NewCapabilityList(CapabilityListConfig{Title: "Skills", MaxVisible: 3})
+	list := components.NewCapabilityList(components.CapabilityListConfig{Title: "Skills", MaxVisible: 3})
 	calls := 0
-	var items []CapabilityItem
+	var items []components.CapabilityItem
 	for i := range 500 {
-		items = append(items, measuredLabel{id: fmt.Sprint(i), label: strings.Repeat("same", 20) + fmt.Sprint(i), calls: &calls})
+		items = append(items, measuredLabel{id: strconv.Itoa(i), label: strings.Repeat("same", 20) + strconv.Itoa(i), calls: &calls})
 	}
 	list.SetItems(items)
 	list.SetSize(40, 6)
@@ -55,11 +57,11 @@ func TestFittedLabelsCachedAcrossRedraws(t *testing.T) {
 }
 
 func BenchmarkFittedLabelsCachedRedraw(b *testing.B) {
-	list := NewCapabilityList(CapabilityListConfig{Title: "Skills", MaxVisible: 3})
+	list := components.NewCapabilityList(components.CapabilityListConfig{Title: "Skills", MaxVisible: 3})
 	calls := 0
-	var items []CapabilityItem
+	var items []components.CapabilityItem
 	for i := range 500 {
-		items = append(items, measuredLabel{id: fmt.Sprint(i), label: strings.Repeat("same", 20) + fmt.Sprint(i), calls: &calls})
+		items = append(items, measuredLabel{id: strconv.Itoa(i), label: strings.Repeat("same", 20) + strconv.Itoa(i), calls: &calls})
 	}
 	list.SetItems(items)
 	list.SetSize(40, 6)

@@ -5,6 +5,7 @@ package e2e_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -57,17 +58,26 @@ func TestNativeAgentJourney(t *testing.T) {
 	j.expect("[progress]")
 	j.capture("live-report", "A live Codex progress report replaces the selected session’s workspace listing.")
 	replies := callNativeTool[session.ReplyPage](t, conn, "get_replies", map[string]any{"message_id": messageID})
-	if len(replies.Items) != 1 || replies.Items[0].SenderSessionID != first.ID || replies.Items[0].Kind != "progress" || replies.Items[0].Text != reportText {
+	if len(replies.Items) != 1 || replies.Items[0].SenderSessionID != first.ID || replies.Items[0].Kind != "progress" ||
+		replies.Items[0].Text != reportText {
 		t.Fatal("the correlated report does not match the selected session and authored text")
 	}
-	registered := waitSession(t, j.configDir, 10*time.Second, func(data session.Data) bool { return data.ID == first.ID && len(data.Conversations[j.card.ID]) == 1 })
+	registered := waitSession(
+		t,
+		j.configDir,
+		10*time.Second,
+		func(data session.Data) bool { return data.ID == first.ID && len(data.Conversations[j.card.ID]) == 1 },
+	)
 	binding := registered.Conversations[j.card.ID][0]
 	if binding.ID == "" || binding.Driver != "codex" || binding.Name != "Luna E2E" {
 		t.Fatal("Codex did not persist the expected conversation binding")
 	}
 	j.run.ConversationID = binding.ID
 	waitNativeTurn(t, codexHome, binding.ID, 1)
-	j.run.Assertions = append(j.run.Assertions, "MCP attributed the correlated progress report to the Codex session and Kankuro persisted its named conversation binding.")
+	j.run.Assertions = append(
+		j.run.Assertions,
+		"MCP attributed the correlated progress report to the Codex session and Kankuro persisted its named conversation binding.",
+	)
 	j.resumeLuna(first, reportText, conn)
 
 	j.run.Stage = "recall budget"
@@ -129,7 +139,10 @@ func newCodexTokenJourney(t *testing.T) (*nativeJourney, config.IDCard, string) 
 		must(t, os.RemoveAll(filepath.Join(codexHome, name)))
 	}
 	must(t, os.MkdirAll(codexHome, 0700))
-	settings := fmt.Sprintf("model = %q\nmodel_reasoning_effort = \"low\"\ncheck_for_update_on_startup = false\napproval_policy = \"never\"\nsandbox_mode = \"workspace-write\"\n[sandbox_workspace_write]\nnetwork_access = true\n", lunaModel)
+	settings := fmt.Sprintf(
+		"model = %q\nmodel_reasoning_effort = \"low\"\ncheck_for_update_on_startup = false\napproval_policy = \"never\"\nsandbox_mode = \"workspace-write\"\n[sandbox_workspace_write]\nnetwork_access = true\n",
+		lunaModel,
+	)
 	must(t, os.WriteFile(filepath.Join(codexHome, "config.toml"), []byte(settings), 0600))
 	t.Cleanup(func() {
 		defer stopCodexUpdater(t, codexHome)
@@ -137,8 +150,8 @@ func newCodexTokenJourney(t *testing.T) (*nativeJourney, config.IDCard, string) 
 		defer cancel()
 		cmd := exec.CommandContext(ctx, "codex", "app-server", "daemon", "stop")
 		cmd.Env = append(os.Environ(), "CODEX_HOME="+codexHome, "HOME="+env["HOME"])
-		if err := cmd.Run(); err != nil {
-			t.Errorf("stop isolated Codex daemon: %v", err)
+		if stopErr := cmd.Run(); stopErr != nil {
+			t.Errorf("stop isolated Codex daemon: %v", stopErr)
 		}
 	})
 	configDir := filepath.Join(sandbox, "config")
@@ -159,19 +172,46 @@ func newCodexTokenJourney(t *testing.T) (*nativeJourney, config.IDCard, string) 
 	for _, w := range workspaces {
 		ids[w.Path] = w.ID
 	}
-	card, err := repo.CreateIDCard(config.IDCard{DashboardID: "default", Name: "Native E2E", Driver: "codex", WorkspaceID: ids[workspace], Puppet: "kankuro", MCPIDs: []string{config.BuiltinMCPKankuro}})
+	card, err := repo.CreateIDCard(
+		config.IDCard{
+			DashboardID: "default",
+			Name:        "Native E2E",
+			Driver:      "codex",
+			WorkspaceID: ids[workspace],
+			Puppet:      "kankuro",
+			MCPIDs:      []string{config.BuiltinMCPKankuro},
+		},
+	)
 	must(t, err)
-	sender, err := repo.CreateIDCard(config.IDCard{DashboardID: "default", Name: "Sender E2E", Driver: "cat", WorkspaceID: ids[senderDir], Puppet: "kankuro", DashboardControl: true, MCPIDs: []string{config.BuiltinMCPKankuro}})
+	sender, err := repo.CreateIDCard(
+		config.IDCard{
+			DashboardID:      "default",
+			Name:             "Sender E2E",
+			Driver:           "cat",
+			WorkspaceID:      ids[senderDir],
+			Puppet:           "kankuro",
+			DashboardControl: true,
+			MCPIDs:           []string{config.BuiltinMCPKankuro},
+		},
+	)
 	must(t, err)
 	binary := filepath.Join(sandbox, "kankuro")
 	build := exec.CommandContext(t.Context(), "go", "build", "-o", binary, ".")
 	build.Dir = root
-	if output, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build Kankuro: %v\n%s", err, output)
+	if output, buildErr := build.CombinedOutput(); buildErr != nil {
+		t.Fatalf("build Kankuro: %v\n%s", buildErr, output)
 	}
 	env["KANKURO_CONFIG_DIR"] = configDir
 	env["KANKURO_TMP_DIR"] = filepath.Join(sandbox, "tmp")
-	terminal := tuitesttest.New(t, tuitesttest.Options{Program: binary, Prefix: "kankuro-luna", Client: tuitest.ClientOptions{Recording: &tuitest.AutomaticRecording{Mode: tuitest.RecordingDisabled}}, Spawn: tuitest.SpawnOptions{Cols: new(uint16(120)), Rows: new(uint16(40)), Cwd: workspace, Env: env, WaitReady: new(false)}})
+	terminal := tuitesttest.New(
+		t,
+		tuitesttest.Options{
+			Program: binary,
+			Prefix:  "kankuro-luna",
+			Client:  tuitest.ClientOptions{Recording: &tuitest.AutomaticRecording{Mode: tuitest.RecordingDisabled}},
+			Spawn:   tuitest.SpawnOptions{Cols: new(uint16(120)), Rows: new(uint16(40)), Cwd: workspace, Env: env, WaitReady: new(false)},
+		},
+	)
 	registerTerminalCleanup(t, terminal, run, artifacts)
 	t.Cleanup(func() {
 		if run.TokenUsage != nil {
@@ -183,7 +223,16 @@ func newCodexTokenJourney(t *testing.T) (*nativeJourney, config.IDCard, string) 
 			t.Logf("Codex rollout token usage at shutdown: input=%d cached_input=%d output=%d", usage.Input, usage.Cached, usage.Output)
 		}
 	})
-	return &nativeJourney{t: t, root: root, agent: agent, artifacts: artifacts, configDir: configDir, card: card, terminal: terminal, run: run}, sender, codexHome
+	return &nativeJourney{
+		t:         t,
+		root:      root,
+		agent:     agent,
+		artifacts: artifacts,
+		configDir: configDir,
+		card:      card,
+		terminal:  terminal,
+		run:       run,
+	}, sender, codexHome
 }
 
 func (j *nativeJourney) launchFixtureSender(card config.IDCard) session.Data {
@@ -198,7 +247,11 @@ func (j *nativeJourney) launchFixtureSender(card config.IDCard) session.Data {
 	j.press("Enter")
 	timeout := 10 * time.Second
 	for _, text := range []string{"Active Sessions", "Session launched successfully!"} {
-		must(j.t, j.terminal.GetByText(text, tuitest.TextSelectorOptions{}).Wait(tuitest.LocatorWaitOptions{State: tuitest.Hidden, Timeout: &timeout}))
+		must(
+			j.t,
+			j.terminal.GetByText(text, tuitest.TextSelectorOptions{}).
+				Wait(tuitest.LocatorWaitOptions{State: tuitest.Hidden, Timeout: &timeout}),
+		)
 	}
 	j.press("Ctrl+K")
 	j.expect("Active Sessions")
@@ -212,7 +265,7 @@ type nativeAuthTransport struct {
 
 func (rt nativeAuthTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.URL.Host != rt.endpoint {
-		return nil, fmt.Errorf("unexpected MCP destination")
+		return nil, errors.New("unexpected MCP destination")
 	}
 	clone := req.Clone(req.Context())
 	clone.Header.Set("Authorization", rt.authorization)
@@ -233,13 +286,24 @@ func connectFixtureSender(t *testing.T, workspace string) *sdk.ClientSession {
 	server := cfg.Servers["kankuro"]
 	address, err := url.Parse(server.URL)
 	must(t, err)
-	if address.Scheme != "http" || (address.Hostname() != "127.0.0.1" && address.Hostname() != "localhost" && address.Hostname() != "::1") || server.Headers["Authorization"] == "" {
+	if address.Scheme != "http" ||
+		(address.Hostname() != "127.0.0.1" && address.Hostname() != "localhost" && address.Hostname() != "::1") ||
+		server.Headers["Authorization"] == "" {
 		t.Fatal("expected an authenticated loopback Kankuro MCP")
 	}
 	client := sdk.NewClient(&sdk.Implementation{Name: "kankuro-native-e2e", Version: "test"}, nil)
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	conn, err := client.Connect(ctx, &sdk.StreamableClientTransport{Endpoint: server.URL, HTTPClient: &http.Client{Transport: nativeAuthTransport{endpoint: address.Host, authorization: server.Headers["Authorization"]}}}, nil)
+	conn, err := client.Connect(
+		ctx,
+		&sdk.StreamableClientTransport{
+			Endpoint: server.URL,
+			HTTPClient: &http.Client{
+				Transport: nativeAuthTransport{endpoint: address.Host, authorization: server.Headers["Authorization"]},
+			},
+		},
+		nil,
+	)
 	must(t, err)
 	t.Cleanup(func() { _ = conn.Close() })
 	return conn
@@ -291,7 +355,10 @@ mcp-cli -c .kankuro/mcp-servers.json call kankuro register_conversation "$regist
 mcp-cli -c .kankuro/mcp-servers.json call kankuro report_reply '%s' >/dev/null
 `, reply)
 	must(t, os.WriteFile(filepath.Join(worker.WorkingDir, ".kankuro", "luna-e2e.sh"), []byte(script), 0600))
-	prompt := fmt.Sprintf("Remember %s. Run sh .kankuro/luna-e2e.sh once, using your current conversation UUID as an argument if CODEX_THREAD_ID is unset. Reply OK on success.", nonce)
+	prompt := fmt.Sprintf(
+		"Remember %s. Run sh .kankuro/luna-e2e.sh once, using your current conversation UUID as an argument if CODEX_THREAD_ID is unset. Reply OK on success.",
+		nonce,
+	)
 	out := callNativeTool[struct {
 		Operation api.OperationResult `json:"operation"`
 	}](t, conn, "send_message", map[string]any{"request_id": request, "session_id": worker.ID, "activation_id": item.ActivationID, "text": prompt})
@@ -305,12 +372,20 @@ func (j *nativeJourney) resumeLuna(first session.Data, report string, conn *sdk.
 	t := j.t
 	j.run.Stage = "resume conversation"
 	j.press("x")
-	waitSession(t, j.configDir, 30*time.Second, func(d session.Data) bool { return d.ID == first.ID && d.Status == session.StatusTerminated })
+	waitSession(
+		t,
+		j.configDir,
+		30*time.Second,
+		func(d session.Data) bool { return d.ID == first.ID && d.Status == session.StatusTerminated },
+	)
 	j.expect(report)
 	j.press("Enter")
 	j.expect("Luna E2E")
 	j.expect("New conversation")
-	j.capture("conversation-choice", "The stopped session retains its report and offers the persisted Codex conversation alongside New conversation.")
+	j.capture(
+		"conversation-choice",
+		"The stopped session retains its report and offers the persisted Codex conversation alongside New conversation.",
+	)
 	j.press("Home")
 	j.press("Enter")
 	waitAgent(t, j.terminal, "codex")
@@ -337,14 +412,16 @@ func (j *nativeJourney) recallLuna(nonce, codexHome string) {
 	j.capture("resumed", "The resumed Codex process recalled the code from the earlier turn.")
 }
 
-func readNativeUsage(home, id string) (count int, usage tokenUsage) {
+func readNativeUsage(home, id string) (int, tokenUsage) {
+	var count int
+	var usage tokenUsage
 	paths, _ := filepath.Glob(filepath.Join(home, "sessions", "*", "*", "*", "*"+id+".jsonl"))
 	for _, p := range paths {
 		body, err := os.ReadFile(p)
 		if err != nil {
 			continue
 		}
-		for _, line := range strings.Split(string(body), "\n") {
+		for line := range strings.SplitSeq(string(body), "\n") {
 			var entry struct {
 				Type    string `json:"type"`
 				Payload struct {
@@ -367,7 +444,7 @@ func readNativeUsage(home, id string) (count int, usage tokenUsage) {
 			}
 		}
 	}
-	return
+	return count, usage
 }
 func waitNativeTurn(t *testing.T, home, id string, n int) {
 	t.Helper()

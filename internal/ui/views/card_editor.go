@@ -225,7 +225,7 @@ func NewCardEditor(callbacks CardEditorCallbacks) *CardEditor {
 		workspaceFields: newWorkspaceFields(),
 		puppetSelector:  NewPuppetSelectorModal(),
 		agentsMDEditor:  NewAgentsMDEditorModal(),
-		puppet:          "kankuro",
+		puppet:          defaultPuppetStyle,
 		puppets:         builtinPuppetOptions(),
 		settings:        models.EditorSettings{ShowPersonas: true, ShowMCPs: true},
 		callbacks:       callbacks,
@@ -331,7 +331,7 @@ func (e *CardEditor) Reset() {
 	e.dashboardControl = false
 	e.shared = false
 	e.skillList.SetSelectedOnly(false)
-	e.puppet = "kankuro"
+	e.puppet = defaultPuppetStyle
 	e.agentsMD = AgentsMDState{}
 	e.skillList.SetSelected(nil)
 	e.personaList.SetSelected(nil)
@@ -384,33 +384,24 @@ func (e *CardEditor) SetChoices(choices contracts.CardEditorChoices) {
 		e.SetSize(e.Width, e.Height)
 	}
 }
-func skillItems(options []contracts.SkillOption) []components.CapabilityItem {
-	groups := make(map[string]map[string]bool)
-	ids := make([]string, 0, len(options))
-	for _, v := range options {
-		if groups[v.Name] == nil {
-			groups[v.Name] = make(map[string]bool)
-		}
-		groups[v.Name][v.ID] = true
-		if !slices.Contains(ids, v.ID) {
-			ids = append(ids, v.ID)
-		}
-	}
-	slices.Sort(ids)
-	raw := make([]string, len(options))
-	visible := make([]string, len(options))
-	displaySources := make([]string, len(options))
-	shortSources := make([]string, len(options))
+
+func populateSkillLabels(
+	options []contracts.SkillOption,
+	groups map[string]map[string]bool,
+	raw, visible, displaySources, shortSources []string,
+) {
 	for i, v := range options {
 		raw[i], visible[i] = v.Name, components.DisplayText(v.Name)
-		if len(groups[v.Name]) < 2 {
+		if len(groups[v.Name]) <= 1 {
 			continue
 		}
 		source := skillSource(v)
 		displaySource := source
 		if !v.Builtin && v.SourceRoot != "" {
 			for _, other := range options {
-				if other.Name == v.Name && other.ID != v.ID && !other.Builtin && other.SourceRoot != "" && other.SourceRoot != v.SourceRoot && filepath.Base(other.SourceRoot) == source {
+				if other.Name == v.Name && other.ID != v.ID && !other.Builtin && other.SourceRoot != "" &&
+					other.SourceRoot != v.SourceRoot &&
+					filepath.Base(other.SourceRoot) == source {
 					source = v.SourceRoot
 					displaySource = shortestSkillSource(v, options)
 					break
@@ -422,6 +413,9 @@ func skillItems(options []contracts.SkillOption) []components.CapabilityItem {
 		shortSources[i] = abbreviatedSkillSource(v, displaySource, options)
 		visible[i] += " (" + displaySources[i] + ")"
 	}
+}
+
+func resolveSkillLabelCollisions(options []contracts.SkillOption, ids, raw, visible []string) {
 	// Reserve every sanitized base label before allocating compact markers, so
 	// generated labels cannot collide with another skill's literal name.
 	occupied := make(map[string]bool, len(visible))
@@ -436,6 +430,15 @@ func skillItems(options []contracts.SkillOption) []components.CapabilityItem {
 			}
 		}
 	}
+	allocateSkillCollisionLabels(options, ids, raw, visible, collisions, occupied)
+}
+
+func allocateSkillCollisionLabels(
+	options []contracts.SkillOption,
+	ids, raw, visible []string,
+	collisions []bool,
+	occupied map[string]bool,
+) {
 	for _, id := range ids {
 		for i, v := range options {
 			if !collisions[i] || v.ID != id {
@@ -454,12 +457,43 @@ func skillItems(options []contracts.SkillOption) []components.CapabilityItem {
 			raw[i] += " (" + id + ")"
 		}
 	}
+}
+
+func skillItems(options []contracts.SkillOption) []components.CapabilityItem {
+	groups := make(map[string]map[string]bool)
+	ids := make([]string, 0, len(options))
+	for _, v := range options {
+		if groups[v.Name] == nil {
+			groups[v.Name] = make(map[string]bool)
+		}
+		groups[v.Name][v.ID] = true
+		if !slices.Contains(ids, v.ID) {
+			ids = append(ids, v.ID)
+		}
+	}
+	slices.Sort(ids)
+	raw := make([]string, len(options))
+	visible := make([]string, len(options))
+	displaySources := make([]string, len(options))
+	shortSources := make([]string, len(options))
+	populateSkillLabels(options, groups, raw, visible, displaySources, shortSources)
+	resolveSkillLabelCollisions(options, ids, raw, visible)
 
 	items := make([]components.CapabilityItem, 0, len(options))
 	for i, v := range options {
 		option := models.EditorOption{ID: v.ID, Name: raw[i], Description: v.Description}
 		displayName := components.DisplayText(v.Name)
-		items = append(items, skillOptionItem{editorOptionItem: editorOptionItem{option}, name: displayName, suffix: strings.TrimPrefix(visible[i], displayName), source: displaySources[i], shortSource: shortSources[i], ordinal: slices.Index(ids, v.ID) + 1})
+		items = append(
+			items,
+			skillOptionItem{
+				editorOptionItem: editorOptionItem{option},
+				name:             displayName,
+				suffix:           strings.TrimPrefix(visible[i], displayName),
+				source:           displaySources[i],
+				shortSource:      shortSources[i],
+				ordinal:          slices.Index(ids, v.ID) + 1,
+			},
+		)
 	}
 	return items
 }
@@ -473,7 +507,8 @@ func shortestSkillSource(skill contracts.SkillOption, options []contracts.SkillO
 	for {
 		unique := true
 		for _, other := range options {
-			if other.Name != skill.Name || other.ID == skill.ID || other.Builtin || other.SourceRoot == "" || filepath.Clean(other.SourceRoot) == root {
+			if other.Name != skill.Name || other.ID == skill.ID || other.Builtin || other.SourceRoot == "" ||
+				filepath.Clean(other.SourceRoot) == root {
 				continue
 			}
 			otherRoot := filepath.Clean(other.SourceRoot)
@@ -495,13 +530,15 @@ func shortestSkillSource(skill contracts.SkillOption, options []contracts.SkillO
 // retaining the source folder.
 func abbreviatedSkillSource(skill contracts.SkillOption, source string, options []contracts.SkillOption) string {
 	parts := strings.Split(source, string(filepath.Separator))
-	if len(parts) <= 2 {
+	const shortSourceComponents = 2
+	if len(parts) <= shortSourceComponents {
 		return components.DisplayText(source)
 	}
 	keep := make([]bool, len(parts))
 	keep[0], keep[len(parts)-1] = true, true
 	for _, other := range options {
-		if other.ID == skill.ID || other.Name != skill.Name || other.Builtin || other.SourceRoot == "" || filepath.Base(other.SourceRoot) != filepath.Base(skill.SourceRoot) {
+		if other.ID == skill.ID || other.Name != skill.Name || other.Builtin || other.SourceRoot == "" ||
+			filepath.Base(other.SourceRoot) != filepath.Base(skill.SourceRoot) {
 			continue
 		}
 		theirs := strings.Split(filepath.Clean(other.SourceRoot), string(filepath.Separator))
@@ -563,6 +600,7 @@ func (i editorOptionItem) GetDescription() string { return i.option.Description 
 // provenance itself must be clipped, a stable number keeps rows distinct.
 type skillOptionItem struct {
 	editorOptionItem
+
 	name, suffix, source, shortSource string
 	ordinal                           int
 }
@@ -589,7 +627,8 @@ func (i skillOptionItem) LabelForWidth(width int) string {
 	if lipgloss.Width(name+suffix) <= width {
 		return name + suffix
 	}
-	budget := max(0, width*2/3)
+	const suffixBudgetNumerator, suffixBudgetDenominator = 2, 3
+	budget := max(0, width*suffixBudgetNumerator/suffixBudgetDenominator)
 	if lipgloss.Width(suffix) > budget {
 		suffix = i.abbreviatedSuffix(suffix)
 	}
@@ -1377,7 +1416,7 @@ func (e *CardEditor) fieldBlocks() ([]formBlock, int) {
 func (e *CardEditor) puppetPreview(width int, art bool) string {
 	reference := e.puppet
 	if reference == "" {
-		reference = "kankuro"
+		reference = defaultPuppetStyle
 	}
 	var selected *models.PuppetOption
 	options := e.puppets
@@ -1603,6 +1642,12 @@ func (e *CardEditor) layout(win int) formLayout {
 		}
 	}
 	l.rawRows = slices.Clone(l.rows)
+	e.addLayoutPreview(&l, workspaceRow, subWorkspaceRow)
+
+	return l
+}
+
+func (e *CardEditor) addLayoutPreview(l *formLayout, workspaceRow, subWorkspaceRow int) {
 	width, art := e.previewGeometry()
 	for width > 0 {
 		preview := strings.Split(e.puppetPreview(width, art), "\n")
@@ -1625,25 +1670,27 @@ func (e *CardEditor) layout(win int) formLayout {
 			break
 		}
 		l.previewRows = len(preview)
-		for i, line := range preview {
-			if i >= len(l.rows) {
-				break
-			}
-			left := components.ClipBlock(l.rows[i], available, 1)
-			switch i {
-			case workspaceRow:
-				left = components.ClipBlock(e.workspaceFields.renderWorkspaceLine(available, e.focusIndex == FocusWorkspace), available, 1)
-			case subWorkspaceRow:
-				left = components.ClipBlock(
-					e.workspaceFields.renderSubWorkspacesLine(available, e.focusIndex == FocusSubWorkspaces), available, 1,
-				)
-			}
-			l.rows[i] = left + strings.Repeat(" ", max(1, e.innerWidth()-lipgloss.Width(line)-lipgloss.Width(left))) + line
-		}
+		e.renderLayoutPreview(l, preview, available, workspaceRow, subWorkspaceRow)
 		break
 	}
+}
 
-	return l
+func (e *CardEditor) renderLayoutPreview(l *formLayout, preview []string, available, workspaceRow, subWorkspaceRow int) {
+	for i, line := range preview {
+		if i >= len(l.rows) {
+			break
+		}
+		left := components.ClipBlock(l.rows[i], available, 1)
+		switch i {
+		case workspaceRow:
+			left = components.ClipBlock(e.workspaceFields.renderWorkspaceLine(available, e.focusIndex == FocusWorkspace), available, 1)
+		case subWorkspaceRow:
+			left = components.ClipBlock(
+				e.workspaceFields.renderSubWorkspacesLine(available, e.focusIndex == FocusSubWorkspaces), available, 1,
+			)
+		}
+		l.rows[i] = left + strings.Repeat(" ", max(1, e.innerWidth()-lipgloss.Width(line)-lipgloss.Width(left))) + line
+	}
 }
 
 // formWindow is how many form lines fit above the pinned help line, or 0 when

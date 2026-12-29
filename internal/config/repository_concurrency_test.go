@@ -145,6 +145,7 @@ func TestRepositoryConcurrentMixedOperationsNoDeadlock(t *testing.T) {
 	}
 	wsID := workspaces[0].ID
 
+	skillRoot := t.TempDir()
 	var wg sync.WaitGroup
 	done := make(chan struct{})
 	errs := make(chan error, 64)
@@ -172,8 +173,9 @@ func TestRepositoryConcurrentMixedOperationsNoDeadlock(t *testing.T) {
 			return listErr
 		})
 		go worker(func() error {
-			_, upsertErr := repo.UpsertSkill(config.Skill{Name: fmt.Sprintf("skill-%d", i)})
-			return upsertErr
+			return repo.UpdateSkillSources(func([]string) ([]string, error) {
+				return []string{skillRoot}, nil
+			})
 		})
 		go worker(func() error {
 			_, settingsErr := repo.GetAppSettings()

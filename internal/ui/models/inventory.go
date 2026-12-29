@@ -6,13 +6,6 @@ import (
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
 )
 
-type DashboardRow struct {
-	ID, Name, Description              string
-	State                              contracts.DashboardState
-	Recoverable                        bool
-	Open, Edit, Delete, Inspect, Retry contracts.Availability
-}
-
 type CardRow struct {
 	ID, OwnerDashboardID, Name, Driver, Model, ReasoningEffort string
 	Shared                                                     bool
@@ -44,18 +37,6 @@ type SessionRow struct {
 	Attach, Relaunch, Stop, Remove, Switch, Rename           contracts.Availability
 	OpenIDE, OpenTerminal                                    contracts.Availability
 	FilterKey                                                string
-}
-
-func DashboardRows(values []contracts.DashboardSummary) []DashboardRow {
-	rows := make([]DashboardRow, len(values))
-	for i, value := range values {
-		rows[i] = DashboardRow{
-			ID: value.ID, Name: value.Name, Description: value.Description, State: value.State,
-			Recoverable: value.Recoverable, Open: value.Open, Edit: value.Edit, Delete: value.Delete,
-			Inspect: value.Inspect, Retry: value.Retry,
-		}
-	}
-	return rows
 }
 
 // CloneCardRow detaches all nested slices in one presentation row.

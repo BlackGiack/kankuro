@@ -318,14 +318,6 @@ func (d *inputDecoder) forward(data []byte) error {
 	return nil
 }
 
-func (e *Command) forwardInput(buf []byte) error {
-	d := inputDecoder{command: e}
-	if err := d.forward(buf); err != nil {
-		return err
-	}
-	return d.flush()
-}
-
 func writeAllOnce(w io.Writer, data []byte) error {
 	n, err := w.Write(data)
 	if err == nil && n != len(data) {

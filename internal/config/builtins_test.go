@@ -37,13 +37,13 @@ func TestListSkillsMergesBuiltinsWithExisting(t *testing.T) {
 	}
 
 	// Add a custom skill
-	_, err = repo.UpsertSkill(config.Skill{
+	err = repo.WriteSkillsFile(config.SkillsFile{Skills: []config.Skill{{
 		ID:     "custom-skill-id",
 		Name:   "custom-skill",
 		Source: "/tmp/custom",
-	})
+	}}})
 	if err != nil {
-		t.Fatalf("upsert skill: %v", err)
+		t.Fatal(err)
 	}
 
 	skills, err := repo.ListSkills()

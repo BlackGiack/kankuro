@@ -37,7 +37,7 @@ func TestDecodeKeepsThinTransparentStroke(t *testing.T) {
 	if err := png.Encode(&encoded, img); err != nil {
 		t.Fatal(err)
 	}
-	raster, err := artwork.Decode(&encoded, 10, 10)
+	raster, err := artwork.DecodePNG(encoded.Bytes(), 10, 10)
 	if err != nil {
 		t.Fatal(err)
 	}

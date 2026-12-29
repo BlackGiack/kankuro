@@ -117,6 +117,26 @@ func (c *Coordinator) invalidateDeletionVisit(vt ViewType) {
 }
 
 func (c *Coordinator) navigateToView(vt ViewType) tea.Cmd {
+	c.prepareViewNavigation(vt)
+	if c.currentView == ViewDashboard && vt != ViewDashboard && vt != ViewCardEditor {
+		c.editorEpoch++
+	}
+	if c.currentView == ViewDashboard && vt != ViewDashboard {
+		delete(c.messageStatus, c.activeDashboard)
+		c.suspendCenter()
+	}
+	c.prevView = c.currentView
+	c.currentView = vt
+	if view, ok := c.views[vt]; ok {
+		if vt == ViewSettings {
+			return tea.Batch(view.Init(), c.reconcileCenter(), c.loadSettingsInventory())
+		}
+		return tea.Batch(view.Init(), c.reconcileCenter())
+	}
+	return nil
+}
+
+func (c *Coordinator) prepareViewNavigation(vt ViewType) {
 	if c.currentView == ViewMCPManager && vt != ViewMCPManager {
 		if manager, ok := c.views[ViewMCPManager].(*views.MCPManager); ok {
 			manager.Leave()
@@ -145,22 +165,6 @@ func (c *Coordinator) navigateToView(vt ViewType) tea.Cmd {
 		c.mcpReturn = c.currentView
 		c.mcpRequest++
 	}
-	if c.currentView == ViewDashboard && vt != ViewDashboard && vt != ViewCardEditor {
-		c.editorEpoch++
-	}
-	if c.currentView == ViewDashboard && vt != ViewDashboard {
-		delete(c.messageStatus, c.activeDashboard)
-		c.suspendCenter()
-	}
-	c.prevView = c.currentView
-	c.currentView = vt
-	if view, ok := c.views[vt]; ok {
-		if vt == ViewSettings {
-			return tea.Batch(view.Init(), c.reconcileCenter(), c.loadSettingsInventory())
-		}
-		return tea.Batch(view.Init(), c.reconcileCenter())
-	}
-	return nil
 }
 
 func (c *Coordinator) resizeAll() {

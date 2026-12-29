@@ -19,17 +19,17 @@ func TestCreateAndListIDCard(t *testing.T) {
 	workspaces, _ := repo.ListWorkspaces()
 	wsID := workspaces[0].ID
 
-	skill, err := repo.UpsertSkill(config.Skill{Name: "analysis"})
-	if err != nil {
-		t.Fatalf("upsert skill: %v", err)
+	skill := config.Skill{ID: "analysis", Name: "analysis"}
+	if writeErr := repo.WriteSkillsFile(config.SkillsFile{Skills: []config.Skill{skill}}); writeErr != nil {
+		t.Fatal(writeErr)
 	}
 	mcp, err := repo.UpsertMCP(config.MCPServer{Name: "local", Command: "mcpd"})
 	if err != nil {
 		t.Fatalf("upsert mcp: %v", err)
 	}
-	persona, err := repo.UpsertPersona(config.Persona{Name: "senior-go", Source: "/tmp/go.md"})
-	if err != nil {
-		t.Fatalf("upsert persona: %v", err)
+	persona := config.Persona{ID: "senior-go", Name: "senior-go", Source: "/tmp/go.md"}
+	if writeErr := repo.WritePersonasFile(config.PersonasFile{Personas: []config.Persona{persona}}); writeErr != nil {
+		t.Fatal(writeErr)
 	}
 
 	_, err = repo.CreateIDCard(config.IDCard{

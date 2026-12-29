@@ -89,6 +89,7 @@
         "session.ReplyNotification",
         "ui.Capabilities",
         "ui.Coordinator",
+        "ui.Coordinator.dashboardCallbacks",
         "ui.Coordinator.handleSpecialMessages",
         "ui.messageCancel",
         "ui.messageOpen",
@@ -97,6 +98,7 @@
         "ui.messageSubmitted",
         "views.Dashboard",
         "views.Dashboard.handleKey",
+        "views.Dashboard.handleTextKey",
         "views.MessageComposer",
         "views.MessageComposer.Init",
         "views.MessageComposer.SetResult",
@@ -104,6 +106,7 @@
         "views.MessageComposer.Update",
         "views.MessageComposer.View",
         "views.MessageComposer.confirm",
+        "views.MessageComposer.handleKey",
         "views.MessageComposer.moveFocus",
         "views.MessageComposer.setFocus",
         "views.MessageDraft",
@@ -144,6 +147,7 @@
         "session.ReplyNotification",
         "ui.Capabilities",
         "ui.Coordinator",
+        "ui.Coordinator.dashboardCallbacks",
         "ui.Coordinator.handleSpecialMessages",
         "ui.messageCancel",
         "ui.messageOpen",
@@ -152,6 +156,7 @@
         "ui.messageSubmitted",
         "views.Dashboard",
         "views.Dashboard.handleKey",
+        "views.Dashboard.handleTextKey",
         "views.MessageComposer",
         "views.MessageComposer.Init",
         "views.MessageComposer.SetResult",
@@ -159,6 +164,7 @@
         "views.MessageComposer.Update",
         "views.MessageComposer.View",
         "views.MessageComposer.confirm",
+        "views.MessageComposer.handleKey",
         "views.MessageComposer.moveFocus",
         "views.MessageComposer.setFocus",
         "views.MessageDraft",
@@ -180,13 +186,14 @@
         "internal/session/messaging.go",
         "internal/session/messaging_review_test.go",
         "internal/session/messaging_test.go",
+        "internal/ui/callbacks.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/message_composer.go",
         "kankuro_skills/kankuro-puppet/SKILL.md"
       ],
-      "digest": "c999bd8e8f2684c4883b7aff3399a223dfa6480771e4a7725c426e86c40c9f3d"
+      "digest": "7ae9baa82d4108a9c460a0004ef1c2d4e6b703ab705099cbbaaeed8a9ce9bb0a"
     },
     {
       "kind": "capability",
@@ -490,7 +497,6 @@
         "session.driverInputWriter",
         "terminal.Command",
         "terminal.Command.Run",
-        "terminal.Command.forwardInput",
         "terminal.Command.pumpInput",
         "terminal.Command.pumpOutput",
         "terminal.inputDecoder.forward",
@@ -503,7 +509,6 @@
         "api.Service.AttachInDashboard",
         "session.Manager.AttachChecked",
         "terminal.Command.Run",
-        "terminal.Command.forwardInput",
         "terminal.Command.pumpInput",
         "terminal.Command.pumpOutput",
         "terminal.inputDecoder.forward",
@@ -530,7 +535,7 @@
         "internal/ui/coordinator.go",
         "internal/ui/terminal/attach.go"
       ],
-      "digest": "64cb7fbcac30aa939cca812cca5a2065ce2c9fb964a2b8572ecd7c4765f928a8"
+      "digest": "c716c60579942dc3603e4dc97c44aaeaf93446a54e3f8cc71ac0d1c34234c48c"
     },
     {
       "kind": "flow",
@@ -1543,6 +1548,9 @@
         "views.CardEditor",
         "views.CardEditor.Update",
         "views.abbreviatedSkillSource",
+        "views.allocateSkillCollisionLabels",
+        "views.populateSkillLabels",
+        "views.resolveSkillLabelCollisions",
         "views.shortestSkillSource",
         "views.skillItems",
         "views.skillOptionItem",
@@ -1555,6 +1563,8 @@
         "components.CapabilityList.renderedLabel",
         "components.CapabilityList.resolveRenderedLabels",
         "views.CardEditor.Update",
+        "views.populateSkillLabels",
+        "views.resolveSkillLabelCollisions",
         "views.skillOptionItem.LabelForWidth"
       ],
       "participants": [
@@ -1566,6 +1576,7 @@
         "contracts.CardEditorChoices",
         "contracts.SkillOption",
         "views.abbreviatedSkillSource",
+        "views.allocateSkillCollisionLabels",
         "views.shortestSkillSource",
         "views.skillItems",
         "views.skillOptionItem.LabelForWidth",
@@ -1579,7 +1590,7 @@
         "internal/ui/views/card_editor_skill_labels_test.go",
         "tests/e2e/duplicate_skills_test.go"
       ],
-      "digest": "bba9d37cfb4a50a99d3aca815decbec33d188770836c99aace1b493b358300bc"
+      "digest": "525b9be37848cb0c860d8f16b7c86770e1f2802a159c448f2b105362864fd208"
     },
     {
       "kind": "flow",
@@ -1601,7 +1612,11 @@
         "views.CardEditor.fieldBlocks",
         "views.CardEditor.renderForm",
         "views.Dashboard",
-        "views.focusTargetTable"
+        "views.allocateSkillCollisionLabels",
+        "views.focusTargetTable",
+        "views.populateSkillLabels",
+        "views.resolveSkillLabelCollisions",
+        "views.skillItems"
       ],
       "directRefs": [
         "api.Service.LoadCardEditor",
@@ -1613,7 +1628,8 @@
         "ui.cardEditorLoadCommand",
         "views.CardEditor.LoadEditor",
         "views.CardEditor.SetChoices",
-        "views.CardEditor.renderForm"
+        "views.CardEditor.renderForm",
+        "views.skillItems"
       ],
       "participants": [
         "api.Service",
@@ -1624,7 +1640,10 @@
       "supportingRefs": [
         "api.cardValues",
         "views.CardEditor.fieldBlocks",
-        "views.focusTargetTable"
+        "views.allocateSkillCollisionLabels",
+        "views.focusTargetTable",
+        "views.populateSkillLabels",
+        "views.resolveSkillLabelCollisions"
       ],
       "files": [
         "internal/api/card_editor.go",
@@ -1635,7 +1654,7 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "cef4ac5f1fa4a3e3dd430c42ae77e9e84872fafca340d6df215b1664ab5e0226"
+      "digest": "cd61bbd0c1df5b1a733e95ef02a239f3346de79140187ef3c16ee79243f84752"
     },
     {
       "kind": "flow",
@@ -1649,12 +1668,15 @@
         "views.CardEditor",
         "views.CardEditor.CycleFocus",
         "views.CardEditor.SetSize",
+        "views.CardEditor.addLayoutPreview",
         "views.CardEditor.capabilityGeometry",
         "views.CardEditor.capabilityRowGeometry",
         "views.CardEditor.capabilityRows",
         "views.CardEditor.fieldBlocks",
+        "views.CardEditor.layout",
         "views.CardEditor.puppetPreview",
         "views.CardEditor.renderForm",
+        "views.CardEditor.renderLayoutPreview",
         "views.CardEditor.skillLabelsNeedMoreWidth",
         "views.CardEditor.syncScroll",
         "views.CardEditor.visibleRows",
@@ -1669,6 +1691,7 @@
         "ui.Coordinator.resizeCardEditor",
         "views.CardEditor.CycleFocus",
         "views.CardEditor.SetSize",
+        "views.CardEditor.addLayoutPreview",
         "views.CardEditor.fieldBlocks",
         "views.CardEditor.renderForm",
         "views.CardEditor.syncScroll",
@@ -1685,7 +1708,9 @@
         "views.CardEditor.capabilityGeometry",
         "views.CardEditor.capabilityRowGeometry",
         "views.CardEditor.capabilityRows",
+        "views.CardEditor.layout",
         "views.CardEditor.puppetPreview",
+        "views.CardEditor.renderLayoutPreview",
         "views.CardEditor.skillLabelsNeedMoreWidth",
         "views.NewCardEditor",
         "views.formBlock",
@@ -1702,7 +1727,7 @@
         "internal/ui/views/card_editor_layout_test.go",
         "tests/e2e/duplicate_skills_test.go"
       ],
-      "digest": "fa42bca0939dcc39971ca009cd618399f2c1ef1adbff09ba46352a0259e5fc22"
+      "digest": "f95d8639da48ef21786135d39c37c2c9d7436aaf24e20fcc6eac0fa1903ab5d6"
     },
     {
       "kind": "flow",
@@ -2717,6 +2742,7 @@
         "models.SessionRows",
         "ui.Capabilities",
         "ui.Coordinator",
+        "ui.Coordinator.dashboardCallbacks",
         "ui.Coordinator.handleSpecialMessages",
         "ui.messageCancel",
         "ui.messageOpen",
@@ -2725,6 +2751,7 @@
         "ui.messageSubmitted",
         "views.Dashboard",
         "views.Dashboard.handleKey",
+        "views.Dashboard.handleTextKey",
         "views.MessageComposer",
         "views.MessageComposer.Init",
         "views.MessageComposer.SetResult",
@@ -2732,6 +2759,7 @@
         "views.MessageComposer.Update",
         "views.MessageComposer.View",
         "views.MessageComposer.confirm",
+        "views.MessageComposer.handleKey",
         "views.MessageComposer.moveFocus",
         "views.MessageComposer.setFocus",
         "views.MessageDraft",
@@ -2741,9 +2769,11 @@
         "api.MessageScheduler.Schedule",
         "ui.Coordinator.handleSpecialMessages",
         "views.Dashboard.handleKey",
+        "views.Dashboard.handleTextKey",
         "views.MessageComposer.SetResult",
         "views.MessageComposer.Update",
         "views.MessageComposer.confirm",
+        "views.MessageComposer.handleKey",
         "views.NewMessageComposer"
       ],
       "participants": [
@@ -2757,6 +2787,7 @@
         "contracts.SessionSummary",
         "models.SessionRows",
         "ui.Capabilities",
+        "ui.Coordinator.dashboardCallbacks",
         "ui.messageCancel",
         "ui.messageOpen",
         "ui.messagePort",
@@ -2773,12 +2804,13 @@
         "internal/api/contracts/inventory.go",
         "internal/api/inventory_reads.go",
         "internal/api/message_scheduler.go",
+        "internal/ui/callbacks.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/message_composer.go"
       ],
-      "digest": "2e90eb861455a95a2e8d6ad2be14fa21ab64e6c6c4888e0bc06980904e3d97bc"
+      "digest": "fcf78fb8451955555f73c2d0bcdc35230019c0a2490d1452304944e991197c01"
     },
     {
       "kind": "flow",
@@ -2788,7 +2820,9 @@
         "api.MessageScheduleResult",
         "api.MessageScheduler",
         "api.MessageScheduler.Schedule",
+        "api.MessageScheduler.checkScheduledAdmission",
         "api.MessageScheduler.dispatch",
+        "api.MessageScheduler.dispatchOccurrence",
         "api.MessageScheduler.run",
         "api.MessageScheduler.signal",
         "api.OperationRunner",
@@ -2798,6 +2832,7 @@
         "api.nextClockTime",
         "api.nextOccurrence",
         "api.positiveMinutes",
+        "api.scheduledDeadline",
         "api.scheduledMessage",
         "api.scheduledOccurrence",
         "contracts.MessageMode",
@@ -2806,11 +2841,14 @@
       ],
       "directRefs": [
         "api.MessageScheduler.Schedule",
+        "api.MessageScheduler.checkScheduledAdmission",
         "api.MessageScheduler.dispatch",
+        "api.MessageScheduler.dispatchOccurrence",
         "api.OperationRunner.messageAdmissionAvailable",
         "api.Service.EnqueueHumanMessage",
         "api.nextClockTime",
-        "api.nextOccurrence"
+        "api.nextOccurrence",
+        "api.scheduledDeadline"
       ],
       "participants": [
         "api.MessageScheduler",
@@ -2836,7 +2874,7 @@
         "internal/api/operations.go",
         "internal/api/service.go"
       ],
-      "digest": "9a8746d93962b150e380c473fdbaf60d0e1e0d7bfbb34c1cb96b5aa497cb413e"
+      "digest": "8a8499991f42a6bbbc3c3c806fe955c6c5ba9ab8509082e0863054b909dbc05c"
     },
     {
       "kind": "flow",
@@ -2847,6 +2885,7 @@
         "api.OperationRunner.accept",
         "api.Service",
         "api.Service.enqueueHumanMessage",
+        "api.checkHumanMessageReceipt",
         "api.humanMessageAuthority",
         "api.humanMessageAuthority.monitor",
         "api.humanMessageAuthority.validate",
@@ -2855,19 +2894,28 @@
         "driver.GenericCLIDriver",
         "driver.formatPrompt",
         "session.Manager",
+        "session.Manager.PublishMessageAdmission",
         "session.Manager.ReserveHumanMessage",
         "session.Manager.SubmitMessage",
+        "session.Manager.canPublishMessageAdmissionLocked",
+        "session.Manager.humanDeliveryAvailableLocked",
+        "session.Manager.liveDeliveryAvailableLocked",
+        "session.Manager.messageEnvelope",
         "session.MessageAdmission.RecipientProcessID",
         "session.MessageStore",
         "session.MessageStore.UpdateDelivery",
-        "session.MessageStore.WaitTurn"
+        "session.MessageStore.WaitTurn",
+        "session.MessageStore.createIntent"
       ],
       "directRefs": [
         "api.OperationRunner.accept",
+        "api.checkHumanMessageReceipt",
         "api.preparedDelivery.publish",
         "api.preparedDelivery.submission",
         "driver.formatPrompt",
         "session.Manager.SubmitMessage",
+        "session.Manager.canPublishMessageAdmissionLocked",
+        "session.Manager.messageEnvelope",
         "session.MessageStore.UpdateDelivery",
         "session.MessageStore.WaitTurn"
       ],
@@ -2884,8 +2932,12 @@
         "api.humanMessageAuthority",
         "api.humanMessageAuthority.monitor",
         "api.humanMessageAuthority.validate",
+        "session.Manager.PublishMessageAdmission",
         "session.Manager.ReserveHumanMessage",
-        "session.MessageAdmission.RecipientProcessID"
+        "session.Manager.humanDeliveryAvailableLocked",
+        "session.Manager.liveDeliveryAvailableLocked",
+        "session.MessageAdmission.RecipientProcessID",
+        "session.MessageStore.createIntent"
       ],
       "files": [
         "internal/api/human_messaging.go",
@@ -2897,7 +2949,7 @@
         "internal/session/manager.go",
         "internal/session/messaging.go"
       ],
-      "digest": "5511e278f346f6ae82946b2438732321d240f52463886c49c133a58d0c03f7a4"
+      "digest": "fcac43edcbcaf6a9325c8f956fe105c4240f81eaff933205dd6a74dfe01435a3"
     },
     {
       "kind": "flow",
@@ -2913,6 +2965,7 @@
         "ui.Coordinator.View",
         "ui.Coordinator.handleSpecialMessages",
         "ui.Coordinator.navigateToView",
+        "ui.Coordinator.prepareViewNavigation",
         "ui.Coordinator.resizeMessageDashboard",
         "views.Dashboard"
       ],
@@ -2932,7 +2985,8 @@
         "api.MessageEvent",
         "api.MessageScheduler.Events",
         "api.MessageScheduler.emit",
-        "contracts.MessageEvent"
+        "contracts.MessageEvent",
+        "ui.Coordinator.prepareViewNavigation"
       ],
       "files": [
         "internal/api/contracts/messaging.go",
@@ -2943,7 +2997,7 @@
         "internal/ui/navigation.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "cbaa6f56dc7fd563eefc3ea68e8d30492daf2f11456394ddb47b388b5117bcc1"
+      "digest": "974233a06a9177d35771085a08a8866af75c3bfe9a8605100d9d0de2c3d14bf7"
     },
     {
       "kind": "flow",
@@ -2951,6 +3005,11 @@
       "refs": [
         "api.MessageScheduler",
         "api.MessageScheduler.dispatch",
+        "api.MessageScheduler.dispatchOccurrence",
+        "api.MessageScheduler.dispatchRecurringOccurrence",
+        "api.MessageScheduler.restoreScheduleItems",
+        "api.MessageScheduler.restoreSchedules",
+        "api.MessageScheduler.run",
         "api.Service",
         "api.advanceDeadline",
         "api.newMessageScheduler",
@@ -2968,6 +3027,8 @@
       ],
       "directRefs": [
         "api.MessageScheduler.dispatch",
+        "api.MessageScheduler.dispatchRecurringOccurrence",
+        "api.MessageScheduler.restoreSchedules",
         "api.advanceDeadline",
         "api.newMessageScheduler",
         "session.MessageStore.AddRecurringSchedule",
@@ -2982,6 +3043,9 @@
         "session.MessageStore"
       ],
       "supportingRefs": [
+        "api.MessageScheduler.dispatchOccurrence",
+        "api.MessageScheduler.restoreScheduleItems",
+        "api.MessageScheduler.run",
         "session.MessageAdmission",
         "session.NewMessageStore",
         "session.RecurringSchedule",
@@ -2994,7 +3058,7 @@
         "internal/session/messaging.go",
         "main.go"
       ],
-      "digest": "3382b8e619c92b9e0e017be336f07264d4d28c7159c7c1473534a8e0f45300d0"
+      "digest": "ad4f04ed4eab18b2cd1b7063351f601e8223e77ed7b7ffcdfee95472e08bc9c0"
     },
     {
       "kind": "flow",
@@ -3053,7 +3117,9 @@
         "ui.Coordinator.handleSessionMessages",
         "ui.Coordinator.handleSpecialMessages",
         "ui.Coordinator.navigateTo",
+        "ui.Coordinator.navigateToView",
         "ui.Coordinator.prepareConversation",
+        "ui.Coordinator.prepareViewNavigation",
         "ui.Coordinator.refreshDashboardList",
         "ui.Coordinator.resizeAll",
         "ui.NewCoordinator",
@@ -3104,6 +3170,7 @@
       "directRefs": [
         "api.Service.ReadDashboardOverview",
         "ui.Coordinator.handleSpecialMessages",
+        "ui.Coordinator.prepareViewNavigation",
         "views.Dashboard.SetDashboardScope",
         "views.Dashboard.handleKey",
         "views.DashboardList.Update"
@@ -3121,6 +3188,7 @@
         "ui.Coordinator.handleSessionMessages",
         "ui.Coordinator.handleSpecialMessages",
         "ui.Coordinator.navigateTo",
+        "ui.Coordinator.navigateToView",
         "ui.Coordinator.prepareConversation",
         "ui.Coordinator.refreshDashboardList",
         "ui.Coordinator.resizeAll",
@@ -3179,7 +3247,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_list.go"
       ],
-      "digest": "e495651d81aa2a5a3f530e40b7a0fa4a4f7e8adb0772b863b001201bc59c4652"
+      "digest": "8d62d1ac2ee9ed4b7a73403d85f38c94f69103a5a99df40477d455658a99ee81"
     },
     {
       "kind": "flow",
@@ -3379,6 +3447,7 @@
         "session.Manager",
         "session.Manager.SubmitMessage",
         "session.Manager.beginMessageSubmission",
+        "session.Manager.messageEnvelope",
         "session.MessageStore",
         "session.MessageStore.UpdateDelivery",
         "session.MessageStore.WaitTurn"
@@ -3390,6 +3459,7 @@
         "driver.formatPrompt",
         "session.Manager.SubmitMessage",
         "session.Manager.beginMessageSubmission",
+        "session.Manager.messageEnvelope",
         "session.MessageStore.UpdateDelivery",
         "session.MessageStore.WaitTurn"
       ],
@@ -3415,7 +3485,7 @@
         "internal/session/manager.go",
         "internal/session/messaging.go"
       ],
-      "digest": "8d2c933f81e399b0f459f2fbaf4353f63a13eadc0d5bbe23a1e43475a1b61b7b"
+      "digest": "2ebb3160b0138f3807c6a4fffe0d05ae8e36a76667315827c3323ae895aca697"
     },
     {
       "kind": "flow",
@@ -3592,35 +3662,62 @@
       "kind": "flow",
       "id": "png-source-sync",
       "refs": [
-        "artwork.Decode",
+        "artwork.DecodePNG",
+        "artwork.ReadPNG",
         "config.FileRepository",
+        "config.FileRepository.WritePuppetsFile",
         "config.FileRepository.syncPuppetsFromSourcesLocked",
+        "config.FileRepository.writeGenerated",
+        "config.identicalPrivateFile",
         "config.normalizePuppetLine",
         "config.readPuppetFile",
         "config.truncatePuppetLine",
-        "config.writePuppetsWithDedup"
+        "config.writePuppetsWithDedup",
+        "puppetcache.Cache",
+        "puppetcache.Cache.ObserveDirectory",
+        "puppetcache.Cache.ObserveEntry",
+        "puppetcache.Cache.ObserveOpened",
+        "puppetcache.Cache.Publish",
+        "puppetcache.Cache.Raster",
+        "puppetcache.Open"
       ],
       "directRefs": [
-        "artwork.Decode",
+        "artwork.DecodePNG",
+        "artwork.ReadPNG",
         "config.FileRepository.syncPuppetsFromSourcesLocked",
+        "config.FileRepository.writeGenerated",
         "config.readPuppetFile",
-        "config.writePuppetsWithDedup"
+        "config.writePuppetsWithDedup",
+        "puppetcache.Cache.Publish",
+        "puppetcache.Cache.Raster",
+        "puppetcache.Open"
       ],
       "participants": [
-        "artwork.Decode",
-        "config.FileRepository"
+        "artwork.DecodePNG",
+        "config.FileRepository",
+        "puppetcache.Cache"
       ],
       "supportingRefs": [
+        "config.FileRepository.WritePuppetsFile",
+        "config.identicalPrivateFile",
         "config.normalizePuppetLine",
-        "config.truncatePuppetLine"
+        "config.truncatePuppetLine",
+        "puppetcache.Cache.ObserveDirectory",
+        "puppetcache.Cache.ObserveEntry",
+        "puppetcache.Cache.ObserveOpened"
       ],
       "files": [
         "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
-        "internal/config/repository.go"
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
       ],
-      "digest": "96c480a9ce4ba6be328786e096d9eeaa2598b0a36b75dc57f550260d531710d0"
+      "digest": "bc6df24899a77cc6cb7ee4716e18baad769c508a9e8cf7761748ed38178e1524"
     },
     {
       "kind": "flow",
@@ -3635,7 +3732,9 @@
         "components.SessionCenter.ReportLimit",
         "components.SessionCenter.SetSession",
         "components.SessionCenter.View",
+        "components.SessionCenter.bodyRows",
         "components.SessionCenter.headerRows",
+        "components.SessionCenter.reserveBodyRows",
         "components.centerReportHeader",
         "components.centerReportMetadataFits",
         "components.centerReportPreview",
@@ -3662,6 +3761,7 @@
         "api.watchReportChanges",
         "components.SessionCenter.SetSession",
         "components.SessionCenter.View",
+        "components.SessionCenter.reserveBodyRows",
         "components.centerReportPreview",
         "components.reportAuthor",
         "session.MessageStore.RecentAuthoredReports",
@@ -3683,6 +3783,7 @@
       "supportingRefs": [
         "components.RenderPuppetArtwork",
         "components.SessionCenter.ReportLimit",
+        "components.SessionCenter.bodyRows",
         "components.SessionCenter.headerRows",
         "components.centerReportHeader",
         "components.centerReportMetadataFits",
@@ -3707,7 +3808,7 @@
         "internal/ui/styles/styles.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "43fda29603e03209dc2aebc575b564652c997a486b9d420a914faa245316560c"
+      "digest": "0dff43d5219a7a0ed89126c5d7838ea51a3b86df9722d326e683dfaffcdd2e6c"
     },
     {
       "kind": "flow",
@@ -4368,6 +4469,8 @@
         "session.Manager.PublishMessageAdmission",
         "session.Manager.ReserveMessageAdmission",
         "session.Manager.SubmitMessage",
+        "session.Manager.canPublishMessageAdmissionLocked",
+        "session.Manager.messageEnvelope",
         "session.MessageStore",
         "session.MessageStore.CreateIntentWithAdmission"
       ],
@@ -4390,7 +4493,9 @@
         "session.MessageStore"
       ],
       "supportingRefs": [
-        "api.preparedDelivery.arguments"
+        "api.preparedDelivery.arguments",
+        "session.Manager.canPublishMessageAdmissionLocked",
+        "session.Manager.messageEnvelope"
       ],
       "files": [
         "internal/api/messaging.go",
@@ -4400,7 +4505,7 @@
         "internal/session/manager.go",
         "internal/session/messaging.go"
       ],
-      "digest": "d7b91d072f86a167b120bc1d64a8ec80d77dca95aed62155aa4adcf5d1e1535d"
+      "digest": "f994798e02db15b66714935952cdb579e19347f3b1b78a844bd5cbdf6705eaf5"
     },
     {
       "kind": "flow",
@@ -4566,6 +4671,7 @@
         "ui.Coordinator",
         "ui.Coordinator.handleSpecialMessages",
         "ui.Coordinator.navigateToView",
+        "ui.Coordinator.prepareViewNavigation",
         "ui.Coordinator.settingsCallbacks",
         "views.MCPManager",
         "views.MCPManager.Update",
@@ -4575,6 +4681,7 @@
         "views.SettingsView.openManager",
         "views.SettingsView.renderEdit",
         "views.SettingsView.startEdit",
+        "views.SettingsView.updateDisplay",
         "views.SourceManager",
         "views.SourceManager.MatchesBack",
         "views.SourceManager.Update"
@@ -4599,8 +4706,10 @@
         "messages.MCPManagerBackMsg",
         "messages.SettingsManagerNavigateMsg",
         "messages.SourceManagerBackMsg",
+        "ui.Coordinator.prepareViewNavigation",
         "views.SettingsView.handleEditSpace",
         "views.SettingsView.openManager",
+        "views.SettingsView.updateDisplay",
         "views.SourceManager.MatchesBack"
       ],
       "files": [
@@ -4614,7 +4723,7 @@
         "internal/ui/views/settings.go",
         "internal/ui/views/source_manager.go"
       ],
-      "digest": "09ef9b845cb317b929c8a3fa8a0dcb9ffc8cdbca8f4119ac300f243c2e18555c"
+      "digest": "a6d2cdc49149877a930ea5aa50286574e36d329f9a2b48f622d084b109ae3920"
     },
     {
       "kind": "flow",
@@ -4749,7 +4858,7 @@
         "internal/ui/settings_inventory_internal_test.go",
         "internal/ui/views/settings.go"
       ],
-      "digest": "dbbc8172d1020215d2c3f125c07a9b6b175b4e3071678861b49c76e38642b9e8"
+      "digest": "0308adda24f44cec7bf69c55f0623269b98845f49fd4cd2f0ef9323605fa0ec5"
     },
     {
       "kind": "flow",
@@ -4891,7 +5000,7 @@
         "internal/config/skill_sources.go",
         "internal/ui/views/source_manager.go"
       ],
-      "digest": "a4510ec415b6893528333610beb077a251eb70d0f6bec2c3e6e4f1d6990b6b7d"
+      "digest": "b00908fb644d994d8a6321276a3c89950e774b702d8ce780b8ad2c399ad835d6"
     },
     {
       "kind": "flow",
@@ -5002,7 +5111,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "3fcda3eb5bc2e7776243f1198e12623b1e069869d52fd0d21efbfbd0503e3809"
+      "digest": "fea1b9c72272dc293a98c6d04fd1ba07f542d1e2e3e45eb47332633ae423f028"
     },
     {
       "kind": "flow",
@@ -5666,7 +5775,11 @@
       "id": "api",
       "refs": [
         "api",
+        "api.MessageMode",
+        "api.MessageScheduleResult",
         "api.MessageScheduler",
+        "api.MessageScheduler.run",
+        "api.MessageScheduler.signal",
         "api.New",
         "api.OperationRunner",
         "api.Service",
@@ -5737,7 +5850,10 @@
         "api.persistedDashboardScope.SessionDashboard",
         "api.persistedDashboardScope.inventory",
         "api.persistedDashboardScope.validateScopeInventory",
+        "api.positiveMinutes",
         "api.preparedDelivery",
+        "api.scheduledMessage",
+        "api.scheduledOccurrence",
         "api.sessionInDashboard",
         "api.sessionUsesCard"
       ],
@@ -5752,6 +5868,10 @@
       ],
       "participants": [],
       "supportingRefs": [
+        "api.MessageMode",
+        "api.MessageScheduleResult",
+        "api.MessageScheduler.run",
+        "api.MessageScheduler.signal",
         "api.New",
         "api.Service.AttachInDashboard",
         "api.Service.CheckSessionInDashboard",
@@ -5818,6 +5938,9 @@
         "api.persistedDashboardScope.SessionDashboard",
         "api.persistedDashboardScope.inventory",
         "api.persistedDashboardScope.validateScopeInventory",
+        "api.positiveMinutes",
+        "api.scheduledMessage",
+        "api.scheduledOccurrence",
         "api.sessionInDashboard",
         "api.sessionUsesCard"
       ],
@@ -5851,7 +5974,7 @@
         "internal/api/service.go",
         "internal/api/session_actions.go"
       ],
-      "digest": "6b1bd845475fcaeeb3ca5d4c8127a6a4181d00aa42e5e47af7ed6ffa37e24b6f"
+      "digest": "894cb80fb4f0e6b7a2bfef482ca5502dc4cadc70d7ec996a65e5b6f30c89f6e7"
     },
     {
       "kind": "package",
@@ -5941,12 +6064,20 @@
         "components.DisplayText",
         "components.Filter",
         "components.NewCardList",
+        "components.RenderPuppetArtwork",
+        "components.SessionCenter.ReportLimit",
         "components.SessionCenter.View",
+        "components.SessionCenter.bodyRows",
+        "components.SessionCenter.headerRows",
         "components.SessionList.refreshItems",
         "components.SessionListItem.Description",
         "components.TruncateHead",
         "components.cardDelegate.Render",
-        "components.centerSafeText"
+        "components.centerReportHeader",
+        "components.centerReportMetadataFits",
+        "components.centerSafeText",
+        "components.centerSplitReportHeader",
+        "components.centerSplitReportMetadata"
       ],
       "directRefs": [
         "components"
@@ -5966,12 +6097,20 @@
         "components.DisplayText",
         "components.Filter",
         "components.NewCardList",
+        "components.RenderPuppetArtwork",
+        "components.SessionCenter.ReportLimit",
         "components.SessionCenter.View",
+        "components.SessionCenter.bodyRows",
+        "components.SessionCenter.headerRows",
         "components.SessionList.refreshItems",
         "components.SessionListItem.Description",
         "components.TruncateHead",
         "components.cardDelegate.Render",
-        "components.centerSafeText"
+        "components.centerReportHeader",
+        "components.centerReportMetadataFits",
+        "components.centerSafeText",
+        "components.centerSplitReportHeader",
+        "components.centerSplitReportMetadata"
       ],
       "files": [
         "internal/ui/components/capability_list.go",
@@ -5987,7 +6126,7 @@
         "internal/ui/components/source_list.go",
         "internal/ui/components/text.go"
       ],
-      "digest": "25cb55e4ebf8f63cf64d9ea50b1ed2698443aed77162f497abd8a563b5508215"
+      "digest": "19afc073de749c27e322549be4ae29215a604da0b631a8a0aa693fb54e98ca90"
     },
     {
       "kind": "package",
@@ -6017,6 +6156,8 @@
         "config.FileRepository.UpdateDashboardDetails",
         "config.FileRepository.UpdateIDCard",
         "config.FileRepository.WriteIDCardsFile",
+        "config.FileRepository.WritePuppetsFile",
+        "config.FileRepository.WriteSkillsFile",
         "config.FileRepository.checkCardNotTombstonedLocked",
         "config.FileRepository.listDashboardDeletionsLocked",
         "config.FileRepository.loadCardTombstonesLocked",
@@ -6024,12 +6165,14 @@
         "config.FileRepository.loadDashboardsLocked",
         "config.FileRepository.retainDashboardTombstoneLocked",
         "config.FileRepository.writeDashboardDeletionLocked",
+        "config.FileRepository.writeGenerated",
         "config.GetBuiltinSkillContent",
         "config.IDCard",
         "config.NewFileRepository",
         "config.OpenExistingFileRepository",
         "config.ResolveDirectory",
         "config.dashboardDeletionFilename",
+        "config.identicalPrivateFile",
         "config.registryFiles",
         "config.validTemporaryIdentity",
         "config.validateCardMembershipFormat",
@@ -6066,6 +6209,8 @@
         "config.FileRepository.UpdateDashboardDetails",
         "config.FileRepository.UpdateIDCard",
         "config.FileRepository.WriteIDCardsFile",
+        "config.FileRepository.WritePuppetsFile",
+        "config.FileRepository.WriteSkillsFile",
         "config.FileRepository.checkCardNotTombstonedLocked",
         "config.FileRepository.listDashboardDeletionsLocked",
         "config.FileRepository.loadCardTombstonesLocked",
@@ -6073,12 +6218,14 @@
         "config.FileRepository.loadDashboardsLocked",
         "config.FileRepository.retainDashboardTombstoneLocked",
         "config.FileRepository.writeDashboardDeletionLocked",
+        "config.FileRepository.writeGenerated",
         "config.GetBuiltinSkillContent",
         "config.IDCard",
         "config.NewFileRepository",
         "config.OpenExistingFileRepository",
         "config.ResolveDirectory",
         "config.dashboardDeletionFilename",
+        "config.identicalPrivateFile",
         "config.registryFiles",
         "config.validTemporaryIdentity",
         "config.validateCardMembershipFormat",
@@ -6108,7 +6255,7 @@
         "internal/config/validation_helpers.go",
         "internal/config/workspaces.go"
       ],
-      "digest": "bf543a8e0c34b45bb668020312cda1795751c45fc072633d8d280133cf679644"
+      "digest": "9c9397a22b8a77281828cd8629c03d7bf16d3956c6c25f2dd2d7ee83cfb3f376"
     },
     {
       "kind": "package",
@@ -6348,6 +6495,39 @@
     },
     {
       "kind": "package",
+      "id": "puppetcache",
+      "refs": [
+        "puppetcache",
+        "puppetcache.Cache",
+        "puppetcache.Cache.Publish",
+        "puppetcache.Cache.Raster",
+        "puppetcache.Open",
+        "puppetcache.disposableCacheNamespace.checkSources",
+        "puppetcache.parsePuppetCache"
+      ],
+      "directRefs": [
+        "puppetcache",
+        "puppetcache.Cache"
+      ],
+      "participants": [],
+      "supportingRefs": [
+        "puppetcache.Cache.Publish",
+        "puppetcache.Cache.Raster",
+        "puppetcache.Open",
+        "puppetcache.disposableCacheNamespace.checkSources",
+        "puppetcache.parsePuppetCache"
+      ],
+      "files": [
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/mode_linux.go",
+        "internal/config/puppetcache/mode_other.go",
+        "internal/config/puppetcache/namespace.go",
+        "internal/config/puppetcache/sources.go"
+      ],
+      "digest": "5cbcd0ab16930471facb37285ae340f46e10a757dacd377796907b96c6cca957"
+    },
+    {
+      "kind": "package",
       "id": "root",
       "refs": [
         "root",
@@ -6386,6 +6566,7 @@
         "session.Manager.ReserveCardDeletion",
         "session.Manager.ReserveCardReferenceForDashboardWithCancel",
         "session.Manager.ReserveDashboardDeletion",
+        "session.Manager.ReserveHumanMessage",
         "session.Manager.SetNameDetailedChecked",
         "session.Manager.ShutdownStarted",
         "session.Manager.SubmitMessage",
@@ -6398,13 +6579,16 @@
         "session.Manager.bindPendingWorkspace",
         "session.Manager.cardReferencesLocked",
         "session.Manager.cleanupNewTemporaryWorkspace",
+        "session.Manager.humanDeliveryAvailableLocked",
         "session.Manager.listLocked",
+        "session.Manager.liveDeliveryAvailableLocked",
         "session.Manager.notifyCardReferencesLocked",
         "session.Manager.prepareSubWorkspacesSnapshot",
         "session.Manager.publishActivationLocked",
         "session.Manager.reserveCardReference",
         "session.Manager.resolveWorkspacePath",
         "session.Manager.validateReportedConversationLocked",
+        "session.MessageAdmission.RecipientProcessID",
         "session.MessageReply",
         "session.MessageStore.Recover",
         "session.MessageStore.createIntent",
@@ -6451,6 +6635,7 @@
         "session.Manager.ReserveCardDeletion",
         "session.Manager.ReserveCardReferenceForDashboardWithCancel",
         "session.Manager.ReserveDashboardDeletion",
+        "session.Manager.ReserveHumanMessage",
         "session.Manager.SetNameDetailedChecked",
         "session.Manager.ShutdownStarted",
         "session.Manager.SubmitMessage",
@@ -6463,13 +6648,16 @@
         "session.Manager.bindPendingWorkspace",
         "session.Manager.cardReferencesLocked",
         "session.Manager.cleanupNewTemporaryWorkspace",
+        "session.Manager.humanDeliveryAvailableLocked",
         "session.Manager.listLocked",
+        "session.Manager.liveDeliveryAvailableLocked",
         "session.Manager.notifyCardReferencesLocked",
         "session.Manager.prepareSubWorkspacesSnapshot",
         "session.Manager.publishActivationLocked",
         "session.Manager.reserveCardReference",
         "session.Manager.resolveWorkspacePath",
         "session.Manager.validateReportedConversationLocked",
+        "session.MessageAdmission.RecipientProcessID",
         "session.MessageStore.Recover",
         "session.MessageStore.createIntent",
         "session.MessageStore.evictLocked",
@@ -6509,7 +6697,7 @@
         "internal/session/workspace_launcher.go",
         "internal/session/workspace_trust.go"
       ],
-      "digest": "4b04fdfa2368a8100db7d8fd43151f2cb111e608cb7a3afc04e40c9305d60438"
+      "digest": "abff6abe56a812ed634132a9250cecc79568040d15071275201b0cf16ffeca0e"
     },
     {
       "kind": "package",
@@ -6594,6 +6782,7 @@
         "ui.Coordinator.maybeRefreshConfig",
         "ui.Coordinator.mcpCallbacks",
         "ui.Coordinator.navigateTo",
+        "ui.Coordinator.navigateToView",
         "ui.Coordinator.navigationCommand",
         "ui.Coordinator.prepareConversation",
         "ui.Coordinator.reconcileCenter",
@@ -6653,6 +6842,7 @@
         "ui.Coordinator.maybeRefreshConfig",
         "ui.Coordinator.mcpCallbacks",
         "ui.Coordinator.navigateTo",
+        "ui.Coordinator.navigateToView",
         "ui.Coordinator.navigationCommand",
         "ui.Coordinator.prepareConversation",
         "ui.Coordinator.reconcileCenter",
@@ -6705,7 +6895,7 @@
         "internal/ui/session_ports.go",
         "internal/ui/size_guard.go"
       ],
-      "digest": "af2e1221ce8f2739ef5f8588df89a13302ba978168004bbbb3da28438f4a5501"
+      "digest": "9025ab2b489ab9fa2d9d2dd64b2f88ccf1b1c316a28676da55ea4652c61282ea"
     },
     {
       "kind": "package",
@@ -6798,12 +6988,18 @@
         "views.WorkspacePickerModal.View",
         "views.WorkspacePickerModal.restoreSingleSelection",
         "views.WorkspacePickerModal.title",
+        "views.abbreviatedSkillSource",
+        "views.allocateSkillCollisionLabels",
         "views.dashboardItem.Description",
         "views.dashboardItem.FilterValue",
         "views.dashboardItem.Title",
         "views.dashboardModalInputWidth",
         "views.editorKeyIdentity",
         "views.focusTargetTable",
+        "views.shortestSkillSource",
+        "views.skillItems",
+        "views.skillOptionItem.LabelForWidth",
+        "views.skillSource",
         "views.workspaceFields",
         "views.workspaceItem.Title"
       ],
@@ -6882,12 +7078,18 @@
         "views.WorkspacePickerModal.View",
         "views.WorkspacePickerModal.restoreSingleSelection",
         "views.WorkspacePickerModal.title",
+        "views.abbreviatedSkillSource",
+        "views.allocateSkillCollisionLabels",
         "views.dashboardItem.Description",
         "views.dashboardItem.FilterValue",
         "views.dashboardItem.Title",
         "views.dashboardModalInputWidth",
         "views.editorKeyIdentity",
         "views.focusTargetTable",
+        "views.shortestSkillSource",
+        "views.skillItems",
+        "views.skillOptionItem.LabelForWidth",
+        "views.skillSource",
         "views.workspaceFields",
         "views.workspaceItem.Title"
       ],
@@ -6910,7 +7112,7 @@
         "internal/ui/views/workspace_fields.go",
         "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "2b0b5cc3c7b2c1b881c18fcce1ac2c87ffb00387c00cfcefedd918ce4fa836b4"
+      "digest": "b4ddfc384fe106bc493eb6ed35946737ef3fc292d88b727b674c545218980e66"
     },
     {
       "kind": "rule",
@@ -7411,6 +7613,47 @@
     },
     {
       "kind": "rule",
+      "id": "36",
+      "refs": [
+        "api.MessageScheduler.Schedule"
+      ],
+      "directRefs": [
+        "api.MessageScheduler.Schedule"
+      ],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        ".golangci.yml",
+        "internal/api/message_scheduler.go",
+        "project.md"
+      ],
+      "digest": "21dce17b8de58ff2e062c7916be9dbf6b3bdc746aa8cede9045de7b837ddc326"
+    },
+    {
+      "kind": "rule",
+      "id": "37",
+      "refs": [
+        "config.FileRepository.WritePuppetsFile",
+        "config.FileRepository.syncPuppetsFromSourcesLocked",
+        "puppetcache.Cache.Publish"
+      ],
+      "directRefs": [
+        "config.FileRepository.syncPuppetsFromSourcesLocked"
+      ],
+      "participants": [],
+      "supportingRefs": [
+        "config.FileRepository.WritePuppetsFile",
+        "puppetcache.Cache.Publish"
+      ],
+      "files": [
+        "internal/architecture/boundary_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppetcache/cache.go"
+      ],
+      "digest": "e5fa01c578632597739bcf5270497e312f21cf70e622954a00ce29673d02cc29"
+    },
+    {
+      "kind": "rule",
       "id": "4",
       "refs": [
         "ui.Coordinator.Update",
@@ -7476,7 +7719,7 @@
       "files": [
         "internal/config/repository.go"
       ],
-      "digest": "8c74b4292a31519095bf774699a01f80abfeb9967879e0ed66cbbc501183d025"
+      "digest": "f3435209174235bb44476abe3699aa56b0e2776b9b7e5ddd93e2937fce96cb56"
     },
     {
       "kind": "rule",
@@ -7647,23 +7890,23 @@
       "kind": "task",
       "id": "Add or change a puppet",
       "refs": [
-        "artwork.Decode",
         "config.FileRepository.SyncPuppetsFromSources",
+        "puppetcache.Cache.Raster",
         "views.PuppetSelectorModal.Selected"
       ],
       "directRefs": [
-        "artwork.Decode",
         "config.FileRepository.SyncPuppetsFromSources",
+        "puppetcache.Cache.Raster",
         "views.PuppetSelectorModal.Selected"
       ],
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "internal/artwork/raster.go",
         "internal/config/puppet_sources.go",
+        "internal/config/puppetcache/cache.go",
         "internal/ui/views/puppet_selector_modal.go"
       ],
-      "digest": "091cd7f85efc740db2578c7a53066011c26f8d1ab042ae66eb9b8523461b567c"
+      "digest": "3b29f4be2a69d3073ccd5e28aad15f1fec36a271aa4a7ca5d8e9a377f894ab60"
     },
     {
       "kind": "task",
@@ -7763,10 +8006,13 @@
       "kind": "task",
       "id": "Change dashboard layout or keys",
       "refs": [
+        "components.SessionCenter.reserveBodyRows",
+        "ui.Coordinator.prepareViewNavigation",
         "ui.Coordinator.resizeMessageDashboard",
         "views.Dashboard.duplicableCard",
         "views.Dashboard.footerText",
         "views.Dashboard.handleKey",
+        "views.Dashboard.handleTextKey",
         "views.Dashboard.renderCardsPane",
         "views.Dashboard.updateRename",
         "views.DashboardList.Update",
@@ -7774,10 +8020,13 @@
         "views.dashboardModalInputWidth"
       ],
       "directRefs": [
+        "components.SessionCenter.reserveBodyRows",
+        "ui.Coordinator.prepareViewNavigation",
         "ui.Coordinator.resizeMessageDashboard",
         "views.Dashboard.duplicableCard",
         "views.Dashboard.footerText",
         "views.Dashboard.handleKey",
+        "views.Dashboard.handleTextKey",
         "views.Dashboard.renderCardsPane",
         "views.Dashboard.updateRename",
         "views.DashboardList.Update",
@@ -7787,13 +8036,14 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/ui/components/session_center.go",
         "internal/ui/navigation.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_layout_test.go",
         "internal/ui/views/dashboard_list.go",
         "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "345a82b10d060fe889e8ca05f0e695d9c2288feceaf6d6936a279c2de4e05919"
+      "digest": "2c2bedd9f10c755889d66528efcf9f7f89bab345c577da45f0296021657faa06"
     },
     {
       "kind": "task",
@@ -7826,19 +8076,19 @@
       "refs": [
         "components.CardList.Pages",
         "components.NewCardList",
-        "components.RenderCardItem",
         "components.RenderRasterOn",
         "components.cardGeometry",
         "components.cardMetadata",
+        "components.renderCardItem",
         "components.renderPillRows"
       ],
       "directRefs": [
         "components.CardList.Pages",
         "components.NewCardList",
-        "components.RenderCardItem",
         "components.RenderRasterOn",
         "components.cardGeometry",
         "components.cardMetadata",
+        "components.renderCardItem",
         "components.renderPillRows"
       ],
       "participants": [],
@@ -7847,7 +8097,7 @@
         "internal/ui/components/card_list.go",
         "internal/ui/components/renderer.go"
       ],
-      "digest": "cee412935295c9dc318391ec5bf299ceb1010bbe15c4a131010b26b522e4fa4b"
+      "digest": "05d0039906453cef3b394063b80c97219d78ed170a9331be7e6f1a31d1ae6b50"
     },
     {
       "kind": "task",
@@ -7855,11 +8105,17 @@
       "refs": [
         "components.CapabilityList.resolveRenderedLabels",
         "views.CardEditor.SetChoices",
+        "views.allocateSkillCollisionLabels",
+        "views.populateSkillLabels",
+        "views.resolveSkillLabelCollisions",
         "views.skillItems"
       ],
       "directRefs": [
         "components.CapabilityList.resolveRenderedLabels",
         "views.CardEditor.SetChoices",
+        "views.allocateSkillCollisionLabels",
+        "views.populateSkillLabels",
+        "views.resolveSkillLabelCollisions",
         "views.skillItems"
       ],
       "participants": [],
@@ -7869,7 +8125,7 @@
         "internal/ui/views/card_editor.go",
         "tests/e2e/duplicate_skills_test.go"
       ],
-      "digest": "e354513c60b9677650cc123459c2ef64e68d8ccf4c6349dfe074aca47d4fc49a"
+      "digest": "1616b134ef5093c466723946d8deec336339996241ccaea8541de034369377bb"
     },
     {
       "kind": "task",
@@ -7998,27 +8254,34 @@
       "kind": "task",
       "id": "Change prompt delivery or explicit report kinds",
       "refs": [
+        "api.checkHumanMessageReceipt",
         "api.preparedDelivery",
         "driver.PromptEnvelope",
         "driver.formatPrompt",
         "session.Manager.SubmitMessage",
+        "session.Manager.canPublishMessageAdmissionLocked",
+        "session.Manager.messageEnvelope",
         "session.MessageStore.RecordReply"
       ],
       "directRefs": [
+        "api.checkHumanMessageReceipt",
         "api.preparedDelivery",
         "driver.PromptEnvelope",
         "driver.formatPrompt",
         "session.Manager.SubmitMessage",
+        "session.Manager.canPublishMessageAdmissionLocked",
+        "session.Manager.messageEnvelope",
         "session.MessageStore.RecordReply"
       ],
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "internal/api/human_messaging.go",
         "internal/api/messaging.go",
         "internal/driver/driver.go",
         "internal/session/messaging.go"
       ],
-      "digest": "10c216850515b0cbf6735e3c0158829e2b16074b800c2115fcddacd7759e8c4f"
+      "digest": "db7ed730f6dadce8ada8902f570ff5c5730bb534fedc8e6c1c968bea3509f58d"
     },
     {
       "kind": "task",
@@ -8423,12 +8686,18 @@
       "refs": [
         "api.MessageScheduler.Schedule",
         "api.MessageScheduler.dispatch",
+        "api.MessageScheduler.dispatchOccurrence",
+        "api.MessageScheduler.restoreSchedules",
+        "api.scheduledDeadline",
         "session.MessageStore.WaitTurn",
         "views.MessageComposer.Update"
       ],
       "directRefs": [
         "api.MessageScheduler.Schedule",
         "api.MessageScheduler.dispatch",
+        "api.MessageScheduler.dispatchOccurrence",
+        "api.MessageScheduler.restoreSchedules",
+        "api.scheduledDeadline",
         "session.MessageStore.WaitTurn",
         "views.MessageComposer.Update"
       ],
@@ -8439,7 +8708,7 @@
         "internal/session/messaging.go",
         "internal/ui/views/message_composer.go"
       ],
-      "digest": "9747920f3e83b786659b5a704dca8c85234b18a09a4e4357455b57ee64277b1d"
+      "digest": "bebad5140499a98de7b0e1d02741d9a992ed0f9fd20c0f5b8548f98e968cec92"
     },
     {
       "kind": "test-feature",
@@ -9085,6 +9354,7 @@
         "internal/session/manager.go",
         "internal/session/messaging.go",
         "internal/session/messaging_test.go",
+        "internal/ui/callbacks.go",
         "internal/ui/coordinator.go",
         "internal/ui/message_feedback_internal_test.go",
         "internal/ui/models/inventory.go",
@@ -9102,7 +9372,7 @@
         "tmp/sendmsg-checks/scheduled/queued.png",
         "tmp/sendmsg-checks/scheduled/recurring-confirmed.png"
       ],
-      "digest": "62a08c21baa194fa134ed18cdeef68ce149815588c51ceddc1b4ffc77a4bb3fd"
+      "digest": "8f86612c048901b9fb4d7f89924e678582e82f85840bba886456622057a7ce46"
     },
     {
       "kind": "test-feature",
@@ -9601,11 +9871,20 @@
         "internal/architecture/boundary_test.go",
         "internal/artwork/raster.go",
         "internal/artwork/raster_test.go",
+        "internal/config/puppet_cache_concurrency_test.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_cache_selection_test.go",
+        "internal/config/puppet_cache_test.go",
         "internal/config/puppet_png_linux_test.go",
         "internal/config/puppet_raster_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/namespace_test.go",
+        "internal/config/puppetcache/sources.go",
         "internal/config/repository.go",
+        "internal/config/storage.go",
         "internal/ui/components/card_list.go",
         "internal/ui/components/card_list_test.go",
         "internal/ui/components/puppet_regression_test.go",
@@ -9630,7 +9909,7 @@
         "tests/e2e/artifacts/png-puppet/session.png",
         "tests/e2e/png_puppet_test.go"
       ],
-      "digest": "304266a0eb1bea3072cfd828db607b2e361c7396850aea715b0dbc8bd4ed6f95"
+      "digest": "bf8d957687963650addfe57713a0e3686d5d69b246e052a96903534e9b8543e0"
     },
     {
       "kind": "test-feature",
@@ -11988,6 +12267,7 @@
         "internal/api/inventory_reads.go",
         "internal/api/message_scheduler.go",
         "internal/session/messaging.go",
+        "internal/ui/callbacks.go",
         "internal/ui/coordinator.go",
         "internal/ui/models/inventory.go",
         "internal/ui/views/dashboard.go",
@@ -11997,7 +12277,7 @@
         "tmp/sendmsg-checks/scheduled/composer.png",
         "tmp/sendmsg-checks/scheduled/queued.png"
       ],
-      "digest": "2b4765fb2c1675c8cc5a0c36e5b4a0f5c308e01dd44049b142c8d0201dff660e"
+      "digest": "e0d9d30e669970cad6f4644c93fd525bf02b92946b7ecd9cc20f734859c1a71c"
     },
     {
       "kind": "test-scenario",
@@ -13440,6 +13720,48 @@
     },
     {
       "kind": "test-scenario",
+      "id": "png-puppets/alias",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "20a07553f7c7ea4711ca0585099e316b2684cd10b2a144755659c61a65aea9b7"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/edited",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_cache_selection_test.go",
+        "internal/config/puppet_png_linux_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "ca4f901e177976676b305366d5f1ffa28eb28de06e6b04391eed3d58563476ac"
+    },
+    {
+      "kind": "test-scenario",
       "id": "png-puppets/fit",
       "refs": [],
       "directRefs": [],
@@ -13468,6 +13790,69 @@
     },
     {
       "kind": "test-scenario",
+      "id": "png-puppets/readers",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_concurrency_test.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "de8c68c7d421bc8a9f1aaba467cae0864f015e12ba4325062e8a7be094b53681"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/registry",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_cache_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "a4d13ea058510ec1329adeb691a33647d1454e3a5ce9416d6c66f4514370e2e8"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/restart",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/namespace_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "e06077595908454df16c052bdbb1c04f510d3685e86b94ee2d7b75a970efe2d7"
+    },
+    {
+      "kind": "test-scenario",
       "id": "png-puppets/sample",
       "refs": [],
       "directRefs": [],
@@ -13478,9 +13863,14 @@
         "internal/api/service.go",
         "internal/artwork/raster.go",
         "internal/artwork/raster_test.go",
+        "internal/config/puppet_cache_namespace_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
         "internal/config/repository.go",
+        "internal/config/storage.go",
         "internal/ui/components/card_list.go",
         "internal/ui/components/card_list_test.go",
         "internal/ui/components/renderer.go",
@@ -13492,7 +13882,7 @@
         "internal/ui/views/dashboard.go",
         "tests/e2e/png_puppet_test.go"
       ],
-      "digest": "a740c3a5769db73b06591af7280b57b1bbca727e01d486e66fba668c048bf786"
+      "digest": "bcaad7c51040ae157d2e08a245694972c68f316f0cd6c7c21383a6471f445e41"
     },
     {
       "kind": "test-scenario",
@@ -13526,13 +13916,18 @@
       "supportingRefs": [],
       "files": [
         "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
         "internal/config/puppet_png_linux_test.go",
         "internal/config/puppet_raster_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
-        "internal/config/repository.go"
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
       ],
-      "digest": "b7119f4dd2280464380dbb8cd58616473724b2587527c03068272b5d6fc3633c"
+      "digest": "142dde4e939cf93007b5db2e85a3f32ac4ade51868af5a9f0e28dcd686a0d8aa"
     },
     {
       "kind": "test-scenario",
@@ -13543,11 +13938,16 @@
       "supportingRefs": [],
       "files": [
         "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
-        "internal/config/repository.go"
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
       ],
-      "digest": "534906b0dc8d712dea499329f575699c284dc50d756c9f65ec56c6504a7fb73c"
+      "digest": "c265691fdaea8021b573d0d38c1fc28674baaabe438aebfcf7d74dada323fd35"
     },
     {
       "kind": "test-scenario",
@@ -16843,5 +17243,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "af4cdf09aa15df1c012d15b8907a871e5b0855fbd8221db01fadefd3a793c178"
+  "digest": "714cb32f350097f1d91156ae8fb09da5ce2fc612c4af3e141a7afa596f638c4a"
 }

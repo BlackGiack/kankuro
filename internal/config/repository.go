@@ -65,8 +65,6 @@ type SkillRepository interface {
 	UpdateSkillSources(fn func([]string) ([]string, error)) error
 	SyncSkillsFromSources() error
 	ListSkills() ([]Skill, error)
-	UpsertSkill(skill Skill) (Skill, error)
-	DeleteSkill(id string) error
 }
 
 // PersonaRepository defines persistence operations for personas.
@@ -79,8 +77,6 @@ type PersonaRepository interface {
 	UpdatePersonaSources(fn func([]string) ([]string, error)) error
 	SyncPersonasFromSources() error
 	ListPersonas() ([]Persona, error)
-	UpsertPersona(persona Persona) (Persona, error)
-	DeletePersona(id string) error
 }
 
 // MCPRepository defines persistence operations for MCP servers.
@@ -178,7 +174,7 @@ func NewFileRepository(dir string) (*FileRepository, error) {
 	if err != nil {
 		return nil, err
 	}
-	if mkdirErr := os.MkdirAll(dir, 0o700); mkdirErr != nil {
+	if mkdirErr := os.MkdirAll(dir, 0o700); mkdirErr != nil { //nolint:gosec // Config directory is selected by the user.
 		return nil, fmt.Errorf("create config dir: %w", mkdirErr)
 	}
 	r := &FileRepository{dir: dir}

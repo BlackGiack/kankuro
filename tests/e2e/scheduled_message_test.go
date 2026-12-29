@@ -28,24 +28,47 @@ func TestScheduledHumanMessageJourney(t *testing.T) {
 	must(t, os.MkdirAll(configDir, 0700))
 	must(t, configstartup.PrepareStartup(configDir))
 	agent := filepath.Join(sandbox, "fake-agent")
-	must(t, os.WriteFile(agent, []byte("#!/bin/sh\nprintf 'FAKE_AGENT_READY\\n'\nwhile IFS= read -r line; do printf '%s\\n' \"$line\" >> received.txt; done\n"), 0700))
+	must(
+		t,
+		os.WriteFile(
+			agent,
+			[]byte("#!/bin/sh\nprintf 'FAKE_AGENT_READY\\n'\nwhile IFS= read -r line; do printf '%s\\n' \"$line\" >> received.txt; done\n"),
+			0700,
+		),
+	)
 	repo, err := config.NewFileRepository(configDir)
 	must(t, err)
 	must(t, repo.SaveWorkspaceSources([]config.WorkspaceSource{{Path: workspace}}))
 	workspaces, err := repo.ListWorkspaces()
 	must(t, err)
-	card, err := repo.CreateIDCard(config.IDCard{DashboardID: "default", Name: "Fake agent", Driver: agent, WorkspaceID: workspaces[0].ID, Puppet: "kankuro"})
+	card, err := repo.CreateIDCard(
+		config.IDCard{DashboardID: "default", Name: "Fake agent", Driver: agent, WorkspaceID: workspaces[0].ID, Puppet: "kankuro"},
+	)
 	must(t, err)
 	binary := filepath.Join(sandbox, "kankuro")
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	build := exec.CommandContext(ctx, "go", "build", "-o", binary, ".")
 	build.Dir = root
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
+	if out, buildErr := build.CombinedOutput(); buildErr != nil {
+		t.Fatalf("build: %v\n%s", buildErr, out)
 	}
-	env := map[string]string{"HOME": sandbox, "XDG_CONFIG_HOME": filepath.Join(sandbox, "xdg"), "KANKURO_CONFIG_DIR": configDir, "KANKURO_TMP_DIR": filepath.Join(sandbox, "tmp"), "TERM": "xterm-256color"}
-	term := tuitesttest.New(t, tuitesttest.Options{Prefix: "kankuro-message", Program: binary, Client: tuitest.ClientOptions{Recording: &tuitest.AutomaticRecording{Mode: tuitest.RecordingDisabled}}, Spawn: tuitest.SpawnOptions{Cols: new(uint16(80)), Rows: new(uint16(24)), Cwd: workspace, Env: env, WaitReady: new(false)}})
+	env := map[string]string{
+		"HOME":               sandbox,
+		"XDG_CONFIG_HOME":    filepath.Join(sandbox, "xdg"),
+		"KANKURO_CONFIG_DIR": configDir,
+		"KANKURO_TMP_DIR":    filepath.Join(sandbox, "tmp"),
+		"TERM":               "xterm-256color",
+	}
+	term := tuitesttest.New(
+		t,
+		tuitesttest.Options{
+			Prefix:  "kankuro-message",
+			Program: binary,
+			Client:  tuitest.ClientOptions{Recording: &tuitest.AutomaticRecording{Mode: tuitest.RecordingDisabled}},
+			Spawn:   tuitest.SpawnOptions{Cols: new(uint16(80)), Rows: new(uint16(24)), Cwd: workspace, Env: env, WaitReady: new(false)},
+		},
+	)
 	t.Cleanup(func() { _ = term.Signal("SIGTERM") })
 	press := func(key string) { t.Helper(); must(t, term.Press(key)) }
 	expect := func(text string) { t.Helper(); expectWithTimeout(t, term, text, 15*time.Second) }
@@ -75,20 +98,7 @@ func TestScheduledHumanMessageJourney(t *testing.T) {
 	}
 	press("Enter")
 	expect("Message queued")
-	deadline := time.Now().Add(10 * time.Second)
-	for {
-		content, readErr := os.ReadFile(filepath.Join(workspace, "received.txt"))
-		if readErr == nil && strings.Contains(string(content), "one human prompt\n") {
-			if strings.Count(string(content), "one human prompt") != 1 {
-				t.Fatalf("duplicate prompt: %q", content)
-			}
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatalf("prompt not received: %s (%v)", content, readErr)
-		}
-		time.Sleep(100 * time.Millisecond)
-	}
+	assertSinglePromptReceived(t, workspace)
 	press("Escape")
 	expect("Active Sessions")
 	press("M")
@@ -111,14 +121,19 @@ func TestScheduledHumanMessageJourney(t *testing.T) {
 	press("Escape")
 	expect("Active Sessions")
 	press("x")
-	waitSession(t, configDir, 15*time.Second, func(d session.Data) bool { return d.ID == created.ID && d.Status == session.StatusTerminated })
+	waitSession(
+		t,
+		configDir,
+		15*time.Second,
+		func(d session.Data) bool { return d.ID == created.ID && d.Status == session.StatusTerminated },
+	)
 	expect("terminated")
 	press("Enter")
 	expect("FAKE_AGENT_READY")
 	waitSession(t, configDir, 15*time.Second, func(d session.Data) bool { return d.ID == created.ID && d.PID > 0 && d.PID != created.PID })
 	press("Ctrl+K")
 	expect("Active Sessions")
-	deadline = time.Now().Add(75 * time.Second)
+	deadline := time.Now().Add(75 * time.Second)
 	for {
 		content, readErr := os.ReadFile(filepath.Join(workspace, "received.txt"))
 		if readErr == nil && strings.Contains(string(content), "recurring human prompt\n") {
@@ -133,4 +148,22 @@ func TestScheduledHumanMessageJourney(t *testing.T) {
 	timeout := 10 * time.Second
 	must(t, term.WaitExit(tuitest.WaitOptions{Timeout: &timeout}))
 	assertNativeExit(t, term)
+}
+
+func assertSinglePromptReceived(t *testing.T, workspace string) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		content, readErr := os.ReadFile(filepath.Join(workspace, "received.txt"))
+		if readErr == nil && strings.Contains(string(content), "one human prompt\n") {
+			if strings.Count(string(content), "one human prompt") != 1 {
+				t.Fatalf("duplicate prompt: %q", content)
+			}
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("prompt not received: %s (%v)", content, readErr)
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
 }
