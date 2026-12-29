@@ -410,7 +410,10 @@ func TestCardMetadataReasoningEffort(t *testing.T) {
 		{"default model", "", "high", "codex | (high)"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			rows := models.CardRows([]contracts.CardSummary{{Name: "Card", Driver: "codex", Model: tc.model, ReasoningEffort: tc.effort}}, contracts.DisplayChoices{})
+			rows := models.CardRows(
+				[]contracts.CardSummary{{Name: "Card", Driver: "codex", Model: tc.model, ReasoningEffort: tc.effort}},
+				contracts.DisplayChoices{},
+			)
 			out := ansi.Strip(components.RenderCardItem(rows[0], false, 80))
 			line := strings.Split(out, "\n")[2]
 			content := strings.TrimSpace(strings.Split(line, "│")[1])

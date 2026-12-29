@@ -241,6 +241,13 @@ func renderCardItem(card models.CardRow, selected bool, listWidth int, geometry 
 
 // cardMetadata reserves room for effort and prioritizes the model over the driver.
 func cardMetadata(driver, model, effort string, width int) string {
+	const (
+		metadataFragmentWidth         = 3
+		metadataFragmentCount         = 2
+		metadataEffortDecorationWidth = 3
+		metadataParenthesesWidth      = 2
+		metadataDriverSeparatorWidth  = 3
+	)
 	prefix := DisplayText(fmt.Sprintf("%s | %s", driver, model))
 	effort = strings.TrimSpace(DisplayText(effort))
 	if effort == "" {
@@ -251,22 +258,22 @@ func cardMetadata(driver, model, effort string, width int) string {
 	suffix := "(" + effort + ")"
 	// Keep fragments of both values when the full effort leaves too little
 	// room to identify the model. Omit ellipses so short slots carry text.
-	if model != "" && width >= 5 && width-ansi.StringWidth(suffix)-1 < min(3, ansi.StringWidth(model)) {
-		modelWidth := min(3, (width-3)/2, ansi.StringWidth(model))
+	if model != "" && width >= 5 && width-ansi.StringWidth(suffix)-1 < min(metadataFragmentWidth, ansi.StringWidth(model)) {
+		modelWidth := min(metadataFragmentWidth, (width-metadataEffortDecorationWidth)/metadataFragmentCount, ansi.StringWidth(model))
 		modelPart := ansi.Truncate(model, modelWidth, "")
-		effortWidth := width - ansi.StringWidth(modelPart) - 3
+		effortWidth := width - ansi.StringWidth(modelPart) - metadataEffortDecorationWidth
 		return modelPart + " (" + ansi.Truncate(effort, effortWidth, "") + ")"
 	}
 	if ansi.StringWidth(suffix) >= width {
-		if width < 2 {
+		if width < metadataParenthesesWidth {
 			return truncate(suffix, width)
 		}
-		return "(" + truncate(effort, width-2) + ")"
+		return "(" + truncate(effort, width-metadataParenthesesWidth) + ")"
 	}
 	available := width - ansi.StringWidth(suffix) - 1
 	if model != "" && ansi.StringWidth(prefix) > available {
 		if modelWidth := ansi.StringWidth(model); available > modelWidth+3 {
-			driverWidth := available - modelWidth - 3
+			driverWidth := available - modelWidth - metadataDriverSeparatorWidth
 			prefix = truncate(DisplayText(driver), driverWidth) + " | " + model
 		} else {
 			prefix = ansi.Truncate(model, available, "")

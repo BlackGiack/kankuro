@@ -638,7 +638,6 @@ func TestDashboard_SetSize_Flexible(t *testing.T) {
 			t.Errorf("width %d: cards=%d center=%d, want %d and %d", tc.width, d.CardsWidth(), d.CenterWidth(), tc.cards, tc.center)
 		}
 	}
-
 }
 
 func TestDashboard_PreviewPersistence(t *testing.T) {

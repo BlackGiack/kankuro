@@ -41,7 +41,11 @@ type scheduledOccurrence struct {
 // nextOccurrence compares each deadline against one clock sample. A deadline
 // with monotonic data and one with wall time cannot be ordered by timestamps
 // alone after a clock adjustment.
-func nextOccurrence(items []scheduledOccurrence, now time.Time, remaining func(time.Time, time.Time) time.Duration) (scheduledOccurrence, time.Duration, bool) {
+func nextOccurrence(
+	items []scheduledOccurrence,
+	now time.Time,
+	remaining func(time.Time, time.Time) time.Duration,
+) (scheduledOccurrence, time.Duration, bool) {
 	var selected scheduledOccurrence
 	var wait time.Duration
 	for i, item := range items {
@@ -71,7 +75,14 @@ func NewMessageScheduler(service *Service) *MessageScheduler {
 	return newMessageScheduler(service, time.Now)
 }
 func newMessageScheduler(service *Service, now func() time.Time) *MessageScheduler {
-	s := &MessageScheduler{service: service, wake: make(chan struct{}, 1), stop: make(chan struct{}), done: make(chan struct{}), events: service.humanEvents, now: now}
+	s := &MessageScheduler{
+		service: service,
+		wake:    make(chan struct{}, 1),
+		stop:    make(chan struct{}),
+		done:    make(chan struct{}),
+		events:  service.humanEvents,
+		now:     now,
+	}
 	var startup []session.RecurringSchedule
 	if store := service.sessions.Messages(); store != nil {
 		store.SetDeletionHooks(s.removeRecipient, s.removeDashboard)
@@ -122,7 +133,7 @@ func (s *MessageScheduler) removePending(match func(scheduledMessage) bool) {
 
 func positiveMinutes(value string) (time.Duration, error) {
 	n, err := strconv.ParseInt(value, 10, 64)
-	if err != nil || n <= 0 || n > int64((1<<63-1)/int64(time.Minute)) {
+	if err != nil || n <= 0 || n > (1<<63-1)/int64(time.Minute) {
 		return 0, errors.New("minutes must be a positive whole number in range")
 	}
 	return time.Duration(n) * time.Minute, nil
@@ -177,41 +188,27 @@ func (s *MessageScheduler) Schedule(request MessageRequest) (MessageScheduleResu
 	if !ok || target.ProcessActivationID != request.ActivationID {
 		return MessageScheduleResult{}, errors.New("recipient activation has changed")
 	}
-	if (target.Status != session.StatusRunning && target.Status != session.StatusWaiting) || target.LifecycleActivity != "idle" || target.Phase == "starting" {
+	if (target.Status != session.StatusRunning && target.Status != session.StatusWaiting) || target.LifecycleActivity != "idle" ||
+		target.Phase == "starting" {
 		return MessageScheduleResult{}, errors.New("recipient session is unavailable")
 	}
 	now := s.now()
 	if request.Mode == MessageNow {
-		_, err := s.service.EnqueueHumanMessage(request.DashboardID, request.SessionID, request.ActivationID, uuid.NewString(), request.Text)
+		_, err := s.service.EnqueueHumanMessage(
+			request.DashboardID,
+			request.SessionID,
+			request.ActivationID,
+			uuid.NewString(),
+			request.Text,
+		)
 		return MessageScheduleResult{}, err
 	}
-	var due time.Time
-	var interval time.Duration
-	var err error
-	switch request.Mode {
-	case MessageDelay, MessageEvery:
-		interval, err = positiveMinutes(request.Value)
-		if err == nil {
-			due = now.Add(interval)
-			if !due.After(now) {
-				err = errors.New("deadline out of range")
-			}
-		}
-	case MessageAt:
-		due, err = nextClockTime(now, request.Value)
-	default:
-		err = errors.New("invalid delivery option")
-	}
+	due, interval, err := scheduledDeadline(request, now)
 	if err != nil {
 		return MessageScheduleResult{}, err
 	}
-	if request.Mode != MessageEvery {
-		if s.service.operations == nil {
-			return MessageScheduleResult{}, errors.New("operation runner unavailable")
-		}
-		if err := s.service.operations.messageAdmissionAvailable(); err != nil {
-			return MessageScheduleResult{}, err
-		}
+	if err = s.checkScheduledAdmission(request.Mode); err != nil {
+		return MessageScheduleResult{}, err
 	}
 	scope := func() error { return s.service.CheckSessionInDashboard(request.DashboardID, request.SessionID) }
 	admission, err := s.service.sessions.ReserveHumanMessage(request.DashboardID, request.SessionID, request.ActivationID, scope)
@@ -226,7 +223,16 @@ func (s *MessageScheduler) Schedule(request MessageRequest) (MessageScheduleResu
 			if store == nil {
 				return errors.New("message storage is unavailable")
 			}
-			return store.AddRecurringSchedule(session.RecurringSchedule{ID: id, DashboardID: request.DashboardID, SessionID: request.SessionID, Text: request.Text, Interval: interval, NextDue: due.UTC()})
+			return store.AddRecurringSchedule(
+				session.RecurringSchedule{
+					ID:          id,
+					DashboardID: request.DashboardID,
+					SessionID:   request.SessionID,
+					Text:        request.Text,
+					Interval:    interval,
+					NextDue:     due.UTC(),
+				},
+			)
 		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
@@ -240,14 +246,49 @@ func (s *MessageScheduler) Schedule(request MessageRequest) (MessageScheduleResu
 	return MessageScheduleResult{Due: due}, nil
 }
 
+func (s *MessageScheduler) checkScheduledAdmission(mode MessageMode) error {
+	if mode != MessageEvery {
+		if s.service.operations == nil {
+			return errors.New("operation runner unavailable")
+		}
+		if admissionErr := s.service.operations.messageAdmissionAvailable(); admissionErr != nil {
+			return admissionErr
+		}
+	}
+	return nil
+}
+
+func scheduledDeadline(request MessageRequest, now time.Time) (time.Time, time.Duration, error) {
+	var due time.Time
+	var interval time.Duration
+	var err error
+	switch request.Mode {
+	case MessageDelay, MessageEvery:
+		interval, err = positiveMinutes(request.Value)
+		if err == nil {
+			due = now.Add(interval)
+			if !due.After(now) {
+				err = errors.New("deadline out of range")
+			}
+		}
+	case MessageAt:
+		due, err = nextClockTime(now, request.Value)
+	case MessageNow:
+		err = errors.New("immediate delivery already handled")
+	default:
+		err = errors.New("invalid delivery option")
+	}
+	return due, interval, err
+}
+
 func advanceDeadline(due, now time.Time, interval time.Duration) time.Time {
 	if due.After(now) {
 		return due
 	}
 	// Divide before multiplying and advance in two parts to avoid duration overflow.
 	elapsed := now.Sub(due)
-	steps := elapsed / interval
-	next := due.Add(steps * interval).Add(interval)
+	steps := int64(elapsed / interval)
+	next := due.Add(time.Duration(steps * int64(interval))).Add(interval)
 	return next
 }
 func (s *MessageScheduler) run(startup []session.RecurringSchedule) {
@@ -256,42 +297,8 @@ func (s *MessageScheduler) run(startup []session.RecurringSchedule) {
 	if store == nil {
 		return
 	}
-	// Restart skips elapsed occurrences while preserving their original cadence.
-	for {
-		failed := false
-		inventory, inventoryErr := s.service.scope.inventory()
-		if inventoryErr != nil {
-			s.emit(MessageEvent{Err: fmt.Errorf("load schedule scope: %w", inventoryErr)})
-			failed = true
-		}
-		for _, item := range startup {
-			if inventoryErr != nil {
-				break
-			}
-			if !inventory.allowsSession(item.DashboardID, item.SessionID) {
-				if err := store.RemoveRecurringSchedule(item.ID); err != nil {
-					s.emit(MessageEvent{DashboardID: item.DashboardID, SessionID: item.SessionID, Err: err})
-					failed = true
-				}
-				continue
-			}
-			if !item.NextDue.After(s.now()) {
-				if _, err := store.ClaimRecurringSchedule(item.ID, item.NextDue, advanceDeadline(item.NextDue, s.now(), item.Interval)); err != nil {
-					s.emit(MessageEvent{DashboardID: item.DashboardID, SessionID: item.SessionID, Err: err})
-					failed = true
-				}
-			}
-		}
-		if !failed {
-			break
-		}
-		timer := time.NewTimer(time.Second)
-		select {
-		case <-s.stop:
-			timer.Stop()
-			return
-		case <-timer.C:
-		}
+	if !s.restoreSchedules(store, startup) {
+		return
 	}
 	for {
 		select {
@@ -308,45 +315,15 @@ func (s *MessageScheduler) run(startup []session.RecurringSchedule) {
 		}
 		s.mu.Unlock()
 		for _, item := range store.RecurringSchedules() {
-			item := item
 			all = append(all, scheduledOccurrence{id: item.ID, due: item.NextDue, recurring: &item})
 		}
 		item, remaining, found := nextOccurrence(all, now, time.Time.Sub)
 		delay := time.Second
 		if found {
-			delay = min(delay, remaining)
-			if delay < 0 {
-				delay = 0
-			}
+			delay = max(min(delay, remaining), 0)
 		}
 		if found && delay == 0 {
-			if item.recurring != nil {
-				rec := item.recurring
-				claimed, err := store.ClaimRecurringSchedule(rec.ID, rec.NextDue, advanceDeadline(rec.NextDue, now, rec.Interval))
-				if err != nil {
-					s.emit(MessageEvent{DashboardID: rec.DashboardID, SessionID: rec.SessionID, Err: fmt.Errorf("claim scheduled message: %w", err)})
-					delay = time.Second
-				} else if claimed {
-					s.dispatch(rec.DashboardID, rec.SessionID, rec.Text, uuid.NewSHA1(uuid.NameSpaceURL, []byte("kankuro-schedule:"+rec.ID+":"+rec.NextDue.UTC().Format(time.RFC3339Nano))).String(), true)
-				}
-			} else {
-				one := item.one
-				found := false
-				s.mu.Lock()
-				for i, v := range s.pending {
-					if v.id == one.id {
-						copy(s.pending[i:], s.pending[i+1:])
-						s.pending[len(s.pending)-1] = scheduledMessage{}
-						s.pending = s.pending[:len(s.pending)-1]
-						found = true
-						break
-					}
-				}
-				s.mu.Unlock()
-				if found {
-					s.dispatch(one.request.DashboardID, one.request.SessionID, one.request.Text, one.id, false)
-				}
-			}
+			delay = s.dispatchOccurrence(store, item, now)
 			if delay == 0 {
 				continue
 			}
@@ -364,6 +341,112 @@ func (s *MessageScheduler) run(startup []session.RecurringSchedule) {
 		}
 	}
 }
+func (s *MessageScheduler) dispatchOccurrence(store *session.MessageStore, item scheduledOccurrence, now time.Time) time.Duration {
+	if item.recurring != nil {
+		return s.dispatchRecurringOccurrence(store, item.recurring, now)
+	}
+	one := item.one
+	removed := false
+	s.mu.Lock()
+	for i, v := range s.pending {
+		if v.id == one.id {
+			copy(s.pending[i:], s.pending[i+1:])
+			s.pending[len(s.pending)-1] = scheduledMessage{}
+			s.pending = s.pending[:len(s.pending)-1]
+			removed = true
+			break
+		}
+	}
+	s.mu.Unlock()
+	if removed {
+		s.dispatch(one.request.DashboardID, one.request.SessionID, one.request.Text, one.id, false)
+	}
+	return 0
+}
+
+func (s *MessageScheduler) dispatchRecurringOccurrence(
+	store *session.MessageStore,
+	rec *session.RecurringSchedule,
+	now time.Time,
+) time.Duration {
+	claimed, err := store.ClaimRecurringSchedule(rec.ID, rec.NextDue, advanceDeadline(rec.NextDue, now, rec.Interval))
+	if err != nil {
+		s.emit(
+			MessageEvent{
+				DashboardID: rec.DashboardID,
+				SessionID:   rec.SessionID,
+				Err:         fmt.Errorf("claim scheduled message: %w", err),
+			},
+		)
+		return time.Second
+	}
+	if claimed {
+		s.dispatch(
+			rec.DashboardID,
+			rec.SessionID,
+			rec.Text,
+			uuid.NewSHA1(uuid.NameSpaceURL, []byte("kankuro-schedule:"+rec.ID+":"+rec.NextDue.UTC().Format(time.RFC3339Nano))).
+				String(),
+			true,
+		)
+	}
+	return 0
+}
+
+func (s *MessageScheduler) restoreSchedules(store *session.MessageStore, startup []session.RecurringSchedule) bool {
+	// Restart skips elapsed occurrences while preserving their original cadence.
+	for {
+		failed := false
+		inventory, inventoryErr := s.service.scope.inventory()
+		if inventoryErr != nil {
+			s.emit(MessageEvent{Err: fmt.Errorf("load schedule scope: %w", inventoryErr)})
+			failed = true
+		}
+		if inventoryErr == nil && !s.restoreScheduleItems(store, startup, inventory) {
+			failed = true
+		}
+		if !failed {
+			break
+		}
+		timer := time.NewTimer(time.Second)
+		select {
+		case <-s.stop:
+			timer.Stop()
+			return false
+		case <-timer.C:
+		}
+	}
+	return true
+}
+
+func (s *MessageScheduler) restoreScheduleItems(
+	store *session.MessageStore,
+	startup []session.RecurringSchedule,
+	inventory *membershipInventory,
+) bool {
+	failed := false
+	for _, item := range startup {
+		if !inventory.allowsSession(item.DashboardID, item.SessionID) {
+			if err := store.RemoveRecurringSchedule(item.ID); err != nil {
+				s.emit(MessageEvent{DashboardID: item.DashboardID, SessionID: item.SessionID, Err: err})
+				failed = true
+			}
+			continue
+		}
+		if !item.NextDue.After(s.now()) {
+			if _, err := store.ClaimRecurringSchedule(
+				item.ID,
+				item.NextDue,
+				advanceDeadline(item.NextDue, s.now(), item.Interval),
+			); err != nil {
+				s.emit(MessageEvent{DashboardID: item.DashboardID, SessionID: item.SessionID, Err: err})
+				failed = true
+			}
+		}
+	}
+	return !failed
+}
+
 func (s *MessageScheduler) dispatch(dashboardID, sessionID, text, requestID string, recurring bool) {
 	s.admissionMu.Lock()
 	defer s.admissionMu.Unlock()

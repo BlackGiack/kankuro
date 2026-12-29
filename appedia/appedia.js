@@ -635,10 +635,16 @@
     const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
     const statistics = el("section", { class: "presentation-stats" },
       el("h2", { text: "Source at a glance" }),
-      stats ? el("dl", {}, metrics.map(([key, label]) => el("div", {},
-        el("dt", { text: label }),
-        el("dd", {}, el("strong", { text: number.format(stats[key]) }),
-          key !== "total" && stats.total ? el("small", { text: percent.format(stats[key] / stats.total) }) : null)))) : null,
+      stats ? el("dl", {}, [
+        ...metrics.map(([key, label]) => el("div", {},
+          el("dt", { text: label }),
+          el("dd", {}, el("strong", { text: number.format(stats[key]) }),
+            key !== "total" && stats.total ? el("small", { text: percent.format(stats[key] / stats.total) }) : null))),
+        stats.linter ? el("div", {},
+          el("dt", { text: "Linter bypasses" }),
+          el("dd", {}, el("strong", { text: number.format(stats.linter.bypasses) }),
+            stats.linter.tools?.length ? el("small", { text: stats.linter.tools.join(", ") }) : null)) : null,
+      ]) : null,
       paragraph(stats ? "Counts include blank lines. Comments in tests are included in both categories." : "Line counts are unavailable for this snapshot.", "muted"),
       stats?.skipped ? paragraph(`${number.format(stats.skipped)} source files could not be counted.`, "muted") : null);
     const capabilities = C.capabilities || [];

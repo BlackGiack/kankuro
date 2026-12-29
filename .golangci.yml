@@ -34,7 +34,7 @@ formatters:
 
   # All settings can be found here https://github.com/golangci/golangci-lint/blob/HEAD/.golangci.reference.yml
   settings:
-    goimports:
+    goimports: {}
       # A list of prefixes, which, if set, checks import paths
       # with the given prefixes are grouped after 3rd-party packages.
       # Default: []
@@ -224,7 +224,7 @@ linters:
             - pkg: log$
               desc: Use log/slog instead, see https://go.dev/blog/slog
 
-    embeddedstructfieldcheck:
+    embeddedstructfieldcheck: {}
       # Checks that sync.Mutex and sync.RWMutex are not used as embedded fields.
       # Default: false
       #forbid-mutex: true
@@ -240,7 +240,7 @@ linters:
       # Default: [ switch ]
       check:
         - switch
-        - map
+        - mapliteral
 
     exhaustruct:
       # List of regular expressions to match type names that should be excluded from processing.
@@ -437,7 +437,7 @@ linters:
         # https://staticcheck.dev/docs/checks/#QF1008
         - -QF1008
 
-    usetesting:
+    usetesting: {}
       # Enable/disable `os.TempDir()` detections.
       # Default: false
       #os-temp-dir: true

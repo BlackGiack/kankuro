@@ -708,9 +708,12 @@ func TestRecurringSendReceiptsArePrunedWithHistory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < messageHistoryLimitCount+1; i++ {
+	for i := range messageHistoryLimitCount + 1 {
 		id := fmt.Sprintf("recurring-%d", i)
-		store.data.Messages = append(store.data.Messages, MessageRecord{ID: id, DashboardID: "dashboard", RecipientSessionID: "session", Recurring: true, Sequence: uint64(i + 1)})
+		store.data.Messages = append(
+			store.data.Messages,
+			MessageRecord{ID: id, DashboardID: "dashboard", RecipientSessionID: "session", Recurring: true, Sequence: uint64(i + 1)},
+		)
 		store.data.Sends = append(store.data.Sends, sendReceipt{SenderSessionID: "human", RequestID: id, MessageID: id, Recurring: true})
 	}
 	store.data.Sends = append(store.data.Sends, sendReceipt{SenderSessionID: "agent", RequestID: "permanent", MessageID: "evicted-agent"})
@@ -723,8 +726,8 @@ func TestRecurringSendReceiptsArePrunedWithHistory(t *testing.T) {
 			t.Fatal("evicted recurring receipt retained")
 		}
 	}
-	if _, found, err := store.FindSend("agent", "permanent"); err != nil || !found {
-		t.Fatalf("ordinary receipt lost: found=%v err=%v", found, err)
+	if _, found, findErr := store.FindSend("agent", "permanent"); findErr != nil || !found {
+		t.Fatalf("ordinary receipt lost: found=%v err=%v", found, findErr)
 	}
 	if err = store.saveLocked(); err != nil {
 		t.Fatal(err)

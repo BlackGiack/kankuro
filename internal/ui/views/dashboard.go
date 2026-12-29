@@ -561,6 +561,10 @@ func (d *Dashboard) handleKey(keyMsg tea.KeyPressMsg) (tea.Cmd, bool) {
 		return nil, true
 	}
 
+	return d.handleTextKey(keyMsg)
+}
+
+func (d *Dashboard) handleTextKey(keyMsg tea.KeyPressMsg) (tea.Cmd, bool) {
 	if len(keyMsg.Text) > 0 {
 		switch keyMsg.String() {
 		case "q":
@@ -574,7 +578,10 @@ func (d *Dashboard) handleKey(keyMsg tea.KeyPressMsg) (tea.Cmd, bool) {
 		case "M":
 			return d.handleOpenMCP()
 		case "m":
-			if row, ok := d.sessionList.Selected(); d.focusedPane == PaneSessions && ok && (row.Status == "running" || row.Status == "waiting") && row.ActivationID != "" && d.callbacks.OnMessageSession != nil {
+			if row, ok := d.sessionList.Selected(); d.focusedPane == PaneSessions && ok &&
+				(row.Status == "running" || row.Status == "waiting") &&
+				row.ActivationID != "" &&
+				d.callbacks.OnMessageSession != nil {
 				return d.callbacks.OnMessageSession(row.ID, row.ActivationID, row.Name), true
 			}
 			return nil, true

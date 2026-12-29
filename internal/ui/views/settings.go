@@ -190,16 +190,12 @@ func (s *SettingsView) updateDisplay(msg tea.Msg) (component.Model, tea.Cmd) {
 		s.startEdit()
 		return s, nil
 	default:
-		if len(keyMsg.Text) > 0 {
-			switch keyMsg.String() {
-			case "e":
-				if s.saving {
-					return s, nil
-				}
-				s.startEdit()
+		if len(keyMsg.Text) > 0 && keyMsg.String() == "e" {
+			if s.saving {
 				return s, nil
-
 			}
+			s.startEdit()
+			return s, nil
 		}
 	}
 
@@ -529,7 +525,6 @@ func (s *SettingsView) renderEdit() string {
 		"",
 		footer,
 	)
-
 }
 
 func (s *SettingsView) renderToggleLine(index int, label string, enabled bool) string {

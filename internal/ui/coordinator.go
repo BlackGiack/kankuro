@@ -305,7 +305,16 @@ func (c *Coordinator) handleSpecialMessages(msg tea.Msg) (bool, tea.Cmd) {
 		}
 		port, draft, visit := c.messaging, m.draft, m.visit
 		return true, func() tea.Msg {
-			result, err := port.Schedule(contracts.MessageRequest{DashboardID: draft.DashboardID, SessionID: draft.SessionID, ActivationID: draft.ActivationID, Text: draft.Text, Value: draft.Value, Mode: contracts.MessageMode(draft.Mode)})
+			result, err := port.Schedule(
+				contracts.MessageRequest{
+					DashboardID:  draft.DashboardID,
+					SessionID:    draft.SessionID,
+					ActivationID: draft.ActivationID,
+					Text:         draft.Text,
+					Value:        draft.Value,
+					Mode:         contracts.MessageMode(draft.Mode),
+				},
+			)
 			return messageSubmitted{visit: visit, result: result, err: err}
 		}
 	case messageSubmitted:
