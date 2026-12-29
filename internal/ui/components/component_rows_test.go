@@ -10,9 +10,20 @@ import (
 func cardRowsFromConfig(cards []config.IDCard, skills []config.Skill, personas []config.Persona, puppets []config.Puppet) []models.CardRow {
 	summaries := make([]contracts.CardSummary, 0, len(cards))
 	for _, card := range cards {
-		summaries = append(summaries, contracts.CardSummary{ID: card.ID, OwnerDashboardID: card.DashboardID, Shared: card.Shared,
-			Name: card.Name, Driver: card.Driver, Model: card.Model, ReasoningEffort: card.ReasoningEffort, SkillIDs: card.SkillIDs, PersonaIDs: card.PersonaIDs,
-			Puppet: card.Puppet, FaceStyle: card.FaceStyle, DeletionState: card.DeletionState})
+		summaries = append(summaries, contracts.CardSummary{
+			ID:               card.ID,
+			OwnerDashboardID: card.DashboardID,
+			Shared:           card.Shared,
+			Name:             card.Name,
+			Driver:           card.Driver,
+			Model:            card.Model,
+			ReasoningEffort:  card.ReasoningEffort,
+			SkillIDs:         card.SkillIDs,
+			PersonaIDs:       card.PersonaIDs,
+			Puppet:           card.Puppet,
+			FaceStyle:        card.FaceStyle,
+			DeletionState:    card.DeletionState,
+		})
 	}
 	choices := contracts.DisplayChoices{}
 	for _, skill := range skills {

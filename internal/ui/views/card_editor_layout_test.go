@@ -413,13 +413,7 @@ func TestCardEditorListsKeepTheirPlace(t *testing.T) {
 		name   string
 		prefix string
 	}{{"skills", "skill"}, {"personas", "persona"}} {
-		if target.name == "personas" {
-			e.CycleFocus(1)
-		} else {
-			for e.FocusIndex() != views.FocusSkills {
-				e.CycleFocus(1)
-			}
-		}
+		focusCapabilityList(e, target.name)
 		check := func(state string) {
 			t.Helper()
 			if got := places(); got != base {
@@ -443,6 +437,16 @@ func TestCardEditorListsKeepTheirPlace(t *testing.T) {
 		check("search matching nothing")
 		pressKey(e, tea.KeyBackspace, len("zzz"))
 		check("search cleared")
+	}
+}
+
+func focusCapabilityList(e *views.CardEditor, name string) {
+	if name == "personas" {
+		e.CycleFocus(1)
+		return
+	}
+	for e.FocusIndex() != views.FocusSkills {
+		e.CycleFocus(1)
 	}
 }
 

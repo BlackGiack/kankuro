@@ -1,4 +1,4 @@
-//go:build e2e
+//go:build e2e && token_usage
 
 package e2e_test
 
@@ -16,10 +16,7 @@ import (
 	"time"
 )
 
-const (
-	openCodeTestModel     = "openrouter/openrouter/free"
-	openCodeTestModelName = "Free Models Router"
-)
+const openCodeTestModelName = "Free Models Router"
 
 type openCodeCredential struct {
 	Active        bool   `json:"active"`
@@ -87,19 +84,6 @@ func openCodeCommand(t *testing.T, environment map[string]string, input []byte, 
 		t.Fatalf("OpenCode %v failed: %v", arguments, err)
 	}
 	return output
-}
-
-func configureOpenCodeWorkspace(t *testing.T, workspace string) string {
-	t.Helper()
-	model := openCodeTestModel
-	settings := map[string]any{"permission": "allow"}
-	if model != "" {
-		settings["model"] = model
-	}
-	encoded, err := json.Marshal(settings)
-	must(t, err)
-	must(t, os.WriteFile(filepath.Join(workspace, "opencode.json"), encoded, 0o600))
-	return model
 }
 
 // Service endpoints are runtime state: a copied port can target the user's live server.

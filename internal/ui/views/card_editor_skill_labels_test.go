@@ -7,10 +7,11 @@ import (
 	"reflect"
 	"strings"
 
+	"testing"
+
 	tea "charm.land/bubbletea/v2"
 	"github.com/BlackGiack/kankuro/internal/ui/models"
 	"github.com/charmbracelet/x/ansi"
-	"testing"
 
 	"github.com/BlackGiack/kankuro/internal/api"
 	"github.com/BlackGiack/kankuro/internal/api/contracts"
@@ -30,7 +31,14 @@ func TestCardEditorSkillLabelsAndSelections(t *testing.T) {
 	}
 	choices := contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: skills}}
 	e.SetChoices(choices)
-	want := []string{"format (/one/shared)", "format (/two/shared)", "format (built-in)", "format (unknown source) (d)", "format (unknown source) (e)", "unique"}
+	want := []string{
+		"format (/one/shared)",
+		"format (/two/shared)",
+		"format (built-in)",
+		"format (unknown source) (d)",
+		"format (unknown source) (e)",
+		"unique",
+	}
 	for i, item := range e.SkillList().Items() {
 		if item.GetLabel() != want[i] || item.GetID() != skills[i].ID {
 			t.Fatalf("item %d: %s %s", i, item.GetID(), item.GetLabel())
@@ -47,7 +55,9 @@ func TestCardEditorSkillLabelsAndSelections(t *testing.T) {
 	if items := e.SkillList().FilteredItems(); len(items) != 2 || items[0].GetLabel() != want[0] {
 		t.Fatalf("selected: %v", items)
 	}
-	e.SetChoices(contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Err: errors.New("failed")}})
+	e.SetChoices(
+		contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Err: errors.New("failed")}},
+	)
 	if e.SkillList().Items()[0].GetLabel() != want[0] {
 		t.Fatal("failed refresh changed label")
 	}
@@ -66,13 +76,23 @@ func TestSkillLabelsRemainDistinctWhenRendered(t *testing.T) {
 		e := views.NewCardEditor(views.CardEditorCallbacks{})
 		e.SetSize(80, 24)
 		name := strings.Repeat("format-", 12) + "check"
-		e.SetChoices(contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{{ID: "a", Name: name, SourceRoot: roots[0]}, {ID: "b", Name: name, SourceRoot: roots[1]}}}})
+		e.SetChoices(
+			contracts.CardEditorChoices{
+				Skills: contracts.ReadResult[[]contracts.SkillOption]{
+					Attempted: true,
+					Value: []contracts.SkillOption{
+						{ID: "a", Name: name, SourceRoot: roots[0]},
+						{ID: "b", Name: name, SourceRoot: roots[1]},
+					},
+				},
+			},
+		)
 		list := e.SkillList()
 		list.SetFocused(true)
 		var rows []string
 		for n := range 2 {
 			list.SetCursor(n)
-			for _, line := range strings.Split(ansi.Strip(list.View()), "\n") {
+			for line := range strings.SplitSeq(ansi.Strip(list.View()), "\n") {
 				if strings.HasPrefix(line, "> [ ] ") {
 					rows = append(rows, line)
 					if ansi.StringWidth(line) > 80 {
@@ -91,7 +111,21 @@ func TestSkillLabelsRemainDistinctWhenRendered(t *testing.T) {
 func TestDecoratedMCPCLIAutoSelection(t *testing.T) {
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
 	e.SetSettings(models.EditorSettings{ShowMCPs: true})
-	e.SetChoices(contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{{ID: "builtin", Name: "mcp-cli", Builtin: true}, {ID: "other", Name: "mcp-cli", SourceRoot: "/other"}}}, MCPs: contracts.ReadResult[[]contracts.EditorOption]{Attempted: true, Value: []contracts.EditorOption{{ID: "server", Name: "server"}}}})
+	e.SetChoices(
+		contracts.CardEditorChoices{
+			Skills: contracts.ReadResult[[]contracts.SkillOption]{
+				Attempted: true,
+				Value: []contracts.SkillOption{
+					{ID: "builtin", Name: "mcp-cli", Builtin: true},
+					{ID: "other", Name: "mcp-cli", SourceRoot: "/other"},
+				},
+			},
+			MCPs: contracts.ReadResult[[]contracts.EditorOption]{
+				Attempted: true,
+				Value:     []contracts.EditorOption{{ID: "server", Name: "server"}},
+			},
+		},
+	)
 	if e.SkillList().Items()[0].GetLabel() != "mcp-cli (built-in)" {
 		t.Fatal("expected decorated skill")
 	}
@@ -107,16 +141,18 @@ func TestDecoratedMCPCLIAutoSelection(t *testing.T) {
 func TestSkillLabelsDistinguishSanitizedSources(t *testing.T) {
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
 	e.SetSize(80, 24)
-	e.SetChoices(contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{
-		{ID: "first", Name: "format", SourceRoot: "/repo/team tools"},
-		{ID: "second", Name: "format", SourceRoot: "/repo/team\ttools"},
-	}}})
+	e.SetChoices(
+		contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{
+			{ID: "first", Name: "format", SourceRoot: "/repo/team tools"},
+			{ID: "second", Name: "format", SourceRoot: "/repo/team\ttools"},
+		}}},
+	)
 	list := e.SkillList()
 	list.SetFocused(true)
 	var rows []string
 	for n := range 2 {
 		list.SetCursor(n)
-		for _, line := range strings.Split(ansi.Strip(list.View()), "\n") {
+		for line := range strings.SplitSeq(ansi.Strip(list.View()), "\n") {
 			if strings.HasPrefix(line, "> [ ] ") {
 				rows = append(rows, line)
 				break
@@ -137,16 +173,18 @@ func TestSkillLabelsShowDistinguishingPathSegments(t *testing.T) {
 	e.SetSize(80, 24)
 	prefix := "/" + strings.Repeat("long-common-prefix/", 10)
 	name := strings.Repeat("format-", 12) + "check"
-	e.SetChoices(contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{
-		{ID: "a", Name: name, SourceRoot: prefix + "frontend/skills"},
-		{ID: "b", Name: name, SourceRoot: prefix + "backend/skills"},
-	}}})
+	e.SetChoices(
+		contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{
+			{ID: "a", Name: name, SourceRoot: prefix + "frontend/skills"},
+			{ID: "b", Name: name, SourceRoot: prefix + "backend/skills"},
+		}}},
+	)
 	list := e.SkillList()
 	list.SetFocused(true)
 	for n, want := range []string{"frontend/skills", "backend/skills"} {
 		list.SetCursor(n)
 		found := false
-		for _, row := range strings.Split(ansi.Strip(list.View()), "\n") {
+		for row := range strings.SplitSeq(ansi.Strip(list.View()), "\n") {
 			if strings.HasPrefix(row, "> [ ] ") {
 				found = strings.Contains(row, want) && ansi.StringWidth(row) <= 80
 				if !found {
@@ -168,17 +206,19 @@ func TestSkillLabelsShowDistinguishingPathSegments(t *testing.T) {
 func TestSkillLabelsDistinguishLiteralFromDecorated(t *testing.T) {
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
 	e.SetSize(80, 24)
-	e.SetChoices(contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{
-		{ID: "a", Name: "format", SourceRoot: "/repo/team-skills"},
-		{ID: "b", Name: "format", SourceRoot: "/repo/local-skills"},
-		{ID: "c", Name: "format (team-skills)", SourceRoot: "/repo/team-skills"},
-	}}})
+	e.SetChoices(
+		contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{
+			{ID: "a", Name: "format", SourceRoot: "/repo/team-skills"},
+			{ID: "b", Name: "format", SourceRoot: "/repo/local-skills"},
+			{ID: "c", Name: "format (team-skills)", SourceRoot: "/repo/team-skills"},
+		}}},
+	)
 	list := e.SkillList()
 	list.SetFocused(true)
 	rows := make(map[string]bool)
 	for n := range 3 {
 		list.SetCursor(n)
-		for _, row := range strings.Split(ansi.Strip(list.View()), "\n") {
+		for row := range strings.SplitSeq(ansi.Strip(list.View()), "\n") {
 			if strings.HasPrefix(row, "> [ ] ") {
 				if rows[row] {
 					t.Fatalf("duplicate row: %q", row)
@@ -262,7 +302,7 @@ func renderedSkillRow(t *testing.T, e *views.CardEditor, id string) string {
 	for i, item := range list.Items() {
 		if item.GetID() == id {
 			list.SetCursor(i)
-			for _, row := range strings.Split(ansi.Strip(list.View()), "\n") {
+			for row := range strings.SplitSeq(ansi.Strip(list.View()), "\n") {
 				if strings.HasPrefix(row, "> [ ] ") {
 					if ansi.StringWidth(row) > 80 {
 						t.Fatalf("wide row: %q", row)
@@ -342,9 +382,11 @@ func TestFittedSkillCollisionsRemainDistinctWhileFiltered(t *testing.T) {
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
 	e.SetSize(80, 24)
 	name := strings.Repeat("long-name-", 20)
-	e.SetChoices(contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{
-		{ID: "a", Name: name + "a"}, {ID: "b", Name: name + "b"},
-	}}})
+	e.SetChoices(
+		contracts.CardEditorChoices{Skills: contracts.ReadResult[[]contracts.SkillOption]{Attempted: true, Value: []contracts.SkillOption{
+			{ID: "a", Name: name + "a"}, {ID: "b", Name: name + "b"},
+		}}},
+	)
 	rows := make(map[string]bool)
 	for _, id := range []string{"a", "b"} {
 		row := renderedSkillRow(t, e, id)
@@ -419,7 +461,10 @@ func TestDiscoveredSourceAbbreviationIgnoresDistinctBasename(t *testing.T) {
 
 func TestDiscoveredLongSourceBasenamesStayVisible(t *testing.T) {
 	root := t.TempDir()
-	roots := []string{filepath.Join(root, "mobile-customer-platform-production-automation-skills"), filepath.Join(root, "server-customer-platform-production-automation-skills")}
+	roots := []string{
+		filepath.Join(root, "mobile-customer-platform-production-automation-skills"),
+		filepath.Join(root, "server-customer-platform-production-automation-skills"),
+	}
 	const name = "validate-generated-configuration"
 	for _, source := range roots {
 		if err := os.MkdirAll(filepath.Join(source, name), 0o755); err != nil {

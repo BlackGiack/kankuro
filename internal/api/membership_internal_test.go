@@ -515,7 +515,8 @@ func TestReadDashboardOverviewReturnsFocusedOwnedRows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if data.Dashboard.ID != "a" || len(data.Cards) != 1 || data.Cards[0].ID != card.ID || data.Cards[0].ReasoningEffort != "high" || !data.Cards[0].Launch.Enabled {
+	if data.Dashboard.ID != "a" || len(data.Cards) != 1 || data.Cards[0].ID != card.ID || data.Cards[0].ReasoningEffort != "high" ||
+		!data.Cards[0].Launch.Enabled {
 		t.Fatalf("unexpected inventory: %+v", data)
 	}
 }

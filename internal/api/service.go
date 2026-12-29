@@ -116,7 +116,8 @@ type cardBundle struct {
 type RegistrationResult = session.RegistrationResult
 
 func New(repo Repository, sessions *session.Manager) *Service {
-	service := &Service{repo: repo, sessions: sessions, humanEvents: make(chan MessageEvent, 128)}
+	const humanEventBufferSize = 128
+	service := &Service{repo: repo, sessions: sessions, humanEvents: make(chan MessageEvent, humanEventBufferSize)}
 	service.scope = persistedDashboardScope{service: service}
 	return service
 }

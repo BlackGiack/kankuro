@@ -277,6 +277,10 @@ Run focused tests first. Lifecycle, command and messaging concurrency changes
 need race coverage. Documentation-only changes need reference/content validation,
 not another application test run. Do not hide failing cleanup or test errors.
 
+It is strictly forbidden to consider work complete if it introduces any
+linter issue. Run the repository's lint checks and fix every issue introduced
+by the change before marking the work complete.
+
 For a manual run, isolate both configuration and temporary workspaces:
 
 ```bash

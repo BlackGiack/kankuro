@@ -1,3 +1,4 @@
+//nolint:testpackage // Checks private focus and editor state during keyboard interaction.
 package views
 
 import (
@@ -11,7 +12,11 @@ import (
 
 func TestMessageComposerFocusSubmitAndFit(t *testing.T) {
 	var captured MessageDraft
-	composer := NewMessageComposer(MessageDraft{Name: strings.Repeat("界", 100)}, func(d MessageDraft) tea.Cmd { captured = d; return nil }, func() tea.Cmd { return nil })
+	composer := NewMessageComposer(
+		MessageDraft{Name: strings.Repeat("界", 100)},
+		func(d MessageDraft) tea.Cmd { captured = d; return nil },
+		func() tea.Cmd { return nil },
+	)
 	composer.SetSize(80, 22)
 	composer.editor.SetValue("hello")
 	key := func(k tea.KeyPressMsg) { composer.Update(k) }
@@ -33,7 +38,7 @@ func TestMessageComposerFocusSubmitAndFit(t *testing.T) {
 	if captured.Text != "hello" || captured.Mode != "delay" || captured.Value != "5" {
 		t.Fatalf("draft=%#v", captured)
 	}
-	for _, line := range strings.Split(composer.View(), "\n") {
+	for line := range strings.SplitSeq(composer.View(), "\n") {
 		if ansi.StringWidth(line) > 80 {
 			t.Fatalf("line exceeds width: %q", line)
 		}
@@ -47,7 +52,11 @@ func TestMessageComposerFocusSubmitAndFit(t *testing.T) {
 
 func TestMessageComposerSuccessIsReadOnly(t *testing.T) {
 	var submissions int
-	composer := NewMessageComposer(MessageDraft{Name: "target"}, func(MessageDraft) tea.Cmd { submissions++; return nil }, func() tea.Cmd { return nil })
+	composer := NewMessageComposer(
+		MessageDraft{Name: "target"},
+		func(MessageDraft) tea.Cmd { submissions++; return nil },
+		func() tea.Cmd { return nil },
+	)
 	composer.SetSize(80, 22)
 	composer.editor.SetValue("original")
 	composer.confirm()
@@ -65,7 +74,11 @@ func TestMessageComposerSuccessIsReadOnly(t *testing.T) {
 
 func TestMessageComposerPendingFreezesPasteUntilFailure(t *testing.T) {
 	var captured MessageDraft
-	composer := NewMessageComposer(MessageDraft{Name: "target"}, func(d MessageDraft) tea.Cmd { captured = d; return nil }, func() tea.Cmd { return nil })
+	composer := NewMessageComposer(
+		MessageDraft{Name: "target"},
+		func(d MessageDraft) tea.Cmd { captured = d; return nil },
+		func() tea.Cmd { return nil },
+	)
 	composer.SetSize(80, 22)
 	composer.editor.SetValue("original")
 	composer.confirm()

@@ -267,7 +267,11 @@ func TestCardEditorChoicesSkillSources(t *testing.T) {
 		if err = os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err = os.WriteFile(filepath.Join(dir, "SKILL.md"), []byte("---\nname: format\ndescription: formatting\n---\n"), 0o644); err != nil {
+		if err = os.WriteFile(
+			filepath.Join(dir, "SKILL.md"),
+			[]byte("---\nname: format\ndescription: formatting\n---\n"),
+			0o644,
+		); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -281,9 +285,14 @@ func TestCardEditorChoicesSkillSources(t *testing.T) {
 	if choices.Err != nil {
 		t.Fatal(choices.Err)
 	}
+	assertSkillSources(t, choices.Value, roots)
+}
+
+func assertSkillSources(t *testing.T, skills []contracts.SkillOption, roots []string) {
+	t.Helper()
 	found := map[string]bool{}
 	builtin := false
-	for _, skill := range choices.Value {
+	for _, skill := range skills {
 		if skill.Builtin {
 			builtin = true
 		}

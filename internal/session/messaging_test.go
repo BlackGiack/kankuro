@@ -350,7 +350,14 @@ func TestRecurringSchedulePersistenceClaimAndCleanup(t *testing.T) {
 		t.Fatal(err)
 	}
 	due := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
-	schedule := session.RecurringSchedule{ID: uuid.NewString(), DashboardID: "dash", SessionID: "session", Text: "work", Interval: time.Minute, NextDue: due}
+	schedule := session.RecurringSchedule{
+		ID:          uuid.NewString(),
+		DashboardID: "dash",
+		SessionID:   "session",
+		Text:        "work",
+		Interval:    time.Minute,
+		NextDue:     due,
+	}
 	if err = store.AddRecurringSchedule(schedule); err != nil {
 		t.Fatal(err)
 	}
@@ -383,7 +390,14 @@ func TestRecurringScheduleClaimFailureDoesNotAdvance(t *testing.T) {
 		t.Fatal(err)
 	}
 	due := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
-	item := session.RecurringSchedule{ID: uuid.NewString(), DashboardID: "d", SessionID: "s", Text: "work", Interval: time.Minute, NextDue: due}
+	item := session.RecurringSchedule{
+		ID:          uuid.NewString(),
+		DashboardID: "d",
+		SessionID:   "s",
+		Text:        "work",
+		Interval:    time.Minute,
+		NextDue:     due,
+	}
 	if err = store.AddRecurringSchedule(item); err != nil {
 		t.Fatal(err)
 	}
