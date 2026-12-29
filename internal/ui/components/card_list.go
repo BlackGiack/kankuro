@@ -176,10 +176,6 @@ func (d cardDelegate) Render(w io.Writer, m list.Model, index int, item list.Ite
 	fmt.Fprint(w, lipgloss.NewStyle().PaddingLeft(cardListItemGutter).Render(content))
 }
 
-func RenderCardItem(card models.CardRow, selected bool, listWidth int) string {
-	return renderCardItem(card, selected, listWidth, newCardDelegate())
-}
-
 func renderCardItem(card models.CardRow, selected bool, listWidth int, geometry cardDelegate) string {
 	const bordersPadding = 2
 	cardItemWidth := max(0, listWidth-cardListItemGutter-bordersPadding)

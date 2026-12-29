@@ -213,9 +213,6 @@ func TestCoordinator_ResizeAll(t *testing.T) {
 	coord := newScopedCoordinator(repo, sm)
 	coord.Init()
 
-	// Since we can't directly set private width/height, we use Update with WindowSizeMsg
-	// or we could add setters. I added getters and ResizeAll, but not setters for width/height.
-	// Actually, I can use tea.WindowSizeMsg to set them via Update.
 	coord.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
 
 	if coord.Width() != 120 {

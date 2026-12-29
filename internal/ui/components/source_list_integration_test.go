@@ -37,10 +37,10 @@ func TestSourceListIntegration_CRUD(t *testing.T) {
 		sl.Update(msg)
 		if msg.Code == tea.KeyEnter && wasForm && sl.Mode == components.SourceListModeForm && len(sources) > 0 {
 			sl.Mode = components.SourceListModeList
-			sl.SetItems(components.ToSimpleItems(sources))
+			sl.SetItems(pathItems(sources))
 		}
 		if msg.Text == "d" {
-			sl.SetItems(components.ToSimpleItems(sources))
+			sl.SetItems(pathItems(sources))
 		}
 	}
 	check := func(want []string, _ int) {

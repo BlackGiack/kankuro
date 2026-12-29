@@ -1,10 +1,13 @@
 package config
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"syscall"
 	"time"
 
 	"github.com/google/uuid"
@@ -28,7 +31,7 @@ func (r *FileRepository) EnsureYAML(path string, data any) error {
 
 // ReadYAML loads and unmarshals a YAML document into out.
 func ReadYAML(path string, out any) error {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // Path belongs to the configured repository.
 	if err != nil {
 		return fmt.Errorf("read %s: %w", filepath.Base(path), err)
 	}
@@ -47,6 +50,53 @@ func (r *FileRepository) WriteAtomic(path string, data any) error {
 	}
 
 	return fsutil.WriteFileAtomic(path, raw, configFileMode)
+}
+
+// writeGenerated avoids replacing a private generated file with identical bytes.
+func (r *FileRepository) writeGenerated(path string, data any) error {
+	raw, err := yaml.Marshal(data)
+	if err != nil {
+		return fmt.Errorf("marshal %s: %w", filepath.Base(path), err)
+	}
+	if identicalPrivateFile(path, raw) {
+		return nil
+	}
+	return fsutil.WriteFileAtomic(path, raw, configFileMode)
+}
+
+func identicalPrivateFile(path string, raw []byte) bool {
+	info, err := os.Lstat(path) //nolint:gosec // Path belongs to the configured repository.
+	if err != nil || !info.Mode().IsRegular() || info.Mode() != configFileMode || info.Size() != int64(len(raw)) {
+		return false
+	}
+	f, err := openPrivateRegular(path, info)
+	if err != nil || f == nil {
+		return false
+	}
+	defer f.Close()
+	old, err := io.ReadAll(io.LimitReader(f, int64(len(raw))+1))
+	return err == nil && bytes.Equal(old, raw)
+}
+
+var errPrivateFileChanged = errors.New("private file changed during open")
+
+// openPrivateRegular checks the opened object as well as the earlier path stat.
+// A nonblocking open prevents a replacement FIFO from stalling the caller.
+func openPrivateRegular(path string, expected os.FileInfo) (*os.File, error) {
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0) //nolint:gosec // Path belongs to the configured repository.
+	if err != nil {
+		return nil, err
+	}
+	opened, err := f.Stat()
+	if err != nil {
+		_ = f.Close()
+		return nil, err
+	}
+	if !os.SameFile(expected, opened) || !opened.Mode().IsRegular() || opened.Mode() != configFileMode {
+		_ = f.Close()
+		return nil, errPrivateFileChanged
+	}
+	return f, nil
 }
 
 // FileStamp is a cheap, content-agnostic marker of a file's on-disk state:
@@ -103,6 +153,8 @@ func registryFiles() []string {
 // file reappears. Any other stat failure (e.g. a permissions error) is still
 // returned as a real error.
 func (r *FileRepository) Fingerprint() (map[string]FileStamp, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	files := registryFiles()
 	stamps := make(map[string]FileStamp, len(files))
 	for _, name := range files {

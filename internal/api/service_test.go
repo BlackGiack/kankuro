@@ -1211,15 +1211,19 @@ func TestResolveCapabilitiesOrdersAndFiltersEveryRegistry(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := &testRepository{FileRepository: base}
+	var skills []config.Skill
 	for _, name := range []string{"skill-a", "skill-b", "skill-c", "skill-unused"} {
-		if _, err := base.UpsertSkill(config.Skill{ID: name, Name: name}); err != nil {
-			t.Fatal(err)
-		}
+		skills = append(skills, config.Skill{ID: name, Name: name})
 	}
+	if err := base.WriteSkillsFile(config.SkillsFile{Skills: skills}); err != nil {
+		t.Fatal(err)
+	}
+	var personas []config.Persona
 	for _, name := range []string{"persona-a", "persona-b", "persona-unused"} {
-		if _, err := base.UpsertPersona(config.Persona{ID: name, Name: name}); err != nil {
-			t.Fatal(err)
-		}
+		personas = append(personas, config.Persona{ID: name, Name: name})
+	}
+	if err := base.WritePersonasFile(config.PersonasFile{Personas: personas}); err != nil {
+		t.Fatal(err)
 	}
 	for _, name := range []string{"mcp-a", "mcp-b", "mcp-unused"} {
 		if _, err := base.UpsertMCP(config.MCPServer{ID: name, Name: name, Command: "mcp"}); err != nil {

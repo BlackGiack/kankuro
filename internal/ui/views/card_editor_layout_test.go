@@ -1039,7 +1039,10 @@ func TestPuppetRasterFitsCardAndPhotoIndependently(t *testing.T) {
 	for i := range raster.Pixels {
 		raster.Pixels[i] = 0xff0000ff
 	}
-	card := ansi.Strip(components.RenderCardItem(models.CardRow{Name: "Card", PuppetRaster: raster}, false, 40))
+	list := components.NewCardList(components.CardListCallbacks{})
+	list.SetSize(40, components.CardDelegateHeight)
+	list.SetRows([]models.CardRow{{Name: "Card", PuppetRaster: raster}})
+	card := ansi.Strip(list.View())
 	if !strings.Contains(card, strings.Repeat("▀", 10)) || strings.Contains(card, strings.Repeat("▀", 11)) {
 		t.Fatalf("expected 10 dashboard art columns:\n%s", card)
 	}

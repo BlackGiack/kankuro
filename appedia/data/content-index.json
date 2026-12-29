@@ -497,7 +497,6 @@
         "session.driverInputWriter",
         "terminal.Command",
         "terminal.Command.Run",
-        "terminal.Command.forwardInput",
         "terminal.Command.pumpInput",
         "terminal.Command.pumpOutput",
         "terminal.inputDecoder.forward",
@@ -510,7 +509,6 @@
         "api.Service.AttachInDashboard",
         "session.Manager.AttachChecked",
         "terminal.Command.Run",
-        "terminal.Command.forwardInput",
         "terminal.Command.pumpInput",
         "terminal.Command.pumpOutput",
         "terminal.inputDecoder.forward",
@@ -537,7 +535,7 @@
         "internal/ui/coordinator.go",
         "internal/ui/terminal/attach.go"
       ],
-      "digest": "64cb7fbcac30aa939cca812cca5a2065ce2c9fb964a2b8572ecd7c4765f928a8"
+      "digest": "c716c60579942dc3603e4dc97c44aaeaf93446a54e3f8cc71ac0d1c34234c48c"
     },
     {
       "kind": "flow",
@@ -3664,35 +3662,62 @@
       "kind": "flow",
       "id": "png-source-sync",
       "refs": [
-        "artwork.Decode",
+        "artwork.DecodePNG",
+        "artwork.ReadPNG",
         "config.FileRepository",
+        "config.FileRepository.WritePuppetsFile",
         "config.FileRepository.syncPuppetsFromSourcesLocked",
+        "config.FileRepository.writeGenerated",
+        "config.identicalPrivateFile",
         "config.normalizePuppetLine",
         "config.readPuppetFile",
         "config.truncatePuppetLine",
-        "config.writePuppetsWithDedup"
+        "config.writePuppetsWithDedup",
+        "puppetcache.Cache",
+        "puppetcache.Cache.ObserveDirectory",
+        "puppetcache.Cache.ObserveEntry",
+        "puppetcache.Cache.ObserveOpened",
+        "puppetcache.Cache.Publish",
+        "puppetcache.Cache.Raster",
+        "puppetcache.Open"
       ],
       "directRefs": [
-        "artwork.Decode",
+        "artwork.DecodePNG",
+        "artwork.ReadPNG",
         "config.FileRepository.syncPuppetsFromSourcesLocked",
+        "config.FileRepository.writeGenerated",
         "config.readPuppetFile",
-        "config.writePuppetsWithDedup"
+        "config.writePuppetsWithDedup",
+        "puppetcache.Cache.Publish",
+        "puppetcache.Cache.Raster",
+        "puppetcache.Open"
       ],
       "participants": [
-        "artwork.Decode",
-        "config.FileRepository"
+        "artwork.DecodePNG",
+        "config.FileRepository",
+        "puppetcache.Cache"
       ],
       "supportingRefs": [
+        "config.FileRepository.WritePuppetsFile",
+        "config.identicalPrivateFile",
         "config.normalizePuppetLine",
-        "config.truncatePuppetLine"
+        "config.truncatePuppetLine",
+        "puppetcache.Cache.ObserveDirectory",
+        "puppetcache.Cache.ObserveEntry",
+        "puppetcache.Cache.ObserveOpened"
       ],
       "files": [
         "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
-        "internal/config/repository.go"
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
       ],
-      "digest": "96c480a9ce4ba6be328786e096d9eeaa2598b0a36b75dc57f550260d531710d0"
+      "digest": "bc6df24899a77cc6cb7ee4716e18baad769c508a9e8cf7761748ed38178e1524"
     },
     {
       "kind": "flow",
@@ -4833,7 +4858,7 @@
         "internal/ui/settings_inventory_internal_test.go",
         "internal/ui/views/settings.go"
       ],
-      "digest": "dbbc8172d1020215d2c3f125c07a9b6b175b4e3071678861b49c76e38642b9e8"
+      "digest": "0308adda24f44cec7bf69c55f0623269b98845f49fd4cd2f0ef9323605fa0ec5"
     },
     {
       "kind": "flow",
@@ -4975,7 +5000,7 @@
         "internal/config/skill_sources.go",
         "internal/ui/views/source_manager.go"
       ],
-      "digest": "a4510ec415b6893528333610beb077a251eb70d0f6bec2c3e6e4f1d6990b6b7d"
+      "digest": "b00908fb644d994d8a6321276a3c89950e774b702d8ce780b8ad2c399ad835d6"
     },
     {
       "kind": "flow",
@@ -5086,7 +5111,7 @@
         "internal/ui/scoped_refresh.go",
         "main.go"
       ],
-      "digest": "3fcda3eb5bc2e7776243f1198e12623b1e069869d52fd0d21efbfbd0503e3809"
+      "digest": "fea1b9c72272dc293a98c6d04fd1ba07f542d1e2e3e45eb47332633ae423f028"
     },
     {
       "kind": "flow",
@@ -6131,6 +6156,8 @@
         "config.FileRepository.UpdateDashboardDetails",
         "config.FileRepository.UpdateIDCard",
         "config.FileRepository.WriteIDCardsFile",
+        "config.FileRepository.WritePuppetsFile",
+        "config.FileRepository.WriteSkillsFile",
         "config.FileRepository.checkCardNotTombstonedLocked",
         "config.FileRepository.listDashboardDeletionsLocked",
         "config.FileRepository.loadCardTombstonesLocked",
@@ -6138,12 +6165,14 @@
         "config.FileRepository.loadDashboardsLocked",
         "config.FileRepository.retainDashboardTombstoneLocked",
         "config.FileRepository.writeDashboardDeletionLocked",
+        "config.FileRepository.writeGenerated",
         "config.GetBuiltinSkillContent",
         "config.IDCard",
         "config.NewFileRepository",
         "config.OpenExistingFileRepository",
         "config.ResolveDirectory",
         "config.dashboardDeletionFilename",
+        "config.identicalPrivateFile",
         "config.registryFiles",
         "config.validTemporaryIdentity",
         "config.validateCardMembershipFormat",
@@ -6180,6 +6209,8 @@
         "config.FileRepository.UpdateDashboardDetails",
         "config.FileRepository.UpdateIDCard",
         "config.FileRepository.WriteIDCardsFile",
+        "config.FileRepository.WritePuppetsFile",
+        "config.FileRepository.WriteSkillsFile",
         "config.FileRepository.checkCardNotTombstonedLocked",
         "config.FileRepository.listDashboardDeletionsLocked",
         "config.FileRepository.loadCardTombstonesLocked",
@@ -6187,12 +6218,14 @@
         "config.FileRepository.loadDashboardsLocked",
         "config.FileRepository.retainDashboardTombstoneLocked",
         "config.FileRepository.writeDashboardDeletionLocked",
+        "config.FileRepository.writeGenerated",
         "config.GetBuiltinSkillContent",
         "config.IDCard",
         "config.NewFileRepository",
         "config.OpenExistingFileRepository",
         "config.ResolveDirectory",
         "config.dashboardDeletionFilename",
+        "config.identicalPrivateFile",
         "config.registryFiles",
         "config.validTemporaryIdentity",
         "config.validateCardMembershipFormat",
@@ -6222,7 +6255,7 @@
         "internal/config/validation_helpers.go",
         "internal/config/workspaces.go"
       ],
-      "digest": "bf543a8e0c34b45bb668020312cda1795751c45fc072633d8d280133cf679644"
+      "digest": "9c9397a22b8a77281828cd8629c03d7bf16d3956c6c25f2dd2d7ee83cfb3f376"
     },
     {
       "kind": "package",
@@ -6459,6 +6492,39 @@
       "supportingRefs": [],
       "files": [],
       "digest": "b667cb6f300ca3a233fa6736946031edec105d0df7bca7c3988854efe0c3e717"
+    },
+    {
+      "kind": "package",
+      "id": "puppetcache",
+      "refs": [
+        "puppetcache",
+        "puppetcache.Cache",
+        "puppetcache.Cache.Publish",
+        "puppetcache.Cache.Raster",
+        "puppetcache.Open",
+        "puppetcache.disposableCacheNamespace.checkSources",
+        "puppetcache.parsePuppetCache"
+      ],
+      "directRefs": [
+        "puppetcache",
+        "puppetcache.Cache"
+      ],
+      "participants": [],
+      "supportingRefs": [
+        "puppetcache.Cache.Publish",
+        "puppetcache.Cache.Raster",
+        "puppetcache.Open",
+        "puppetcache.disposableCacheNamespace.checkSources",
+        "puppetcache.parsePuppetCache"
+      ],
+      "files": [
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/mode_linux.go",
+        "internal/config/puppetcache/mode_other.go",
+        "internal/config/puppetcache/namespace.go",
+        "internal/config/puppetcache/sources.go"
+      ],
+      "digest": "5cbcd0ab16930471facb37285ae340f46e10a757dacd377796907b96c6cca957"
     },
     {
       "kind": "package",
@@ -7565,6 +7631,29 @@
     },
     {
       "kind": "rule",
+      "id": "37",
+      "refs": [
+        "config.FileRepository.WritePuppetsFile",
+        "config.FileRepository.syncPuppetsFromSourcesLocked",
+        "puppetcache.Cache.Publish"
+      ],
+      "directRefs": [
+        "config.FileRepository.syncPuppetsFromSourcesLocked"
+      ],
+      "participants": [],
+      "supportingRefs": [
+        "config.FileRepository.WritePuppetsFile",
+        "puppetcache.Cache.Publish"
+      ],
+      "files": [
+        "internal/architecture/boundary_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppetcache/cache.go"
+      ],
+      "digest": "e5fa01c578632597739bcf5270497e312f21cf70e622954a00ce29673d02cc29"
+    },
+    {
+      "kind": "rule",
       "id": "4",
       "refs": [
         "ui.Coordinator.Update",
@@ -7630,7 +7719,7 @@
       "files": [
         "internal/config/repository.go"
       ],
-      "digest": "8c74b4292a31519095bf774699a01f80abfeb9967879e0ed66cbbc501183d025"
+      "digest": "f3435209174235bb44476abe3699aa56b0e2776b9b7e5ddd93e2937fce96cb56"
     },
     {
       "kind": "rule",
@@ -7801,23 +7890,23 @@
       "kind": "task",
       "id": "Add or change a puppet",
       "refs": [
-        "artwork.Decode",
         "config.FileRepository.SyncPuppetsFromSources",
+        "puppetcache.Cache.Raster",
         "views.PuppetSelectorModal.Selected"
       ],
       "directRefs": [
-        "artwork.Decode",
         "config.FileRepository.SyncPuppetsFromSources",
+        "puppetcache.Cache.Raster",
         "views.PuppetSelectorModal.Selected"
       ],
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "internal/artwork/raster.go",
         "internal/config/puppet_sources.go",
+        "internal/config/puppetcache/cache.go",
         "internal/ui/views/puppet_selector_modal.go"
       ],
-      "digest": "091cd7f85efc740db2578c7a53066011c26f8d1ab042ae66eb9b8523461b567c"
+      "digest": "3b29f4be2a69d3073ccd5e28aad15f1fec36a271aa4a7ca5d8e9a377f894ab60"
     },
     {
       "kind": "task",
@@ -7987,19 +8076,19 @@
       "refs": [
         "components.CardList.Pages",
         "components.NewCardList",
-        "components.RenderCardItem",
         "components.RenderRasterOn",
         "components.cardGeometry",
         "components.cardMetadata",
+        "components.renderCardItem",
         "components.renderPillRows"
       ],
       "directRefs": [
         "components.CardList.Pages",
         "components.NewCardList",
-        "components.RenderCardItem",
         "components.RenderRasterOn",
         "components.cardGeometry",
         "components.cardMetadata",
+        "components.renderCardItem",
         "components.renderPillRows"
       ],
       "participants": [],
@@ -8008,7 +8097,7 @@
         "internal/ui/components/card_list.go",
         "internal/ui/components/renderer.go"
       ],
-      "digest": "cee412935295c9dc318391ec5bf299ceb1010bbe15c4a131010b26b522e4fa4b"
+      "digest": "05d0039906453cef3b394063b80c97219d78ed170a9331be7e6f1a31d1ae6b50"
     },
     {
       "kind": "task",
@@ -9782,11 +9871,20 @@
         "internal/architecture/boundary_test.go",
         "internal/artwork/raster.go",
         "internal/artwork/raster_test.go",
+        "internal/config/puppet_cache_concurrency_test.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_cache_selection_test.go",
+        "internal/config/puppet_cache_test.go",
         "internal/config/puppet_png_linux_test.go",
         "internal/config/puppet_raster_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/namespace_test.go",
+        "internal/config/puppetcache/sources.go",
         "internal/config/repository.go",
+        "internal/config/storage.go",
         "internal/ui/components/card_list.go",
         "internal/ui/components/card_list_test.go",
         "internal/ui/components/puppet_regression_test.go",
@@ -9811,7 +9909,7 @@
         "tests/e2e/artifacts/png-puppet/session.png",
         "tests/e2e/png_puppet_test.go"
       ],
-      "digest": "304266a0eb1bea3072cfd828db607b2e361c7396850aea715b0dbc8bd4ed6f95"
+      "digest": "bf8d957687963650addfe57713a0e3686d5d69b246e052a96903534e9b8543e0"
     },
     {
       "kind": "test-feature",
@@ -13622,6 +13720,48 @@
     },
     {
       "kind": "test-scenario",
+      "id": "png-puppets/alias",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "20a07553f7c7ea4711ca0585099e316b2684cd10b2a144755659c61a65aea9b7"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/edited",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_cache_selection_test.go",
+        "internal/config/puppet_png_linux_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "ca4f901e177976676b305366d5f1ffa28eb28de06e6b04391eed3d58563476ac"
+    },
+    {
+      "kind": "test-scenario",
       "id": "png-puppets/fit",
       "refs": [],
       "directRefs": [],
@@ -13650,6 +13790,69 @@
     },
     {
       "kind": "test-scenario",
+      "id": "png-puppets/readers",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_concurrency_test.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "de8c68c7d421bc8a9f1aaba467cae0864f015e12ba4325062e8a7be094b53681"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/registry",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_cache_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "a4d13ea058510ec1329adeb691a33647d1454e3a5ce9416d6c66f4514370e2e8"
+    },
+    {
+      "kind": "test-scenario",
+      "id": "png-puppets/restart",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
+        "internal/config/puppet_sources.go",
+        "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/namespace_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
+      ],
+      "digest": "e06077595908454df16c052bdbb1c04f510d3685e86b94ee2d7b75a970efe2d7"
+    },
+    {
+      "kind": "test-scenario",
       "id": "png-puppets/sample",
       "refs": [],
       "directRefs": [],
@@ -13660,9 +13863,14 @@
         "internal/api/service.go",
         "internal/artwork/raster.go",
         "internal/artwork/raster_test.go",
+        "internal/config/puppet_cache_namespace_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
         "internal/config/repository.go",
+        "internal/config/storage.go",
         "internal/ui/components/card_list.go",
         "internal/ui/components/card_list_test.go",
         "internal/ui/components/renderer.go",
@@ -13674,7 +13882,7 @@
         "internal/ui/views/dashboard.go",
         "tests/e2e/png_puppet_test.go"
       ],
-      "digest": "a740c3a5769db73b06591af7280b57b1bbca727e01d486e66fba668c048bf786"
+      "digest": "bcaad7c51040ae157d2e08a245694972c68f316f0cd6c7c21383a6471f445e41"
     },
     {
       "kind": "test-scenario",
@@ -13708,13 +13916,18 @@
       "supportingRefs": [],
       "files": [
         "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
         "internal/config/puppet_png_linux_test.go",
         "internal/config/puppet_raster_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
-        "internal/config/repository.go"
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
       ],
-      "digest": "b7119f4dd2280464380dbb8cd58616473724b2587527c03068272b5d6fc3633c"
+      "digest": "142dde4e939cf93007b5db2e85a3f32ac4ade51868af5a9f0e28dcd686a0d8aa"
     },
     {
       "kind": "test-scenario",
@@ -13725,11 +13938,16 @@
       "supportingRefs": [],
       "files": [
         "internal/artwork/raster.go",
+        "internal/config/puppet_cache_namespace_test.go",
         "internal/config/puppet_sources.go",
         "internal/config/puppet_sources_test.go",
-        "internal/config/repository.go"
+        "internal/config/puppetcache/cache.go",
+        "internal/config/puppetcache/cache_test.go",
+        "internal/config/puppetcache/sources.go",
+        "internal/config/repository.go",
+        "internal/config/storage.go"
       ],
-      "digest": "534906b0dc8d712dea499329f575699c284dc50d756c9f65ec56c6504a7fb73c"
+      "digest": "c265691fdaea8021b573d0d38c1fc28674baaabe438aebfcf7d74dada323fd35"
     },
     {
       "kind": "test-scenario",
@@ -17025,5 +17243,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "9b0129f3d96a78c64605438f98d0c1ed3c15b449bc16b6967506648ffcba7829"
+  "digest": "714cb32f350097f1d91156ae8fb09da5ce2fc612c4af3e141a7afa596f638c4a"
 }

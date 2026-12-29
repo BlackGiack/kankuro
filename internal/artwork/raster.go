@@ -10,6 +10,8 @@ import (
 	"io"
 )
 
+// CacheRevision changes when PNG acceptance or raster sampling changes.
+const CacheRevision = "png-raster-v1"
 const maxBytes = 8 << 20
 const maxPixels = 16_000_000
 const channelMax = 255
@@ -61,13 +63,22 @@ func (r rasterImage) At(x, y int) color.Color {
 	}
 }
 
-func Decode(reader io.Reader, maxWidth, maxHeight int) (Raster, error) {
-	if maxWidth <= 0 || maxHeight <= 0 {
-		return Raster{}, errors.New("invalid PNG target dimensions")
-	}
+// ReadPNG reads the exact bounded input used for decoding and cache keys.
+func ReadPNG(reader io.Reader) ([]byte, error) {
 	data, err := io.ReadAll(io.LimitReader(reader, maxBytes+1))
 	if err != nil {
-		return Raster{}, err
+		return nil, err
+	}
+	if len(data) > maxBytes {
+		return nil, errors.New("PNG exceeds byte limit")
+	}
+	return data, nil
+}
+
+// DecodePNG decodes a bounded PNG byte slice.
+func DecodePNG(data []byte, maxWidth, maxHeight int) (Raster, error) {
+	if maxWidth <= 0 || maxHeight <= 0 {
+		return Raster{}, errors.New("invalid PNG target dimensions")
 	}
 	if len(data) > maxBytes {
 		return Raster{}, errors.New("PNG exceeds byte limit")

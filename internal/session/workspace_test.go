@@ -796,12 +796,12 @@ func TestRelaunchPreservesDeployedConfigurationAcrossRestart(t *testing.T) {
 			workspaceID := workspaceIDForPath(t, workspaces, mainDir)
 			subID := workspaceIDForPath(t, workspaces, subDir)
 			newSubID := workspaceIDForPath(t, workspaces, newSubDir)
-			skill, skillErr := repo.UpsertSkill(config.Skill{ID: "skill-old", Name: "old-skill", Source: skillSrc})
-			if skillErr != nil {
+			skill := config.Skill{ID: "skill-old", Name: "old-skill", Source: skillSrc}
+			if skillErr := repo.WriteSkillsFile(config.SkillsFile{Skills: []config.Skill{skill}}); skillErr != nil {
 				t.Fatal(skillErr)
 			}
-			persona, personaErr := repo.UpsertPersona(config.Persona{ID: "persona-old", Name: "old-persona", Source: personaSrc})
-			if personaErr != nil {
+			persona := config.Persona{ID: "persona-old", Name: "old-persona", Source: personaSrc}
+			if personaErr := repo.WritePersonasFile(config.PersonasFile{Personas: []config.Persona{persona}}); personaErr != nil {
 				t.Fatal(personaErr)
 			}
 			mcp := config.MCPServer{ID: "mcp-old", Name: "old", Command: "old-command"}
