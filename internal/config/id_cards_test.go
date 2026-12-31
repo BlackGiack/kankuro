@@ -41,7 +41,6 @@ func TestLoadIDCardsFileIgnoresLegacyWorkingDir(t *testing.T) {
 	}
 }
 
-//nolint:govet // Keep each invalid-format assertion local.
 func TestCardInventoryRequiresCurrentSchemaAndMembership(t *testing.T) {
 	repo, err := config.NewFileRepository(t.TempDir())
 	if err != nil {

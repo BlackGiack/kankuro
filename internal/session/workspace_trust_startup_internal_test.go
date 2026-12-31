@@ -149,7 +149,7 @@ func TestLoadSessionsMissingDirectoryIsEmpty(t *testing.T) {
 	}
 }
 
-//nolint:govet,gocognit // Both target cleanup outcomes and the residual retry form one scenario.
+//nolint:gocognit // Both target cleanup outcomes and the residual retry form one scenario.
 func TestIncompleteInventoryDoesNotFailTargetedDeletion(t *testing.T) {
 	for _, tracked := range []bool{false, true} {
 		t.Run(strconv.FormatBool(tracked), func(t *testing.T) {

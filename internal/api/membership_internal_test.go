@@ -58,7 +58,6 @@ func TestCardDeletionFailureRemainsRetryable(t *testing.T) {
 	}
 }
 
-//nolint:govet // Each setup and operation error is checked locally.
 func TestPersistedScopeMCPCreateUsesCallerDashboard(t *testing.T) {
 	setBuiltinMCPCLISkillForTest(t)
 	service, repo, manager, _, workspaceID := newServiceFixture(t)
@@ -135,7 +134,7 @@ func TestMembershipInventoryScope(t *testing.T) {
 	}
 }
 
-//nolint:govet,gocognit,gocyclo,cyclop // Setup failures use short local error scopes.
+//nolint:gocognit,gocyclo,cyclop // Compare card visibility and session ownership across both dashboards in one fixture.
 func TestReadDashboardDataScopesCardsAndSessions(t *testing.T) {
 	service, repo, manager, _, workspaceID := newServiceFixture(t)
 	dashboards := "schema_version: 1\ndashboards:\n  - {id: a, name: A, state: active}\n  - {id: b, name: B, state: active}\n"
@@ -218,9 +217,9 @@ func TestReadDashboardDataScopesCardsAndSessions(t *testing.T) {
 		return manager.WithCardReferencesAndSnapshot(
 			shared.ID,
 			func(current session.CardReferenceImpact, sessions []session.Snapshot) error {
-				card, err := service.cardOwnedBy("a", shared.ID, current, sessions)
-				if err != nil {
-					return err
+				card, ownershipErr := service.cardOwnedBy("a", shared.ID, current, sessions)
+				if ownershipErr != nil {
+					return ownershipErr
 				}
 				return service.validateCardConfirmationLocked(preflight.Token, "a", card, current)
 			},
@@ -399,7 +398,6 @@ func TestDashboardDeletionManifestClosesAdmissions(t *testing.T) {
 	}
 }
 
-//nolint:govet // Local setup errors are checked at their point of use.
 func TestScopedLaunchRevalidatesChangedCardBeforePublication(t *testing.T) {
 	entered := make(chan struct{})
 	continueCopy := make(chan struct{})
@@ -452,12 +450,11 @@ func TestScopedLaunchRevalidatesChangedCardBeforePublication(t *testing.T) {
 	if len(manager.List()) != 0 {
 		t.Fatal("rejected activation left a session")
 	}
-	if impact := manager.CardReferences(card.ID); len(impact.PendingByDashboard) != 0 {
-		t.Fatalf("reservation not released: %+v", impact)
+	if remainingImpact := manager.CardReferences(card.ID); len(remainingImpact.PendingByDashboard) != 0 {
+		t.Fatalf("reservation not released: %+v", remainingImpact)
 	}
 }
 
-//nolint:govet // The setup checks each failure at the point of use.
 func TestConfirmedCardDeletionCancelsForeignPendingLaunch(t *testing.T) {
 	entered := make(chan struct{})
 	copier := session.WorkspaceCopier(func(ctx context.Context, _, _ string) error {

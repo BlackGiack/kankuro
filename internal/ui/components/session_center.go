@@ -86,8 +86,9 @@ func (p *SessionCenter) View() string {
 	return ClampToSize(strings.Join(append(header, body...), "\n"), p.Width, p.Height)
 }
 
-//nolint:gocognit,mnd // Rendering preserves bounded, warning-aware panel layout.
+//nolint:gocognit // Rendering preserves bounded, warning-aware panel layout.
 func (p *SessionCenter) bodyRows(height int) []string {
+	const fullReportRows = 3
 	if height <= 0 {
 		return nil
 	}
@@ -113,10 +114,10 @@ func (p *SessionCenter) bodyRows(height int) []string {
 			author := reportAuthor(report)
 			suffixWidth := ansi.StringWidth(" [" + DisplayText(report.Kind) + "] · " + report.CreatedAt.Local().Format("15:04"))
 			if remaining >= 2 && ansi.StringWidth(author)+suffixWidth > p.Width {
-				kindOnMetadata := remaining >= 3 && centerReportMetadataFits(report, p.Width)
+				kindOnMetadata := remaining >= fullReportRows && centerReportMetadataFits(report, p.Width)
 				header, hasKind := centerSplitReportHeader(author, report, p.Width, !kindOnMetadata)
 				lines = append(lines, header)
-				if remaining >= 3 {
+				if remaining >= fullReportRows {
 					lines = append(lines, centerSplitReportMetadata(report, p.Width))
 					add(report.Text)
 				} else {

@@ -66,7 +66,6 @@ type CapabilityList struct {
 	selectedOnly   bool
 }
 
-// NewCapabilityList creates a new capability list.
 func NewCapabilityList(config CapabilityListConfig) *CapabilityList {
 	return &CapabilityList{
 		title:                  config.Title,

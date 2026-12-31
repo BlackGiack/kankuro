@@ -180,7 +180,6 @@ func (r *failingCardPendingRepository) SaveCardDeletionPending(id string, pendin
 	return r.FileRepository.SaveCardDeletionPending(id, pending)
 }
 
-//nolint:govet // The fixture checks the cleanup and manifest retry boundaries together.
 func TestCardPendingCleanupRetryKeepsTrustCheckpoint(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -222,7 +221,6 @@ func TestCardPendingCleanupRetryKeepsTrustCheckpoint(t *testing.T) {
 	}
 }
 
-//nolint:govet // A dashboard and a card intent share one pending launch.
 func TestDashboardAndCardCascadesSharePendingTrustCheckpoint(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)

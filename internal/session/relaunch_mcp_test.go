@@ -12,7 +12,7 @@ import (
 	"github.com/BlackGiack/kankuro/internal/session"
 )
 
-//nolint:gocognit,govet // Exercises credential rotation, deployment preservation, and retry after a persisted reload.
+//nolint:gocognit // Exercises credential rotation, deployment preservation, and retry after a persisted reload.
 func TestRelaunchRefreshesOnlyKankuroMCPAfterRestart(t *testing.T) {
 	for _, useTmp := range []bool{false, true} {
 		t.Run(map[bool]string{false: "original", true: "temporary"}[useTmp], func(t *testing.T) {

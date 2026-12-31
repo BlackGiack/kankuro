@@ -12,7 +12,12 @@ import (
 	"github.com/BlackGiack/kankuro/internal/ui/models"
 )
 
-// WorkspacePickerModal allows selecting a workspace.
+const (
+	workspacePickerMinWidth      = 40
+	workspacePickerInitialHeight = 30
+	workspacePickerWidthDivisor  = 3
+)
+
 type WorkspacePickerModal struct {
 	component.Base
 	components.ModalState
@@ -32,12 +37,11 @@ type WorkspacePickerModal struct {
 	selectedWorkspaceInfo map[string]models.WorkspaceOption
 }
 
-// NewWorkspacePickerModal creates a new workspace picker.
 func NewWorkspacePickerModal() *WorkspacePickerModal {
 	delegate := list.NewDefaultDelegate()
 	delegate.SetHeight(workspacePickerDelegateHeight)
 
-	l := list.New([]list.Item{}, delegate, 40, 30) //nolint:mnd // responsive sizing
+	l := list.New([]list.Item{}, delegate, workspacePickerMinWidth, workspacePickerInitialHeight)
 	l.SetShowTitle(true)
 	l.Title = "Select Workspace"
 	l.SetShowStatusBar(false)
@@ -45,8 +49,8 @@ func NewWorkspacePickerModal() *WorkspacePickerModal {
 
 	m := &WorkspacePickerModal{
 		list:        l,
-		modalWidth:  40, //nolint:mnd // responsive sizing
-		modalHeight: 30, //nolint:mnd // responsive sizing
+		modalWidth:  workspacePickerMinWidth,
+		modalHeight: workspacePickerInitialHeight,
 	}
 	m.applyListSize()
 	return m
@@ -78,7 +82,7 @@ func (m *WorkspacePickerModal) rebuildList() {
 		items[i] = workspaceItem{workspace: ws, checked: m.multiple && m.checked[ws.ID], multiple: m.multiple}
 	}
 
-	l := list.New(items, delegate, 40, 30) //nolint:mnd // responsive sizing
+	l := list.New(items, delegate, workspacePickerMinWidth, workspacePickerInitialHeight)
 	l.SetShowTitle(true)
 	l.Title = m.title()
 	l.SetShowStatusBar(false)
@@ -208,7 +212,6 @@ func (m *WorkspacePickerModal) SelectedID() string {
 
 func (m *WorkspacePickerModal) Open() {
 	m.ModalState.Open()
-	// Reset transient state to ensure clean state on reopen
 	m.resetTransientState()
 }
 
@@ -219,7 +222,7 @@ func (m *WorkspacePickerModal) SetSize(width, height int) {
 
 	// Never larger than the space given, or Place cannot centre it and the
 	// editor's view stops being the size of its box.
-	m.modalWidth = min(width, max(40, width*2/3)) //nolint:mnd // responsive sizing
+	m.modalWidth = min(width, max(workspacePickerMinWidth, width*2/workspacePickerWidthDivisor))
 	m.modalHeight = height
 
 	m.applyListSize()
@@ -239,9 +242,7 @@ func (m *WorkspacePickerModal) Update(msg tea.Msg) (component.Model, tea.Cmd) {
 				return m, nil
 			}
 			m.Confirm()
-			// Save the currently selected workspace before resetting state
 			m.selectedID = m.SelectedID()
-			// Reset transient state before closing to prepare for next open
 			m.resetTransientState()
 			return m, nil
 		case tea.KeyEsc:
@@ -251,7 +252,6 @@ func (m *WorkspacePickerModal) Update(msg tea.Msg) (component.Model, tea.Cmd) {
 				return m, nil
 			}
 			m.Cancel()
-			// Reset transient state before closing to prepare for next open
 			m.resetTransientState()
 			return m, nil
 		case tea.KeyBackspace:

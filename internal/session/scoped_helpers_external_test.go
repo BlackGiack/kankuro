@@ -75,16 +75,14 @@ func testRelaunchWithChoice(m *session.Manager, id string, card config.IDCard, c
 	return m.RelaunchWithChoiceCheckedContext(context.Background(), id, card, choice, func([]session.Snapshot) error { return nil })
 }
 
-//nolint:unparam // Preserve test cases for the complete manager signature.
 func testSwitchAgent(
 	m *session.Manager,
 	id string,
 	card config.IDCard,
 	skills []config.Skill,
-	personas []config.Persona,
 	mcps []config.MCPServer,
 ) error {
-	return testSwitchAgentWithChoice(m, id, card, skills, personas, mcps, session.ConversationChoice{})
+	return testSwitchAgentWithChoice(m, id, card, skills, mcps, session.ConversationChoice{})
 }
 
 func testSwitchAgentWithChoice(
@@ -92,7 +90,6 @@ func testSwitchAgentWithChoice(
 	id string,
 	card config.IDCard,
 	skills []config.Skill,
-	personas []config.Persona,
 	mcps []config.MCPServer,
 	choice session.ConversationChoice,
 ) error {
@@ -101,7 +98,7 @@ func testSwitchAgentWithChoice(
 		id,
 		card,
 		skills,
-		personas,
+		nil,
 		mcps,
 		choice,
 		func([]session.Snapshot) error { return nil },

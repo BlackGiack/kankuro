@@ -16,7 +16,6 @@ func TestUpsertDomainTypes(t *testing.T) {
 		t.Fatalf("new repo: %v", err)
 	}
 
-	// Test MCPs
 	m1, err := repo.UpsertMCP(config.MCPServer{Name: "mcp1", Command: "cmd1"})
 	if err != nil || m1.ID == "" {
 		t.Fatalf("upsert mcp: %v", err)
@@ -76,7 +75,6 @@ func TestUpdateIDCardRefactored(t *testing.T) {
 		t.Fatalf("UpdatedAt did not increase: %v <= %v", updated.UpdatedAt, originalUpdatedAt)
 	}
 
-	// Test update unknown ID
 	unknownCard := updated
 	unknownCard.ID = "unknown"
 	_, err = repo.UpdateIDCard(unknownCard)

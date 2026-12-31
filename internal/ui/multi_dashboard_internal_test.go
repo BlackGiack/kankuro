@@ -16,7 +16,6 @@ import (
 	"github.com/BlackGiack/kankuro/internal/ui/views"
 )
 
-//nolint:govet // Setup errors are checked at the point of use.
 func TestMultiDashboardDiscardsStaleResultsAndPreservesViews(t *testing.T) {
 	root := t.TempDir()
 	if err := configstartup.PrepareStartup(root); err != nil {

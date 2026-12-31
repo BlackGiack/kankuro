@@ -10,7 +10,7 @@ import (
 // Card deletion always requires a preflight and confirmation, including when a
 // session references the card. The existing session must survive deletion.
 //
-//nolint:gocognit,govet // Cover both deletion cases and each operation error.
+//nolint:gocognit // Cover both deletion cases and each operation error.
 func TestOnDeleteCardPreflightsAndPreservesReferencedSession(t *testing.T) {
 	for _, referenced := range []bool{false, true} {
 		t.Run(map[bool]string{false: "unreferenced", true: "referenced"}[referenced], func(t *testing.T) {
@@ -60,7 +60,7 @@ func TestOnDeleteCardPreflightsAndPreservesReferencedSession(t *testing.T) {
 				t.Fatalf("card remains: %v %v", cards, err)
 			}
 			if referenced {
-				if _, ok := sm.GetSession(sessionID); !ok {
+				if _, retained := sm.GetSession(sessionID); !retained {
 					t.Fatal("referenced session was removed")
 				}
 			}

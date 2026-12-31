@@ -1,4 +1,4 @@
-//nolint:gocognit,govet,testpackage // Internal cache tests exercise complete scenarios and inspect private state.
+//nolint:gocognit,testpackage // Internal cache tests exercise complete scenarios and inspect private state.
 package config
 
 import (
@@ -25,14 +25,14 @@ func TestPlanConcurrentCacheReaders(t *testing.T) {
 	}
 	for _, root := range roots {
 		for _, name := range []string{"first.png", "second.png"} {
-			file, err := os.Create(filepath.Join(root, name))
-			if err != nil {
+			file, createErr := os.Create(filepath.Join(root, name))
+			if createErr != nil {
+				t.Fatal(createErr)
+			}
+			if err := png.Encode(file, img); err != nil {
 				t.Fatal(err)
 			}
-			if err = png.Encode(file, img); err != nil {
-				t.Fatal(err)
-			}
-			if err = file.Close(); err != nil {
+			if err := file.Close(); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -67,9 +67,9 @@ func TestPlanConcurrentCacheReaders(t *testing.T) {
 				if _, err := repo.Fingerprint(); err != nil {
 					t.Error(err)
 				}
-				list, err := repo.ListPuppets()
-				if err != nil {
-					t.Error(err)
+				list, listErr := repo.ListPuppets()
+				if listErr != nil {
+					t.Error(listErr)
 					return
 				}
 				seen := 0

@@ -22,7 +22,7 @@ type testMCPConfig struct {
 	} `json:"mcpServers"`
 }
 
-//nolint:gocognit,govet // Table covers complete server-set replacement and unrelated metadata preservation.
+//nolint:gocognit // Table covers complete server-set replacement and unrelated metadata preservation.
 func TestSelectMCPsReplacesCompleteWorkspaceSelection(t *testing.T) {
 	root := t.TempDir()
 	d := driver.NewGenericCLIDriver()
@@ -116,7 +116,6 @@ func TestSelectMCPsRejectsUnresolvedBuiltinWithoutReplacingFile(t *testing.T) {
 	}
 }
 
-//nolint:govet // The test deliberately checks each individual filesystem operation.
 func TestSelectMCPsWriteFailureLeavesPreviousCompleteConfig(t *testing.T) {
 	root := t.TempDir()
 	d := driver.NewGenericCLIDriver()
@@ -148,7 +147,6 @@ func TestSelectMCPsWriteFailureLeavesPreviousCompleteConfig(t *testing.T) {
 	}
 }
 
-//nolint:govet // Independent cleanup and read failures are asserted at each step.
 func TestRemoveKankuroEntryOnlyWhenCredentialMatches(t *testing.T) {
 	root := t.TempDir()
 	d := driver.NewGenericCLIDriver()
@@ -200,7 +198,6 @@ func TestRemoveKankuroEntryOnlyWhenCredentialMatches(t *testing.T) {
 	}
 }
 
-//nolint:govet // Separate filesystem and parse operations each have a focused assertion.
 func TestRemoveKankuroEntryKeepsEmptyConfigAndHandlesMissingOrMalformedFiles(t *testing.T) {
 	root := t.TempDir()
 	d := driver.NewGenericCLIDriver()

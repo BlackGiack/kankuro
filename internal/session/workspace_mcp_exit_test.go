@@ -23,7 +23,7 @@ const (
 	workspaceStatusPoll  = 20 * time.Millisecond
 )
 
-//nolint:gocognit,govet // Exercises natural-exit cleanup and workspace config assertions in one manager lifecycle.
+//nolint:gocognit // Exercises natural-exit cleanup and workspace config assertions in one manager lifecycle.
 func TestNaturalExitRevokesOnlyItsWorkspaceKankuroEntry(t *testing.T) {
 	repo, err := config.NewFileRepository(t.TempDir())
 	if err != nil {
@@ -66,9 +66,9 @@ func TestNaturalExitRevokesOnlyItsWorkspaceKankuroEntry(t *testing.T) {
 		snapshot, found := manager.GetSession(sessionID)
 		if found && snapshot.Status == session.StatusTerminated {
 			path := driver.MCPConfigPath(snapshot.WorkingDir)
-			data, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatal(err)
+			data, readErr := os.ReadFile(path)
+			if readErr != nil {
+				t.Fatal(readErr)
 			}
 			var result struct {
 				MCPServers map[string]json.RawMessage `json:"mcpServers"`
@@ -86,7 +86,6 @@ func TestNaturalExitRevokesOnlyItsWorkspaceKankuroEntry(t *testing.T) {
 	t.Fatal("natural exit was not observed before cleanup timeout")
 }
 
-//nolint:govet // Each filesystem operation has an independent error assertion.
 func TestWorkspaceMCPWriteFailureAbortsBeforeSpawn(t *testing.T) {
 	repo, err := config.NewFileRepository(t.TempDir())
 	if err != nil {

@@ -59,7 +59,6 @@ func TestSessionList_SetSessions(t *testing.T) {
 
 	sl.SetRows(sessionRowsFromSnapshots(sessions, cards))
 
-	// Verify internal state updated
 	if len(sl.Sessions()) != 2 {
 		t.Errorf("Expected 2 sessions, got %d", len(sl.Sessions()))
 	}
@@ -112,7 +111,6 @@ func TestSessionList_Selected(t *testing.T) {
 		t.Error("Selected should return false when no selection")
 	}
 
-	// Set sessions and select first
 	sessions := []session.Snapshot{
 		{ID: "s1", Name: "Test Session", StartedAt: time.Now()},
 	}
@@ -304,7 +302,6 @@ func TestSessionList_SetSessionsPreservesSelectionByID(t *testing.T) {
 }
 
 func TestRenderAgentFace(t *testing.T) {
-	// Test that renderer works
 	face := components.RenderAgentFace("neutral")
 	if face == "" {
 		t.Error("RenderAgentFace should return non-empty string")

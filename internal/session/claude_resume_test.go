@@ -66,7 +66,7 @@ func (c *claudeCapture) capturedArgs(index int) []string {
 	return slices.Clone(c.configs[index].Args)
 }
 
-//nolint:gocognit,govet,golines // One lifecycle integration keeps registration and per-card resume assertions together.
+//nolint:gocognit,golines // One lifecycle integration keeps registration and per-card resume assertions together.
 func TestClaudeResumeLifecycleUsesSelectedNativeID(t *testing.T) {
 	repo, workspaceID := workspaceValidationRepository(t)
 	registry := driver.NewBuiltinRegistry()
@@ -109,16 +109,16 @@ func TestClaudeResumeLifecycleUsesSelectedNativeID(t *testing.T) {
 	}
 	assertWorkspace := func(stage string) {
 		t.Helper()
-		current, found := manager.GetSession(sessionID)
-		if !found {
+		current, published := manager.GetSession(sessionID)
+		if !published {
 			t.Fatalf("%s: session was not published", stage)
 		}
 		if current.WorkingDir != originalWorkingDir {
 			t.Fatalf("%s: working directory = %q, want original %q", stage, current.WorkingDir, originalWorkingDir)
 		}
-		content, err := os.ReadFile(filepath.Join(current.WorkingDir, markerName))
-		if err != nil || string(content) != "keep" {
-			t.Fatalf("%s: workspace marker = %q, %v", stage, content, err)
+		content, markerErr := os.ReadFile(filepath.Join(current.WorkingDir, markerName))
+		if markerErr != nil || string(content) != "keep" {
+			t.Fatalf("%s: workspace marker = %q, %v", stage, content, markerErr)
 		}
 	}
 	token := tokenFromConfig(t, driver.MCPConfigPath(snapshot.WorkingDir))
@@ -152,7 +152,7 @@ func TestClaudeResumeLifecycleUsesSelectedNativeID(t *testing.T) {
 		t.Fatalf("stop new activation: %v", err)
 	}
 	cardB := config.IDCard{ID: "claude-card-b", Name: "Claude B", Driver: "claude", Model: "sonnet", WorkspaceID: workspaceID}
-	if err := testSwitchAgentWithChoice(manager, sessionID, cardB, nil, nil, config.BuiltinMCPs(), session.ConversationChoice{New: true}); err != nil {
+	if err := testSwitchAgentWithChoice(manager, sessionID, cardB, nil, config.BuiltinMCPs(), session.ConversationChoice{New: true}); err != nil {
 		t.Fatalf("switch to second Claude card: %v", err)
 	}
 	if got := capture.capturedArgs(3); !slices.Equal(got, []string{"--model", "sonnet"}) {
@@ -171,7 +171,7 @@ func TestClaudeResumeLifecycleUsesSelectedNativeID(t *testing.T) {
 	if err := manager.Kill(sessionID); err != nil {
 		t.Fatalf("stop second card activation: %v", err)
 	}
-	if err := testSwitchAgentWithChoice(manager, sessionID, card, nil, nil, config.BuiltinMCPs(), session.ConversationChoice{ID: "6cbf35c6-7e9d-4cb5-aefc-0ad55096ed8d"}); err != nil {
+	if err := testSwitchAgentWithChoice(manager, sessionID, card, nil, config.BuiltinMCPs(), session.ConversationChoice{ID: "6cbf35c6-7e9d-4cb5-aefc-0ad55096ed8d"}); err != nil {
 		t.Fatalf("switch back to saved Claude conversation: %v", err)
 	}
 	if got := capture.capturedArgs(4); !slices.Equal(got, wantResume) {

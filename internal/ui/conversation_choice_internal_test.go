@@ -26,7 +26,7 @@ func (d *coordinatorCodexDriver) Spawn(cfg driver.AgentConfig) (*driver.SessionH
 	return d.GenericCLIDriver.Spawn(cfg)
 }
 
-//nolint:cyclop,gocognit,gocyclo,govet // Exercises refresh recovery for both relaunch and switch errors against real manager state.
+//nolint:cyclop,gocognit,gocyclo // Exercises refresh recovery for both relaunch and switch errors against real manager state.
 func TestConversationChoiceRefreshesDriverAndRejectsStaleContext(t *testing.T) {
 	root := t.TempDir()
 	if err := configstartup.PrepareStartup(root); err != nil {

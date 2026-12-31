@@ -124,19 +124,15 @@ type CardEditor struct {
 	component.Base
 	*workspaceFields
 
-	// Text inputs
 	inputs []textinput.Model
 
-	// Capability lists
 	skillList   *components.CapabilityList
 	personaList *components.CapabilityList
 	mcpList     *components.CapabilityList
 
-	// Modals
 	puppetSelector *PuppetSelectorModal
 	agentsMDEditor *AgentsMDEditorModal
 
-	// State
 	loaded                                contracts.CardEditorData
 	focusIndex                            int
 	puppet                                string
@@ -156,7 +152,6 @@ type CardEditor struct {
 	// the window and moves it as little as possible.
 	scrollOffset int
 
-	// Data
 	skills   []models.EditorOption
 	personas []models.EditorOption
 	mcps     []models.EditorOption
@@ -179,7 +174,6 @@ const (
 	summaryLimit   = 27
 )
 
-// NewCardEditor creates a new card editor.
 func NewCardEditor(callbacks CardEditorCallbacks) *CardEditor {
 	// Initialize text inputs, sized and placed from focusTargets.
 	inputs := make([]textinput.Model, inputCountFromTargets())
@@ -192,7 +186,6 @@ func NewCardEditor(callbacks CardEditorCallbacks) *CardEditor {
 		inputs[t.inputIdx].SetWidth(mediumInputWidth) // Default width, will be updated in SetSize
 	}
 
-	// Initialize capability lists
 	skillList := components.NewCapabilityList(components.CapabilityListConfig{
 		Title:                  "Skills",
 		SourceHint:             "ctrl+e=sources ctrl+s=selected",
@@ -724,9 +717,7 @@ func (e *CardEditor) Update(msg tea.Msg) (component.Model, tea.Cmd) {
 	if e.readOnly {
 		return e, e.handleReadOnly(msg)
 	}
-	// Handle data refresh messages
 	if msg, ok := msg.(messages.MCPDeletedMsg); ok {
-		// Remove the deleted MCP from selection
 		e.mcpList.Deselect(msg.MCPID)
 		e.mcpEdited = true
 		// Adjust cursor if needed
@@ -1943,7 +1934,6 @@ const (
 	helpLineHeight = 1
 )
 
-// SetSize implements component.Model.
 func (e *CardEditor) SetSize(width, height int) {
 	e.Base.SetSize(width, height)
 

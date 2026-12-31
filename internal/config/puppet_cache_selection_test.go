@@ -1,4 +1,4 @@
-//nolint:gocognit,govet // This scenario verifies saved references across a winner change.
+//nolint:gocognit // This scenario verifies saved references across a winner change.
 package config_test
 
 import (

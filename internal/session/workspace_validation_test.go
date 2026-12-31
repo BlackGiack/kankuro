@@ -23,7 +23,7 @@ func (d *workspaceValidationDriver) Spawn(cfg driver.AgentConfig) (*driver.Sessi
 	return d.GenericCLIDriver.Spawn(cfg)
 }
 
-//nolint:gocognit,govet // Each case verifies rejection, no mutation or spawn, and successful retry through the real lifecycle.
+//nolint:gocognit // Each case verifies rejection, no mutation or spawn, and successful retry through the real lifecycle.
 func TestActivationRejectsUnavailableSavedWorkspace(t *testing.T) {
 	for _, test := range []struct {
 		name        string
@@ -72,7 +72,7 @@ func TestActivationRejectsUnavailableSavedWorkspace(t *testing.T) {
 			activate := func() error { return testRelaunch(manager, id, card) }
 			if test.operation == "switch" {
 				card.ID = "b"
-				activate = func() error { return testSwitchAgent(manager, id, card, nil, nil, nil) }
+				activate = func() error { return testSwitchAgent(manager, id, card, nil, nil) }
 			}
 			if err := activate(); err == nil || !strings.Contains(err.Error(), before.WorkingDir) {
 				t.Fatalf("expected workspace error with saved path, got %v", err)
@@ -90,9 +90,9 @@ func TestActivationRejectsUnavailableSavedWorkspace(t *testing.T) {
 					t.Fatalf("missing workspace was recreated: %v", err)
 				}
 			} else {
-				content, err := os.ReadFile(before.WorkingDir)
-				if err != nil || string(content) != "keep this file" {
-					t.Fatalf("replacement file changed: %q, %v", content, err)
+				content, replacementErr := os.ReadFile(before.WorkingDir)
+				if replacementErr != nil || string(content) != "keep this file" {
+					t.Fatalf("replacement file changed: %q, %v", content, replacementErr)
 				}
 				if err := os.Remove(before.WorkingDir); err != nil {
 					t.Fatal(err)

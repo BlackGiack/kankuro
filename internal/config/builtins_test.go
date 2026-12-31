@@ -73,7 +73,6 @@ func TestSyncSkillsFromSourcesPreservesBuiltins(t *testing.T) {
 		t.Fatalf("new repo: %v", err)
 	}
 
-	// Create a skill source
 	sourceRoot := t.TempDir()
 	skillA := filepath.Join(sourceRoot, "alpha")
 	if errDir := os.MkdirAll(skillA, 0o755); errDir != nil {
@@ -121,7 +120,6 @@ func TestValidateCardAcceptsBuiltinSkillID(t *testing.T) {
 		t.Fatalf("new repo: %v", err)
 	}
 
-	// Setup workspace
 	wd := t.TempDir()
 	_ = repo.SaveWorkspaceSources([]config.WorkspaceSource{{Path: wd, IsRoot: false}})
 	workspaces, _ := repo.ListWorkspaces()

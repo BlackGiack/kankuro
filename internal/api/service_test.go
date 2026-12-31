@@ -77,7 +77,6 @@ func (r *testRepository) ListMCPs() ([]config.MCPServer, error) {
 	return r.FileRepository.ListMCPs()
 }
 
-//nolint:govet // short declarations localize setup failures in this test helper.
 func newServiceFixture(t *testing.T, managerOptions ...session.Option) (*Service, *testRepository, *session.Manager, string, string) {
 	t.Helper()
 	repoDir := t.TempDir()
@@ -503,7 +502,6 @@ func TestOperationRunnerCreatesOnceAndReplaysRequest(t *testing.T) {
 	}
 }
 
-//nolint:govet // The test follows a single journaled effect through failure, replay, and restart.
 func TestFinalJournalWriteFailureReturnsOutcomeAndRecoversInterrupted(t *testing.T) {
 	skillContent, err := os.ReadFile("../../kankuro_skills/mcp-cli/SKILL.md")
 	if err != nil {
@@ -583,7 +581,7 @@ func TestFinalJournalWriteFailureReturnsOutcomeAndRecoversInterrupted(t *testing
 	}
 }
 
-//nolint:gocognit,gocyclo,cyclop,govet // The test checks cancellation, caller revocation, cleanup, and reservation reuse in one fixture.
+//nolint:gocognit,gocyclo,cyclop // The test checks cancellation, caller revocation, cleanup, and reservation reuse in one fixture.
 func TestRunnerCancellationDuringTemporaryWorkspaceCopyReleasesActivation(t *testing.T) {
 	skillContent, skillErr := os.ReadFile("../../kankuro_skills/mcp-cli/SKILL.md")
 	if skillErr != nil {
@@ -850,7 +848,7 @@ func (d *gatedInstructionDriver) SetAgentsMD(
 	return managed, nil
 }
 
-//nolint:gocognit,govet // Exercise concurrent deletion and activation ordering.
+//nolint:gocognit // Exercise concurrent deletion and activation ordering.
 func TestCardDeletionCancelsCrossServiceMCPSwitch(t *testing.T) {
 	setBuiltinMCPCLISkillForTest(t)
 	gate := &instructionGate{entered: make(chan struct{}), release: make(chan struct{})}
@@ -912,8 +910,8 @@ func TestCardDeletionCancelsCrossServiceMCPSwitch(t *testing.T) {
 	}
 	deletion := make(chan error, 1)
 	go func() {
-		_, err := uiService.ConfirmCardDeletion(context.Background(), DefaultDashboardID, destination.ID, impact.Token, false)
-		deletion <- err
+		_, deleteErr := uiService.ConfirmCardDeletion(context.Background(), DefaultDashboardID, destination.ID, impact.Token, false)
+		deletion <- deleteErr
 	}()
 	deadline := time.Now().Add(2 * time.Second)
 	for {
@@ -948,7 +946,6 @@ func TestCardDeletionCancelsCrossServiceMCPSwitch(t *testing.T) {
 	}
 }
 
-//nolint:govet // Keep each operation error local to the assertion.
 func TestDeletionWinningBeforeAdmissionRejectsLoadedCardSnapshot(t *testing.T) {
 	service, repo, manager, _, workspaceID := newServiceFixture(t)
 	staleSnapshot := saveCard(t, repo.FileRepository, config.IDCard{
@@ -1000,7 +997,7 @@ func setBuiltinMCPCLISkillForTest(t *testing.T) {
 	t.Cleanup(func() { config.SetBuiltinMCPCLISkillContent(nil) })
 }
 
-//nolint:gocognit,gocyclo,cyclop,govet // The test exercises queue, disconnect, completion, and late-cancel boundaries together.
+//nolint:gocognit,gocyclo,cyclop // The test exercises queue, disconnect, completion, and late-cancel boundaries together.
 func TestOperationQueueBoundAndDisconnectedWaitReturnPromptly(t *testing.T) {
 	skillContent, skillErr := os.ReadFile("../../kankuro_skills/mcp-cli/SKILL.md")
 	if skillErr != nil {
@@ -1204,7 +1201,6 @@ func TestOperationJournalRecoversInterruptedAndFailsClosedOnCorruption(t *testin
 	}
 }
 
-//nolint:govet // short declarations localize setup failures within the registry fixture.
 func TestResolveCapabilitiesOrdersAndFiltersEveryRegistry(t *testing.T) {
 	base, err := config.NewFileRepository(t.TempDir())
 	if err != nil {
@@ -1383,7 +1379,6 @@ func TestServiceLaunchResolvesCurrentSavedCard(t *testing.T) {
 	}
 }
 
-//nolint:govet // short-lived error declarations keep failure assertions local to each operation.
 func TestServiceRelaunchAndSwitchResolveLatestSavedCards(t *testing.T) {
 	api, repo, sessions, workspace, workspaceID := newServiceFixture(t)
 	first := saveCard(t, repo.FileRepository, config.IDCard{
@@ -1428,7 +1423,7 @@ func TestServiceRelaunchAndSwitchResolveLatestSavedCards(t *testing.T) {
 	}
 }
 
-//nolint:gocognit,govet // exercises manager and filesystem effects across a full public switch operation.
+//nolint:gocognit // exercises manager and filesystem effects across a full public switch operation.
 func TestServiceSwitchPreservesWorkspaceAcrossDifferentCardSettings(t *testing.T) {
 	api, repo, sessions, sourceWorkspace, sourceWorkspaceID := newServiceFixture(t)
 	spawnLog := filepath.Join(t.TempDir(), "spawn-dirs")
@@ -1497,7 +1492,7 @@ func TestServiceSwitchPreservesWorkspaceAcrossDifferentCardSettings(t *testing.T
 	}
 }
 
-//nolint:gocognit,govet // Table-driven lifecycle test verifies path, metadata, spawn directory, and user work.
+//nolint:gocognit // Table-driven lifecycle test verifies path, metadata, spawn directory, and user work.
 func TestServiceRelaunchPreservesSavedWorkspaceIdentity(t *testing.T) {
 	for _, sourceTmp := range []bool{false, true} {
 		name := "source-original"
@@ -1596,7 +1591,7 @@ func waitForSpawnLog(t *testing.T, path string, count int) {
 
 func shellQuote(value string) string { return "'" + strings.ReplaceAll(value, "'", "'\\''") + "'" }
 
-//nolint:gocognit,govet,nestif // a table exercises three distinct activation entry points and their cleanup.
+//nolint:gocognit,nestif // a table exercises three distinct activation entry points and their cleanup.
 func TestServiceActivationPersistenceFailuresKeepSessionsUsable(t *testing.T) {
 	for _, operation := range []string{"launch", "relaunch", "switch"} {
 		t.Run(operation, func(t *testing.T) {
@@ -1727,7 +1722,6 @@ func TestServiceCardDeletionRequiresOwnershipAndRetainsSessions(t *testing.T) {
 	}
 }
 
-//nolint:govet // short declarations keep each lifecycle failure assertion local.
 func TestServiceRemoveSessionDelegatesGuardsCleanupAndManagerErrors(t *testing.T) {
 	api, repo, sessions, _, workspaceID := newServiceFixture(t)
 	card := saveCard(t, repo.FileRepository, config.IDCard{

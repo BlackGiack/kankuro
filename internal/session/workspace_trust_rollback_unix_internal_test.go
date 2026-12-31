@@ -24,7 +24,6 @@ func TestFailedLaunchUsesValidatedTrustWhenRecordDisappears(t *testing.T) {
 	}
 }
 
-//nolint:govet // Assertions independently check the rollback effects.
 func checkDisappearingTrustRecord(t *testing.T, tracked bool) {
 	t.Helper()
 	home := t.TempDir()

@@ -16,9 +16,9 @@ const (
 )
 
 var (
-	centerSessionTitle = lipgloss.NewStyle().Bold(true).Foreground(styles.PrimaryColor) //nolint:gochecknoglobals // UI style definition.
-	centerSessionField = lipgloss.NewStyle().Foreground(styles.Gray)                    //nolint:gochecknoglobals // UI style definition.
-	centerStatusStyle  = lipgloss.NewStyle().Foreground(styles.White).Padding(0, 1)     //nolint:gochecknoglobals // UI style definition.
+	centerSessionTitle = lipgloss.NewStyle().Bold(true).Foreground(styles.PrimaryColor)
+	centerSessionField = lipgloss.NewStyle().Foreground(styles.Gray)
+	centerStatusStyle  = lipgloss.NewStyle().Foreground(styles.White).Padding(0, 1)
 )
 
 func (p *SessionCenter) headerRows() []string {

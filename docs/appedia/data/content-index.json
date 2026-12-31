@@ -311,7 +311,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/codex/dashboard.png",
+        "docs/appedia/evidence/current/codex/dashboard.png",
         "internal/api/membership.go",
         "internal/api/service.go",
         "internal/api/session_actions.go",
@@ -340,7 +340,7 @@
         "tmp/appediff/runs/codex/attached.png",
         "tmp/appediff/runs/codex/reattached.png"
       ],
-      "digest": "bcb9f82cf91d67aa98c21eb3733299c9567f1b05cf2145abc4a6c61acc7c03d6"
+      "digest": "caef8fc440792f1419e9c19eca7d517a0388a26e9625a824e087a65c75614663"
     },
     {
       "kind": "concept",
@@ -499,7 +499,9 @@
         "terminal.Command.Run",
         "terminal.Command.pumpInput",
         "terminal.Command.pumpOutput",
+        "terminal.inputDecoder.flushExpired",
         "terminal.inputDecoder.forward",
+        "terminal.readReadyInput",
         "ui.Coordinator",
         "ui.Coordinator.handleSessionMessages",
         "ui.Coordinator.requestAttach",
@@ -511,7 +513,9 @@
         "terminal.Command.Run",
         "terminal.Command.pumpInput",
         "terminal.Command.pumpOutput",
+        "terminal.inputDecoder.flushExpired",
         "terminal.inputDecoder.forward",
+        "terminal.readReadyInput",
         "ui.Coordinator.handleSessionMessages",
         "ui.Coordinator.requestAttach",
         "ui.scopedAttachCommand"
@@ -535,7 +539,7 @@
         "internal/ui/coordinator.go",
         "internal/ui/terminal/attach.go"
       ],
-      "digest": "c716c60579942dc3603e4dc97c44aaeaf93446a54e3f8cc71ac0d1c34234c48c"
+      "digest": "17a72e0ac19023d7af1d9f83e9a895b9be21d697294993289155389b8702d75e"
     },
     {
       "kind": "flow",
@@ -1481,17 +1485,17 @@
         "views.DashboardCallbacks"
       ],
       "files": [
+        "docs/kankuro_specs.md",
+        "docs/project.md",
         "internal/api/card_editor.go",
         "internal/api/service.go",
         "internal/ui/callbacks.go",
         "internal/ui/coordinator.go",
         "internal/ui/read_ports.go",
         "internal/ui/views/card_editor.go",
-        "internal/ui/views/dashboard.go",
-        "kankuro_specs.md",
-        "project.md"
+        "internal/ui/views/dashboard.go"
       ],
-      "digest": "492727a2bce909143739d03c777d1863c7d6961cfc8ab4be1f9b09048f17ee9e"
+      "digest": "db45f48879d30b2b05cf12a6b742bddbd8bd40b957531bf11b6f663b056000e9"
     },
     {
       "kind": "flow",
@@ -4073,6 +4077,7 @@
       "id": "rename-layout",
       "refs": [
         "components.Modal",
+        "components.ModalWidth",
         "views.Dashboard",
         "views.Dashboard.SetSize",
         "views.Dashboard.View",
@@ -4081,6 +4086,7 @@
         "views.dashboardModalInputWidth"
       ],
       "directRefs": [
+        "components.ModalWidth",
         "views.Dashboard.SetSize",
         "views.Dashboard.View",
         "views.Dashboard.footerText",
@@ -4096,7 +4102,7 @@
         "internal/ui/components/modal.go",
         "internal/ui/views/dashboard.go"
       ],
-      "digest": "00bb7d095a54a8028aa5fffa5db364645f9baffc241a1a07ef84157046b3f3a5"
+      "digest": "a66e5185e3de53cf6cdceb37d125e4ef4c19d6bdd6dd87601fecc5272120f3bc"
     },
     {
       "kind": "flow",
@@ -5188,15 +5194,15 @@
         "views.editorKeyIdentity"
       ],
       "files": [
+        "docs/kankuro_specs.md",
+        "docs/project.md",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_layout_test.go",
         "internal/ui/views/card_editor_test.go",
         "internal/ui/views/constants.go",
-        "internal/ui/views/workspace_picker_modal.go",
-        "kankuro_specs.md",
-        "project.md"
+        "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "60956e84bc8681e1ad32ab007d4a4b3a1609789dce53e0b1638aa67d41307cb6"
+      "digest": "bc029bb33c5b4508691e44a3724594437ef7d7ee9cfb80a8c2ce65d8d4076e47"
     },
     {
       "kind": "flow",
@@ -6126,7 +6132,7 @@
         "internal/ui/components/source_list.go",
         "internal/ui/components/text.go"
       ],
-      "digest": "19afc073de749c27e322549be4ae29215a604da0b631a8a0aa693fb54e98ca90"
+      "digest": "ca5b435c0d92ac3c37c4b32899debaf6b375604ef178ca483cdd590ec4a9f9ca"
     },
     {
       "kind": "package",
@@ -6713,7 +6719,7 @@
       "files": [
         "internal/ui/styles/styles.go"
       ],
-      "digest": "da49301c194daff90d4f6cc619a60bb8403ec8f98e0bd6466fe3ca3c0eab1482"
+      "digest": "ef50f085179f12b80c47158432288a53298085827674f1c1777bf613026715bc"
     },
     {
       "kind": "package",
@@ -6739,7 +6745,7 @@
       "files": [
         "internal/ui/terminal/attach.go"
       ],
-      "digest": "399ee510108c06233f15d13729cb35cd13104b9e8333a0996573339c91e978ef"
+      "digest": "d7ccbd8867535b9257774bbbe2311c08037dbb9e4c078ce9123d866417edbb6b"
     },
     {
       "kind": "package",
@@ -7624,10 +7630,10 @@
       "supportingRefs": [],
       "files": [
         ".golangci.yml",
-        "internal/api/message_scheduler.go",
-        "project.md"
+        "docs/project.md",
+        "internal/api/message_scheduler.go"
       ],
-      "digest": "21dce17b8de58ff2e062c7916be9dbf6b3bdc746aa8cede9045de7b837ddc326"
+      "digest": "dc80be006fd4c9c099d287f8c4eb17f2d5d93de8bfa4e55746a6194701a90cbc"
     },
     {
       "kind": "rule",
@@ -8744,7 +8750,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "785913fad05536a0214fe7936bfa338a0eece9569241e1f30450ed46658771dd"
+      "digest": "b6c1c4d329956495bff752b33587105480c6dfb0874f1213a25b7efab538c75a"
     },
     {
       "kind": "test-feature",
@@ -8888,6 +8894,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "docs/kankuro_specs.md",
+        "docs/project.md",
         "internal/api/card_editor.go",
         "internal/api/card_editor_test.go",
         "internal/api/service.go",
@@ -8900,11 +8908,9 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_layout_test.go",
-        "internal/ui/views/dashboard_test.go",
-        "kankuro_specs.md",
-        "project.md"
+        "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "4245dcfd45cd83dc58adc273609edaff4294175ad537b56d0251338a76e84abf"
+      "digest": "7ec041f65ff5e0a05aa3ff2619cc2894c200d3e7228d266ec3d803a0e1fd603d"
     },
     {
       "kind": "test-feature",
@@ -8935,7 +8941,7 @@
         "tmp/terminal-evidence/skills/card-editor-height/card-editor-160x60.png",
         "tmp/terminal-evidence/skills/card-editor-height/card-editor-80x24.png"
       ],
-      "digest": "56278c9ceaee3f142ed6c3fb4e115ac763fe2c54e44553d71ce029829ff469a0"
+      "digest": "4bea0bb89d6a35c5e1d18e1400b7968fa84806e7a57bf6b706b623fd00d8e785"
     },
     {
       "kind": "test-feature",
@@ -9091,20 +9097,20 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/codex/directory/attached.png",
-        "appedia/evidence/current/codex/directory/dashboard.png",
-        "appedia/evidence/current/codex/directory/minimum-size.png",
-        "appedia/evidence/current/codex/directory/reattached.png",
-        "appedia/evidence/current/codex/directory/relaunched.png",
-        "appedia/evidence/current/codex/directory/report-after-relaunch.png",
-        "appedia/evidence/current/codex/directory/restart-report.png",
-        "appedia/evidence/current/codex/directory/stopped.png",
-        "appedia/evidence/current/codex/directory/workspace-initial.png",
-        "appedia/evidence/current/codex/directory/workspace-updated.png",
-        "appedia/evidence/current/codex/git/report-after-relaunch.png",
-        "appedia/evidence/current/codex/git/restart-report.png",
-        "appedia/evidence/current/codex/git/workspace-initial.png",
-        "appedia/evidence/current/codex/git/workspace-updated.png",
+        "docs/appedia/evidence/current/codex/directory/attached.png",
+        "docs/appedia/evidence/current/codex/directory/dashboard.png",
+        "docs/appedia/evidence/current/codex/directory/minimum-size.png",
+        "docs/appedia/evidence/current/codex/directory/reattached.png",
+        "docs/appedia/evidence/current/codex/directory/relaunched.png",
+        "docs/appedia/evidence/current/codex/directory/report-after-relaunch.png",
+        "docs/appedia/evidence/current/codex/directory/restart-report.png",
+        "docs/appedia/evidence/current/codex/directory/stopped.png",
+        "docs/appedia/evidence/current/codex/directory/workspace-initial.png",
+        "docs/appedia/evidence/current/codex/directory/workspace-updated.png",
+        "docs/appedia/evidence/current/codex/git/report-after-relaunch.png",
+        "docs/appedia/evidence/current/codex/git/restart-report.png",
+        "docs/appedia/evidence/current/codex/git/workspace-initial.png",
+        "docs/appedia/evidence/current/codex/git/workspace-updated.png",
         "internal/api/center.go",
         "internal/api/center_git.go",
         "internal/api/center_process_other.go",
@@ -9156,7 +9162,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "f2cb4b991560813a7a0df62623c99d21add70e6fa49752db657bd8ce46ff643e"
+      "digest": "84f64414d14961bcb7740e75ae3cc77b935a4d9a485898a66d53da26dc737108"
     },
     {
       "kind": "test-feature",
@@ -9166,7 +9172,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/startup-smoke_test.go",
+        "docs/appedia/evidence/current/startup-smoke_test.go",
         "internal/api/inventory_reads.go",
         "internal/api/message_scheduler.go",
         "internal/api/operations.go",
@@ -9194,7 +9200,7 @@
         "internal/ui/views/dashboard.go",
         "main.go"
       ],
-      "digest": "19b4b763bf8da4b7f60a49ee47b548278b14e3afc9a1fb607021912deb29d7b7"
+      "digest": "31a8e91b7c723b4871ecbac9e00b72e64ab17c4867fba419ce8138da3355beea"
     },
     {
       "kind": "test-feature",
@@ -9238,7 +9244,7 @@
         "internal/ui/views/conversation_choice.go",
         "internal/ui/views/conversation_choice_test.go"
       ],
-      "digest": "1fa9cc17253d6ff502a5d66c676874396681afe72a73ab536024fa68ce8606e7"
+      "digest": "66e67db7eb595082cd0c22d7c79b30e633f9c356e59a0415d291a67da6465682"
     },
     {
       "kind": "test-feature",
@@ -9590,7 +9596,7 @@
         "views.Dashboard.FocusSessionAfterRename"
       ],
       "files": [
-        "appedia/evidence/current/codex/dashboard.png",
+        "docs/appedia/evidence/current/codex/dashboard.png",
         "internal/session/card_references.go",
         "internal/session/manager.go",
         "internal/session/workspace.go",
@@ -9612,7 +9618,7 @@
         "tmp/appediff/runs/codex/attached.png",
         "tmp/appediff/runs/codex/reattached.png"
       ],
-      "digest": "55d18e5934b1cf7101044d94c929f27f300eb378f6a681355f977268957019b2"
+      "digest": "9a2e1b01b63c9ba413bf6d0c0e1427b0a0047d5e8cec9f8d432f9f20c210055a"
     },
     {
       "kind": "test-feature",
@@ -9672,7 +9678,7 @@
         "internal/ui/views/mcp_form_test.go",
         "internal/ui/views/mcp_manager.go"
       ],
-      "digest": "ea80fb195089e32f91a10040e327978d2cce394f1dd06793199654ba604a941f"
+      "digest": "472edcc071289e8894b7e64ddb2998260a6d2b40dadb47caeac96cdf3ecb903e"
     },
     {
       "kind": "test-feature",
@@ -9726,7 +9732,7 @@
         "tmp/sendmsg-checks/mcp/list.png",
         "tmp/sendmsg-checks/mcp/new.png"
       ],
-      "digest": "07dd364696e91799cd3df4770af1262313f372076eff930407058c0d4ae694c8"
+      "digest": "1c06de16ab0bb07338ad9b7a3c3f81a808c10abe902ebb8f996d2bc5205ca2f1"
     },
     {
       "kind": "test-feature",
@@ -9754,12 +9760,12 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/mcp/confirm.png",
-        "appedia/evidence/current/mcp/deleted.png",
-        "appedia/evidence/current/mcp/edit.png",
-        "appedia/evidence/current/mcp/edited-list.png",
-        "appedia/evidence/current/mcp/list.png",
-        "appedia/evidence/current/mcp/new.png",
+        "docs/appedia/evidence/current/mcp/confirm.png",
+        "docs/appedia/evidence/current/mcp/deleted.png",
+        "docs/appedia/evidence/current/mcp/edit.png",
+        "docs/appedia/evidence/current/mcp/edited-list.png",
+        "docs/appedia/evidence/current/mcp/list.png",
+        "docs/appedia/evidence/current/mcp/new.png",
         "feature-mcpedit.md",
         "internal/api/configuration.go",
         "internal/api/service.go",
@@ -9784,7 +9790,7 @@
         "tmp/sendmsg-checks/mcp/list.png",
         "tmp/sendmsg-checks/mcp/new.png"
       ],
-      "digest": "2adf7862f6b68485d54efa4a3c3935802ec21f4e4634e38607f0fafaa8b065b4"
+      "digest": "8816ef7689e94e58325d446c18fe3f3754d43308118820d5391acc83adde865d"
     },
     {
       "kind": "test-feature",
@@ -9909,7 +9915,7 @@
         "tests/e2e/artifacts/png-puppet/session.png",
         "tests/e2e/png_puppet_test.go"
       ],
-      "digest": "bf8d957687963650addfe57713a0e3686d5d69b246e052a96903534e9b8543e0"
+      "digest": "c629180ac478110efeb436097bed2fa28d5e38158f83b8d97fb4a03b30711aee"
     },
     {
       "kind": "test-feature",
@@ -9946,7 +9952,7 @@
         "internal/ui/terminal/attach.go",
         "internal/ui/terminal/pty_test.go"
       ],
-      "digest": "e1de4fd12bd778a530b8be3cfa993a71d542cd3b5828cc22ef4514cfc55d038a"
+      "digest": "72e80d44a49d711a04682ca16ef20a312467703850fa9513365994b65f0d37de"
     },
     {
       "kind": "test-feature",
@@ -10012,7 +10018,7 @@
         "internal/ui/views/source_manager.go",
         "internal/ui/views/source_manager_test.go"
       ],
-      "digest": "a09634ccf6c981e97fdfeca8cccb531a4e7fd818f2631cf225b145af9a90e284"
+      "digest": "c861149b7d632716024217f08e4d79c2c3b446492cc28a18fb9ee8a2c0b5bbbd"
     },
     {
       "kind": "test-feature",
@@ -10114,7 +10120,7 @@
         "internal/ui/views/session_launcher.go",
         "internal/ui/views/session_launcher_test.go"
       ],
-      "digest": "da07ff094499110cb4189b7323d3db549241e3c5ac22ad519f0f456733d93c87"
+      "digest": "b51115d8a1310bf10926b2464eabd4b7729e0386f475134b0f16e0f8cfce6dcb"
     },
     {
       "kind": "test-feature",
@@ -10132,9 +10138,9 @@
         "ui.Coordinator.handleCenter"
       ],
       "files": [
-        "appedia/evidence/current/codex/dashboard.png",
-        "appedia/evidence/current/codex/directory/report-after-relaunch.png",
-        "appedia/evidence/current/codex/directory/supported-minimum.png",
+        "docs/appedia/evidence/current/codex/dashboard.png",
+        "docs/appedia/evidence/current/codex/directory/report-after-relaunch.png",
+        "docs/appedia/evidence/current/codex/directory/supported-minimum.png",
         "internal/api/center.go",
         "internal/api/center_git.go",
         "internal/api/center_process_other.go",
@@ -10181,7 +10187,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "6966b13deab38a1271e0cc2ee10cbccb36220a5a3b38033d3760bcebde0130ef"
+      "digest": "6a753fd846fd10b5b164f216ecbf766bdbc339256a5b2834cb383d5000fb0cd9"
     },
     {
       "kind": "test-feature",
@@ -10244,7 +10250,7 @@
         "internal/ui/views/session_launcher_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "11e83090a8c1359bbc721c6b9f6ba7f896f7229ee8e4e713d405b8a3a2507dbd"
+      "digest": "f0764032b04336a2992ac219741def119fdcf1bed5be9f47645db8c881c554c6"
     },
     {
       "kind": "test-feature",
@@ -10405,7 +10411,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/historical-sources/native_agent_test.go",
+        "docs/appedia/historical-sources/native_agent_test.go",
         "internal/api/conversation_actions.go",
         "internal/api/membership.go",
         "internal/api/service.go",
@@ -10448,7 +10454,7 @@
         "tests/e2e/opencode_test.go",
         "tests/e2e/provenance_test.go"
       ],
-      "digest": "89b573ac73f2bd47ac20da3ce0f65d64a025f7810e264f436a8ced3f80c800c5"
+      "digest": "2c5cccf03bb2e452dc5d9502a8f48a84fb4bb69ef07a90d6fd794d81402bf752"
     },
     {
       "kind": "test-feature",
@@ -10473,7 +10479,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "ffe4e54665a3c454ad3126f65f677ff336de9cc9f2293e446f9ec2244945884d"
+      "digest": "74bc0597a5762c7be9e5aec4dc85eb8b63a4a101c27bdd4fd0462170b417d166"
     },
     {
       "kind": "test-feature",
@@ -10607,6 +10613,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "docs/kankuro_specs.md",
+        "docs/project.md",
         "internal/ui/coordinator.go",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_layout_test.go",
@@ -10614,11 +10622,9 @@
         "internal/ui/views/constants.go",
         "internal/ui/views/workspace_fields.go",
         "internal/ui/views/workspace_picker_modal.go",
-        "internal/ui/views/workspace_picker_test.go",
-        "kankuro_specs.md",
-        "project.md"
+        "internal/ui/views/workspace_picker_test.go"
       ],
-      "digest": "0284784310541df5beabf8aac0c646bddcf0846ccddb7469c7533ab764b77df8"
+      "digest": "9ce912cbf407ccc98fc50242a9fb95153bbf4ab0d2838c3df8f58c9a4af2f989"
     },
     {
       "kind": "test-feature",
@@ -10674,7 +10680,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "9aebf811e17fc5f3e20092396c502961263a90a62c6bb0e860d2b3864c190bb3"
+      "digest": "a156e4d2622205c2378f14ce512a96a1b43b0f0baaf3a79d35e177943b583528"
     },
     {
       "kind": "test-scenario",
@@ -11058,6 +11064,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "docs/kankuro_specs.md",
+        "docs/project.md",
         "internal/api/card_editor.go",
         "internal/api/service.go",
         "internal/ui/callbacks.go",
@@ -11066,11 +11074,9 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_layout_test.go",
-        "internal/ui/views/dashboard_test.go",
-        "kankuro_specs.md",
-        "project.md"
+        "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "f421b6d6f18ccae7e99c4f44d719cf30ebc632de55293ce39265ffd7044892e6"
+      "digest": "6b6c5d55845200cc1c61df1afb8ff4d472f2ff76b400f71db5bbb1cebf7b5e05"
     },
     {
       "kind": "test-scenario",
@@ -11080,6 +11086,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "docs/kankuro_specs.md",
+        "docs/project.md",
         "internal/api/card_editor.go",
         "internal/api/service.go",
         "internal/ui/callbacks.go",
@@ -11087,11 +11095,9 @@
         "internal/ui/read_ports.go",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/dashboard.go",
-        "internal/ui/views/dashboard_test.go",
-        "kankuro_specs.md",
-        "project.md"
+        "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "f1b79bb87839a183c84056d4491358ba9923f142e90bc5dc4c62e519c78a56f1"
+      "digest": "7eb150dcc797f16964ebaa70b8cf3ff6ae2b7b15bde8c27d0b6f9564cd36dfd9"
     },
     {
       "kind": "test-scenario",
@@ -11120,6 +11126,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "docs/kankuro_specs.md",
+        "docs/project.md",
         "internal/api/card_editor.go",
         "internal/api/service.go",
         "internal/config/id_cards.go",
@@ -11129,11 +11137,9 @@
         "internal/ui/coordinator.go",
         "internal/ui/read_ports.go",
         "internal/ui/views/card_editor.go",
-        "internal/ui/views/dashboard.go",
-        "kankuro_specs.md",
-        "project.md"
+        "internal/ui/views/dashboard.go"
       ],
-      "digest": "e56a9b37360bffdd467d40dfd1fdc5b44cf7ff175f5f8b552c9387e02e948abe"
+      "digest": "4f51c67ac73a476234dc36f28e7c688b3e25446f5c96a9285e57ad7d4dffd371"
     },
     {
       "kind": "test-scenario",
@@ -11154,7 +11160,7 @@
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_test.go"
       ],
-      "digest": "5cfa89568495df2a1761092328b3f03447bc62a15ffcd787307fe317856d7b97"
+      "digest": "a226a6befcbc85a229839747bf693fd2423fa6c8a716eed37c979f69a00f669c"
     },
     {
       "kind": "test-scenario",
@@ -11696,8 +11702,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/codex/git/workspace-initial.png",
-        "appedia/evidence/current/codex/git/workspace-updated.png",
+        "docs/appedia/evidence/current/codex/git/workspace-initial.png",
+        "docs/appedia/evidence/current/codex/git/workspace-updated.png",
         "internal/api/center_git.go",
         "internal/api/center_process_other.go",
         "internal/api/center_process_unix.go",
@@ -11710,7 +11716,7 @@
         "internal/ui/coordinator.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "326b1f37af4065433d6677b735b5d21441787579ce7d23b5be88c99fb7fe7041"
+      "digest": "f6a4e515b1c3465dc104e325b40ec71ffc50116ba34f2de45dbc7cdd767231a2"
     },
     {
       "kind": "test-scenario",
@@ -11720,9 +11726,9 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/codex/directory/attached.png",
-        "appedia/evidence/current/codex/directory/dashboard.png",
-        "appedia/evidence/current/codex/directory/reattached.png",
+        "docs/appedia/evidence/current/codex/directory/attached.png",
+        "docs/appedia/evidence/current/codex/directory/dashboard.png",
+        "docs/appedia/evidence/current/codex/directory/reattached.png",
         "internal/api/membership.go",
         "internal/api/service.go",
         "internal/session/attach.go",
@@ -11745,7 +11751,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "dac186e6e3945c897c0c9f78347ad7f9aad4d7e6621ff60c6c9cc43619d0e956"
+      "digest": "007e792940089dc1216225cc3bca74e8800f3aac6dc45d3664d9d59bb8ea910b"
     },
     {
       "kind": "test-scenario",
@@ -11755,8 +11761,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/codex/git/report-after-relaunch.png",
-        "appedia/evidence/current/codex/git/restart-report.png",
+        "docs/appedia/evidence/current/codex/git/report-after-relaunch.png",
+        "docs/appedia/evidence/current/codex/git/restart-report.png",
         "internal/api/center.go",
         "internal/api/conversation_actions.go",
         "internal/api/service.go",
@@ -11778,7 +11784,7 @@
         "internal/ui/views/dashboard.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "3f5b2c0af8dcd879a2c7580b2968acfae094495199a6db1cbafc083fb34c31e7"
+      "digest": "9bbce694654d173f575f3a83f14a6ecce4a9f9847702ceafc6b115c1100a82af"
     },
     {
       "kind": "test-scenario",
@@ -11788,8 +11794,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/codex/directory/report-after-relaunch.png",
-        "appedia/evidence/current/codex/directory/restart-report.png",
+        "docs/appedia/evidence/current/codex/directory/report-after-relaunch.png",
+        "docs/appedia/evidence/current/codex/directory/restart-report.png",
         "internal/api/center.go",
         "internal/api/service.go",
         "internal/session/authored_reports.go",
@@ -11806,7 +11812,7 @@
         "internal/ui/views/dashboard.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "1a858aef3d7009f25faf8a53d092878a7797568ab1724566c4f1341f91543e4d"
+      "digest": "1c2bf2e7b69c12deda1b7fc58e7f03ddae37d262bc859bcb10be2bafb6c08903"
     },
     {
       "kind": "test-scenario",
@@ -11816,7 +11822,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/codex/directory/minimum-size.png",
+        "docs/appedia/evidence/current/codex/directory/minimum-size.png",
         "internal/ui/components/card_list.go",
         "internal/ui/coordinator.go",
         "internal/ui/navigation.go",
@@ -11827,7 +11833,7 @@
         "internal/ui/views/settings_test.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "4c0e1a521692945e1b820bac612e52baab1768dd5b109debb20532537e6792b9"
+      "digest": "76c174cf5a84f907403ad053aa25f214dfd1607c1cd4c8f8ee5f9e079deff5b5"
     },
     {
       "kind": "test-scenario",
@@ -11837,8 +11843,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/codex/directory/relaunched.png",
-        "appedia/evidence/current/codex/directory/stopped.png",
+        "docs/appedia/evidence/current/codex/directory/relaunched.png",
+        "docs/appedia/evidence/current/codex/directory/stopped.png",
         "internal/api/conversation_actions.go",
         "internal/api/operations.go",
         "internal/api/service.go",
@@ -11853,7 +11859,7 @@
         "internal/ui/views/conversation_choice.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "d5ac7611836ccfdf4c3c8dc911e925dc52e561ddfb59f9f0b0d9eb41fb7ed67d"
+      "digest": "f467e76a076fb4ae5b8f6a3201991bee6cd93e1e9eac620cf1954027f3ea121f"
     },
     {
       "kind": "test-scenario",
@@ -11863,8 +11869,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/codex/directory/workspace-initial.png",
-        "appedia/evidence/current/codex/directory/workspace-updated.png",
+        "docs/appedia/evidence/current/codex/directory/workspace-initial.png",
+        "docs/appedia/evidence/current/codex/directory/workspace-updated.png",
         "internal/api/center_git.go",
         "internal/api/center_process_other.go",
         "internal/api/center_process_unix.go",
@@ -11877,7 +11883,7 @@
         "internal/ui/coordinator.go",
         "tests/e2e/codex_offline_test.go"
       ],
-      "digest": "9b92da3b561ac17264761e0296444c1911eefac0690834d83dd395d9024b6e58"
+      "digest": "089c8d08090a8bddac4debaa2a9ba51edda8468bb764b38ccc1cade0e84efb7c"
     },
     {
       "kind": "test-scenario",
@@ -11974,7 +11980,7 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/startup-smoke_test.go",
+        "docs/appedia/evidence/current/startup-smoke_test.go",
         "internal/api/inventory_reads.go",
         "internal/api/message_scheduler.go",
         "internal/api/operations.go",
@@ -12000,7 +12006,7 @@
         "internal/ui/views/dashboard.go",
         "main.go"
       ],
-      "digest": "ca0c37029ebaa4abcd61b83a6d1e47768b13e6b99b3dd84d01f190e85a676e47"
+      "digest": "ae7e4cf493eeaadbeae0089363e8855ad3fd68d1e78bb4a64fb1fc98193338a4"
     },
     {
       "kind": "test-scenario",
@@ -12043,7 +12049,7 @@
         "internal/ui/views/conversation_choice.go",
         "internal/ui/views/conversation_choice_test.go"
       ],
-      "digest": "087465c65cdae9e12cb94a2fc2ef456421aa66154d859eadedf205d92aaa72a0"
+      "digest": "45f30bc175f7fa24b9ad251470c5621df16c1555f84f1fb629523cafacef34e7"
     },
     {
       "kind": "test-scenario",
@@ -12958,7 +12964,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "ab18bdcfbc4490921ca2aea3f055f1604a3c8d7a48ec232a655e428d930a5a78"
+      "digest": "90b30256ad6b6456b3c40dabcac0eab5ac38c5bcf8243384324645dbe8b74b2e"
     },
     {
       "kind": "test-scenario",
@@ -13026,7 +13032,7 @@
         "internal/ui/views/session_launcher.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "1bfae0cd0bbc1188a8a98494ab63b4b5718f0f9ad95fe2a89f63e4eb3abce870"
+      "digest": "90d1414853faf34ca2b936838e42a3642720346c11b43ab2c8054ae005342997"
     },
     {
       "kind": "test-scenario",
@@ -13078,7 +13084,7 @@
         "views.Dashboard.FocusSessionAfterRename"
       ],
       "files": [
-        "appedia/evidence/current/codex/dashboard.png",
+        "docs/appedia/evidence/current/codex/dashboard.png",
         "internal/session/card_references.go",
         "internal/session/manager.go",
         "internal/session/workspace.go",
@@ -13099,7 +13105,7 @@
         "tmp/appediff/runs/codex/attached.png",
         "tmp/appediff/runs/codex/reattached.png"
       ],
-      "digest": "90c61401c0512bd5bfdf479652523fe288e132653cdc6f289880c105cbea5517"
+      "digest": "ecd3a16b9744f67442e9dae892041fcb0e4e7cd8568775d57f73688954d869bf"
     },
     {
       "kind": "test-scenario",
@@ -13188,7 +13194,7 @@
         "internal/ui/views/mcp_form_test.go",
         "internal/ui/views/mcp_manager.go"
       ],
-      "digest": "5bf7af8e8f9bc608fe10a147455960aa3c700d9772635325a2e7c0dbe8f93da6"
+      "digest": "fff81c08c1c297568fb44dbabda3e2a4ec378bbd86cb2d51cac03059104126a2"
     },
     {
       "kind": "test-scenario",
@@ -13318,7 +13324,7 @@
         "internal/ui/views/mcp_manager.go",
         "tests/e2e/mcp_manager_test.go"
       ],
-      "digest": "6354f8f1e23b2f0feb53b633493e57e9fbff911156d6170bf273f562434d08ed"
+      "digest": "f0e29c0494b9541da7470cdbef627c89db64bf1568969dd04b0053b50406d014"
     },
     {
       "kind": "test-scenario",
@@ -13475,8 +13481,8 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/mcp/confirm.png",
-        "appedia/evidence/current/mcp/deleted.png",
+        "docs/appedia/evidence/current/mcp/confirm.png",
+        "docs/appedia/evidence/current/mcp/deleted.png",
         "internal/api/configuration.go",
         "internal/api/service.go",
         "internal/config/repository.go",
@@ -13492,7 +13498,7 @@
         "tmp/sendmsg-checks/mcp/list.png",
         "tmp/sendmsg-checks/mcp/new.png"
       ],
-      "digest": "3c84cdfb3d811f7452da84914f31ee5bf19e9c2b78deb5b2077403a8c6780571"
+      "digest": "059b5f8e9ef8a30476cb6fe820a50a2dbda2f2043b2f53a0a939723cdfe9b0ea"
     },
     {
       "kind": "test-scenario",
@@ -13502,10 +13508,10 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
-        "appedia/evidence/current/mcp/edit.png",
-        "appedia/evidence/current/mcp/edited-list.png",
-        "appedia/evidence/current/mcp/list.png",
-        "appedia/evidence/current/mcp/new.png",
+        "docs/appedia/evidence/current/mcp/edit.png",
+        "docs/appedia/evidence/current/mcp/edited-list.png",
+        "docs/appedia/evidence/current/mcp/list.png",
+        "docs/appedia/evidence/current/mcp/new.png",
         "feature-mcpedit.md",
         "internal/api/configuration.go",
         "internal/api/service.go",
@@ -13528,7 +13534,7 @@
         "tmp/sendmsg-checks/mcp/list.png",
         "tmp/sendmsg-checks/mcp/new.png"
       ],
-      "digest": "dc17627e7fc69acb78542e5f10b2a9c3ea1b081c14d1f7aba6121bb506ef2000"
+      "digest": "7ddcd03bf399ec141f427bdad90d31865bbf457edd3fbf2a52bdef811d2d979d"
     },
     {
       "kind": "test-scenario",
@@ -13849,7 +13855,7 @@
         "internal/config/repository.go",
         "internal/config/storage.go"
       ],
-      "digest": "e06077595908454df16c052bdbb1c04f510d3685e86b94ee2d7b75a970efe2d7"
+      "digest": "74a435fcd2bdebdc8a7e0dc7ba231da9e6a2bbd194f6e4ee23b5861ff1cb995c"
     },
     {
       "kind": "test-scenario",
@@ -14000,6 +14006,25 @@
     },
     {
       "kind": "test-scenario",
+      "id": "pty-detach/escape-timeout",
+      "refs": [],
+      "directRefs": [],
+      "participants": [],
+      "supportingRefs": [],
+      "files": [
+        "internal/api/membership.go",
+        "internal/api/service.go",
+        "internal/session/attach.go",
+        "internal/session/manager.go",
+        "internal/ui/attach.go",
+        "internal/ui/coordinator.go",
+        "internal/ui/terminal/attach.go",
+        "internal/ui/terminal/pty_test.go"
+      ],
+      "digest": "2ddc90e47d724bf9782719a547bf653d49e620be2ad9f5983f9bcfbe2408cc1c"
+    },
+    {
+      "kind": "test-scenario",
       "id": "pty-split/assertion",
       "refs": [],
       "directRefs": [],
@@ -14084,7 +14109,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/source_manager.go"
       ],
-      "digest": "300c969bdd3421a0409b596ff30a30cabe42df05e6c726f1f0c17ad0ab882e78"
+      "digest": "41fe984e19fa2242a6e9de3406b93e3c62652f8d97fc8f6bd0dbcdd6257bfc44"
     },
     {
       "kind": "test-scenario",
@@ -14310,7 +14335,7 @@
         "internal/ui/views/session_launcher.go",
         "internal/ui/views/session_launcher_test.go"
       ],
-      "digest": "230475c4b7691b83f90206d62bff91e22730b634f0e295a0704c659a0811dd53"
+      "digest": "a2e3255f987ca0fa7c84e0773b2dd1aed814ff6ccb08d60ab96238a8fc82e995"
     },
     {
       "kind": "test-scenario",
@@ -15622,9 +15647,9 @@
         "ui.Coordinator.handleCenter"
       ],
       "files": [
-        "appedia/evidence/current/codex/dashboard.png",
-        "appedia/evidence/current/codex/directory/report-after-relaunch.png",
-        "appedia/evidence/current/codex/directory/supported-minimum.png",
+        "docs/appedia/evidence/current/codex/dashboard.png",
+        "docs/appedia/evidence/current/codex/directory/report-after-relaunch.png",
+        "docs/appedia/evidence/current/codex/directory/supported-minimum.png",
         "internal/api/center.go",
         "internal/api/center_git.go",
         "internal/api/center_process_other.go",
@@ -15664,7 +15689,7 @@
         "tests/e2e/codex_offline_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "16d85da8de9a8c20401c7b71f67a95ebbd1e2dc2e58c64a9a47b080527710d2d"
+      "digest": "fdaeb9a9ce96b39ead5ec148ef907d15c9bd0cee9ef7500f404a5b3bec9824d2"
     },
     {
       "kind": "test-scenario",
@@ -15972,7 +15997,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "0968b72715c613a5f84cfa58460adc348a9f4e650852234fb9b5683958323162"
+      "digest": "c63a16ec5ee4051ce9c4b2e68382b7a4cb9e3214d3b9ab008abb13e1b29bb3bc"
     },
     {
       "kind": "test-scenario",
@@ -16014,7 +16039,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "b32f19182ca3d3b916a556a0740009baded34ae95139d5c772fedf9c9b3ed6a4"
+      "digest": "40be8c37502f3c3dae44a1e8bdac439db7a444b07f9a901b098766ee038585dd"
     },
     {
       "kind": "test-scenario",
@@ -16053,7 +16078,7 @@
         "internal/ui/views/session_launcher_test.go",
         "tests/e2e/launch_focus_test.go"
       ],
-      "digest": "4df412a1d079f71468b9fddeeaf210b0e45f73d8c43abf106fd7bb1ad2eb7ec7"
+      "digest": "b3ac64f598df5e0906612e2a878f251601ba8c97d3402475710a6302bda5c430"
     },
     {
       "kind": "test-scenario",
@@ -16546,7 +16571,7 @@
         "ui.Coordinator.launchCard"
       ],
       "files": [
-        "appedia/historical-sources/native_agent_test.go",
+        "docs/appedia/historical-sources/native_agent_test.go",
         "internal/api/conversation_actions.go",
         "internal/api/membership.go",
         "internal/api/service.go",
@@ -16589,7 +16614,7 @@
         "tests/e2e/opencode_test.go",
         "tests/e2e/provenance_test.go"
       ],
-      "digest": "818362dcdcca2c4e30c7b5cc9d10db0c41c7ef679b4ecc61eaa986c967013c79"
+      "digest": "d3d7b801921ce723e7948b847547ce1f58f1c5cde8607dd636d300e69d8cc4b2"
     },
     {
       "kind": "test-scenario",
@@ -16686,7 +16711,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "0a8c0c8165cd41f62321c2b54f8927f186978a774ad102c206a5f10645f3b942"
+      "digest": "55ae1b5c7b22e91da66e2491e149a3ceeacf52de0e96cc6d68fac6dfc7876213"
     },
     {
       "kind": "test-scenario",
@@ -16722,7 +16747,7 @@
         "internal/ui/views/dashboard.go",
         "internal/ui/views/dashboard_test.go"
       ],
-      "digest": "2ff8527588863ec286360e03935c84b82155bd8352382367de42f3715d2b137a"
+      "digest": "8d07206f6cf025903585aa0e308a5c69a2440af88bbe3712a78d4f6ff2b27aaf"
     },
     {
       "kind": "test-scenario",
@@ -16753,7 +16778,7 @@
         "internal/ui/session_actions.go",
         "internal/ui/terminal_launch_test.go"
       ],
-      "digest": "25ac21f02b128e087c4259836539605e62dedc24781bbf1b275bb86ddca8d5a4"
+      "digest": "afda38b5ab7f0e425d811ccdcfd56d33e07eb9f433ac1c8966466a502ef2efc5"
     },
     {
       "kind": "test-scenario",
@@ -17031,15 +17056,15 @@
       "participants": [],
       "supportingRefs": [],
       "files": [
+        "docs/kankuro_specs.md",
+        "docs/project.md",
         "internal/ui/views/card_editor.go",
         "internal/ui/views/card_editor_layout_test.go",
         "internal/ui/views/card_editor_test.go",
         "internal/ui/views/constants.go",
-        "internal/ui/views/workspace_picker_modal.go",
-        "kankuro_specs.md",
-        "project.md"
+        "internal/ui/views/workspace_picker_modal.go"
       ],
-      "digest": "81d08a6919c6d069aa43b53fcd6962348256d80d324a895baf1d5f99da86400f"
+      "digest": "1244226a8d456c9625553b2cc9a96e2ba2b4f3f51aa33c3b1d04f538ad08b72c"
     },
     {
       "kind": "test-scenario",
@@ -17243,5 +17268,5 @@
       "digest": "557855248235f1cc2ca29b539aa5483baa5523f153e37eaa0aa50a84c513c972"
     }
   ],
-  "digest": "714cb32f350097f1d91156ae8fb09da5ce2fc612c4af3e141a7afa596f638c4a"
+  "digest": "46363f5fe8cc364bfa7e7d360477bf37e715841a970239343e9cf39c81bde866"
 }

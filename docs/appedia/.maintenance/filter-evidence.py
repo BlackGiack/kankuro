@@ -8,7 +8,7 @@ import re
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--evidence', required=True, type=Path)
 parser.add_argument('--report', type=Path, default=Path('tests_to_remove.md'))
-parser.add_argument('--content', type=Path, default=Path('appedia/data/content.js'))
+parser.add_argument('--content', type=Path, default=Path('docs/appedia/data/content.js'))
 parser.add_argument('--out', required=True, type=Path)
 args = parser.parse_args()
 data = json.loads(args.evidence.read_text())

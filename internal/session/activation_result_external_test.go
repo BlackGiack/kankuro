@@ -14,7 +14,6 @@ import (
 	"github.com/google/uuid"
 )
 
-//nolint:govet // Independent fixture assertions use scoped error variables.
 func TestActivationResultCapturesPublishedGenerations(t *testing.T) {
 	h := newGateHarness(t, false, nil)
 	id := uuid.NewString()
@@ -164,7 +163,6 @@ func TestWorkspaceStartSerializesWithRemoval(t *testing.T) {
 	}
 }
 
-//nolint:govet // Independent fixture assertions use scoped error variables.
 func TestLaunchAndSwitchResultsRetainPublicationOnPersistenceFailure(t *testing.T) {
 	h := newGateHarness(t, false, nil)
 	sessionsPath := filepath.Join(h.repoDir, "sessions")
@@ -232,7 +230,6 @@ func TestLaunchAndSwitchResultsRetainPublicationOnPersistenceFailure(t *testing.
 	}
 }
 
-//nolint:govet // Independent fixture assertions use scoped error variables.
 func TestPublishedProcessIdentityIsIndependentOfMCPAuthority(t *testing.T) {
 	h := newGateHarness(t, false, nil)
 	h.sm.SetMCPEndpoint("http://127.0.0.1:12345/mcp")
@@ -276,7 +273,6 @@ type uncertainTeardownDriver struct{ *gateDriver }
 
 func (*uncertainTeardownDriver) Kill() error { return errors.New("injected unconfirmed kill") }
 
-//nolint:govet // Independent fixture assertions use scoped error variables.
 func TestUncertainUnpublishedSpawnRetainsTemporaryWorkspace(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("KANKURO_TMP_DIR", filepath.Join(root, "temporary"))

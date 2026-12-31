@@ -3,8 +3,8 @@ window.APPEDIA_CONTENT = {
   "title": "Kankuro Appedia",
   "tagline": "A human dashboard and local MCP control plane for agent sessions",
   "language": "go",
-  "rulesSource": "project.md §6",
-  "tasksSource": "project.md §10",
+  "rulesSource": "docs/project.md §6",
+  "tasksSource": "docs/project.md §10",
   "externals": {
     "user": [
       "You",
@@ -673,7 +673,7 @@ window.APPEDIA_CONTENT = {
         "session_list.go": "sessions pane list",
         "capability_list.go": "checklists, search and selected-only filtering, cursor normalization",
         "source_list.go": "source directories list",
-        "modal.go": "Modal and ModalState",
+        "modal.go": "Shared modal state and width calculation for dialogs and the dashboard rename input",
         "text.go": "DisplayText, TruncateHead, TruncateTail",
         "renderer.go": "puppet rendering",
         "filter.go": "generic search",
@@ -744,7 +744,7 @@ window.APPEDIA_CONTENT = {
       "sub": "colours and spacing",
       "role": "Defines shared terminal styling without domain state. ReportHeaderStyle uses the shared highlight foreground.",
       "files": {
-        "styles.go": "colours and styles"
+        "styles.go": "Shared Lip Gloss colors and styles. The lint configuration scopes the global declaration exception to theme values here, in the session header and on the dashboard."
       },
       "notes": [],
       "rules": [],
@@ -1309,7 +1309,7 @@ window.APPEDIA_CONTENT = {
       "sub": "Raw mode and detach",
       "role": "Owns raw terminal input, keyboard protocol restoration, resize observation and detach for an abstract attachment.",
       "files": {
-        "attach.go": "Manages the human terminal, attachment input/output, resize and detach"
+        "attach.go": "Terminal setup, output, resize, timed input polling and detach decoding"
       }
     },
     "artwork": {
@@ -2129,8 +2129,24 @@ window.APPEDIA_CONTENT = {
           "exec",
           "call",
           "Pump terminal input",
-          "",
+          "Check for output errors and resize signals between reads. A detach ends the input loop cleanly.",
           "terminal.Command.pumpInput"
+        ],
+        [
+          "exec",
+          "exec",
+          "call",
+          "Release an expired key prefix",
+          "Forward incomplete input once the decoder deadline passes so a lone Escape reaches the child.",
+          "terminal.inputDecoder.flushExpired"
+        ],
+        [
+          "exec",
+          "exec",
+          "io",
+          "Poll and read terminal input",
+          "Wait up to the decoder timeout. A timeout or interrupted poll returns control to the loop without reading.",
+          "terminal.readReadyInput"
         ],
         [
           "exec",
@@ -3731,8 +3747,8 @@ window.APPEDIA_CONTENT = {
           "internal/ui/views/constants.go",
           "internal/ui/views/card_editor_test.go",
           "internal/ui/views/card_editor_layout_test.go",
-          "kankuro_specs.md",
-          "project.md"
+          "docs/kankuro_specs.md",
+          "docs/project.md"
         ]
       }
     },
@@ -7318,10 +7334,18 @@ window.APPEDIA_CONTENT = {
         ],
         [
           "dash",
+          "modal",
+          "call",
+          "Compute the shared dialog width",
+          "Both the modal and the rename input use three fifths of the available columns, with a 40-column minimum capped by the available width.",
+          "components.ModalWidth"
+        ],
+        [
+          "dash",
           "dash",
           "call",
           "dashboardModalInputWidth",
-          "Use the responsive modal width and cap the editable input width.",
+          "Subtract the dialog border and padding, then cap the input width and reserve at least one column.",
           "views.dashboardModalInputWidth"
         ],
         [
@@ -9271,8 +9295,8 @@ window.APPEDIA_CONTENT = {
           "api.cardValues"
         ],
         "files": [
-          "kankuro_specs.md",
-          "project.md"
+          "docs/kankuro_specs.md",
+          "docs/project.md"
         ]
       }
     },
@@ -11321,11 +11345,11 @@ window.APPEDIA_CONTENT = {
       "n": "36",
       "title": "Fix new lint issues before marking work complete",
       "ref": "api.MessageScheduler.Schedule",
-      "why": "The completion rule in project.md §7 applies to every change. Each new suppression must name its linter and explain the local constraint.",
+      "why": "Keep production shadow checks active. The test exception covers short conditional declarations of err. Shared theme declarations have a separate exception limited to three UI files. Each inline suppression must name its linter and explain the local constraint.",
       "check": "Run golangci-lint run and repeat with --build-tags=e2e. Report every added nolint and its reason. Schedule illustrates how to reduce complexity by extracting deadline checks.",
       "sources": {
         "files": [
-          "project.md",
+          "docs/project.md",
           ".golangci.yml"
         ]
       },
@@ -12492,6 +12516,20 @@ window.APPEDIA_CONTENT = {
               "pty-detach"
             ],
             "limit": "Linux PTY fixture."
+          },
+          {
+            "id": "escape-timeout",
+            "title": "Release a lone Escape key",
+            "dimension": "interaction",
+            "summary": "A lone Escape reaches the child unchanged within 250 milliseconds in a Linux PTY.",
+            "status": "tested",
+            "flows": [
+              "attach"
+            ],
+            "evidence": [
+              "pty-escape-timeout"
+            ],
+            "limit": "Linux PTY fixture."
           }
         ]
       },
@@ -13281,15 +13319,14 @@ window.APPEDIA_CONTENT = {
             "title": "Round-trip Dashboard Control through Space",
             "dimension": "interaction",
             "summary": "Focuses the control row, toggles off/on and checks Card().DashboardControl.",
-            "status": "unassessed",
+            "status": "tested",
             "flows": [
               "savecard"
             ],
             "evidence": [
               "dashboard-control-card-editor-toggle-round-trip"
             ],
-            "limit": "Does not prove deployed activation authority or MCP permission changes. The changed test source needs a fresh assertion review.",
-            "previousStatus": "tested"
+            "limit": "Does not prove deployed activation authority or MCP permission changes."
           },
           {
             "id": "focused-field",
@@ -13621,8 +13658,7 @@ window.APPEDIA_CONTENT = {
               "source-refresh-destination",
               "card-refresh-destination"
             ],
-            "limit": "In-process coordinator views; not every registry or external filesystem change. The changed test source needs a fresh assertion review.",
-            "previousStatus": "tested"
+            "limit": "In-process coordinator views; not every registry or external filesystem change."
           },
           {
             "id": "corrupt-registry",
@@ -13763,15 +13799,14 @@ window.APPEDIA_CONTENT = {
             "title": "Submit every loaded field without loss",
             "dimension": "interaction",
             "summary": "Presses Enter and asserts one save with exact ID/name/command/args/CWD/URL/env/headers, including an argument containing a comma.",
-            "status": "unassessed",
+            "status": "tested",
             "flows": [
               "mcp"
             ],
             "evidence": [
               "m-c-p-form-round-trips-every-field"
             ],
-            "limit": "Callback payload only; does not connect to that server or persist the configuration. The changed test source needs a fresh assertion review.",
-            "previousStatus": "tested"
+            "limit": "Callback payload only; does not connect to that server or persist the configuration."
           }
         ]
       },
@@ -13795,7 +13830,7 @@ window.APPEDIA_CONTENT = {
               "launch-workspace-command-executes-in-workspace",
               "terminal-launch-reports-configuration-and-lookup-errors"
             ],
-            "limit": "No retained test drives a successful o command through the coordinator and asserts the actual IDE child cwd/argv. The real child test covers the common launcher, and the IDE callback is directly tested for missing configuration. The changed test source needs a fresh assertion review.",
+            "limit": "No retained test drives a successful o command through the coordinator and asserts the actual IDE child cwd/argv. The real child test covers the common launcher, and the IDE callback is directly tested for missing configuration.",
             "sources": {
               "refs": [
                 "views.Dashboard.handleKey",
@@ -13807,8 +13842,7 @@ window.APPEDIA_CONTENT = {
             },
             "suggestion": "Drive o with an isolated helper executable configured as IDECommand and assert the child cwd/argv and scoped completion.",
             "priority": "Next",
-            "reason": "Terminal and IDE settings are independent; shared-launcher coverage does not prove successful IDE wiring.",
-            "previousStatus": "partial"
+            "reason": "Terminal and IDE settings are independent; shared-launcher coverage does not prove successful IDE wiring."
           },
           {
             "id": "terminal",
@@ -13824,7 +13858,7 @@ window.APPEDIA_CONTENT = {
               "dashboard_-launch-terminal-routing",
               "launch-workspace-command-executes-in-workspace"
             ],
-            "limit": "The child is a test executable, not a graphical terminal emulator; only one configured command template is exercised here. The changed test source needs a fresh assertion review.",
+            "limit": "The child is a test executable, not a graphical terminal emulator; only one configured command template is exercised here.",
             "sources": {
               "refs": [
                 "views.Dashboard.handleKey",
@@ -13833,8 +13867,7 @@ window.APPEDIA_CONTENT = {
                 "ui.Coordinator.launchTerminal",
                 "ui.sessionActions.launchWorkspace"
               ]
-            },
-            "previousStatus": "tested"
+            }
           },
           {
             "id": "workspace-command-errors",
@@ -13849,7 +13882,7 @@ window.APPEDIA_CONTENT = {
               "terminal-launch-reports-configuration-and-lookup-errors",
               "launch-workspace-command-errors"
             ],
-            "limit": "Checks the listed API/callback cases and banner presence; not exact error copy or external app startup errors after exec succeeds. The changed test source needs a fresh assertion review.",
+            "limit": "Checks the listed API/callback cases and banner presence; not exact error copy or external app startup errors after exec succeeds.",
             "sources": {
               "refs": [
                 "api.Service.CheckSessionInDashboard",
@@ -13874,15 +13907,14 @@ window.APPEDIA_CONTENT = {
             "title": "Submit only compatible bindings",
             "dimension": "interaction",
             "summary": "Checks a matching Claude binding is submitted and a selected Codex binding cannot be submitted to the Claude activation.",
-            "status": "unassessed",
+            "status": "tested",
             "flows": [
               "resume"
             ],
             "evidence": [
               "conversation-choice-requires-explicit-compatible-choice"
             ],
-            "limit": "Picker callback boundary; native CLI resume is outside scope. The changed test source needs a fresh assertion review.",
-            "previousStatus": "tested"
+            "limit": "Picker callback boundary; native CLI resume is outside scope."
           },
           {
             "id": "agy-trust-resume",
@@ -13937,15 +13969,14 @@ window.APPEDIA_CONTENT = {
             "title": "Launch a process through dashboard input",
             "dimension": "interaction",
             "summary": "Executed dashboard-key commands publish a live cat process and persist its session identity and workspace.",
-            "status": "unassessed",
+            "status": "tested",
             "flows": [
               "launch"
             ],
             "evidence": [
               "dashboard-launch-persisted"
             ],
-            "limit": "Local process and application policy; native-agent behavior is assessed separately. The changed test source needs a fresh assertion review.",
-            "previousStatus": "tested"
+            "limit": "Local process and application policy; native-agent behavior is assessed separately."
           }
         ]
       },
@@ -14193,7 +14224,7 @@ window.APPEDIA_CONTENT = {
               "rename-rename-restart",
               "rename-cancel-draft"
             ],
-            "limit": "Existing-session rename has direct successful refresh/restart and cancellation assertions. A complete dashboard stop/remove journey and raw terminal detach and restoration remain outside the retained assertions. The changed test source needs a fresh assertion review.",
+            "limit": "Existing-session rename has direct successful refresh/restart and cancellation assertions. A complete dashboard stop/remove journey and raw terminal detach and restoration remain outside the retained assertions.",
             "sources": {
               "refs": [
                 "ui.Coordinator.requestAttach",
@@ -14205,8 +14236,7 @@ window.APPEDIA_CONTENT = {
             },
             "suggestion": "Drive stop/remove through the coordinator and assert removal effects; add a project-owned terminal detach/restoration journey.",
             "priority": "First",
-            "reason": "Scoped asynchronous actions and raw attachment cross ownership and terminal-state boundaries.",
-            "previousStatus": "partial"
+            "reason": "Scoped asynchronous actions and raw attachment cross ownership and terminal-state boundaries."
           },
           {
             "id": "stop-delete",
@@ -14704,31 +14734,29 @@ window.APPEDIA_CONTENT = {
             "id": "draft-retry",
             "title": "Edit a stable draft and retry a failure",
             "dimension": "interaction",
-            "status": "unassessed",
+            "status": "tested",
             "evidence": [
               "rename-draft"
             ],
-            "limit": "Stub callback; no filesystem or full cancellation journey. The changed test source needs a fresh assertion review.",
+            "limit": "Stub callback; no filesystem or full cancellation journey.",
             "flows": [
               "rename-edit"
             ],
-            "summary": "Captured target, normalized Unicode input, draft survives refresh, duplicate suppression, retry after error.",
-            "previousStatus": "tested"
+            "summary": "Captured target, normalized Unicode input, draft survives refresh, duplicate suppression, retry after error."
           },
           {
             "id": "blank-name",
             "title": "Blank name falls back to session ID",
             "dimension": "behavior",
-            "status": "unassessed",
+            "status": "tested",
             "evidence": [
               "rename-blank"
             ],
-            "limit": "Does not prove empty sessions-pane behavior. The changed test source needs a fresh assertion review.",
+            "limit": "Does not prove empty sessions-pane behavior.",
             "flows": [
               "rename-save"
             ],
-            "summary": "Blank input submits the session ID.",
-            "previousStatus": "tested"
+            "summary": "Blank input submits the session ID."
           },
           {
             "id": "stale-result",
@@ -14793,16 +14821,15 @@ window.APPEDIA_CONTENT = {
             "id": "launch-naming",
             "title": "Retain separate launch-name retry flow",
             "dimension": "interaction",
-            "status": "unassessed",
+            "status": "tested",
             "evidence": [
               "rename-launcher"
             ],
-            "limit": "Unchanged launcher test does not assert dashboard success avoids attachment. The changed test source needs a fresh assertion review.",
+            "limit": "The launcher callback fixture checks retry behavior. Dashboard completion routing is assessed separately.",
             "flows": [
               "launch"
             ],
-            "summary": "Existing launcher naming waits for result and permits retry.",
-            "previousStatus": "tested"
+            "summary": "Existing launcher naming waits for result and permits retry."
           },
           {
             "id": "success-restart",
@@ -14885,9 +14912,8 @@ window.APPEDIA_CONTENT = {
               "mcp-write-failure-retry",
               "mcp-mcp-terminal-journey"
             ],
-            "limit": "Isolated real repository; no restart persistence test. The changed test source needs a fresh assertion review.",
-            "summary": "Edit metadata and create a clean New record",
-            "previousStatus": "tested"
+            "limit": "Isolated real repository; no restart persistence test.",
+            "summary": "Edit metadata and create a clean New record"
           },
           {
             "id": "delete",
@@ -15037,18 +15063,17 @@ window.APPEDIA_CONTENT = {
             "id": "completion",
             "title": "Select the created ID and align center",
             "summary": "Select the created ID and align center",
-            "status": "unassessed",
+            "status": "tested",
             "dimension": "interaction",
             "evidence": [
               "focus-completion",
               "focus-search"
             ],
-            "limit": "Coordinator/view fixtures; actual terminal checkpoint is separate. The changed test source needs a fresh assertion review.",
+            "limit": "Coordinator/view fixtures; actual terminal checkpoint is separate.",
             "flows": [
               "launch-focus"
             ],
-            "captures": [],
-            "previousStatus": "tested"
+            "captures": []
           },
           {
             "id": "epochs",
@@ -15089,17 +15114,16 @@ window.APPEDIA_CONTENT = {
             "id": "ordering",
             "title": "Keep selection stable when newer sessions arrive",
             "summary": "Keep selection stable when newer sessions arrive",
-            "status": "unassessed",
+            "status": "tested",
             "dimension": "interaction",
             "evidence": [
               "focus-order"
             ],
-            "limit": "List component identity assertion, no terminal key decoder. The changed test source needs a fresh assertion review.",
+            "limit": "List component identity assertion, no terminal key decoder.",
             "flows": [
               "launch-focus"
             ],
-            "captures": [],
-            "previousStatus": "tested"
+            "captures": []
           },
           {
             "id": "terminal",
@@ -16933,7 +16957,7 @@ window.APPEDIA_CONTENT = {
             "id": "restart",
             "title": "Reuse and recover a snapshot",
             "dimension": "behavior",
-            "summary": "A fresh process recovers a damaged snapshot and a warm sync preserves file identity.",
+            "summary": "A fresh process recovers a damaged snapshot and a warm sync preserves file identity. A separate child process checks cache creation and reuse under a restrictive umask.",
             "status": "tested",
             "limit": "The tests check files and format bounds. Decoder counts require separate instrumentation.",
             "flows": [
@@ -16943,7 +16967,8 @@ window.APPEDIA_CONTENT = {
               "png-restart",
               "png-records",
               "png-limits",
-              "png-stage"
+              "png-stage",
+              "png-restrictive-umask"
             ],
             "captures": []
           },
@@ -17119,11 +17144,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "deea0693e2c369e0465f85b7c3cef11d08a9d659e37a6f8bd6791ffef2250ff4",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.042943559Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.960496746Z",
           "scope": "TestFrontendBoundary",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17139,11 +17164,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.164347631Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.376404173Z",
           "scope": "TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17159,11 +17184,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.17652667Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.382012583Z",
           "scope": "TestEditorConcurrentSavesOnlyOneSucceeds",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17179,11 +17204,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "282c6f1669d6b1e6367aa25a4f9cc1c505c59ba192a9ca2876ffe07c9045b616",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:57.170443414Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.92623548Z",
           "scope": "TestSourceIdentityRejectsReorderAndAddressesDuplicates",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17199,11 +17224,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e2870b54ecd260896b9782a8394e38f4a5c45eaa20ac8eb8d091c43fdc74aff7",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:57.082859437Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.858424565Z",
           "scope": "TestSessionContractsRevalidateScopeAndChoice",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17219,11 +17244,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6f5ad56984d7167bf861bb7b3ff437e1defad2c43b52799d0007756372ac631a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.415306153Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.147105054Z",
           "scope": "TestCenterReportSurvivesBackendReconstruction",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17239,11 +17264,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.451493222Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.193878432Z",
           "scope": "TestCenterSwitchWhileReadInFlight",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17259,11 +17284,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "a4359460934eee6d61f2ffd6dc5b2f4a3b9e340a3b2b7081bbf9484334ff2eb6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.49669538Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.239456029Z",
           "scope": "TestTerminalPTYDetachAndRestoration",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17279,11 +17304,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "547d43a10b9e4c4b9ca188589d16d1fc091a8830d3cfbeeac993fe9f05ba8300",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.26958643Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.030585932Z",
           "scope": "TestInputDecoderSplitDetach",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17299,11 +17324,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2f535a287c4801d876f2f175f4bcc6a8b6887075989db8456c4bb5eb92058aba",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.813688939Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.602801398Z",
           "scope": "TestMissingSessionClosesQueuedAttachment",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17319,11 +17344,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "9ae8d1dc1a1c03913409bba5ce082e3cd25246c99ecb5330b75f599c31681e66",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.463138648Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.602951119Z",
           "scope": "TestDashboardScopeOverHTTP",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17339,11 +17364,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "5ce881d26236dad53fe14596642d9e4fb51841d8875f19c7640d83b8b2258bf1",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.763173511Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.38251439Z",
           "scope": "TestDashboardExecutionProgressSurvivesStatusReadFailure",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17464,11 +17489,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "23def849d1afd7463ecca53123cd3035b705f5cd4ef39e1b7a2fc5782fd55c31",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.036984967Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.208467963Z",
           "scope": "TestFreshInitializationAndPartialRoot",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17484,11 +17509,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "a79b37b8df4a3e2f94e517171046fa8d1f212cd9e52cb5075ac05f7c7789b9ca",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.065002405Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.26706901Z",
           "scope": "TestValidateLayoutRejectsInvalidRecordsWithoutRewriting",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17504,11 +17529,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "23def849d1afd7463ecca53123cd3035b705f5cd4ef39e1b7a2fc5782fd55c31",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.037231247Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.237490302Z",
           "scope": "TestExclusiveLock",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17522,11 +17547,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Create-form callback only; no edit-form submission, repository write or selected-ID refresh assertion.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.647524432Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.465576686Z",
           "scope": "TestDashboardListCreatesNamedDashboard",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 171,
         "endLine": 190
@@ -17537,19 +17562,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/membership_internal_test.go",
-        "reviewedHash": "0dd6f429df1c49e49f20531cd12413fe58665a2c7f9c328401e52a5144bfa93a",
+        "reviewedHash": "82f75295c314232d04ead20d2ea239f99f55b0204d1cb05f292a6e48e58a0a65",
         "proves": "Creates and updates dashboard details, then checks the single returned inventory entry equals the update and retains the created identity.",
         "limits": "Service/repository test; no dashboard-list form key journey.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.164613064Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.418257928Z",
           "scope": "TestDashboardDetailsThroughService",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 348,
-        "endLine": 369
+        "line": 347,
+        "endLine": 368
       },
       {
         "id": "dashboard-list-shows-deletion-preparation-and-status-errors",
@@ -17562,11 +17587,11 @@ window.APPEDIA_CONTENT = {
         "limits": "View/message assertions; fake callbacks do not execute the deletion service. Helper assertDashboardDeletionErrorVisible supplies the bounds/sanitization oracle.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.631671102Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.455763437Z",
           "scope": "TestDashboardListShowsDeletionPreparationAndStatusErrors",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 28,
         "endLine": 69
@@ -17582,11 +17607,11 @@ window.APPEDIA_CONTENT = {
         "limits": "One narrow view state; not a screenshot or actual retry service run.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.632609512Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.456459356Z",
           "scope": "TestDashboardListBoundsLongDeletionErrorWhenListBecomesEmpty",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 82,
         "endLine": 94
@@ -17599,17 +17624,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/api/membership_internal_test.go",
         "proves": "Checks private/shared visibility, consumer edit denial, dashboard-local sessions, stale/foreign deletion confirmation, surviving foreign sessions and switching away from a deleted card.",
         "limits": "Service/repository/manager fixture with cat processes; no keyboard or MCP transport assertions.",
-        "reviewedHash": "0dd6f429df1c49e49f20531cd12413fe58665a2c7f9c328401e52a5144bfa93a",
+        "reviewedHash": "82f75295c314232d04ead20d2ea239f99f55b0204d1cb05f292a6e48e58a0a65",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.149618145Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.413369138Z",
           "scope": "TestReadDashboardDataScopesCardsAndSessions",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 139,
-        "endLine": 308
+        "line": 138,
+        "endLine": 307
       },
       {
         "id": "scoped-launch-revalidates-changed-card-before-publication",
@@ -17619,17 +17644,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/api/membership_internal_test.go",
         "proves": "Blocks copying, changes sharing, then asserts no publication and release of the pending reservation.",
         "limits": "Injected workspace-copy gate; does not simulate every registry mutation.",
-        "reviewedHash": "0dd6f429df1c49e49f20531cd12413fe58665a2c7f9c328401e52a5144bfa93a",
+        "reviewedHash": "82f75295c314232d04ead20d2ea239f99f55b0204d1cb05f292a6e48e58a0a65",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.216324162Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.439247216Z",
           "scope": "TestScopedLaunchRevalidatesChangedCardBeforePublication",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 403,
-        "endLine": 458
+        "line": 401,
+        "endLine": 456
       },
       {
         "id": "dashboard-scope-over-h-t-t-p",
@@ -17644,11 +17669,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Only list_sessions transport scope is asserted here; no external AI client.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.463138648Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.602951119Z",
           "scope": "TestDashboardScopeOverHTTP",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17657,18 +17682,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 164,
-        "endLine": 504,
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "line": 163,
+        "endLine": 503,
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "proves": "With real cat sessions, checks deployed controller/registration-only authority, scoped discovery/inspection/create, duplicate concurrent create identity, request conflicts, cross-dashboard denials, lifecycle replay/restart and cancellation.",
         "limits": "In-process service/runner fixture; no TUI or installed native-agent client. Tests the declared finite set of authorization and operation cases.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.389421627Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.292721479Z",
           "scope": "TestOperationRunnerCreatesOnceAndReplaysRequest",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17677,18 +17702,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 150,
-        "endLine": 161,
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "line": 149,
+        "endLine": 160,
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "proves": "Checks empty credentials cannot list cards/sessions or inspect a target.",
         "limits": "Service rejection assertions without transport status assertions.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.043452892Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:22.975501618Z",
           "scope": "TestUnauthenticatedDiscoveryIsDenied",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17699,17 +17724,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/api/membership_internal_test.go",
         "proves": "Asserts foreign pending impact, required confirmation, cancelled launch and no published session.",
         "limits": "Controlled copier and service entry points; no confirmation-modal rendering.",
-        "reviewedHash": "0dd6f429df1c49e49f20531cd12413fe58665a2c7f9c328401e52a5144bfa93a",
+        "reviewedHash": "82f75295c314232d04ead20d2ea239f99f55b0204d1cb05f292a6e48e58a0a65",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.229836921Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.459290395Z",
           "scope": "TestConfirmedCardDeletionCancelsForeignPendingLaunch",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 461,
-        "endLine": 501
+        "line": 458,
+        "endLine": 498
       },
       {
         "id": "dashboard-cascade-resumes-after-restart",
@@ -17717,18 +17742,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/dashboard_deletion_internal_test.go",
-        "line": 166,
-        "endLine": 218,
+        "line": 165,
+        "endLine": 217,
         "proves": "Persists deleting intent, checks admission denial, rebuilds manager/service, removes owned session while preserving the foreign session and permits idempotent retry.",
         "limits": "In-process restart against real files; no OS kill/power-loss simulation.",
-        "reviewedHash": "dc5ee65b18a9fe15601712974cc5a67724b4bd355b5e65b6fe6079eb5d062ef7",
+        "reviewedHash": "ceae73c3676297180c79abdbbbd56e8606a66dfdf0a3333e08351a7f4e208b08",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.616733138Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.955316186Z",
           "scope": "TestDashboardCascadeResumesAfterRestart",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17737,16 +17762,16 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/card_cleanup_internal_test.go",
-        "reviewedHash": "b52f2d3dd2585929ba9f1192713254a8539d9ecb307988d26e7abb7ea592589e",
+        "reviewedHash": "8aad293fd8a86452c22beecf9bf6b8834110717563fdb5e8457f77110f936f85",
         "proves": "Blocks a foreign pending copy, edits the card workspace, checks failed cleanup persists the original exact paths/error in a tombstone, then restarts and retries cleanup without removing a foreign session.",
         "limits": "Permission-based non-root filesystem fixture; in-process restart, not hard OS termination.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.117532253Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.281661989Z",
           "scope": "TestCardDeletionRetriesPendingWorkspaceCleanupAfterRestart",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 17,
         "endLine": 168
@@ -17759,17 +17784,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/multi_dashboard_internal_test.go",
         "proves": "Checks that foreign sessions cannot take over the center, stale settings navigation, refresh and attach cannot cross dashboard scope, and returning restores the original view.",
         "limits": "Drives coordinator messages directly with real local cat sessions; not an end-to-end terminal journey.",
-        "reviewedHash": "c90628f27e691c7c0b4aefbdeaaf4e4a0c2e774835ae9246bd541724a0927368",
+        "reviewedHash": "12132330229e12ab57b12a18de07712ef5c47f1b80714aff5d963e3864f07a79",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.179610823Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.684730671Z",
           "scope": "TestMultiDashboardDiscardsStaleResultsAndPreservesViews",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 20,
-        "endLine": 111
+        "line": 19,
+        "endLine": 110
       },
       {
         "id": "maybe-refresh-config-skips-unchanged-registry",
@@ -17779,14 +17804,14 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/refresh_cadence_internal_test.go",
         "proves": "Counts ListIDCards calls and asserts an unchanged fingerprint produces no additional registry read.",
         "limits": "Counting repository fixture; does not establish every filesystem timestamp boundary.",
-        "reviewedHash": "d3323e882a28af068548a3e996957ca306ead0e733d36d837faf9bac9f7f2c71",
+        "reviewedHash": "fc4d1157bfc592901d6003e6be6e5412f9f3e7efa9ddc13b0651e94b9b13d4dd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.186841212Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.689840211Z",
           "scope": "TestMaybeRefreshConfigSkipsUnchangedRegistry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 67,
         "endLine": 94
@@ -17804,11 +17829,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "0801b02c0bbba2fc83c94692410ff7ad170275438ea78e8a12e56f587f220950",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.625364866Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.390106573Z",
           "scope": "TestCoordinatorTooSmallScreenIsExact",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17824,11 +17849,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "0801b02c0bbba2fc83c94692410ff7ad170275438ea78e8a12e56f587f220950",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.658522435Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.414884112Z",
           "scope": "TestCoordinatorDropsKeysWhenTooSmall",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17844,11 +17869,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "bf4a7614f4eabbcc3f4871f1baa0fb1bceaa11a211b6a1af3dc8e25c11a552ec",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.959968452Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.348524328Z",
           "scope": "TestDashboardListRequiresExplicitQuit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17862,11 +17887,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.164347631Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.376404173Z",
           "scope": "TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 14,
         "endLine": 73
@@ -17877,19 +17902,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/card_editor_test.go",
-        "proves": "Prior assessment: Focuses the control row, toggles off/on and checks Card().DashboardControl.",
-        "limits": "Does not prove deployed activation authority or MCP permission changes. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Focuses the control row, toggles off/on and checks Card().DashboardControl.",
+        "limits": "Does not prove deployed activation authority or MCP permission changes.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.449527231Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.020323372Z",
           "scope": "TestDashboardControlCardEditorToggleRoundTrip",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 121,
-        "endLine": 136,
-        "reviewedHash": "ea3731dd18253155280647a4c78b98ef9b808b9de498ca3f60f679aa78fdc0e2"
+        "line": 120,
+        "endLine": 135,
+        "reviewedHash": "4d71f6568bd513c724f263694ca54d4d897d8c25995e4866659b6398ab75307b"
       },
       {
         "id": "card-editor-focused-field-always-visible",
@@ -17904,11 +17929,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:54.827521775Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:21.15729299Z",
           "scope": "TestCardEditorFocusedFieldAlwaysVisible",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -17917,19 +17942,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/card_editor_test.go",
-        "reviewedHash": "ea3731dd18253155280647a4c78b98ef9b808b9de498ca3f60f679aa78fdc0e2",
+        "reviewedHash": "4d71f6568bd513c724f263694ca54d4d897d8c25995e4866659b6398ab75307b",
         "proves": "Enables selected-only directly, removes a selected skill during registry refresh, checks cursor normalization to A and that Space toggles A.",
         "limits": "Does not send Ctrl+S or assert header indicator, search intersection or re-enabling all items.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.454503131Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.025583662Z",
           "scope": "TestSelectedOnlySkillCursorNormalizesAfterRegistryRefresh",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 138,
-        "endLine": 158
+        "line": 137,
+        "endLine": 157
       },
       {
         "id": "temporary-workspace-space-save",
@@ -17940,17 +17965,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/card_editor_test.go",
         "proves": "Starts with each temporary-workspace setting, toggles it with Space, and checks the saved draft materializes to the expected card.",
         "limits": "Card editor model/key/callback boundary; no terminal screenshot or repository write.",
-        "reviewedHash": "ea3731dd18253155280647a4c78b98ef9b808b9de498ca3f60f679aa78fdc0e2",
+        "reviewedHash": "4d71f6568bd513c724f263694ca54d4d897d8c25995e4866659b6398ab75307b",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.534917098Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.092385288Z",
           "scope": "TestTemporaryWorkspaceSpaceAndSave",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 581,
-        "endLine": 618
+        "line": 577,
+        "endLine": 614
       },
       {
         "id": "ctrl-x-clears-only-sub-workspace-selection",
@@ -17960,17 +17985,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/card_editor_test.go",
         "proves": "Checks Ctrl+X clears selected/missing IDs, preserves all other card fields and focus, invokes no save/cancel, shows the hint and ignores plain x.",
         "limits": "In-memory editor; filesystem copies and registry writes are outside this test.",
-        "reviewedHash": "ea3731dd18253155280647a4c78b98ef9b808b9de498ca3f60f679aa78fdc0e2",
+        "reviewedHash": "4d71f6568bd513c724f263694ca54d4d897d8c25995e4866659b6398ab75307b",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.45916843Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.029058662Z",
           "scope": "TestCtrlXClearsOnlySubWorkspaceSelection",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 160,
-        "endLine": 211
+        "line": 159,
+        "endLine": 210
       },
       {
         "id": "sub-workspace-picker-multiple-unresolved-and-main-modes",
@@ -17978,16 +18003,16 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/workspace_picker_test.go",
-        "reviewedHash": "2b3e2e4efc955282f3e19101aa8d0a0576dd8a48c9488d80067e56e1cab7c9b2",
+        "reviewedHash": "598e9b69e867b06354b1cf0fea8d3794a55d8d293d9aec2de0a16af0ed66dfc0",
         "proves": "Drives the sub-picker through missing selection repair, search, provisional toggles, cancel, confirmation of two IDs, main-picker mode reset and saving both sub IDs.",
         "limits": "In-memory form/view sequence; does not copy sub-workspace files or persist the card repository.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.277047651Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.747277428Z",
           "scope": "TestSubWorkspacePickerMultipleUnresolvedAndMainModes",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 77,
         "endLine": 129
@@ -17998,16 +18023,16 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/workspace_picker_test.go",
-        "reviewedHash": "2b3e2e4efc955282f3e19101aa8d0a0576dd8a48c9488d80067e56e1cab7c9b2",
+        "reviewedHash": "598e9b69e867b06354b1cf0fea8d3794a55d8d293d9aec2de0a16af0ed66dfc0",
         "proves": "Checks a newly selected workspace remains visible as missing after refresh, cancel does not commit, explicit missing-row deselection works, and confirming a missing checked ID retains it.",
         "limits": "View/registry-message fixture, not concurrent disk registry scanning.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.28774154Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.761615467Z",
           "scope": "TestSubWorkspaceNewSelectionSurvivesRegistryRefresh",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 131,
         "endLine": 178
@@ -18022,11 +18047,11 @@ window.APPEDIA_CONTENT = {
         "limits": "One missing skill-source path through callbacks; no full source-manager UI journey. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.815305338Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.526883795Z",
           "scope": "TestSaveSimpleSourceSurfacesSyncFailure",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 13,
         "endLine": 28,
@@ -18042,11 +18067,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Does not drive Ctrl+E, the source form or navigation back to an unsaved card. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.810494148Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.521592345Z",
           "scope": "TestWorkspaceSourceIDAssignedAndPreservedOnEdit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 67,
         "endLine": 98,
@@ -18063,11 +18088,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Coordinator callback and repository fixture. It does not assert the displayed error.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.791097929Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.516853955Z",
           "scope": "TestSourceMutationAbortsOnMalformedRegistry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 15,
         "endLine": 65
@@ -18083,11 +18108,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Coordinator callback and repository fixture. It does not assert the displayed error.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.791097929Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.516853955Z",
           "scope": "TestSourceMutationAbortsOnMalformedRegistry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 15,
         "endLine": 65
@@ -18103,11 +18128,11 @@ window.APPEDIA_CONTENT = {
         "limits": "In-memory source store; does not establish filesystem persistence. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:53.278369492Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:20.003335261Z",
           "scope": "TestSourceListIntegration_CRUD",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 15,
         "endLine": 78,
@@ -18122,17 +18147,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/components/source_list_test.go",
         "proves": "Drives delete on index 1; checks callback invocation, nil returned command, unchanged cursor/items, and zero refresh/reload calls on synchronous callback failure.",
         "limits": "Component error contract; the callback owns error reporting.",
-        "reviewedHash": "39b6a4a0642569c88aadd1f0e0bbca7ddb61b61410d663402d26118e4f630d82",
+        "reviewedHash": "446069bd50066e0913836c5661ee01ea11e0aa83ce837394f665c10858173f0b",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:53.279154182Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:20.004794141Z",
           "scope": "TestSourceList_HandleDelete_CallbackError",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 273,
-        "endLine": 295
+        "line": 272,
+        "endLine": 294
       },
       {
         "id": "source-manager-delete-error",
@@ -18145,11 +18170,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Callback fixture emits the asynchronous error; repository failure coverage is separate. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.251950462Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.729272108Z",
           "scope": "TestSourceManager_Delete",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 117,
         "endLine": 148,
@@ -18162,19 +18187,19 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "kind": "integration",
         "file": "internal/ui/integration_test.go",
-        "proves": "Prior assessment: Navigates to source management, changes persisted sources, delivers refresh results and checks actual list additions/removals.",
-        "limits": "Coordinator/repository integration; does not cover the unsaved editor Ctrl+E return journey. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Navigates to source management, changes persisted sources, delivers refresh results and checks actual list additions/removals.",
+        "limits": "Coordinator/repository integration; does not cover the unsaved editor Ctrl+E return journey.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.085699067Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.469997911Z",
           "scope": "TestSourceManagementFlow",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 214,
         "endLine": 254,
-        "reviewedHash": "b490df4ae553b790329f3356c2a722efae0de8f9e8c9dd01b0b0163d12b0b91e"
+        "reviewedHash": "ed020520e7c9e4b1ed13e7249bcbdb62d1b7ba8c08cb180866fafe42061dc936"
       },
       {
         "id": "card-refresh-destination",
@@ -18185,17 +18210,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/integration_test.go",
         "proves": "Checks an initially empty dashboard then verifies refreshed cards and changed names in the actual destination view.",
         "limits": "Coordinator/repository integration, not every capability registry.",
-        "reviewedHash": "b490df4ae553b790329f3356c2a722efae0de8f9e8c9dd01b0b0163d12b0b91e",
+        "reviewedHash": "ed020520e7c9e4b1ed13e7249bcbdb62d1b7ba8c08cb180866fafe42061dc936",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.176096343Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.559468535Z",
           "scope": "TestCoordinatorDataPropagation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 500,
-        "endLine": 537
+        "line": 498,
+        "endLine": 535
       },
       {
         "id": "isolated-registry-corruption",
@@ -18206,16 +18231,16 @@ window.APPEDIA_CONTENT = {
         "file": "internal/config/refactor_test.go",
         "proves": "Each skills/personas/MCP corruption case starts from a passing repository and requires the failing registry filename.",
         "limits": "Malformed YAML paths; not arbitrary registry semantic corruption.",
-        "line": 165,
-        "endLine": 182,
-        "reviewedHash": "8bb64aed045fa5d5a1c5a371ea9aef5871d142365dee5b3a7818ec72a9a17a36",
+        "line": 163,
+        "endLine": 180,
+        "reviewedHash": "dcd7e972fec7f4869dfc5c9b987ab8ca3dc6b6bf23a39bdcdc5d491d06a7bf7b",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.484253734Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.602855658Z",
           "scope": "TestValidateCardRegistryIntegrity",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18232,11 +18257,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "677d53291a799c08ed87d7b4b950f840f3254ccbbe4df7702c7f11587deb17f4",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.009505938Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.183534695Z",
           "scope": "TestCanvasCreation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18250,11 +18275,11 @@ window.APPEDIA_CONTENT = {
         "limits": "In-memory callback payload only; does not execute the asynchronous repository save.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.245994182Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.716353369Z",
           "scope": "TestSettingsView_SaveInEditMode",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 57,
         "endLine": 79
@@ -18270,11 +18295,11 @@ window.APPEDIA_CONTENT = {
         "limits": "View model callback boundary only; no YAML write.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.246082452Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.716433809Z",
           "scope": "TestSettingsView_TerminalCommandFocusSaveAndCancel",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 137,
         "endLine": 164
@@ -18290,11 +18315,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Does not execute coordinator persistence or check every focus wrap boundary.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.246023412Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.716374959Z",
           "scope": "TestSettingsView_ToggleRows",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 81,
         "endLine": 102
@@ -18312,11 +18337,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Repository Save/Get against the same repository instance; no real app restart or coordinated navigation assertion.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.195687806Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.359327503Z",
           "scope": "TestAppSettingsPersistence",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18325,19 +18350,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/terminal_launch_test.go",
-        "proves": "Prior assessment: Drives Tab/t through coordinator and executes the command; child record must contain the actual temporary WorkingDir in cwd/args and differ from OriginalDir.",
-        "limits": "Real local helper process rather than a graphical terminal emulator; one configured launch shape. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Drives Tab/t through coordinator and executes the command; child record must contain the actual temporary WorkingDir in cwd/args and differ from OriginalDir.",
+        "limits": "Real local helper process rather than a graphical terminal emulator; one configured launch shape.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.844705367Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.554371593Z",
           "scope": "TestTerminalLaunchThroughDashboard",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 43,
-        "endLine": 128,
-        "reviewedHash": "11ed32829b9c5f700df27e68c01df713331f23f9f039ed02d0c65260f318dc7f"
+        "line": 42,
+        "endLine": 127,
+        "reviewedHash": "069a3731f2f942c5f626d0a0a42d18fb9b118f77611c62f460ea7f16c853103d"
       },
       {
         "id": "settings-save-failure-visible",
@@ -18353,11 +18378,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "81bb1da189891e07b7e291451c878bfd68d116805f8f04aa6691a88193a7586c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.759711307Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:30.054847285Z",
           "scope": "TestSettingsSaveFailureRemainsVisible",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18371,11 +18396,11 @@ window.APPEDIA_CONTENT = {
         "limits": "String/cell assertions rather than terminal screenshots; helper assertSettingsFits is at settings_test.go:181.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.249359612Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.722709479Z",
           "scope": "TestSettingsView_LongCommandsStayWithinSize",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 166,
         "endLine": 176
@@ -18386,19 +18411,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/mcp_form_test.go",
-        "proves": "Prior assessment: Presses Enter and asserts one save with exact ID/name/command/args/CWD/URL/env/headers, including an argument containing a comma.",
-        "limits": "Callback payload only; does not connect to that server or persist the configuration. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Presses Enter and asserts one save with exact ID/name/command/args/CWD/URL/env/headers, including an argument containing a comma.",
+        "limits": "Callback payload only; does not connect to that server or persist the configuration.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.704615239Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.509594423Z",
           "scope": "TestMCPFormRoundTripsEveryField",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 148,
         "endLine": 199,
-        "reviewedHash": "884c4191a244bb71a3202b4d43c304bccade81bc5672258073b8d99883ea845c"
+        "reviewedHash": "d0c8de4008d4d4261ab3d465cf85c17ce8c169a60c7ab2b545cbd9f31f86482d"
       },
       {
         "id": "dashboard_-launch-terminal-routing",
@@ -18406,19 +18431,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/dashboard_test.go",
-        "proves": "Prior assessment: Checks the terminal callback receives the selected session for running/waiting/terminated states, ignores no-selection/search/nil callback cases, and checks o selects the expected IDE session.",
-        "limits": "View callback assertions only; no command execution or external UI. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Checks the terminal callback receives the selected session for running/waiting/terminated states, ignores no-selection/search/nil callback cases, and checks o selects the expected IDE session.",
+        "limits": "View callback assertions only; no command execution or external UI.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.6785173Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.495076944Z",
           "scope": "TestDashboard_LaunchTerminalRouting",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 493,
-        "endLine": 541,
-        "reviewedHash": "b39fb470a3646f97660116c9a91879995aa71916ed517e5b363e16c93463b5fb"
+        "line": 491,
+        "endLine": 539,
+        "reviewedHash": "f8a645c3065f5572ff7480cfbaf7b80037a212b3227b3f305dc6bc6ec2623ead"
       },
       {
         "id": "launch-workspace-command-executes-in-workspace",
@@ -18433,11 +18458,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Assertions reside in runWorkspaceLauncherCase at internal/session/ide_launcher_test.go:80, called by this table-driven test. Uses the test executable, not an IDE GUI.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.028842759Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.609139477Z",
           "scope": "TestLaunchWorkspaceCommandExecutesInWorkspace",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18446,19 +18471,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/terminal_launch_test.go",
-        "proves": "Prior assessment: Checks missing/foreign scope, missing IDE/terminal commands, failed executable and absent workspace; feeds spawn failure back and asserts the coordinator banner is set.",
-        "limits": "Most cases invoke callbacks directly. The banner assertion establishes error presence, not its full displayed text. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Checks missing/foreign scope, missing IDE/terminal commands, failed executable and absent workspace; feeds spawn failure back and asserts the coordinator banner is set.",
+        "limits": "Most cases invoke callbacks directly. The banner assertion establishes error presence, not its full displayed text.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.866263026Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.566481322Z",
           "scope": "TestTerminalLaunchReportsConfigurationAndLookupErrors",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 164,
-        "endLine": 258,
-        "reviewedHash": "11ed32829b9c5f700df27e68c01df713331f23f9f039ed02d0c65260f318dc7f"
+        "line": 162,
+        "endLine": 256,
+        "reviewedHash": "069a3731f2f942c5f626d0a0a42d18fb9b118f77611c62f460ea7f16c853103d"
       },
       {
         "id": "launch-workspace-command-errors",
@@ -18473,11 +18498,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Shared launcher API tests, not every caller-specific banner or concurrent filesystem change.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.031521349Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.609544027Z",
           "scope": "TestLaunchWorkspaceCommandErrors",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18486,19 +18511,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/conversation_choice_test.go",
-        "proves": "Prior assessment: Checks a matching Claude binding is submitted and a selected Codex binding cannot be submitted to the Claude activation.",
-        "limits": "Picker callback boundary; native CLI resume is outside scope. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Checks a matching Claude binding is submitted and a selected Codex binding cannot be submitted to the Claude activation.",
+        "limits": "Picker callback boundary; native CLI resume is outside scope.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.536250257Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.093137218Z",
           "scope": "TestConversationChoiceRequiresExplicitCompatibleChoice",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 16,
         "endLine": 46,
-        "reviewedHash": "25b6007a9cf9c40c53533ee110c55be6998e8805429d0566031858bc55dc2091"
+        "reviewedHash": "96701b3dd6bd490dec13467d1a6c5a5e8ea1cee94bd6b6715c92b67175540220"
       },
       {
         "id": "activation-published-before-startup-delay",
@@ -18513,11 +18538,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Simulated child and controlled clock.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:04.944907946Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:30.493934558Z",
           "scope": "TestActivationPublishedBeforeStartupDelay",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18533,11 +18558,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Controlled clock/manager fixture, not native CLI processing.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:58.940727626Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.628167158Z",
           "scope": "TestStartupAdmissionAndRegistrationAreIndependent",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18553,11 +18578,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Pure conversion/serialization test, separate from transport.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.902495186Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.292252816Z",
           "scope": "TestInspectionConversionPreservesActivationSnapshot",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18567,19 +18592,19 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "kind": "integration",
         "file": "internal/ui/integration_test.go",
-        "proves": "Prior assessment: Drives dashboard Enter, executes launch commands, verifies a running process and reads the persisted session/card/dashboard/workspace identity.",
-        "limits": "Real local cat process; no native-agent task execution or raw-terminal attachment. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Drives dashboard Enter, executes launch commands, verifies a running process and reads the persisted session/card/dashboard/workspace identity.",
+        "limits": "Real local cat process; no native-agent task execution or raw-terminal attachment.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.061969688Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.455236121Z",
           "scope": "TestFullSessionLaunchFlow",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 23,
         "endLine": 151,
-        "reviewedHash": "b490df4ae553b790329f3356c2a722efae0de8f9e8c9dd01b0b0163d12b0b91e"
+        "reviewedHash": "ed020520e7c9e4b1ed13e7249bcbdb62d1b7ba8c08cb180866fafe42061dc936"
       },
       {
         "id": "activation-rejects-unavailable-saved-workspace",
@@ -18591,14 +18616,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 116,
         "proves": "For relaunch/switch and original/temporary paths, checks missing/file errors, no extra Spawn, preserved session identity/content, and successful single-spawn retry after restoring the directory.",
         "limits": "Controlled driver counts and filesystem fixtures; no real Codex/Claude execution.",
-        "reviewedHash": "e484a44ee3d38d1551068285e2471f861dd497b11af4cc4503256e6e81574550",
+        "reviewedHash": "81383ae00cb6ac0c37eff0fad48a105cd3ad777602a765ea3827127823e8eba1",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:16.195972867Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.657323805Z",
           "scope": "TestActivationRejectsUnavailableSavedWorkspace",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18614,11 +18639,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "47b304b52e9a80c1587c84b7b469e5cab9c4696c3769199011887bbdeda0c3a7",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:04.975186875Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:30.509651177Z",
           "scope": "TestReadSubWorkspaceDescriptorsDoesNotPrepareWorkspace",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18631,14 +18656,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 91,
         "proves": "Checks invalid config blocks relaunch without rewriting, then preserves instructions/custom server/metadata, rotates token, revokes the old credential and uses the new endpoint.",
         "limits": "Local files and cat process across in-process restart; no native CLI MCP handshake.",
-        "reviewedHash": "d6d0f89ec7ac16c4c2395b51aeae0d31ba9bcab099c7395fd6806a03cc127526",
+        "reviewedHash": "120ace2b77df659a9fe11ab218631f6b2645f3bf5c2730a1ae182704ccc3fc01",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:01.737759975Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:27.304101634Z",
           "scope": "TestRelaunchRefreshesOnlyKankuroMCPAfterRestart",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18651,14 +18676,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 113,
         "proves": "Checks PrepareWorkspace errors and byte-identical original configuration for Codex TOML, Claude JSON and a wrong-typed projects field.",
         "limits": "Isolated HOME; no installed native CLI trust acceptance.",
-        "reviewedHash": "d1a5ed896258386c5b04c0ece48d45d2f51d841ee714a7047492940c9e8126eb",
+        "reviewedHash": "4b878a8f11472af9aff53298953cfe1d255fd9ebe1e7a2c5ae025f2f3bcd55c1",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.6610982Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.782376518Z",
           "scope": "TestTrustInvalidConfigurationPreserved",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18667,18 +18692,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 1249,
-        "endLine": 1278,
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "line": 1245,
+        "endLine": 1274,
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "proves": "Checks mcp-cli is absent without Kankuro MCP, both protocol skills appear once with Kankuro selection and explicit mcp-cli selection does not duplicate either.",
         "limits": "Tests capability selection, not instruction following by an AI agent.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.78756163Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.641000488Z",
           "scope": "TestResolveCapabilitiesAddsMCPAccessSkillOnlyWhenKankuroMCPSelected",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18734,11 +18759,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Manager handles only; does not run attachExec raw terminal mode, Ctrl+K or resize synchronization.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.156870327Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.847918124Z",
           "scope": "TestSessionAttachReplay",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18747,18 +18772,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 1731,
-        "endLine": 1791,
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "line": 1725,
+        "endLine": 1785,
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "proves": "Rejects removal of a running session, removes a stopped temporary workspace, propagates session-record cleanup failure and closed-manager activation error.",
         "limits": "Service/manager and real filesystem fixture; not the dashboard confirmation key sequence.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:57.01529156Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.790039969Z",
           "scope": "TestServiceRemoveSessionDelegatesGuardsCleanupAndManagerErrors",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18767,19 +18792,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/session_launcher_test.go",
-        "proves": "Prior assessment: Checks name submission starts once, duplicate Enter is suppressed while pending, an error is shown and another Enter can retry.",
-        "limits": "In-memory naming callback/result boundary; not a persisted service rename. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Checks name submission starts once, duplicate Enter is suppressed while pending, an error is shown and another Enter can retry.",
+        "limits": "In-memory naming callback/result boundary; not a persisted service rename.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.196538685Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.671870732Z",
           "scope": "TestSessionLauncherWaitsForNameResultAndAllowsRetry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 136,
-        "endLine": 161,
-        "reviewedHash": "d2a35f3d77fc4e93d3a29699a8d0fc9aa05f053d9649c768855ac0603b9c8c4b"
+        "line": 135,
+        "endLine": 160,
+        "reviewedHash": "46981b245e3285170d462332faf23ee2b688ffcdcf2d767010b27ab4445dcca3"
       },
       {
         "id": "set-name-propagates-persist-failure",
@@ -18787,18 +18812,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/session/lifecycle_test.go",
-        "line": 414,
-        "endLine": 452,
-        "reviewedHash": "3262855edafbc0b772bdba56425527bb5ea140798949716ae58277820b6f47ff",
+        "line": 399,
+        "endLine": 437,
+        "reviewedHash": "320786eeb2842beb6335cd815e22f017ac001c0a87f20e49258423d1fdec35e2",
         "proves": "Makes the session-record directory unwritable and asserts the checked name operation propagates its persistence error.",
         "limits": "Permission-based test skips as root; manager fixture is not the complete UI rename path.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:01.243542527Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.809903644Z",
           "scope": "TestSetNamePropagatesPersistFailure",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18811,11 +18836,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Ordinary Go integration test using a local cat PTY; does not drive a native AI CLI or real terminal renderer. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.716000733Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.119669172Z",
           "scope": "TestCoordinator_DashboardRenameRefreshesWithoutAttachAndSurvivesRestart",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 127,
         "endLine": 189,
@@ -18829,17 +18854,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_test.go",
         "proves": "Esc, dashboard changes and generation changes close an edited draft without saving or changing the session name. Reopening starts from the original name and submits once.",
         "limits": "View-level callback spy; no native terminal key decoding or persistence is involved.",
-        "reviewedHash": "b39fb470a3646f97660116c9a91879995aa71916ed517e5b363e16c93463b5fb",
+        "reviewedHash": "f8a645c3065f5572ff7480cfbaf7b80037a212b3227b3f305dc6bc6ec2623ead",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.674899531Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.490461555Z",
           "scope": "TestDashboard_RenameSessionDiscardsDraftWithoutSaving",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 438,
-        "endLine": 442
+        "line": 436,
+        "endLine": 440
       },
       {
         "id": "messaging-operations-pin-activations-and-persist-explicit-reports",
@@ -18847,18 +18872,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 1841,
-        "endLine": 1958,
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "line": 1835,
+        "endLine": 1952,
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "proves": "Checks target activation inspection, submitted send result, stable replay identity, changed-text conflict, stored text, worker report permission and removal of history on recipient deletion.",
         "limits": "Local service/PTY fixtures; submission is byte evidence, not an agent acknowledgment or processing proof.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:57.074108137Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.851845985Z",
           "scope": "TestMessagingOperationsPinActivationsAndPersistExplicitReports",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18867,18 +18892,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 507,
-        "endLine": 584,
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "line": 505,
+        "endLine": 582,
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "proves": "Injects failure after a successful creation effect, checks usable target/result with warning, in-memory replay without another session, and interrupted recovery without auto-execution.",
         "limits": "Injected journal write seam and in-process runner restart, not OS crash/power-loss.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.430818155Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.328812337Z",
           "scope": "TestFinalJournalWriteFailureReturnsOutcomeAndRecoversInterrupted",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18887,18 +18912,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 1004,
-        "endLine": 1172,
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "line": 1001,
+        "endLine": 1169,
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "proves": "Fills worker/queue gates, checks prompt return on disconnected waits, capacity_exhausted, eventual completed effects and truthful success-with-warning when cancellation arrives after publication.",
         "limits": "Finite controlled worker interleavings and deadlines; not a throughput or starvation proof.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.77874025Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.637101138Z",
           "scope": "TestOperationQueueBoundAndDisconnectedWaitReturnPromptly",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18907,18 +18932,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 1174,
-        "endLine": 1205,
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "line": 1171,
+        "endLine": 1202,
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "proves": "Writes a running record, checks interrupted recovery with warning and verifies a corrupt journal sets loadErr to block mutation admission.",
         "limits": "Constructed journal records and runner state; no actual process crash.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.77992989Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.637140888Z",
           "scope": "TestOperationJournalRecoversInterruptedAndFailsClosedOnCorruption",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18931,14 +18956,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 192,
         "proves": "Checks shutdown blocks for an in-flight relaunch, returns ErrManagerClosed after release, kills the spawned driver and leaves terminated status.",
         "limits": "Gated test driver; does not simulate every OS process-group behavior.",
-        "reviewedHash": "666e34a15335d990b819e1c5bd86fe21046cd25446bf87c1aebbd0f41d88cfee",
+        "reviewedHash": "87aff58e682b634347e1cf598cbb08612d57ac3e7f1d843caad4e1214cc54e83",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:04.415919469Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.96791669Z",
           "scope": "TestShutdownDuringSpawnKillsTheNewProcess",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18951,14 +18976,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 275,
         "proves": "Shutdown waits for the blocked copy. The launch returns a manager-closed error and leaves no temporary copy.",
         "limits": "The injected copier deliberately blocks until released.",
-        "reviewedHash": "666e34a15335d990b819e1c5bd86fe21046cd25446bf87c1aebbd0f41d88cfee",
+        "reviewedHash": "87aff58e682b634347e1cf598cbb08612d57ac3e7f1d843caad4e1214cc54e83",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:04.62917512Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:30.180496917Z",
           "scope": "TestShutdownWaitsForTemporaryWorkspacePreparation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18974,11 +18999,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7a24af59808ff28547db62ea979f2028b08a805bd1ae443bbd7bef97a9f77831",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.827723549Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.679378603Z",
           "scope": "TestDataRoundTripCopiesEveryField",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -18994,11 +19019,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Controlled write failure; no later partial PTY write claim.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:55.885674059Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:22.842351137Z",
           "scope": "TestOrdinaryMessageJournalRejectionRollsBackHistoryAndRetries",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19014,11 +19039,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Controlled queue/worker fixture rather than unbounded production load.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:55.841331361Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:22.79624057Z",
           "scope": "TestOrdinaryMessageQueueRejectionReleasesReservationAndPreservesReplay",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19034,11 +19059,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "06b1b7dc77e3c4d0c547e136d408fb89fd3a19e1389ae9119ac9669d3b23ce62",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:01.675802908Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:27.250752997Z",
           "scope": "TestReportNotificationInitialStateIsDurableAndIdempotent",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19054,11 +19079,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "06b1b7dc77e3c4d0c547e136d408fb89fd3a19e1389ae9119ac9669d3b23ce62",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:01.679574408Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:27.253331447Z",
           "scope": "TestProgressRepliesPersistBeforeCompletion",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19074,11 +19099,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "06b1b7dc77e3c4d0c547e136d408fb89fd3a19e1389ae9119ac9669d3b23ce62",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:01.679594978Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:27.253885606Z",
           "scope": "TestRestartMarksAdmittedNotificationUncertain",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19087,18 +19112,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/messaging_review_test.go",
-        "line": 485,
-        "endLine": 524,
+        "line": 484,
+        "endLine": 523,
         "proves": "Denies the worker a general send, observes controller PTY output containing message/reply IDs and no-report-reply guidance, and checks sensitive report content is absent.",
         "limits": "Real local PTY harness; receipt of bytes is not proof an AI agent processed or fetched the report.",
-        "reviewedHash": "87a56ecda3b380db952dd28b2530fb3bc1cb7b78063f5f2e2842153d0476c7ba",
+        "reviewedHash": "99f89387b262f726c9fff16416de740b9559e5a953feec7db0f6bd7013041a1a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:54.235596121Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:21.333322639Z",
           "scope": "TestReportAutomaticallyNotifiesOriginalController",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19107,18 +19132,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/messaging_review_test.go",
-        "line": 660,
-        "endLine": 690,
+        "line": 659,
+        "endLine": 689,
         "proves": "Stops dispatcher, saves report, kills reporter, restarts runner and waits for notification output.",
         "limits": "Same application process and local harness; not an application-wide restart.",
-        "reviewedHash": "87a56ecda3b380db952dd28b2530fb3bc1cb7b78063f5f2e2842153d0476c7ba",
+        "reviewedHash": "99f89387b262f726c9fff16416de740b9559e5a953feec7db0f6bd7013041a1a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:54.516536359Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:21.565727195Z",
           "scope": "TestSavedNotificationSurvivesReporterStopping",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19127,18 +19152,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/messaging_review_test.go",
-        "line": 692,
-        "endLine": 714,
+        "line": 691,
+        "endLine": 713,
         "proves": "Stops/relaunches the original sender, attempts dispatch and checks unavailable notification state.",
         "limits": "State assertion for one activation replacement; not arbitrary authorization races.",
-        "reviewedHash": "87a56ecda3b380db952dd28b2530fb3bc1cb7b78063f5f2e2842153d0476c7ba",
+        "reviewedHash": "99f89387b262f726c9fff16416de740b9559e5a953feec7db0f6bd7013041a1a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:54.574534336Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:21.602110633Z",
           "scope": "TestStoppedOriginalActivationMakesNotificationUnavailable",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19147,18 +19172,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/messaging_review_test.go",
-        "line": 526,
-        "endLine": 581,
+        "line": 525,
+        "endLine": 580,
         "proves": "Fills queue, checks pending obligation and request ID survive rejection, drains queue, starts workers and observes notification with the same request ID.",
         "limits": "Controlled runner/queue; no native agent readiness proof.",
-        "reviewedHash": "87a56ecda3b380db952dd28b2530fb3bc1cb7b78063f5f2e2842153d0476c7ba",
+        "reviewedHash": "99f89387b262f726c9fff16416de740b9559e5a953feec7db0f6bd7013041a1a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:54.283536919Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:21.376301347Z",
           "scope": "TestNotificationRetriesAfterQueueCapacityReturns",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19167,18 +19192,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/messaging_review_test.go",
-        "line": 584,
-        "endLine": 658,
+        "line": 583,
+        "endLine": 657,
         "proves": "Checks state mapping, advances the attempt only for not-submitted delivery and verifies stale reconciliation does not downgrade or advance it again.",
         "limits": "Constructed persisted delivery states; concrete driver byte-write boundaries need their own tests.",
-        "reviewedHash": "87a56ecda3b380db952dd28b2530fb3bc1cb7b78063f5f2e2842153d0476c7ba",
+        "reviewedHash": "99f89387b262f726c9fff16416de740b9559e5a953feec7db0f6bd7013041a1a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:54.465503381Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:21.527796697Z",
           "scope": "TestNotificationReconciliationUsesDeliveryEvidence",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19187,18 +19212,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/messaging_review_test.go",
-        "line": 836,
-        "endLine": 865,
+        "line": 835,
+        "endLine": 864,
         "proves": "Runs twelve dispatchers against the same obligation and asserts one matching runner operation.",
         "limits": "One controlled interleaving; this run did not use the race detector.",
-        "reviewedHash": "87a56ecda3b380db952dd28b2530fb3bc1cb7b78063f5f2e2842153d0476c7ba",
+        "reviewedHash": "99f89387b262f726c9fff16416de740b9559e5a953feec7db0f6bd7013041a1a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:55.741469696Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:22.722804854Z",
           "scope": "TestConcurrentNotificationDispatchAdmitsOneAttempt",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19207,18 +19232,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/messaging_review_test.go",
-        "line": 933,
-        "endLine": 958,
+        "line": 932,
+        "endLine": 957,
         "proves": "Checks one recipient backs off without suppressing another and keeps its accepted predecessor ahead of a later pending report.",
         "limits": "Pure scheduling function with fixed time; no throughput benchmark.",
-        "reviewedHash": "87a56ecda3b380db952dd28b2530fb3bc1cb7b78063f5f2e2842153d0476c7ba",
+        "reviewedHash": "99f89387b262f726c9fff16416de740b9559e5a953feec7db0f6bd7013041a1a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:55.785212833Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:22.759672582Z",
           "scope": "TestNotificationSchedulingPreservesRecipientOrderAndFairness",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19234,11 +19259,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Controlled runner/worker plus PTY bytes; ordinary uses public cancellation, notification cancels the captured task authority directly.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:55.949528636Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:22.899727293Z",
           "scope": "TestQueuedDeliveryCancellationReleasesReservationWithoutSubmitting",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19247,18 +19272,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/messaging_review_test.go",
-        "line": 759,
-        "endLine": 824,
-        "reviewedHash": "87a56ecda3b380db952dd28b2530fb3bc1cb7b78063f5f2e2842153d0476c7ba",
+        "line": 758,
+        "endLine": 823,
+        "reviewedHash": "99f89387b262f726c9fff16416de740b9559e5a953feec7db0f6bd7013041a1a",
         "proves": "Publishes admitted notification intent, deletes dashboard history, then checks submission rejects and notifications stay absent rather than recreating deleted history.",
         "limits": "Direct manager/store admission sequence; no raw agent prompt-processing claim.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:55.670615899Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:22.678070897Z",
           "scope": "TestDeletingReportHistoryCancelsAdmittedNotification",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19269,16 +19294,16 @@ window.APPEDIA_CONTENT = {
         "file": "internal/api/messaging_review_test.go",
         "line": 179,
         "endLine": 288,
-        "reviewedHash": "87a56ecda3b380db952dd28b2530fb3bc1cb7b78063f5f2e2842153d0476c7ba",
+        "reviewedHash": "99f89387b262f726c9fff16416de740b9559e5a953feec7db0f6bd7013041a1a",
         "proves": "Queues delivery reservations alongside stop operations, cancels sends, waits for stop and checks runner Shutdown returns before deadline with all targets terminated.",
         "limits": "Finite controlled worker interleaving for ordinary sends; dispatcher shutdown during a real notification write is not directly asserted.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:53.79327438Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:20.950749693Z",
           "scope": "TestQueuedMessageReservationsCannotDeadlockStopWorkersOrShutdown",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19287,7 +19312,7 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "kind": "e2e",
-        "file": "appedia/historical-sources/native_agent_test.go",
+        "file": "docs/appedia/historical-sources/native_agent_test.go",
         "proves": "Uses tui-test Go to launch real Kankuro/OpenCode, verify imported credentials, assign an isolated service port and select OpenRouter Free Models Router. Reached assertions: Dashboard Enter launched a persisted native-agent process and Enter attached to the native UI.",
         "limits": "Explicit e2e tag required. Single OpenCode 2.2.6/OpenRouter router run; no screenshot baseline comparison. The full test file and configuration, capture and provenance helpers are retained in the inventory. The run failed at register; subsequent assertions were not reached. Historical native-agent result/captures were retained from 2026-11-09; this refresh did not execute that journey or rebind it to the current source fingerprint. Historical observation retained in Appedia.",
         "result": {
@@ -19308,16 +19333,16 @@ window.APPEDIA_CONTENT = {
         "file": "internal/session/conversation_test.go",
         "line": 63,
         "endLine": 333,
-        "reviewedHash": "67dbeb8f4c470db473e3a379e88aa76d2a2e187a372bea1e622d224a5a6ac758",
+        "reviewedHash": "eb630febdc92d902653076c5e2a3109a37ea98521523a23cd608f58814553659",
         "proves": "Runs a shell child using the installed mcp-cli against the real MCP endpoint, checks reserved-env isolation, binding persistence/warnings/retry, stale credentials, explicit choice and card/session-local bindings across restart.",
         "limits": "Interoperability test uses a shell/cat agent; it is not an installed Codex/Claude CLI accepting native resume. Skips when mcp-cli is absent; the recorded endpoint run passed.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.849303647Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.433889388Z",
           "scope": "TestMCPCLIRegistersConversationForLiveActivation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19328,16 +19353,16 @@ window.APPEDIA_CONTENT = {
         "file": "internal/session/claude_resume_test.go",
         "line": 70,
         "endLine": 186,
-        "reviewedHash": "1bc77dd8da8a6f189300421e5801adc407c37c2dfe40d5ccc7818e3df9d316dc",
+        "reviewedHash": "bc1a3a0443807c2890db3bd34a0375e0ba316d2b9242ddea4cbd372345ccdba5",
         "proves": "Captures fresh/saved/new and A→B→A Claude arguments, checks original workspace marker survives and conversation IDs stay card-local.",
         "limits": "Overrides Spawn and PrepareWorkspace with a capture driver; never starts the installed Claude CLI.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.187614266Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.885674362Z",
           "scope": "TestClaudeResumeLifecycleUsesSelectedNativeID",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19346,19 +19371,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/dashboard_test.go",
-        "proves": "Prior assessment: Captured target, normalized Unicode input, draft survives refresh, duplicate suppression, retry after error.",
-        "limits": "View callback is a stub; no service write or cancellation assertion before submit. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Captured target, normalized Unicode input, draft survives refresh, duplicate suppression, retry after error.",
+        "limits": "View callback is a stub; no service write or cancellation assertion before submit.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.668686811Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.482611045Z",
           "scope": "TestDashboard_RenameSession",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 363,
-        "endLine": 410,
-        "reviewedHash": "b39fb470a3646f97660116c9a91879995aa71916ed517e5b363e16c93463b5fb"
+        "line": 361,
+        "endLine": 408,
+        "reviewedHash": "f8a645c3065f5572ff7480cfbaf7b80037a212b3227b3f305dc6bc6ec2623ead"
       },
       {
         "id": "rename-blank",
@@ -19366,19 +19391,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/dashboard_test.go",
-        "proves": "Prior assessment: Blank input submits the session ID.",
-        "limits": "No-selection probe starts in the cards pane; it does not establish empty sessions-pane behavior. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Blank input submits the session ID.",
+        "limits": "No-selection probe starts in the cards pane; it does not establish empty sessions-pane behavior.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.670232691Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.485311755Z",
           "scope": "TestDashboard_RenameSessionEmptyUsesIDAndNoSelectionIsNoop",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 412,
-        "endLine": 436,
-        "reviewedHash": "b39fb470a3646f97660116c9a91879995aa71916ed517e5b363e16c93463b5fb"
+        "line": 410,
+        "endLine": 434,
+        "reviewedHash": "f8a645c3065f5572ff7480cfbaf7b80037a212b3227b3f305dc6bc6ec2623ead"
       },
       {
         "id": "rename-scoped",
@@ -19390,11 +19415,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Missing session fixture; does not establish successful persistence or stale dashboard identity separately. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.683597104Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.089135504Z",
           "scope": "TestCoordinator_DashboardRenameFailureStaysInDialogAndIgnoresStaleResult",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 59,
         "endLine": 98,
@@ -19411,11 +19436,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6fa38ce61fc3290e8451f32e8e294bc7147779e5da117f23086f00efed2b645f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.560533246Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.112858596Z",
           "scope": "TestDashboardRenameLayoutAndScopedFooter",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 151,
         "endLine": 176
@@ -19428,17 +19453,17 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_test.go",
         "proves": "Existing search consumes typed t/e/s/t and Esc exits search.",
         "limits": "Cards-pane search; does not explicitly exercise session-pane e search.",
-        "reviewedHash": "b39fb470a3646f97660116c9a91879995aa71916ed517e5b363e16c93463b5fb",
+        "reviewedHash": "f8a645c3065f5572ff7480cfbaf7b80037a212b3227b3f305dc6bc6ec2623ead",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.665533291Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.478854505Z",
           "scope": "TestDashboard_Search",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 316,
-        "endLine": 348
+        "endLine": 346
       },
       {
         "id": "rename-persist",
@@ -19446,18 +19471,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/session/lifecycle_test.go",
-        "line": 414,
-        "endLine": 452,
+        "line": 399,
+        "endLine": 437,
         "proves": "Existing checked rename surfaces a record-write failure.",
         "limits": "Manager boundary only; no complete dashboard rename/restart journey.",
-        "reviewedHash": "3262855edafbc0b772bdba56425527bb5ea140798949716ae58277820b6f47ff",
+        "reviewedHash": "320786eeb2842beb6335cd815e22f017ac001c0a87f20e49258423d1fdec35e2",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:01.243542527Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.809903644Z",
           "scope": "TestSetNamePropagatesPersistFailure",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19466,19 +19491,19 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/session_launcher_test.go",
-        "proves": "Prior assessment: Existing launcher naming waits for result and permits retry.",
-        "limits": "Launch naming form, not dashboard completion routing. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Existing launcher naming waits for result and permits retry.",
+        "limits": "Launch naming form, not dashboard completion routing.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.196538685Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.671870732Z",
           "scope": "TestSessionLauncherWaitsForNameResultAndAllowsRetry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 136,
-        "endLine": 161,
-        "reviewedHash": "d2a35f3d77fc4e93d3a29699a8d0fc9aa05f053d9649c768855ac0603b9c8c4b"
+        "line": 135,
+        "endLine": 160,
+        "reviewedHash": "46981b245e3285170d462332faf23ee2b688ffcdcf2d767010b27ab4445dcca3"
       },
       {
         "id": "mcp-navigation",
@@ -19488,17 +19513,17 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Repeated form cancel → manager → dashboard journeys preserve destinations.",
         "limits": "No real terminal or rendered key delivery.",
-        "reviewedHash": "98939003809f765980af09bdf0f7a119d6a09b71409c9ed67eabd6da42a637aa",
+        "reviewedHash": "00e52dedface2d335d20e6ef799d8f9725917c0b7a34398eff5244fbbb4447b4",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.436809791Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.786262431Z",
           "scope": "TestMCPManagerNestedNavigation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 121,
-        "endLine": 146
+        "line": 117,
+        "endLine": 142
       },
       {
         "id": "mcp-metadata",
@@ -19510,11 +19535,11 @@ window.APPEDIA_CONTENT = {
         "limits": "In-process coordinator with isolated repository; no process restart. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.395841923Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.755985393Z",
           "scope": "TestMCPManagerEditPreservesMetadataAndNewIsBlank",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 74,
         "endLine": 126,
@@ -19526,19 +19551,19 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/mcp_form_test.go",
         "method": "automated",
         "integration": "project",
-        "proves": "Prior assessment: Retained assertions round-trip visible fields including escaped args/env/headers.",
-        "limits": "Direct form callback; no application navigation. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Retained assertions round-trip visible fields including escaped args/env/headers.",
+        "limits": "Direct form callback; no application navigation.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.704615239Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.509594423Z",
           "scope": "TestMCPFormRoundTripsEveryField",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 148,
         "endLine": 199,
-        "reviewedHash": "884c4191a244bb71a3202b4d43c304bccade81bc5672258073b8d99883ea845c"
+        "reviewedHash": "d0c8de4008d4d4261ab3d465cf85c17ce8c169a60c7ab2b545cbd9f31f86482d"
       },
       {
         "id": "mcp-cross-dashboard-saves",
@@ -19551,11 +19576,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "16494ae86ce4167cdd745f622ef79c8da34acfcd5b606be2a75c31d67aceb175",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.267146829Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.631867371Z",
           "scope": "TestMCPManagerCrossDashboardSaveResults",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 176,
         "endLine": 182
@@ -19571,11 +19596,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "16494ae86ce4167cdd745f622ef79c8da34acfcd5b606be2a75c31d67aceb175",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.330539126Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.698727727Z",
           "scope": "TestMCPManagerWriteFailuresRetainDataAndAllowRetry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 268,
         "endLine": 274
@@ -19611,11 +19636,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Same-dashboard leave/reopen; no explicit cross-dashboard delayed-command assertion. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.385760233Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.745293344Z",
           "scope": "TestMCPManagerStaleRequests",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 14,
         "endLine": 72,
@@ -19631,11 +19656,11 @@ window.APPEDIA_CONTENT = {
         "limits": "View-level messages; repository result is covered separately. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.340199356Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.242290379Z",
           "scope": "TestMCPManagerConfirmationKeepsTargetAcrossRefresh",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 15,
         "endLine": 53,
@@ -19652,11 +19677,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "16494ae86ce4167cdd745f622ef79c8da34acfcd5b606be2a75c31d67aceb175",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.22710599Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.599237683Z",
           "scope": "TestMCPManagerCrossDashboardRequests",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 135,
         "endLine": 141
@@ -19672,11 +19697,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "16494ae86ce4167cdd745f622ef79c8da34acfcd5b606be2a75c31d67aceb175",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.300318797Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.665106719Z",
           "scope": "TestMCPManagerCrossDashboardDeleteResults",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 224,
         "endLine": 230
@@ -19691,11 +19716,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Reference belongs to default dashboard; no injected disk-write failure. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.420015562Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.771225832Z",
           "scope": "TestMCPManagerReferencedDeleteReportsError",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 128,
         "endLine": 180,
@@ -19711,11 +19736,11 @@ window.APPEDIA_CONTENT = {
         "limits": "No real CLI or remote MCP server. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.340312027Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.242494329Z",
           "scope": "TestMCPManagerProtectedAndNew",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 55,
         "endLine": 91,
@@ -19725,20 +19750,20 @@ window.APPEDIA_CONTENT = {
         "id": "mcp-repository-retained",
         "name": "TestKankuroMCPIsOfferedOnceAndProtected",
         "file": "internal/config/builtin_mcp_test.go",
-        "line": 11,
-        "endLine": 44,
+        "line": 10,
+        "endLine": 43,
         "method": "automated",
         "integration": "project",
         "proves": "Exactly one built-in; repository blocks edits, deletion and name shadowing.",
         "limits": "Isolated file repository; no UI.",
-        "reviewedHash": "b28e8471e9e7f5e3c6ef47d89afdbdee27458b6a74c3da4576c34a705ca1f7b6",
+        "reviewedHash": "353a4ba0124855b7a37dfa82b4860b7a7f35b55730e56fa791a2a794f2ad1266",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.203349316Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.368124902Z",
           "scope": "TestKankuroMCPIsOfferedOnceAndProtected",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19751,11 +19776,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Bounds assertions only, no screenshot baseline or stable row-position assertion. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.419570723Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.270376437Z",
           "scope": "TestMCPManagerLongListFits",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 93,
         "endLine": 111,
@@ -19769,17 +19794,17 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Retained source-list arrow navigation and New position.",
         "limits": "Does not assert every source-manager CRUD path.",
-        "reviewedHash": "39b6a4a0642569c88aadd1f0e0bbca7ddb61b61410d663402d26118e4f630d82",
+        "reviewedHash": "446069bd50066e0913836c5661ee01ea11e0aa83ce837394f665c10858173f0b",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:53.278719952Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:20.004002211Z",
           "scope": "TestSourceList_Navigation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 94,
-        "endLine": 126
+        "endLine": 125
       },
       {
         "id": "focus-completion",
@@ -19791,11 +19816,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Coordinator events with controlled snapshots; native attachment is assessed separately. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.928524174Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.500653713Z",
           "scope": "TestLaunchFocusSnapshotBeforeCompletion",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 97,
         "endLine": 104,
@@ -19807,19 +19832,19 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/views/dashboard_test.go",
         "method": "automated",
         "integration": "project",
-        "proves": "Prior assessment: Focus waits for target data, clears hiding session search, selects sessions pane and aligns preview; later refreshes do not steal focus.",
-        "limits": "Direct view-level data refresh. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Focus waits for target data, clears hiding session search, selects sessions pane and aligns preview; later refreshes do not steal focus.",
+        "limits": "Direct view-level data refresh.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.663677691Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.476821275Z",
           "scope": "TestDashboard_FocusSessionWaitsForDataAndClearsOnlySessionSearch",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 233,
         "endLine": 270,
-        "reviewedHash": "b39fb470a3646f97660116c9a91879995aa71916ed517e5b363e16c93463b5fb"
+        "reviewedHash": "f8a645c3065f5572ff7480cfbaf7b80037a212b3227b3f305dc6bc6ec2623ead"
       },
       {
         "id": "focus-epochs",
@@ -19831,11 +19856,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Deterministic snapshot ordering, not real scheduler timing. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.935951944Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.504929253Z",
           "scope": "TestLaunchFocusRejectsRefreshStartedBeforeLaunchAndName",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 106,
         "endLine": 142,
@@ -19851,11 +19876,11 @@ window.APPEDIA_CONTENT = {
         "limits": "In-process command/result delivery. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.899358315Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.473060314Z",
           "scope": "TestInlineRenameRejectsOlderRefreshSnapshots",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 17,
         "endLine": 76,
@@ -19871,11 +19896,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Controlled ErrPersistFailed result, not a physical disk fault. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.963937662Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.521380712Z",
           "scope": "TestLaunchFocusPersistenceWarningStillSelectsSession",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 164,
         "endLine": 176,
@@ -19891,11 +19916,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Does not launch a native agent. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.975092092Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.53448894Z",
           "scope": "TestLaunchFocusIgnoresStaleResults",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 178,
         "endLine": 204,
@@ -19911,11 +19936,11 @@ window.APPEDIA_CONTENT = {
         "limits": "Controlled coordinator events. The current source differs from that assessment and needs a fresh assertion review.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.980423362Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.5386298Z",
           "scope": "TestLaunchFocusPendingRequestIsCancelledOnDashboardExit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 206,
         "endLine": 225,
@@ -19927,19 +19952,19 @@ window.APPEDIA_CONTENT = {
         "file": "internal/ui/components/session_list_test.go",
         "method": "automated",
         "integration": "project",
-        "proves": "Prior assessment: Newer session insertion preserves the selected ID rather than its row index.",
-        "limits": "Direct list component assertion. The current source differs from that assessment and needs a fresh assertion review.",
+        "proves": "Newer session insertion preserves the selected ID rather than its row index.",
+        "limits": "Direct list component assertion.",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:53.278093472Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:20.002557771Z",
           "scope": "TestSessionList_SetSessionsPreservesSelectionByID",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
-        "line": 284,
-        "endLine": 304,
-        "reviewedHash": "02c67a980a63d0f579f5f719bd25bb871a251500137b2855db2d362b42bbcd80"
+        "line": 282,
+        "endLine": 302,
+        "reviewedHash": "edb36ab6d32d61a886294638f143f5530fa04cf4be376bb04cd9d507411822fc"
       },
       {
         "id": "launch-focus-terminal",
@@ -19975,11 +20000,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6bf7c1ee54b32e350c9c409601cbe6659113b6ffb871592640520920cbd0e28d",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.820327309Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.658748535Z",
           "scope": "TestRecentAuthoredReports",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -19995,11 +20020,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6bf7c1ee54b32e350c9c409601cbe6659113b6ffb871592640520920cbd0e28d",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.823509659Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.679095853Z",
           "scope": "TestRecentAuthoredReportsBoundsAndReload",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20015,11 +20040,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.419463463Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.152336024Z",
           "scope": "TestCenterReportTakesOverAndRejectsLateWorkspace",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20035,11 +20060,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.419500153Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.154249324Z",
           "scope": "TestCenterCoalescesAndReleasesStaleSetup",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20055,11 +20080,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.419522723Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.156541094Z",
           "scope": "TestCenterScopeFailureClearsCachedReports",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20075,11 +20100,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.425810443Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.156610594Z",
           "scope": "TestCenterRetryClockIsNonOverlappingAndCanceled",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20095,11 +20120,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.425834113Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.157045104Z",
           "scope": "TestCenterFailurePolicyRetainsOnlySameSessionData",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20115,11 +20140,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.433550683Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.178493423Z",
           "scope": "TestCenterClosedSubscriptionUsesRetry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20135,11 +20160,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f02f16b48d384873f424003f476593e81bc21c934ad0eec04ce9139db93d8646",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.260443937Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.119886795Z",
           "scope": "TestSessionCenterReportsFitAndSanitize",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20155,11 +20180,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "bf35b1bca9b3f809c40bd6d1dcc7b7be5fae4bb3ba5d9c6c5d4d4a65f35da188",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.722598597Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.861471453Z",
           "scope": "TestCenterReportsSubscriptionAndScope",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20175,11 +20200,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "bf35b1bca9b3f809c40bd6d1dcc7b7be5fae4bb3ba5d9c6c5d4d4a65f35da188",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.778881814Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.892158121Z",
           "scope": "TestCenterReportsChangeBeforeInitialReadAndStop",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20195,11 +20220,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "bf35b1bca9b3f809c40bd6d1dcc7b7be5fae4bb3ba5d9c6c5d4d4a65f35da188",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.821578853Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.951386938Z",
           "scope": "TestCenterReportChangeDuringRearm",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20215,11 +20240,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "bf35b1bca9b3f809c40bd6d1dcc7b7be5fae4bb3ba5d9c6c5d4d4a65f35da188",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.818914263Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.951348158Z",
           "scope": "TestCenterWorkspaceUsesSavedSessionDirectory",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20235,11 +20260,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "bf35b1bca9b3f809c40bd6d1dcc7b7be5fae4bb3ba5d9c6c5d4d4a65f35da188",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.841674062Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.971324567Z",
           "scope": "TestCenterWorkspaceUsesTemporaryCopy",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20255,11 +20280,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "bf35b1bca9b3f809c40bd6d1dcc7b7be5fae4bb3ba5d9c6c5d4d4a65f35da188",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.863681391Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.000932915Z",
           "scope": "TestCenterReportsInventoryFailureIsNotEmptyHistory",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20275,11 +20300,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.991702545Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.111657468Z",
           "scope": "TestCenterWorkspaceGitAndDirectory",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20295,11 +20320,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.033369313Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.172338114Z",
           "scope": "TestCenterWorkspaceBoundedListingAndErrors",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20315,11 +20340,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.034025913Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.172888514Z",
           "scope": "TestCenterWorkspaceSymlinkAndMissingGit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20335,11 +20360,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.10714039Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.230489891Z",
           "scope": "TestCenterWorkspaceLinkedWorktree",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20355,11 +20380,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.158255028Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.287996287Z",
           "scope": "TestCenterWorkspaceGitTimeoutAndTruncation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20375,11 +20400,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.213358766Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.346040053Z",
           "scope": "TestCenterWorkspaceKillsGitOnOutputLimit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20395,11 +20420,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.433583452Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.180743092Z",
           "scope": "TestCenterFailedReadCoalescesChangesUntilRetry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20415,11 +20440,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.433607832Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.182265202Z",
           "scope": "TestCenterChangesDoNotRestartWorkspace",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20435,11 +20460,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.439624972Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.182295682Z",
           "scope": "TestCenterFailedWorkspaceWithoutCacheWaitsForTimer",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20455,11 +20480,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.439662812Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.183352982Z",
           "scope": "TestCenterWorkspaceStaleUntilSuccessfulWorkspaceOrReport",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20475,11 +20500,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.358245439Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.484594505Z",
           "scope": "TestCenterWorkspaceBoundsInheritedPipes",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20495,11 +20520,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f02f16b48d384873f424003f476593e81bc21c934ad0eec04ce9139db93d8646",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.268472056Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.123518385Z",
           "scope": "TestSessionCenterWorkspaceNamesCannotForgeRows",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20515,11 +20540,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f02f16b48d384873f424003f476593e81bc21c934ad0eec04ce9139db93d8646",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.268507296Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.123613585Z",
           "scope": "TestSessionCenterPreservesMultilineReport",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20535,11 +20560,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.445269672Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.183554812Z",
           "scope": "TestCenterNavigationRestoresSameSessionAndClearsOnEmpty",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20555,11 +20580,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.448113262Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.186045872Z",
           "scope": "TestCenterNavigationCacheNeverMovesToAnotherSelection",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20575,11 +20600,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6e2a95606fcf1ac1d054b976b2fdbdd78e831a3a6d3e45f8151f8c243c789cee",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.451466312Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.193833102Z",
           "scope": "TestCenterNavigationRestoresWorkspaceAndClearsOnScopeLoss",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20595,11 +20620,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "1c2284cc957f4bc6934a88255e19f0d179da9ad024804115d46152e912c2be04",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.244172038Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.494315976Z",
           "scope": "TestCenterWorkspaceCancellationKillsGitHelpers",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20615,11 +20640,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "1c2284cc957f4bc6934a88255e19f0d179da9ad024804115d46152e912c2be04",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.377554742Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.573391831Z",
           "scope": "TestCenterWorkspaceOutputLimitKillsGitHelpers",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20635,11 +20660,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f02f16b48d384873f424003f476593e81bc21c934ad0eec04ce9139db93d8646",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.268534366Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.123687324Z",
           "scope": "TestSessionCenterReportHeaderKeepsKindWhenItFits",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20655,11 +20680,11 @@ window.APPEDIA_CONTENT = {
         "endLine": 239,
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.262893687Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.122308045Z",
           "scope": "TestSessionCenterKeepsSessionHeaderAboveBody",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20675,11 +20700,11 @@ window.APPEDIA_CONTENT = {
         "endLine": 275,
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.263735087Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.122845215Z",
           "scope": "TestSessionCenterReservesSpaceForBody",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20695,11 +20720,11 @@ window.APPEDIA_CONTENT = {
         "endLine": 46,
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.265566102Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:28.751766785Z",
           "scope": "TestCoordinatorStartupReadsRegistriesWithoutResyncingPuppets",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20715,11 +20740,11 @@ window.APPEDIA_CONTENT = {
         "endLine": 112,
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.289232631Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:28.773752353Z",
           "scope": "TestRefreshTokenCertificationFailuresRetryAndKeepInventory",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20729,7 +20754,7 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "fallback",
         "fallbackReason": "A temporary Go test overlay reuses the existing tui-test harness so the Appedia refresh could verify the real binary without changing project test files.",
-        "file": "appedia/evidence/current/startup-smoke_test.go",
+        "file": "docs/appedia/evidence/current/startup-smoke_test.go",
         "reviewedHash": "205032814eca6e1c3b96e71cbff72264f1dddc938901bf61b9e24bd4ce3a264b",
         "line": 278,
         "endLine": 372,
@@ -20757,11 +20782,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.518366902Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.749974409Z",
           "scope": "TestCenterWorkspaceSplitIndexStatus",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20777,11 +20802,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.403209307Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.544909872Z",
           "scope": "TestCenterWorkspaceIgnoresConfiguredGitHelpers",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20797,11 +20822,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.403437707Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.545340821Z",
           "scope": "TestCenterWorkspaceFallsBackAfterMetadataProbeFailure",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20817,11 +20842,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "cd96dd52e4f9f999dfd4a89cf228c9e154f9b3859e801f6f249926e6b8aa6305",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:58.707594617Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.510883154Z",
           "scope": "TestReportSignalTracksDeliveryEvictionOfLegacyReplies",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20837,11 +20862,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "cd96dd52e4f9f999dfd4a89cf228c9e154f9b3859e801f6f249926e6b8aa6305",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:58.707625317Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.510926965Z",
           "scope": "TestReportSignalSkipsReplayAndFailedWrite",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20857,11 +20882,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "bf35b1bca9b3f809c40bd6d1dcc7b7be5fae4bb3ba5d9c6c5d4d4a65f35da188",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.88794097Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.045200822Z",
           "scope": "TestCenterReportScopeLossWithoutReportChanges",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20877,11 +20902,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f02f16b48d384873f424003f476593e81bc21c934ad0eec04ce9139db93d8646",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.268558196Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.123866055Z",
           "scope": "TestSessionCenterOmitsUntimestampedReport",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20892,17 +20917,17 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "line": 83,
-        "endLine": 119,
+        "endLine": 118,
         "proves": "The draft trims a padded effort string to high.",
         "limits": "Sets the input directly in the view fixture.",
-        "reviewedHash": "ea3731dd18253155280647a4c78b98ef9b808b9de498ca3f60f679aa78fdc0e2",
+        "reviewedHash": "4d71f6568bd513c724f263694ca54d4d897d8c25995e4866659b6398ab75307b",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.442569531Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.016236272Z",
           "scope": "TestCardEditor_Card",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20919,11 +20944,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:54.827521775Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:21.15729299Z",
           "scope": "TestCardEditorFocusedFieldAlwaysVisible",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20940,11 +20965,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.19035846Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.4272823Z",
           "scope": "TestEditorSaveResultRevisionMatchesPersistedCard",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20961,11 +20986,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.164347631Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.376404173Z",
           "scope": "TestEditorSavePreservesUneditableFieldsAndRejectsStaleRevision",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20982,11 +21007,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.18294371Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.391463052Z",
           "scope": "TestEditorExplicitClearAndHiddenFieldConflict",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -20996,18 +21021,18 @@ window.APPEDIA_CONTENT = {
         "kind": "unit",
         "method": "automated",
         "integration": "project",
-        "line": 326,
-        "endLine": 355,
+        "line": 324,
+        "endLine": 353,
         "proves": "Checks the consumer form is read-only and the save shortcut does not save.",
         "limits": "Retained test of the shared guard. It does not attempt to type in the new input.",
-        "reviewedHash": "ea3731dd18253155280647a4c78b98ef9b808b9de498ca3f60f679aa78fdc0e2",
+        "reviewedHash": "4d71f6568bd513c724f263694ca54d4d897d8c25995e4866659b6398ab75307b",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.510891128Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.074212009Z",
           "scope": "TestCardEditorSharedAndConsumerReadOnly",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21038,18 +21063,18 @@ window.APPEDIA_CONTENT = {
         "kind": "unit",
         "method": "automated",
         "integration": "project",
-        "line": 495,
-        "endLine": 514,
+        "line": 490,
+        "endLine": 509,
         "proves": "Checks exact argument slices for the named drivers, OpenCode, another generic driver and empty effort.",
         "limits": "Calls driver methods. It does not execute native CLIs.",
-        "reviewedHash": "85118a6ec888f964e17f1126176daf6b5d9aa93950d3598c0322133f422b3eef",
+        "reviewedHash": "24f7b800f75af01cd2743ead791ac72151576615dceddd329c3585c98a838e00",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.740698406Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.857012674Z",
           "scope": "TestReasoningEffortRegistry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21063,14 +21088,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 186,
         "proves": "Captures model, changed effort and conversation arguments on launch, resume, switch and switch back.",
         "limits": "Uses a process fixture in place of native Claude.",
-        "reviewedHash": "1bc77dd8da8a6f189300421e5801adc407c37c2dfe40d5ccc7818e3df9d316dc",
+        "reviewedHash": "bc1a3a0443807c2890db3bd34a0375e0ba316d2b9242ddea4cbd372345ccdba5",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.187614266Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.885674362Z",
           "scope": "TestClaudeResumeLifecycleUsesSelectedNativeID",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21087,11 +21112,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "c9908e303ff40235c98eb6221d33a7775d5a4aa906f22d830cde63373d484939",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:01.719531576Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:27.291397324Z",
           "scope": "TestCodexResumeEffortOrdering",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21101,18 +21126,18 @@ window.APPEDIA_CONTENT = {
         "kind": "integration",
         "method": "automated",
         "integration": "project",
-        "line": 1362,
-        "endLine": 1384,
+        "line": 1358,
+        "endLine": 1380,
         "proves": "Launch uses the current saved card name and preserves card identity, dashboard and workspace.",
         "limits": "Retained service regression. It does not inspect effort arguments.",
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.836152488Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.661773956Z",
           "scope": "TestServiceLaunchResolvesCurrentSavedCard",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21122,18 +21147,18 @@ window.APPEDIA_CONTENT = {
         "kind": "integration",
         "method": "automated",
         "integration": "project",
-        "line": 1387,
-        "endLine": 1429,
+        "line": 1382,
+        "endLine": 1424,
         "proves": "A relaunch retains deployed instructions and a switch syncs the latest destination instructions in the existing workspace.",
         "limits": "Retained service regression. It does not inspect effort arguments.",
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.852409587Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.678729105Z",
           "scope": "TestServiceRelaunchAndSwitchResolveLatestSavedCards",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21170,11 +21195,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e86f812b702fe9c0f28a16945fb4a45c793251c98d110b7aa096e251f2e46874",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.048882158Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.579590888Z",
           "scope": "TestLaunchUsesDisplayedWorkspaceAfterCardEdit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21190,11 +21215,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e86f812b702fe9c0f28a16945fb4a45c793251c98d110b7aa096e251f2e46874",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.058799678Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.587357097Z",
           "scope": "TestLaunchPreparationWorkspaceErrorKeepsCachedChoices",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21210,11 +21235,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e86f812b702fe9c0f28a16945fb4a45c793251c98d110b7aa096e251f2e46874",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.997575711Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.54766115Z",
           "scope": "TestWorkspaceDraftCancelBlocksQueuedEnter",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21230,11 +21255,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e86f812b702fe9c0f28a16945fb4a45c793251c98d110b7aa096e251f2e46874",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.0115903Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.553203629Z",
           "scope": "TestWorkspaceSourcesNavigationIsScopedToDraft",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21250,11 +21275,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e86f812b702fe9c0f28a16945fb4a45c793251c98d110b7aa096e251f2e46874",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.023033309Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.559303749Z",
           "scope": "TestWorkspaceSourcesNavigationRejectedAfterSubmission",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21270,11 +21295,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e86f812b702fe9c0f28a16945fb4a45c793251c98d110b7aa096e251f2e46874",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.027772899Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.567200458Z",
           "scope": "TestWorkspaceDraftCtrlCQuits",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21283,18 +21308,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/session_launcher_test.go",
-        "line": 181,
-        "endLine": 220,
+        "line": 180,
+        "endLine": 219,
         "proves": "Initial labels match defaults and picker Enter is independent from form Enter.",
         "limits": "Checks view strings and callbacks at a configured minimum-sized view.",
-        "reviewedHash": "d2a35f3d77fc4e93d3a29699a8d0fc9aa05f053d9649c768855ac0603b9c8c4b",
+        "reviewedHash": "46981b245e3285170d462332faf23ee2b688ffcdcf2d767010b27ab4445dcca3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.201690174Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.671923752Z",
           "scope": "TestSessionLauncherWorkspaceDraft",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21303,18 +21328,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/session_launcher_test.go",
-        "line": 222,
-        "endLine": 243,
+        "line": 221,
+        "endLine": 242,
         "proves": "Promoting a sub-workspace submits it once as the main workspace.",
         "limits": "Checks the view callback payload.",
-        "reviewedHash": "d2a35f3d77fc4e93d3a29699a8d0fc9aa05f053d9649c768855ac0603b9c8c4b",
+        "reviewedHash": "46981b245e3285170d462332faf23ee2b688ffcdcf2d767010b27ab4445dcca3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.202917214Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.671973552Z",
           "scope": "TestSessionLauncherPromotesSubWorkspace",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21330,11 +21355,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f0ebd5bd16ae25ef8ac2e6d57a1b65265a5e15ce0a43f5a3b0a1f88eeb505f7c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.520738869Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.331844553Z",
           "scope": "TestCardEditorPromotesSubWorkspace",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21343,18 +21368,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/session_launcher_test.go",
-        "line": 245,
-        "endLine": 275,
+        "line": 244,
+        "endLine": 274,
         "proves": "Ctrl+C produces the same command type in both pickers.",
         "limits": "Checks the main workspace picker.",
-        "reviewedHash": "d2a35f3d77fc4e93d3a29699a8d0fc9aa05f053d9649c768855ac0603b9c8c4b",
+        "reviewedHash": "46981b245e3285170d462332faf23ee2b688ffcdcf2d767010b27ab4445dcca3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.209100404Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.679279632Z",
           "scope": "TestWorkspacePickerCtrlCMatchesEditor",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21364,17 +21389,17 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "file": "internal/ui/views/workspace_picker_test.go",
         "line": 180,
-        "endLine": 208,
+        "endLine": 207,
         "proves": "Escape clears the query before cancelling the shared picker.",
         "limits": "Calls the picker model directly.",
-        "reviewedHash": "2b3e2e4efc955282f3e19101aa8d0a0576dd8a48c9488d80067e56e1cab7c9b2",
+        "reviewedHash": "598e9b69e867b06354b1cf0fea8d3794a55d8d293d9aec2de0a16af0ed66dfc0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.29351007Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.766321566Z",
           "scope": "TestWorkspacePicker_EscapeBehavior",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21383,18 +21408,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/workspace_picker_test.go",
-        "line": 341,
-        "endLine": 361,
+        "line": 332,
+        "endLine": 352,
         "proves": "Exercises the shared picker with a small terminal size.",
         "limits": "Does not assert the full launch form layout.",
-        "reviewedHash": "2b3e2e4efc955282f3e19101aa8d0a0576dd8a48c9488d80067e56e1cab7c9b2",
+        "reviewedHash": "598e9b69e867b06354b1cf0fea8d3794a55d8d293d9aec2de0a16af0ed66dfc0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.325034419Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.790038915Z",
           "scope": "TestWorkspacePicker_SmallTerminal",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21403,18 +21428,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/mcp/server_test.go",
-        "line": 352,
-        "endLine": 982,
+        "line": 351,
+        "endLine": 981,
         "proves": "Uses real HTTP discovery to launch with an unreferenced main workspace and two ordered sub-workspaces. Checks the copied files, excluded default, identical replay, reordered-ID conflict and no-grant discovery denial.",
         "limits": "Uses local directories and a generic test process without a model provider.",
-        "reviewedHash": "5b87cbbbe6c9ed9106d9e8879ad7c3475db7ef54dab4577a59f851ef1dabb63c",
+        "reviewedHash": "b7997a0b54276a0f0edb3e3da37b2e72068a3d31a495a4e678f5eaedcea61e9e",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.315060791Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.390316881Z",
           "scope": "TestRealServiceLifecycleResultsOverMCP",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21423,18 +21448,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 164,
-        "endLine": 504,
+        "line": 163,
+        "endLine": 503,
         "proves": "Repeated create requests replay, and changed workspace IDs conflict.",
         "limits": "Checks the service operation runner.",
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.389421627Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.292721479Z",
           "scope": "TestOperationRunnerCreatesOnceAndReplaysRequest",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21443,18 +21468,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/membership_internal_test.go",
-        "line": 403,
-        "endLine": 458,
+        "line": 401,
+        "endLine": 456,
         "proves": "A card changed during activation cannot publish an obsolete launch.",
         "limits": "Exercises the retained admission rule on the default path.",
-        "reviewedHash": "0dd6f429df1c49e49f20531cd12413fe58665a2c7f9c328401e52a5144bfa93a",
+        "reviewedHash": "82f75295c314232d04ead20d2ea239f99f55b0204d1cb05f292a6e48e58a0a65",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.216324162Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.439247216Z",
           "scope": "TestScopedLaunchRevalidatesChangedCardBeforePublication",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21463,18 +21488,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/session/workspace_test.go",
-        "line": 1051,
-        "endLine": 1101,
+        "line": 1046,
+        "endLine": 1096,
         "proves": "A later main-only launch reports no selected copies while preserving the shared manifest.",
         "limits": "Uses the manager directly.",
-        "reviewedHash": "2f545ae7e635830a45b936d89f947a3a9e93e68881302c487a0c789d015608a3",
+        "reviewedHash": "af5fd67ba8e04ae1a358ee6b722d9033507b8ffa45b0cff04c7dc33884830ed3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:16.039471734Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.534620923Z",
           "scope": "TestSharedWorkspaceLaunchMetadataTracksSelection",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21483,18 +21508,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/session/workspace_test.go",
-        "line": 402,
-        "endLine": 471,
+        "line": 401,
+        "endLine": 470,
         "proves": "Managed copies persist and retain edits through another launch.",
         "limits": "Uses the manager directly.",
-        "reviewedHash": "2f545ae7e635830a45b936d89f947a3a9e93e68881302c487a0c789d015608a3",
+        "reviewedHash": "af5fd67ba8e04ae1a358ee6b722d9033507b8ffa45b0cff04c7dc33884830ed3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:15.722810408Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.225717881Z",
           "scope": "TestLaunchCopiesSubWorkspaceAndRetainsManagedEdits",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21503,18 +21528,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/session/workspace_test.go",
-        "line": 473,
-        "endLine": 506,
+        "line": 472,
+        "endLine": 505,
         "proves": "Failed temporary preparation removes the new session root.",
         "limits": "Uses an induced manager failure.",
-        "reviewedHash": "2f545ae7e635830a45b936d89f947a3a9e93e68881302c487a0c789d015608a3",
+        "reviewedHash": "af5fd67ba8e04ae1a358ee6b722d9033507b8ffa45b0cff04c7dc33884830ed3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:15.733666417Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.236296851Z",
           "scope": "TestFailedTemporaryLaunchRemovesSessionRoot",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21530,11 +21555,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e2870b54ecd260896b9782a8394e38f4a5c45eaa20ac8eb8d091c43fdc74aff7",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:57.140811775Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.904124242Z",
           "scope": "TestLaunchWorkspaceOverridesDoNotChangeCard",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21543,18 +21568,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/api/service_test.go",
-        "line": 1501,
-        "endLine": 1579,
+        "line": 1496,
+        "endLine": 1574,
         "proves": "Relaunch reuses saved paths after card changes.",
         "limits": "Exercises the retained default launch path.",
-        "reviewedHash": "2b0a620c18c217b1e0082180dbe92a4af5b8ea9745c4ef12830588d1e3e1c9ef",
+        "reviewedHash": "c6453df71d9ca6d73e5d1215009cef84d01aefbba4ace7fae90b561fe14406b3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.941826163Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.731946642Z",
           "scope": "TestServiceRelaunchPreservesSavedWorkspaceIdentity",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21567,14 +21592,14 @@ window.APPEDIA_CONTENT = {
         "endLine": 151,
         "proves": "The confirmation reaches launch completion through coordinator and service.",
         "limits": "Local test fixture without a native provider.",
-        "reviewedHash": "b490df4ae553b790329f3356c2a722efae0de8f9e8c9dd01b0b0163d12b0b91e",
+        "reviewedHash": "ed020520e7c9e4b1ed13e7249bcbdb62d1b7ba8c08cb180866fafe42061dc936",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.061969688Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.455236121Z",
           "scope": "TestFullSessionLaunchFlow",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21583,18 +21608,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/session_launcher_test.go",
-        "line": 53,
-        "endLine": 97,
+        "line": 52,
+        "endLine": 96,
         "proves": "A persistence warning still permits naming and attachment.",
         "limits": "Uses a supplied lifecycle result.",
-        "reviewedHash": "d2a35f3d77fc4e93d3a29699a8d0fc9aa05f053d9649c768855ac0603b9c8c4b",
+        "reviewedHash": "46981b245e3285170d462332faf23ee2b688ffcdcf2d767010b27ab4445dcca3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.195165904Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.671822572Z",
           "scope": "TestSessionLauncher_PersistFailureStillOffersAttach",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21610,11 +21635,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "1eb2ad707fba0f9ea2e834c060e43bcfc66b24ba51842ed270ef37bf192295f0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:57.166534414Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.92447417Z",
           "scope": "TestListWorkspacesAuthorizationAndRegistry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21630,11 +21655,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "9ae8d1dc1a1c03913409bba5ce082e3cd25246c99ecb5330b75f599c31681e66",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.463138648Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.602951119Z",
           "scope": "TestDashboardScopeOverHTTP",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21645,16 +21670,16 @@ window.APPEDIA_CONTENT = {
         "limits": "Uses the discovery registrar fixture.",
         "method": "automated",
         "integration": "project",
-        "line": 229,
-        "endLine": 349,
-        "reviewedHash": "5b87cbbbe6c9ed9106d9e8879ad7c3475db7ef54dab4577a59f851ef1dabb63c",
+        "line": 228,
+        "endLine": 348,
+        "reviewedHash": "b7997a0b54276a0f0edb3e3da37b2e72068a3d31a495a4e678f5eaedcea61e9e",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.534347825Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.726231102Z",
           "scope": "TestMCPRegistersLifecycleAndDiscoveryTools",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21665,16 +21690,16 @@ window.APPEDIA_CONTENT = {
         "limits": "Uses an injected error from the discovery registrar fixture.",
         "method": "automated",
         "integration": "project",
-        "line": 1052,
-        "endLine": 1085,
-        "reviewedHash": "5b87cbbbe6c9ed9106d9e8879ad7c3475db7ef54dab4577a59f851ef1dabb63c",
+        "line": 1050,
+        "endLine": 1083,
+        "reviewedHash": "b7997a0b54276a0f0edb3e3da37b2e72068a3d31a495a4e678f5eaedcea61e9e",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.35506457Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.414402029Z",
           "scope": "TestMCPWorkspaceDiscoveryReadFailure",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21690,11 +21715,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "282c6f1669d6b1e6367aa25a4f9cc1c505c59ba192a9ca2876ffe07c9045b616",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:57.200447492Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:23.956491448Z",
           "scope": "TestCardEditorChoicesSkillSources",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21710,11 +21735,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "dcb43269072cd82f170298b0f42b5df91341b79520a3c25ef3b8dbd3c68602fa",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.383311344Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.963359416Z",
           "scope": "TestSkillLabelsRemainDistinctWhenRendered",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21730,11 +21755,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "dcb43269072cd82f170298b0f42b5df91341b79520a3c25ef3b8dbd3c68602fa",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.389285224Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.970244255Z",
           "scope": "TestSkillLabelsDistinguishSanitizedSources",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21750,11 +21775,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "dcb43269072cd82f170298b0f42b5df91341b79520a3c25ef3b8dbd3c68602fa",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.428501432Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.999246044Z",
           "scope": "TestDiscoveredDeepSourcesKeepDistinguishingComponents",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21770,11 +21795,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "dcb43269072cd82f170298b0f42b5df91341b79520a3c25ef3b8dbd3c68602fa",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.423001692Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.995839283Z",
           "scope": "TestFittedSkillCollisionsRemainDistinctWhileFiltered",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21790,11 +21815,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "dcb43269072cd82f170298b0f42b5df91341b79520a3c25ef3b8dbd3c68602fa",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.380775034Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.961019816Z",
           "scope": "TestCardEditorSkillLabelsAndSelections",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21803,18 +21828,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/views/card_editor_test.go",
-        "line": 138,
-        "endLine": 158,
+        "line": 137,
+        "endLine": 157,
         "proves": "Checks that Space toggles the visible skill after a selected-only list shrinks.",
         "limits": "Existing unchanged key-handler test.",
-        "reviewedHash": "ea3731dd18253155280647a4c78b98ef9b808b9de498ca3f60f679aa78fdc0e2",
+        "reviewedHash": "4d71f6568bd513c724f263694ca54d4d897d8c25995e4866659b6398ab75307b",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.454503131Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.025583662Z",
           "scope": "TestSelectedOnlySkillCursorNormalizesAfterRegistryRefresh",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21830,11 +21855,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "866ca5815242d4ac47d16460baaf65e10492424db3c1c95db7abc1cba2d8fb98",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.867612057Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.612584267Z",
           "scope": "TestFittedLabelsCachedAcrossRedraws",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21850,11 +21875,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.200612119Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.438036729Z",
           "scope": "TestEditorSavesDuplicateSkillIDsAndCanonicalNames",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21870,11 +21895,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "dcb43269072cd82f170298b0f42b5df91341b79520a3c25ef3b8dbd3c68602fa",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.387701754Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.967946905Z",
           "scope": "TestDecoratedMCPCLIAutoSelection",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21930,11 +21955,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.342602016Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.928777428Z",
           "scope": "TestCardEditorScrolledResizeKeepsPhotoWhole",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21950,11 +21975,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.134520515Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.767782858Z",
           "scope": "TestCardEditorPuppetPhotoFrameOnResize",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21970,11 +21995,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.163675734Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.791733106Z",
           "scope": "TestCardEditorPuppetPhotoCentersAndClipsArt",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -21990,11 +22015,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.998489211Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.674534473Z",
           "scope": "TestCardEditorFrameAndCapabilityColumns",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22010,11 +22035,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.958770592Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.644084625Z",
           "scope": "TestCardEditorGrowsCapabilityPanesUpToTwentyItems",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22030,11 +22055,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.974440602Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.655653184Z",
           "scope": "TestCardEditorRemovesGapsBeforeShrinkingCapabilityPanes",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22050,11 +22075,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "0b71a24812fa78f55138dd11396b2b47a9f3984b967283fbb3457c1d71cf5bca",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.136346665Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.864455762Z",
           "scope": "TestCardEditorUsesTerminalHeightWithAndWithoutError",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22110,11 +22135,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.962104302Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.646940335Z",
           "scope": "TestCardEditorAlignsShortAndOverflowingLists",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22130,11 +22155,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "91899b6190197ff0240526a565812badb921396b315db51a216d72a438d76614",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.686299108Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.807243156Z",
           "scope": "TestAgyResumeRegistry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22150,31 +22175,31 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "91899b6190197ff0240526a565812badb921396b315db51a216d72a438d76614",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.688855418Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.811271566Z",
           "scope": "TestAgyTrustPreservesSettingsAndRemovesExactPaths",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-invalid",
         "name": "TestAgyTrustInvalid",
         "file": "internal/driver/trust_test.go",
-        "line": 537,
-        "endLine": 552,
+        "line": 533,
+        "endLine": 548,
         "method": "automated",
         "integration": "project",
         "proves": "Malformed input and invalid trust field types leave settings unchanged.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "d1a5ed896258386c5b04c0ece48d45d2f51d841ee714a7047492940c9e8126eb",
+        "reviewedHash": "4b878a8f11472af9aff53298953cfe1d255fd9ebe1e7a2c5ae025f2f3bcd55c1",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.685204159Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.803135367Z",
           "scope": "TestAgyTrustInvalid",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22190,11 +22215,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "91899b6190197ff0240526a565812badb921396b315db51a216d72a438d76614",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.701708578Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.817927826Z",
           "scope": "TestAgyTrustUpdatesSettingsSymlinkTarget",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22207,14 +22232,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "The simulated child observes trust before spawn and gets the correct fresh, resume, and new-conversation arguments.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "9ac76ca39ac353afc9252bc43bada20bc94abdf0cb08544d0b3f361234eeb464",
+        "reviewedHash": "a6bf86a1444e2ad9428b203c7d20648d6de041d6deb4c2941c3b71ca96f9adeb",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.053513682Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.74322299Z",
           "scope": "TestAgyResumeLifecycleUsesSelectedNativeID",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22227,74 +22252,74 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Codex and Claude grants survive a switch and restart, then both are removed after the failed cleanup is retried.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "309c4477301fb91a021c4219283ddd157d452b44fcec58256a69ff223c98001f",
+        "reviewedHash": "63a8c2ef6b76add82e61cfd423dc170d635be6d7e8b7bd1ce11429f1e04fa84d",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.427560475Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:30.94921965Z",
           "scope": "TestTemporarySessionTrustCleanupSurvivesRestartAndCanRetry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-original",
         "name": "TestNonTemporarySessionDeletionPreservesTrust",
         "file": "internal/session/trust_removal_test.go",
-        "line": 183,
-        "endLine": 213,
+        "line": 182,
+        "endLine": 212,
         "method": "automated",
         "integration": "project",
         "proves": "Original workspace deletion retains existing Codex and Claude trust.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "309c4477301fb91a021c4219283ddd157d452b44fcec58256a69ff223c98001f",
+        "reviewedHash": "63a8c2ef6b76add82e61cfd423dc170d635be6d7e8b7bd1ce11429f1e04fa84d",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.432527985Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:30.95669905Z",
           "scope": "TestNonTemporarySessionDeletionPreservesTrust",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-generic",
         "name": "TestTemporaryGenericTrustIgnoresAllMalformedSettings",
         "file": "internal/session/workspace_trust_review_test.go",
-        "line": 40,
-        "endLine": 59,
+        "line": 39,
+        "endLine": 58,
         "method": "automated",
         "integration": "project",
         "proves": "A new generic-only temporary session deletes successfully with all supported provider settings malformed.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "89cf415f4e9e0438b97eff9fc085d13cd35f3b2d517c4e56c32493d068e64a29",
+        "reviewedHash": "0c586f63d0cb0d6944cbf3926df3be700ef73ab9ebcbfa8bddeb273a1ffb27d5",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:16.051249724Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.539904332Z",
           "scope": "TestTemporaryGenericTrustIgnoresAllMalformedSettings",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-legacy",
         "name": "TestLegacyTrustSweepAfterSwitchContinuesPastErrors",
         "file": "internal/session/workspace_trust_review_test.go",
-        "line": 96,
-        "endLine": 153,
+        "line": 93,
+        "endLine": 150,
         "method": "automated",
         "integration": "project",
         "proves": "A legacy session without a checkpoint still sweeps all drivers after a switch and continues past a real error.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "89cf415f4e9e0438b97eff9fc085d13cd35f3b2d517c4e56c32493d068e64a29",
+        "reviewedHash": "0c586f63d0cb0d6944cbf3926df3be700ef73ab9ebcbfa8bddeb273a1ffb27d5",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:16.074072982Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.559126851Z",
           "scope": "TestLegacyTrustSweepAfterSwitchContinuesPastErrors",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22307,14 +22332,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "In both empty and tracked cases, rollback uses the validated records even when the checkpoint disappears after being opened.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "7ee223184747faaa7f0fe9f02940e8508f765b09687eb74b00818bcd733a711a",
+        "reviewedHash": "4548590d22e3d00a164f3d2e5d1dfaf2d87e7a42f9028ab1157409338ef37bdd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.010726094Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.700685213Z",
           "scope": "TestFailedLaunchUsesValidatedTrustWhenRecordDisappears",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22327,194 +22352,194 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "A new launch recreates its tracking record before preparation if it was removed during workspace setup.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "76b096b18baa8ec4c819e896b9ea6f3024b3d8aca192fa04fde94f8b0884441d",
+        "reviewedHash": "659357279ca08b0dc2b0ebeee0d3c093019c1b78215443bb07bcfa24d0a06afb",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:16.121823871Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.595177149Z",
           "scope": "TestNewLaunchRestoresMissingTrustRecordBeforePreparation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-mismatch",
         "name": "TestFailedLaunchRejectsSiblingTrustRecord",
         "file": "internal/session/workspace_trust_rollback_test.go",
-        "line": 71,
-        "endLine": 132,
+        "line": 70,
+        "endLine": 131,
         "method": "automated",
         "integration": "project",
         "proves": "Rollback refuses to use a checkpoint bound to a sibling directory.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "76b096b18baa8ec4c819e896b9ea6f3024b3d8aca192fa04fde94f8b0884441d",
+        "reviewedHash": "659357279ca08b0dc2b0ebeee0d3c093019c1b78215443bb07bcfa24d0a06afb",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:16.12750764Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.599318538Z",
           "scope": "TestFailedLaunchRejectsSiblingTrustRecord",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-missing",
         "name": "TestFailedLaunchRetainsWorkspaceWhenTrustRecordDisappearsAfterPreparation",
         "file": "internal/session/workspace_trust_rollback_test.go",
-        "line": 135,
-        "endLine": 181,
+        "line": 133,
+        "endLine": 179,
         "method": "automated",
         "integration": "project",
         "proves": "When the checkpoint is already missing at validation after preparation, rollback reports unresolved cleanup and retains the workspace.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "76b096b18baa8ec4c819e896b9ea6f3024b3d8aca192fa04fde94f8b0884441d",
+        "reviewedHash": "659357279ca08b0dc2b0ebeee0d3c093019c1b78215443bb07bcfa24d0a06afb",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:16.1350783Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.603589358Z",
           "scope": "TestFailedLaunchRetainsWorkspaceWhenTrustRecordDisappearsAfterPreparation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-nowrite",
         "name": "TestAgyPreRenameFailurePreservesOnlyEarlierTrust",
         "file": "internal/session/trust_removal_test.go",
-        "line": 384,
-        "endLine": 477,
+        "line": 382,
+        "endLine": 475,
         "method": "automated",
         "integration": "project",
         "proves": "A proven pre-rename failure clears a first obligation and retains an earlier one.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "309c4477301fb91a021c4219283ddd157d452b44fcec58256a69ff223c98001f",
+        "reviewedHash": "63a8c2ef6b76add82e61cfd423dc170d635be6d7e8b7bd1ce11429f1e04fa84d",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:05.491455072Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.015372876Z",
           "scope": "TestAgyPreRenameFailurePreservesOnlyEarlierTrust",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-uncertain",
         "name": "TestUncertainPreparationKeepsTrustObligation",
         "file": "internal/session/workspace_trust_review_test.go",
-        "line": 216,
-        "endLine": 275,
+        "line": 211,
+        "endLine": 270,
         "method": "automated",
         "integration": "project",
         "proves": "A simulated uncertain write preserves its cleanup obligation until removal succeeds.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "89cf415f4e9e0438b97eff9fc085d13cd35f3b2d517c4e56c32493d068e64a29",
+        "reviewedHash": "0c586f63d0cb0d6944cbf3926df3be700ef73ab9ebcbfa8bddeb273a1ffb27d5",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:16.092647412Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.57076487Z",
           "scope": "TestUncertainPreparationKeepsTrustObligation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-checkpoint",
         "name": "TestTrustCleanupCheckpointSurvivesResidualRetry",
         "file": "internal/session/workspace_trust_review_test.go",
-        "line": 156,
-        "endLine": 213,
+        "line": 152,
+        "endLine": 209,
         "method": "automated",
         "integration": "project",
         "proves": "A session-record deletion failure leaves an empty checkpoint, so residual retry skips unrelated settings.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "89cf415f4e9e0438b97eff9fc085d13cd35f3b2d517c4e56c32493d068e64a29",
+        "reviewedHash": "0c586f63d0cb0d6944cbf3926df3be700ef73ab9ebcbfa8bddeb273a1ffb27d5",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:16.083150292Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:41.564583301Z",
           "scope": "TestTrustCleanupCheckpointSurvivesResidualRetry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-overlap",
         "name": "TestOverlappingDashboardCascadesRetainSharedCheckpoints",
         "file": "internal/api/dashboard_deletion_internal_test.go",
-        "line": 340,
-        "endLine": 433,
+        "line": 338,
+        "endLine": 431,
         "method": "automated",
         "integration": "project",
         "proves": "Completing the first dashboard cascade retains the checkpoint until the second cascade also finishes.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "dc5ee65b18a9fe15601712974cc5a67724b4bd355b5e65b6fe6079eb5d062ef7",
+        "reviewedHash": "ceae73c3676297180c79abdbbbd56e8606a66dfdf0a3333e08351a7f4e208b08",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.709100374Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.135313445Z",
           "scope": "TestOverlappingDashboardCascadesRetainSharedCheckpoints",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-card",
         "name": "TestDashboardAndCardCascadesSharePendingTrustCheckpoint",
         "file": "internal/api/card_cleanup_internal_test.go",
-        "line": 226,
-        "endLine": 294,
+        "line": 224,
+        "endLine": 292,
         "method": "automated",
         "integration": "project",
         "proves": "Overlapping card and dashboard cascades preserve evidence for their shared pending workspace.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "b52f2d3dd2585929ba9f1192713254a8539d9ecb307988d26e7abb7ea592589e",
+        "reviewedHash": "8aad293fd8a86452c22beecf9bf6b8834110717563fdb5e8457f77110f936f85",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.152765781Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.350127485Z",
           "scope": "TestDashboardAndCardCascadesSharePendingTrustCheckpoint",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-finalized",
         "name": "TestDashboardFinalizedCheckpointRetirementCanRetry",
         "file": "internal/api/dashboard_deletion_internal_test.go",
-        "line": 458,
-        "endLine": 541,
+        "line": 456,
+        "endLine": 539,
         "method": "automated",
         "integration": "project",
         "proves": "Startup reclaims a finalized cascade checkpoint, and a retry keeps errors from unrelated damaged records out of the deletion result.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "dc5ee65b18a9fe15601712974cc5a67724b4bd355b5e65b6fe6079eb5d062ef7",
+        "reviewedHash": "ceae73c3676297180c79abdbbbd56e8606a66dfdf0a3333e08351a7f4e208b08",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.7869066Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.183417532Z",
           "scope": "TestDashboardFinalizedCheckpointRetirementCanRetry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "agy-trust-legacy-path",
         "name": "TestDashboardLegacyRelativeWorkspaceRetry",
         "file": "internal/api/dashboard_deletion_internal_test.go",
-        "line": 544,
-        "endLine": 620,
+        "line": 541,
+        "endLine": 617,
         "method": "automated",
         "integration": "project",
         "proves": "A checkpoint written from a legacy relative path survives replay using the absolute manifest path.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "dc5ee65b18a9fe15601712974cc5a67724b4bd355b5e65b6fe6079eb5d062ef7",
+        "reviewedHash": "ceae73c3676297180c79abdbbbd56e8606a66dfdf0a3333e08351a7f4e208b08",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.825873989Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.21233607Z",
           "scope": "TestDashboardLegacyRelativeWorkspaceRetry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22527,14 +22552,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "An unreadable sessions directory is reported and the existing checkpoint survives.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "c305f5677e497d56cb4686b587006ea5138d97eeae59a134a7d510c3dbc6d11d",
+        "reviewedHash": "1dc68c2d776f8825dc6cb57120f00f73ee67c32951ecc8440733a5a57e69cd47",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.015165993Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.704438283Z",
           "scope": "TestUnreadableSessionsDirectoryPreservesCheckpoint",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22547,14 +22572,14 @@ window.APPEDIA_CONTENT = {
         "integration": "project",
         "proves": "Unrelated startup errors defer retirement without failing completed deletion, while a target trust error remains visible.",
         "limits": "Isolated Go fixture with simulated agents where a process is needed.",
-        "reviewedHash": "c305f5677e497d56cb4686b587006ea5138d97eeae59a134a7d510c3dbc6d11d",
+        "reviewedHash": "1dc68c2d776f8825dc6cb57120f00f73ee67c32951ecc8440733a5a57e69cd47",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:59.020471193Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:24.707682642Z",
           "scope": "TestIncompleteInventoryDoesNotFailTargetedDeletion",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22570,11 +22595,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.210544059Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.449399568Z",
           "scope": "TestDuplicateCardDraftCreatesIndependentCard",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22590,11 +22615,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "2c807c20a282cf58dcdbdb02b590ca2d9db094081a90bd7007a8a9e77d3248c6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.223306728Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.455548098Z",
           "scope": "TestDuplicateSharedForeignCardBelongsToCurrentDashboard",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22610,11 +22635,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "0b71a24812fa78f55138dd11396b2b47a9f3984b967283fbb3457c1d71cf5bca",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.337529037Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.092063218Z",
           "scope": "TestDuplicateCardEditorUsesCreateAndRejectsStaleLoad",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22630,31 +22655,31 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "0b71a24812fa78f55138dd11396b2b47a9f3984b967283fbb3457c1d71cf5bca",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.370941215Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.108478107Z",
           "scope": "TestDuplicateEditorReloadPreservesSourceAndCreatePath",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
         "id": "duplicate-guide-shortcut",
         "file": "internal/ui/views/dashboard_test.go",
         "name": "TestDashboardDuplicateShortcut",
-        "line": 744,
-        "endLine": 803,
+        "line": 738,
+        "endLine": 797,
         "method": "automated",
         "integration": "project",
         "proves": "Covers search, filtered selection, Sessions focus, empty and deletion-retry cases, and visible card and navigation hints at 80 columns.",
         "limits": "Exercises the dashboard model and rendered text.",
-        "reviewedHash": "b39fb470a3646f97660116c9a91879995aa71916ed517e5b363e16c93463b5fb",
+        "reviewedHash": "f8a645c3065f5572ff7480cfbaf7b80037a212b3227b3f305dc6bc6ec2623ead",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.703807469Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.509299523Z",
           "scope": "TestDashboardDuplicateShortcut",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22670,11 +22695,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6fa38ce61fc3290e8451f32e8e294bc7147779e5da117f23086f00efed2b645f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.423299701Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.284237577Z",
           "scope": "TestScopedDashboardFooterKeepsBackNavigationAtMinimumWidth",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22690,11 +22715,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "0b71a24812fa78f55138dd11396b2b47a9f3984b967283fbb3457c1d71cf5bca",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.108562856Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.838434603Z",
           "scope": "TestCardEditorAsyncRejectsOldLoadsAndFailedReloadRetainsDraft",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22710,11 +22735,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f02f16b48d384873f424003f476593e81bc21c934ad0eec04ce9139db93d8646",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.260944507Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.121407305Z",
           "scope": "TestSessionCenterReportAttribution",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22730,11 +22755,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6fa38ce61fc3290e8451f32e8e294bc7147779e5da117f23086f00efed2b645f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:07.480531626Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.823979617Z",
           "scope": "TestDashboardOlderReportAtHeaderBreakpoint",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22750,11 +22775,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6fa38ce61fc3290e8451f32e8e294bc7147779e5da117f23086f00efed2b645f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:07.512624244Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.840335945Z",
           "scope": "TestDashboardCompactWideReportPreview",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22770,11 +22795,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7b4527169a20204075f52ca1f85cb9e386b2d74fbec9c037454a8f6df50f4a0c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.444492875Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.595922868Z",
           "scope": "TestCenterWorkspaceLinkedWorktreeStatus",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22790,11 +22815,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "bf35b1bca9b3f809c40bd6d1dcc7b7be5fae4bb3ba5d9c6c5d4d4a65f35da188",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.604507212Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.758685869Z",
           "scope": "TestCenterReportsKeepAgentAttributionAcrossSwitches",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22810,11 +22835,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6fa38ce61fc3290e8451f32e8e294bc7147779e5da117f23086f00efed2b645f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:07.427479168Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:31.782269609Z",
           "scope": "TestDashboardReportsShowEachRecordedAgent",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22823,18 +22848,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/components/card_list_test.go",
-        "line": 241,
-        "endLine": 251,
+        "line": 235,
+        "endLine": 245,
         "proves": "Checks that selected and unselected cards match the delegate height at three widths with a wide capability name.",
         "limits": "Uses a fixture card and the component renderer.",
-        "reviewedHash": "3eb6d95c7b4012daf1827b5b9aeb26072ff9e03909a23dcfdae99c4c6a17f79c",
+        "reviewedHash": "b08a00c2a2b325da1334b88dff079b23c3a1d836578009a1d82cc0ea2e7038a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.923797515Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.712472741Z",
           "scope": "TestCardListRenderedHeight",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22843,18 +22868,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/components/card_list_test.go",
-        "line": 253,
-        "endLine": 279,
+        "line": 247,
+        "endLine": 273,
         "proves": "Checks page totals, visible names and complete borders at 13, 14, 20 and 21 rows.",
         "limits": "Checks the first page of a four-card fixture.",
-        "reviewedHash": "3eb6d95c7b4012daf1827b5b9aeb26072ff9e03909a23dcfdae99c4c6a17f79c",
+        "reviewedHash": "b08a00c2a2b325da1334b88dff079b23c3a1d836578009a1d82cc0ea2e7038a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.935670314Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.722332091Z",
           "scope": "TestCardListPaginationCapacity",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22863,18 +22888,18 @@ window.APPEDIA_CONTENT = {
         "method": "automated",
         "integration": "project",
         "file": "internal/ui/components/card_list_test.go",
-        "line": 281,
-        "endLine": 304,
+        "line": 275,
+        "endLine": 298,
         "proves": "Checks selected card identity after resize and refresh, one match, empty results and clearing the search.",
         "limits": "Uses the card list model directly.",
-        "reviewedHash": "3eb6d95c7b4012daf1827b5b9aeb26072ff9e03909a23dcfdae99c4c6a17f79c",
+        "reviewedHash": "b08a00c2a2b325da1334b88dff079b23c3a1d836578009a1d82cc0ea2e7038a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.935697824Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.73224142Z",
           "scope": "TestCardListSelectionAfterRefreshAndFilter",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22890,11 +22915,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6fa38ce61fc3290e8451f32e8e294bc7147779e5da117f23086f00efed2b645f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:09.592833204Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:33.423210148Z",
           "scope": "TestDashboardCardPaginationAtMinimumSize",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22910,11 +22935,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "edfeba77b39879f395a949d1bfa86efe026ef70a283954ded648396c9420789e",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.129549912Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.992868793Z",
           "scope": "TestRenderCardItemStaysIntactAcrossWidths",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22973,11 +22998,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e1dbfc1acf2587418c4cbdd833dad44aaa3f7ccb717dd9ccddfdd9baf40d17a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.245612262Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.716219069Z",
           "scope": "TestSettingsInventoryWrapsLongEntries",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -22994,11 +23019,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e1dbfc1acf2587418c4cbdd833dad44aaa3f7ccb717dd9ccddfdd9baf40d17a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.210285824Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.680225772Z",
           "scope": "TestSettingsInventoryRetentionAndScrolling",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23015,11 +23040,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.533599461Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:28.964177112Z",
           "scope": "TestSettingsManagersPreserveDraft",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23036,11 +23061,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.656348545Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.072088295Z",
           "scope": "TestSettingsInventoryUpdatesOnExternalConfigChange",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23057,11 +23082,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.54549937Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:28.979293141Z",
           "scope": "TestSettingsInventoryRejectsStaleResponses",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23078,11 +23103,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.578548999Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.007612979Z",
           "scope": "TestSettingsRejectsStaleManagerBack",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23099,11 +23124,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "307102596986bfaa4e425713d88cb67ba41ca774cdb04c3d6cc5ad3f6c730b8f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:02.625675216Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.045826467Z",
           "scope": "TestMCPFormRejectsStaleBack",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23120,11 +23145,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "16494ae86ce4167cdd745f622ef79c8da34acfcd5b606be2a75c31d67aceb175",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.379283634Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.737969544Z",
           "scope": "TestSettingsRefreshAfterLateMCPMutation",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23141,11 +23166,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "16494ae86ce4167cdd745f622ef79c8da34acfcd5b606be2a75c31d67aceb175",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:03.340529136Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:29.707268226Z",
           "scope": "TestMCPManagerDuplicateOpenReturnsToDashboard",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23162,11 +23187,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "09e57a5f2a241f18b876a8ce36208727a135b958083868fcce9a47037811a5b7",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.246082452Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.716433809Z",
           "scope": "TestSettingsView_TerminalCommandFocusSaveAndCancel",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23183,11 +23208,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "09e57a5f2a241f18b876a8ce36208727a135b958083868fcce9a47037811a5b7",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.251515522Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.725058359Z",
           "scope": "TestSettingsEditSpacingAdaptsToHeight",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23225,11 +23250,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "839e68cd2b96b086866f4d4d6d6979a01ef5fc1d6325e28b5545d31b2a7d92c5",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.420515363Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.273968387Z",
           "scope": "TestMessageComposerFocusSubmitAndFit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23246,11 +23271,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "839e68cd2b96b086866f4d4d6d6979a01ef5fc1d6325e28b5545d31b2a7d92c5",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.425731073Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.276156017Z",
           "scope": "TestMessageComposerPendingFreezesPasteUntilFailure",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23267,11 +23292,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "df82c5ede5ec408708185c90ec9731535e06e3922dd7891b9c960df27787c55c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.077572097Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.608905436Z",
           "scope": "TestDeliveryFeedbackFitsMinimumDashboard",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23288,11 +23313,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.279971339Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.495727783Z",
           "scope": "TestDelayedMessageUsesSharedDeliveryQueue",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23309,11 +23334,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.25055858Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.476916314Z",
           "scope": "TestNextClockTimeHandlesDaylightSaving",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23330,11 +23355,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.391960191Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.568348617Z",
           "scope": "TestAtMessageRespondsToForwardClockChange",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23351,11 +23376,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:53.508253852Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:20.684913459Z",
           "scope": "TestNextOccurrenceUsesRemainingTimeAcrossClockDomains",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23372,11 +23397,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:53.519920882Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:20.695600688Z",
           "scope": "TestOneShotsRejectUnavailableOperationJournal",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23393,11 +23418,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "06b1b7dc77e3c4d0c547e136d408fb89fd3a19e1389ae9119ac9669d3b23ce62",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:01.682479677Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:27.254285187Z",
           "scope": "TestRecurringSchedulePersistenceClaimAndCleanup",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23414,11 +23439,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "06b1b7dc77e3c4d0c547e136d408fb89fd3a19e1389ae9119ac9669d3b23ce62",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:01.682505928Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:27.254613076Z",
           "scope": "TestRecurringScheduleClaimFailureDoesNotAdvance",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23435,11 +23460,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.308272758Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.507015762Z",
           "scope": "TestRecurringScheduleSkipsMissedTicksOnRestart",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23456,11 +23481,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.357654756Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.5387168Z",
           "scope": "TestRecoveryDoesNotRemoveNewSchedule",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23477,11 +23502,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "0a4472e1089af7bcf8f0c7ad56ff43f300e96fbb87698a2b956b574d4f7596b2",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:56.042582682Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:22.972208799Z",
           "scope": "TestHumanAndMCPPromptsShareProcessOrder",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23498,11 +23523,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "cac850d6c89d883f65b554445a0b6c1dbb5eda8fc4e0c6b4b5ca617d57ba978d",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.874979277Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.270987807Z",
           "scope": "TestHumanDeliveryWithoutKankuroMCP",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23519,11 +23544,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:53.502029772Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:20.677054869Z",
           "scope": "TestSessionDeletionRemovesPendingOneShots",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23540,11 +23565,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:53.508215312Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:20.684877259Z",
           "scope": "TestDashboardDeletionRemovesPendingOneShots",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23561,11 +23586,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "236b72318e52e626f87a17905340942005e4beb32e1017654fe55fc65e0207b0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.250580751Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.480309744Z",
           "scope": "TestSchedulerRejectsAllModesAfterClose",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23582,11 +23607,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "df82c5ede5ec408708185c90ec9731535e06e3922dd7891b9c960df27787c55c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.101674106Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.628294815Z",
           "scope": "TestDeliveryFeedbackExpiresAfterLatestResult",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23603,11 +23628,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "df82c5ede5ec408708185c90ec9731535e06e3922dd7891b9c960df27787c55c",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.159304224Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:26.667044852Z",
           "scope": "TestDeliveryFeedbackClearsOnDashboardExit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -23663,11 +23688,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.433743076Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.542308302Z",
           "scope": "TestSyncPNGSizeLimitsAndLegacyRegistry",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 393,
         "endLine": 469
@@ -23684,11 +23709,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.437641726Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.545299091Z",
           "scope": "TestSameStemPNGPreservesTextPuppet",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 472,
         "endLine": 539
@@ -23705,11 +23730,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.306985061Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.458219737Z",
           "scope": "TestSyncPuppetsFromSources_DiscoversValidFiles",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 52,
         "endLine": 102
@@ -23723,14 +23748,14 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Rejects a named pipe and retains a valid sibling.",
         "limits": "Linux-only filesystem test.",
-        "reviewedHash": "669e301c5fcc21d193c0a167560344c6113c0a0909b8c21c7349a5640ac27a07",
+        "reviewedHash": "1d48a58225dcdec7abe44724401a18c00aa50ad095df9f2bcd537945795fffca",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.266896143Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.422146029Z",
           "scope": "TestSyncPuppetPNGSkipsFIFO",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 18,
         "endLine": 51
@@ -23747,11 +23772,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f8d97aae92cc201991fb94b62db1f038f6cfaa8e2df5c97beefd44af561541dd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.009015328Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.183412085Z",
           "scope": "TestDecodeKeepsThinTransparentStroke",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 29,
         "endLine": 49
@@ -23768,11 +23793,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "621c296640ef36185bf0a9968ab73acad8e9b5c5f22089e52016f4c4f51b18f3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.256881587Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.117679085Z",
           "scope": "TestRenderRasterColorsAndPalette",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 33,
         "endLine": 50
@@ -23789,11 +23814,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "dcfdaec822e9c8b671ddf0eedc8e3efb4c9604022153cf4423ec797e5df9afb1",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.256842037Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.117613005Z",
           "scope": "TestPuppetIDPrecedesCollidingName",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 38,
         "endLine": 64
@@ -23810,11 +23835,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.347380305Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.933927868Z",
           "scope": "TestCardEditorPreviewPuppetIDPrecedesName",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 1012,
         "endLine": 1035
@@ -23831,11 +23856,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "97a837fa8dd51e4e4012541b5c95318a219b8b547e1d636689c048ec20fc38a8",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.281106942Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.435651418Z",
           "scope": "TestPuppetSourceSyncStoresBoundedRaster",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 12,
         "endLine": 40
@@ -23852,11 +23877,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "97a837fa8dd51e4e4012541b5c95318a219b8b547e1d636689c048ec20fc38a8",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.302576582Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.454521017Z",
           "scope": "TestPuppetRegistryNormalizesRasters",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 42,
         "endLine": 72
@@ -23873,11 +23898,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f8d97aae92cc201991fb94b62db1f038f6cfaa8e2df5c97beefd44af561541dd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.008329638Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.183373315Z",
           "scope": "TestSampleFitsAndPreservesSmallImages",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 14,
         "endLine": 27
@@ -23894,11 +23919,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "621c296640ef36185bf0a9968ab73acad8e9b5c5f22089e52016f4c4f51b18f3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.256861407Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.117656715Z",
           "scope": "TestRenderRasterHalfBlocksAndBounds",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 16,
         "endLine": 31
@@ -23915,11 +23940,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f8d97aae92cc201991fb94b62db1f038f6cfaa8e2df5c97beefd44af561541dd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.009100788Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.183470295Z",
           "scope": "TestRasterShapeAndClone",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 61,
         "endLine": 81
@@ -23936,11 +23961,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.351073545Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.943295327Z",
           "scope": "TestPuppetRasterFitsCardAndPhotoIndependently",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 1037,
         "endLine": 1059
@@ -23957,11 +23982,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "deea0693e2c369e0465f85b7c3cef11d08a9d659e37a6f8bd6791ffef2250ff4",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.042943559Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.960496746Z",
           "scope": "TestFrontendBoundary",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 40,
         "endLine": 57
@@ -23978,11 +24003,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "621c296640ef36185bf0a9968ab73acad8e9b5c5f22089e52016f4c4f51b18f3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.256903997Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.117714595Z",
           "scope": "TestRenderRasterOnPaintsTransparentCells",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         },
         "line": 52,
         "endLine": 64
@@ -24001,11 +24026,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.312438481Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.461659887Z",
           "scope": "TestSyncPuppetsFromSources_TruncatesOversized",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24022,11 +24047,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.444553135Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.551271181Z",
           "scope": "TestPuppetSourceNormalizesAndBoundsText",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24043,11 +24068,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "621c296640ef36185bf0a9968ab73acad8e9b5c5f22089e52016f4c4f51b18f3",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.258777127Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.119684615Z",
           "scope": "TestRenderRasterPreferredViewport",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24064,11 +24089,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "584842f0f41c22de0204729e33b3daec2df19b75ba038c05095cda595742b6fe",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:11.176685825Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:34.647534353Z",
           "scope": "TestPuppetSelectorFullRasterAcrossResize",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24080,16 +24105,16 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Checks compact and expanded PNG widths, eight complete text rows on the expanded card and preserved card selection.",
         "limits": "Uses the list component with three synthetic cards.",
-        "line": 306,
-        "endLine": 340,
-        "reviewedHash": "3eb6d95c7b4012daf1827b5b9aeb26072ff9e03909a23dcfdae99c4c6a17f79c",
+        "line": 300,
+        "endLine": 334,
+        "reviewedHash": "b08a00c2a2b325da1334b88dff079b23c3a1d836578009a1d82cc0ea2e7038a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.942118294Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.74059349Z",
           "scope": "TestCardListResizePreservesSelectionAndArtworkBudget",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24106,11 +24131,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f02f16b48d384873f424003f476593e81bc21c934ad0eec04ce9139db93d8646",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.270973656Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.127639224Z",
           "scope": "TestSessionHeaderTextArtworkFitsWhole",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24127,11 +24152,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "6d5db9f741adacf975699d72d16b7b05f1ccaf80d6bb420149536a24eb449794",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:01:00.155835314Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:25.785292256Z",
           "scope": "TestCardEditorFaceStyleFocusKeepsFullPuppetPhoto",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24143,16 +24168,16 @@ window.APPEDIA_CONTENT = {
         "kind": "Go test",
         "proves": "Checks two compact capability rows and five expanded rows, the exact hidden counts, skills and personas, consistent borders, selection and pagination across resize.",
         "limits": "Uses an in-memory dashboard list with 15 labels on one card.",
-        "line": 350,
-        "endLine": 391,
-        "reviewedHash": "3eb6d95c7b4012daf1827b5b9aeb26072ff9e03909a23dcfdae99c4c6a17f79c",
+        "line": 344,
+        "endLine": 385,
+        "reviewedHash": "b08a00c2a2b325da1334b88dff079b23c3a1d836578009a1d82cc0ea2e7038a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.951559994Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.745704019Z",
           "scope": "TestCardListReflowsCapabilitiesOnResize",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24169,11 +24194,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "edfeba77b39879f395a949d1bfa86efe026ef70a283954ded648396c9420789e",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.131946482Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.996874412Z",
           "scope": "TestRenderCardItemRemeasuresTwoDigitOverflow",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24190,11 +24215,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "edfeba77b39879f395a949d1bfa86efe026ef70a283954ded648396c9420789e",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.131407452Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.996102992Z",
           "scope": "TestRenderCardItemSummarisesPillsThatDoNotFit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24221,20 +24246,20 @@ window.APPEDIA_CONTENT = {
         "name": "TestReadDashboardOverviewReturnsFocusedOwnedRows",
         "kind": "Integration",
         "file": "internal/api/membership_internal_test.go",
-        "line": 502,
-        "endLine": 522,
+        "line": 499,
+        "endLine": 519,
         "method": "automated",
         "integration": "project",
         "proves": "Reads a saved owned card through the real dashboard inventory service and checks its high effort.",
         "limits": "Asserts one owned card. Shared cards use the same summary mapper.",
-        "reviewedHash": "0dd6f429df1c49e49f20531cd12413fe58665a2c7f9c328401e52a5144bfa93a",
+        "reviewedHash": "82f75295c314232d04ead20d2ea239f99f55b0204d1cb05f292a6e48e58a0a65",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:51.233485851Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.464707715Z",
           "scope": "TestReadDashboardOverviewReturnsFocusedOwnedRows",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24242,20 +24267,20 @@ window.APPEDIA_CONTENT = {
         "name": "TestCardMetadataReasoningEffort",
         "kind": "Unit",
         "file": "internal/ui/components/card_list_test.go",
-        "line": 405,
-        "endLine": 425,
+        "line": 399,
+        "endLine": 419,
         "method": "automated",
         "integration": "project",
         "proves": "Checks the exact line with a configured effort, omitted effort, whitespace-only effort and the CLI default model.",
         "limits": "Renders a card from an inventory summary at a wide width.",
-        "reviewedHash": "3eb6d95c7b4012daf1827b5b9aeb26072ff9e03909a23dcfdae99c4c6a17f79c",
+        "reviewedHash": "b08a00c2a2b325da1334b88dff079b23c3a1d836578009a1d82cc0ea2e7038a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.956617603Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.750019859Z",
           "scope": "TestCardMetadataReasoningEffort",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24263,20 +24288,20 @@ window.APPEDIA_CONTENT = {
         "name": "TestCardMetadataReservesSpaceForEffort",
         "kind": "Unit",
         "file": "internal/ui/components/card_list_test.go",
-        "line": 427,
-        "endLine": 447,
+        "line": 421,
+        "endLine": 441,
         "method": "automated",
         "integration": "project",
         "proves": "Checks visible model and effort in narrow cards for high, minimal and a long Unicode effort.",
         "limits": "Exercises the card renderer at selected widths. The dashboard owns the pane sizes.",
-        "reviewedHash": "3eb6d95c7b4012daf1827b5b9aeb26072ff9e03909a23dcfdae99c4c6a17f79c",
+        "reviewedHash": "b08a00c2a2b325da1334b88dff079b23c3a1d836578009a1d82cc0ea2e7038a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.956638543Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.756666438Z",
           "scope": "TestCardMetadataReservesSpaceForEffort",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24284,20 +24309,20 @@ window.APPEDIA_CONTENT = {
         "name": "TestCardMetadataModelFragmentGrowsWithWidth",
         "kind": "Unit",
         "file": "internal/ui/components/card_list_test.go",
-        "line": 449,
-        "endLine": 467,
+        "line": 443,
+        "endLine": 461,
         "method": "automated",
         "integration": "project",
         "proves": "Checks that the visible model grows across five adjacent widths while minimal stays visible.",
         "limits": "Uses one model and effort at the listed card widths.",
-        "reviewedHash": "3eb6d95c7b4012daf1827b5b9aeb26072ff9e03909a23dcfdae99c4c6a17f79c",
+        "reviewedHash": "b08a00c2a2b325da1334b88dff079b23c3a1d836578009a1d82cc0ea2e7038a0",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.962056823Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.761385228Z",
           "scope": "TestCardMetadataModelFragmentGrowsWithWidth",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24314,11 +24339,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "edfeba77b39879f395a949d1bfa86efe026ef70a283954ded648396c9420789e",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.256554827Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:19.116401475Z",
           "scope": "TestCardReasoningEffortClippedAndSanitized",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24335,11 +24360,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "edfeba77b39879f395a949d1bfa86efe026ef70a283954ded648396c9420789e",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:52.129549912Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.992868793Z",
           "scope": "TestRenderCardItemStaysIntactAcrossWidths",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24373,14 +24398,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Uses a small synthetic image. File checks do not count decoder calls.",
         "line": 157,
         "endLine": 196,
-        "reviewedHash": "fd291b11b7297ee2d844494eaa358145a6a6907cafb65606b7d36b92231bc0ac",
+        "reviewedHash": "9da66c835c3a09e7d4fad4ac3e84f6effbaca737d6e1268f5fb3043ad96b2e5a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.88502359Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.045150432Z",
           "scope": "TestCacheRecoveryAcrossProcesses",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24396,11 +24421,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "ef85e7b67bd31e7f7ebe00b7f1c15c9b6b3903eebd77829ca233a842df116aa4",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.022993617Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.201333604Z",
           "scope": "TestPuppetCacheRejectsInvalidRecords",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24416,11 +24441,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "ef85e7b67bd31e7f7ebe00b7f1c15c9b6b3903eebd77829ca233a842df116aa4",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.8746116Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.994993585Z",
           "scope": "TestPuppetCacheDuplicateRecordsAndLimit",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24433,14 +24458,14 @@ window.APPEDIA_CONTENT = {
         "limits": "Changes dimensions and bytes. Does not test same-size replacements.",
         "line": 289,
         "endLine": 298,
-        "reviewedHash": "fd291b11b7297ee2d844494eaa358145a6a6907cafb65606b7d36b92231bc0ac",
+        "reviewedHash": "9da66c835c3a09e7d4fad4ac3e84f6effbaca737d6e1268f5fb3043ad96b2e5a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.011183494Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.116507978Z",
           "scope": "TestUndefinedSourcePublishesFreshAndEditedArtwork",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24453,14 +24478,14 @@ window.APPEDIA_CONTENT = {
         "limits": "One directory symlink and one valid PNG.",
         "line": 363,
         "endLine": 388,
-        "reviewedHash": "fd291b11b7297ee2d844494eaa358145a6a6907cafb65606b7d36b92231bc0ac",
+        "reviewedHash": "9da66c835c3a09e7d4fad4ac3e84f6effbaca737d6e1268f5fb3043ad96b2e5a",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.055089852Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.143405106Z",
           "scope": "TestCacheLeafSourceAllowsReadsButBlocksMutations",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24476,11 +24501,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "7db5b92c717cbd8758269687561effc705715e70c97bee598364f2f4db9eb034",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.8827845Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.003641535Z",
           "scope": "TestDisposableCacheInterruptedStages",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24496,11 +24521,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e524d6444b85353b705bca8e1cc1ba0226dad6a576f0d2d9a7b8d38ee738d44d",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.145827719Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.302306516Z",
           "scope": "TestGeneratedRegistryNoopAndModeRepair",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24516,11 +24541,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "e524d6444b85353b705bca8e1cc1ba0226dad6a576f0d2d9a7b8d38ee738d44d",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.149730878Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.303834686Z",
           "scope": "TestFingerprintTracksSourceUpdateAndNoopResync",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24533,14 +24558,14 @@ window.APPEDIA_CONTENT = {
         "limits": "One same-stem pair and two card references.",
         "line": 14,
         "endLine": 91,
-        "reviewedHash": "6dd6f619b815115a8576ed781ba7d81a2b850dcf53e461e5f09eeef68e31bb66",
+        "reviewedHash": "247397df29b918a144aa93be1e04af59e7a18c0179f14595a5e5646bb85dadb6",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.257715313Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.414309579Z",
           "scope": "TestPuppetCachePreservesSavedSelectionsAcrossWinnerRemoval",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24553,14 +24578,14 @@ window.APPEDIA_CONTENT = {
         "limits": "One repository, two roots and four concurrent readers.",
         "line": 14,
         "endLine": 107,
-        "reviewedHash": "132c3e18ddce5b9d0f9296be66ee5dddf15cb26ad2d2ad0b89c3c6db2ceb627f",
+        "reviewedHash": "6038e36db2588c60cf99ed97b055d846b04c013a999db9b7f17486698fd2055f",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:49.821514522Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:16.955628308Z",
           "scope": "TestPlanConcurrentCacheReaders",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24576,11 +24601,11 @@ window.APPEDIA_CONTENT = {
         "reviewedHash": "f8184d522958a44ffc5667eaaec98d3f869b6a1675aee4ac4d180b0c312fdbfd",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.34246554Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.489961375Z",
           "scope": "TestSyncPNGPuppetsMixedAndInvalid",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       },
       {
@@ -24591,16 +24616,56 @@ window.APPEDIA_CONTENT = {
         "file": "internal/config/puppet_png_linux_test.go",
         "proves": "A FIFO replacing a text winner produces a warning and exposes the PNG.",
         "limits": "Linux only.",
-        "line": 54,
-        "endLine": 100,
-        "reviewedHash": "669e301c5fcc21d193c0a167560344c6113c0a0909b8c21c7349a5640ac27a07",
+        "line": 53,
+        "endLine": 99,
+        "reviewedHash": "1d48a58225dcdec7abe44724401a18c00aa50ad095df9f2bcd537945795fffca",
         "result": {
           "status": "passed",
-          "command": "GOFLAGS=-skip=TestRestrictiveUmaskCacheReuse go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
-          "at": "2026-12-29T22:00:50.273301353Z",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.425824009Z",
           "scope": "TestTextFIFORevealsPNGWinner",
           "revision": "WORKTREE",
-          "fingerprint": "4094d256fb20d574e71614305daaecf239dc263cb71f5dfded0a5ab084bb884c"
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
+        }
+      },
+      {
+        "id": "pty-escape-timeout",
+        "name": "TestTerminalPTYReleasesIncompleteEscape",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/ui/terminal/pty_test.go",
+        "line": 274,
+        "endLine": 325,
+        "proves": "A lone Escape reaches the child unchanged within 250 milliseconds in a Linux PTY.",
+        "limits": "The test checks the upper bound for Escape delivery under the fixture conditions.",
+        "reviewedHash": "a4359460934eee6d61f2ffd6dc5b2f4a3b9e340a3b2b7081bbf9484334ff2eb6",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:18.724162499Z",
+          "scope": "TestTerminalPTYReleasesIncompleteEscape",
+          "revision": "WORKTREE",
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
+        }
+      },
+      {
+        "id": "png-restrictive-umask",
+        "name": "TestRestrictiveUmaskCacheReuse",
+        "method": "automated",
+        "integration": "project",
+        "file": "internal/config/puppet_cache_namespace_test.go",
+        "proves": "Exercises rebuild and fresh cache creation under umask 0400. Checks warm snapshot identity, directory mode 0700 and file mode 0600.",
+        "limits": "Requires an unprivileged user. On unsupported filesystems the fresh case checks the warning and absence of a snapshot.",
+        "line": 535,
+        "endLine": 605,
+        "reviewedHash": "9da66c835c3a09e7d4fad4ac3e84f6effbaca737d6e1268f5fb3043ad96b2e5a",
+        "result": {
+          "status": "passed",
+          "command": "go test -json -count=1 -timeout=3m -covermode=atomic '-coverprofile=<profile>' ./...",
+          "at": "2026-12-30T22:43:17.296164887Z",
+          "scope": "TestRestrictiveUmaskCacheReuse",
+          "revision": "WORKTREE",
+          "fingerprint": "9a2a0ec6e82f1ae1cd0a566ba0c2b0f1bf17ee265a13c076a2eca2b8da6aa7f7"
         }
       }
     ],
@@ -24608,7 +24673,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-mcp-list",
         "title": "List",
-        "file": "appedia/evidence/current/mcp/list.png",
+        "file": "docs/appedia/evidence/current/mcp/list.png",
         "state": "Only the protected built-in and New are initially available.",
         "observation": "Only the protected built-in and New are initially available.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24628,7 +24693,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-mcp-new",
         "title": "New",
-        "file": "appedia/evidence/current/mcp/new.png",
+        "file": "docs/appedia/evidence/current/mcp/new.png",
         "state": "New opens a blank MCP form with save/back instructions.",
         "observation": "New opens a blank MCP form with save/back instructions.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24648,7 +24713,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-mcp-edit",
         "title": "Edit",
-        "file": "appedia/evidence/current/mcp/edit.png",
+        "file": "docs/appedia/evidence/current/mcp/edit.png",
         "state": "Existing entry loads its name and command in the editor.",
         "observation": "Existing entry loads its name and command in the editor.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24668,7 +24733,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-mcp-edited-list",
         "title": "Edited list",
-        "file": "appedia/evidence/current/mcp/edited-list.png",
+        "file": "docs/appedia/evidence/current/mcp/edited-list.png",
         "state": "At 80×24 the renamed server, protected built-in, New and help are visible.",
         "observation": "At 80×24 the renamed server, protected built-in, New and help are visible.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24688,7 +24753,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-mcp-confirm",
         "title": "Confirm",
-        "file": "appedia/evidence/current/mcp/confirm.png",
+        "file": "docs/appedia/evidence/current/mcp/confirm.png",
         "state": "Delete opens a named confirmation with confirm/cancel instructions at 80×24.",
         "observation": "Delete opens a named confirmation with confirm/cancel instructions at 80×24.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24708,7 +24773,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-mcp-deleted",
         "title": "Deleted",
-        "file": "appedia/evidence/current/mcp/deleted.png",
+        "file": "docs/appedia/evidence/current/mcp/deleted.png",
         "state": "Confirmed deletion removes the custom definition and retains built-in/New at 80×24.",
         "observation": "Confirmed deletion removes the custom definition and retains built-in/New at 80×24.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24728,7 +24793,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-attached",
         "title": "Attached",
-        "file": "appedia/evidence/current/codex/directory/attached.png",
+        "file": "docs/appedia/evidence/current/codex/directory/attached.png",
         "state": "The real Codex input screen is visible after card launch and name confirmation; no agent prompt was entered.",
         "observation": "The real Codex input screen is visible after card launch and name confirmation; no agent prompt was entered.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24748,7 +24813,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-dashboard",
         "title": "Dashboard",
-        "file": "appedia/evidence/current/codex/directory/dashboard.png",
+        "file": "docs/appedia/evidence/current/codex/directory/dashboard.png",
         "state": "Ctrl+K restores the dashboard with both sessions, action hints and the selected session header.",
         "observation": "Ctrl+K restores the dashboard with both sessions, action hints and the selected session header.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24768,7 +24833,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-reattached",
         "title": "Reattached",
-        "file": "appedia/evidence/current/codex/directory/reattached.png",
+        "file": "docs/appedia/evidence/current/codex/directory/reattached.png",
         "state": "Enter without pane navigation reattaches to the same live process; exactly two persisted sessions remain and the older session stays terminated.",
         "observation": "Enter without pane navigation reattaches to the same live process; exactly two persisted sessions remain and the older session stays terminated.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24788,7 +24853,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-workspace-initial",
         "title": "Workspace initial",
-        "file": "appedia/evidence/current/codex/directory/workspace-initial.png",
+        "file": "docs/appedia/evidence/current/codex/directory/workspace-initial.png",
         "state": "The center displays Directory: for the selected idle Codex workspace.",
         "observation": "The center displays Directory: for the selected idle Codex workspace.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24808,7 +24873,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-workspace-updated",
         "title": "Workspace updated",
-        "file": "appedia/evidence/current/codex/directory/workspace-updated.png",
+        "file": "docs/appedia/evidence/current/codex/directory/workspace-updated.png",
         "state": "The live workspace refresh displays the new file.",
         "observation": "The live workspace refresh displays the new file.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24828,7 +24893,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-minimum-size",
         "title": "Minimum size",
-        "file": "appedia/evidence/current/codex/directory/minimum-size.png",
+        "file": "docs/appedia/evidence/current/codex/directory/minimum-size.png",
         "state": "At 60×20 cells the dashboard displays its minimum-size warning.",
         "observation": "At 60×20 cells the dashboard displays its minimum-size warning.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24848,7 +24913,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-stopped",
         "title": "Stopped",
-        "file": "appedia/evidence/current/codex/directory/stopped.png",
+        "file": "docs/appedia/evidence/current/codex/directory/stopped.png",
         "state": "The selected session is stopped and its persisted workspace is unchanged.",
         "observation": "The selected session is stopped and its persisted workspace is unchanged.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24868,7 +24933,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-relaunched",
         "title": "Relaunched",
-        "file": "appedia/evidence/current/codex/directory/relaunched.png",
+        "file": "docs/appedia/evidence/current/codex/directory/relaunched.png",
         "state": "The same session and workspace have a new Codex process.",
         "observation": "The same session and workspace have a new Codex process.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24888,7 +24953,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-report-after-relaunch",
         "title": "Report after relaunch",
-        "file": "appedia/evidence/current/codex/directory/report-after-relaunch.png",
+        "file": "docs/appedia/evidence/current/codex/directory/report-after-relaunch.png",
         "state": "The seeded report remains visible after the author session relaunches with Codex.",
         "observation": "The seeded report remains visible after the author session relaunches with Codex.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24908,7 +24973,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-restart-report",
         "title": "Agent card name after restart",
-        "file": "appedia/evidence/current/codex/directory/restart-report.png",
+        "file": "docs/appedia/evidence/current/codex/directory/restart-report.png",
         "state": "A retained report after restarting Kankuro",
         "observation": "Older session is the session label and Focus E2E is the agent card name in the report header.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24928,7 +24993,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-attached",
         "title": "Attached",
-        "file": "appedia/evidence/current/codex/git/attached.png",
+        "file": "docs/appedia/evidence/current/codex/git/attached.png",
         "state": "The real Codex input screen is visible after card launch and name confirmation; no agent prompt was entered.",
         "observation": "The real Codex input screen is visible after card launch and name confirmation; no agent prompt was entered.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24948,7 +25013,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-dashboard",
         "title": "Dashboard",
-        "file": "appedia/evidence/current/codex/git/dashboard.png",
+        "file": "docs/appedia/evidence/current/codex/git/dashboard.png",
         "state": "Ctrl+K restores the dashboard with both sessions, action hints and the selected session header.",
         "observation": "Ctrl+K restores the dashboard with both sessions, action hints and the selected session header.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24968,7 +25033,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-reattached",
         "title": "Reattached",
-        "file": "appedia/evidence/current/codex/git/reattached.png",
+        "file": "docs/appedia/evidence/current/codex/git/reattached.png",
         "state": "Enter without pane navigation reattaches to the same live process; exactly two persisted sessions remain and the older session stays terminated.",
         "observation": "Enter without pane navigation reattaches to the same live process; exactly two persisted sessions remain and the older session stays terminated.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -24988,7 +25053,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-workspace-initial",
         "title": "Workspace initial",
-        "file": "appedia/evidence/current/codex/git/workspace-initial.png",
+        "file": "docs/appedia/evidence/current/codex/git/workspace-initial.png",
         "state": "The selected session’s Git pane displays No tracked changes.",
         "observation": "The selected session’s Git pane displays No tracked changes.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -25008,7 +25073,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-workspace-updated",
         "title": "Workspace updated",
-        "file": "appedia/evidence/current/codex/git/workspace-updated.png",
+        "file": "docs/appedia/evidence/current/codex/git/workspace-updated.png",
         "state": "Git workspace after the background refresh",
         "observation": "The staged addition appears as A. refresh-check.txt.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -25028,7 +25093,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-minimum-size",
         "title": "Minimum size",
-        "file": "appedia/evidence/current/codex/git/minimum-size.png",
+        "file": "docs/appedia/evidence/current/codex/git/minimum-size.png",
         "state": "At 60×20 cells the dashboard displays its minimum-size warning.",
         "observation": "At 60×20 cells the dashboard displays its minimum-size warning.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -25048,7 +25113,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-stopped",
         "title": "Stopped",
-        "file": "appedia/evidence/current/codex/git/stopped.png",
+        "file": "docs/appedia/evidence/current/codex/git/stopped.png",
         "state": "The selected session is stopped and its persisted workspace is unchanged.",
         "observation": "The selected session is stopped and its persisted workspace is unchanged.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -25068,7 +25133,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-relaunched",
         "title": "Relaunched",
-        "file": "appedia/evidence/current/codex/git/relaunched.png",
+        "file": "docs/appedia/evidence/current/codex/git/relaunched.png",
         "state": "The same session and workspace have a new Codex process.",
         "observation": "The same session and workspace have a new Codex process.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -25088,7 +25153,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-report-after-relaunch",
         "title": "Report after relaunch",
-        "file": "appedia/evidence/current/codex/git/report-after-relaunch.png",
+        "file": "docs/appedia/evidence/current/codex/git/report-after-relaunch.png",
         "state": "The seeded report remains visible after the author session relaunches with Codex.",
         "observation": "The seeded report remains visible after the author session relaunches with Codex.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -25108,7 +25173,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "tui-codex-git-restart-report",
         "title": "Agent card name after restart",
-        "file": "appedia/evidence/current/codex/git/restart-report.png",
+        "file": "docs/appedia/evidence/current/codex/git/restart-report.png",
         "state": "A retained report after restarting Kankuro",
         "observation": "Older session is the session label and Focus E2E is the agent card name in the report header.",
         "limits": "One tui-test screenshot at this checkpoint. No image baseline comparison was performed.",
@@ -25424,7 +25489,7 @@ window.APPEDIA_CONTENT = {
       {
         "id": "launch-focus-dashboard",
         "title": "Launch focus · dashboard",
-        "file": "appedia/evidence/current/codex/dashboard.png",
+        "file": "docs/appedia/evidence/current/codex/dashboard.png",
         "state": "Ctrl+K restores the dashboard with both sessions, action hints and the selected session header.",
         "observation": "Ctrl+K restores the dashboard with both sessions, action hints and the selected session header.",
         "limits": "Current Linux launch-focus checkpoint. No model prompt or pixel-baseline comparison.",
@@ -25471,7 +25536,7 @@ window.APPEDIA_CONTENT = {
         "evidence": [
           "tui-codex"
         ],
-        "file": "appedia/evidence/current/codex/directory/supported-minimum.png",
+        "file": "docs/appedia/evidence/current/codex/directory/supported-minimum.png",
         "command": "go test -tags=e2e ./tests/e2e -run '^TestCodexOfflineWorkspaceAndReports$' -count=1 -timeout=3m -v",
         "at": "2026-12-06T11:13:11.217Z",
         "size": [

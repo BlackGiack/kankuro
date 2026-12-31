@@ -44,7 +44,7 @@ func (d *trustTestDriver) Spawn(cfg driver.AgentConfig) (*driver.SessionHandle, 
 	return d.GenericCLIDriver.Spawn(cfg)
 }
 
-//nolint:govet,gocognit,gocyclo,cyclop // Covers both trust grants, restart, cleanup failure and retry.
+//nolint:gocognit,gocyclo,cyclop // Covers both trust grants, restart, cleanup failure and retry.
 func TestTemporarySessionTrustCleanupSurvivesRestartAndCanRetry(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -108,7 +108,7 @@ func TestTemporarySessionTrustCleanupSurvivesRestartAndCanRetry(t *testing.T) {
 	}
 	card.ID = "b"
 	card.Driver = "claude-test"
-	if err := testSwitchAgent(manager, id, card, nil, nil, nil); err != nil {
+	if err := testSwitchAgent(manager, id, card, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	var before struct {
@@ -140,7 +140,7 @@ func TestTemporarySessionTrustCleanupSurvivesRestartAndCanRetry(t *testing.T) {
 	if !errors.Is(err, session.ErrTrustCleanup) || result.InMemoryRemoved {
 		t.Fatalf("expected retryable failure: %#v %v", result, err)
 	}
-	if _, ok := restored.GetSession(id); !ok {
+	if _, retained := restored.GetSession(id); !retained {
 		t.Fatal("failed deletion discarded session")
 	}
 	if _, err := os.Stat(snap.WorkingDir); err != nil {
@@ -179,7 +179,6 @@ func TestTemporarySessionTrustCleanupSurvivesRestartAndCanRetry(t *testing.T) {
 	}
 }
 
-//nolint:govet // Error variables are scoped to individual test assertions.
 func TestNonTemporarySessionDeletionPreservesTrust(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -289,7 +288,7 @@ func writeMalformedAgySettings(t *testing.T, home string) string {
 	return path
 }
 
-//nolint:govet,gocognit,nestif // Both launch and switch exercise the complete failure and cleanup paths.
+//nolint:gocognit,nestif // Both launch and switch exercise the complete failure and cleanup paths.
 func TestAgyPreparationFailureDoesNotLeaveNewTrustObligation(t *testing.T) {
 	for _, operation := range []string{"launch", "switch"} {
 		t.Run(operation, func(t *testing.T) {
@@ -324,7 +323,7 @@ func TestAgyPreparationFailureDoesNotLeaveNewTrustObligation(t *testing.T) {
 					t.Fatalf("temporary copy remains: %v", err)
 				}
 			} else {
-				if err := testSwitchAgent(manager, id, card, nil, nil, nil); err == nil {
+				if err := testSwitchAgent(manager, id, card, nil, nil); err == nil {
 					t.Fatal("expected switch failure")
 				}
 				if err := manager.Remove(id); err != nil {
@@ -339,7 +338,6 @@ func TestAgyPreparationFailureDoesNotLeaveNewTrustObligation(t *testing.T) {
 	}
 }
 
-//nolint:govet // Errors are scoped to individual test assertions.
 func TestAgyTrustCleanupWhenTemporaryRootMissing(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -380,7 +378,7 @@ func TestAgyTrustCleanupWhenTemporaryRootMissing(t *testing.T) {
 	}
 }
 
-//nolint:govet,gocognit // Verify both new and pre-existing obligations across the complete failure and deletion paths.
+//nolint:gocognit // Verify both new and pre-existing obligations across the complete failure and deletion paths.
 func TestAgyPreRenameFailurePreservesOnlyEarlierTrust(t *testing.T) {
 	for _, earlier := range []bool{false, true} {
 		t.Run(strconv.FormatBool(earlier), func(t *testing.T) {
@@ -404,7 +402,7 @@ func TestAgyPreRenameFailurePreservesOnlyEarlierTrust(t *testing.T) {
 			if earlier {
 				card.ID = "cat"
 				card.Driver = "cat"
-				if err := testSwitchAgent(manager, id, card, nil, nil, nil); err != nil {
+				if err := testSwitchAgent(manager, id, card, nil, nil); err != nil {
 					t.Fatal(err)
 				}
 				if err := manager.Kill(id); err != nil {
@@ -445,7 +443,7 @@ func TestAgyPreRenameFailurePreservesOnlyEarlierTrust(t *testing.T) {
 			}
 			card.ID = "agy"
 			card.Driver = "agy-test"
-			switchErr := testSwitchAgent(manager, id, card, nil, nil, nil)
+			switchErr := testSwitchAgent(manager, id, card, nil, nil)
 			if !errors.Is(switchErr, driver.ErrWorkspaceTrustNotWritten) || !errors.Is(switchErr, os.ErrPermission) {
 				t.Fatalf("expected known no-write permission failure: %v", switchErr)
 			}

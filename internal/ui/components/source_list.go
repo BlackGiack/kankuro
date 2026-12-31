@@ -69,15 +69,12 @@ type SourceList struct {
 	EditingIndex    int // -1 for new, >= 0 for edit
 	EditingIdentity string
 
-	// Theme
 	PrimaryColor   color.Color
 	HighlightColor color.Color
 	Gray           color.Color
 }
 
-// NewSourceList creates a new source list component.
 func NewSourceList(config SourceListConfig, callbacks SourceListCallbacks) *SourceList {
-	// Create inputs based on config
 	numInputs := config.FormFields
 	numInputs = max(numInputs, 1)
 
@@ -196,7 +193,6 @@ func (s *SourceList) handleListRune(r string) tea.Cmd {
 
 // updateForm handles form mode input.
 func (s *SourceList) updateForm(msg tea.Msg) (component.Model, tea.Cmd) {
-	// Update all inputs
 	var cmd tea.Cmd
 	cmds := make([]tea.Cmd, len(s.Inputs))
 	for i := range s.Inputs {
@@ -418,7 +414,6 @@ func (s *SourceList) renderList() string {
 		lines = append(lines, newLine)
 	}
 
-	// Legend
 	if s.Config.Legend != "" {
 		lines = append(lines, "")
 		lines = append(lines, lipgloss.NewStyle().
@@ -426,7 +421,6 @@ func (s *SourceList) renderList() string {
 			Render(s.Config.Legend))
 	}
 
-	// Help text
 	lines = append(lines, "")
 	help := s.Config.Help
 	if help == "" {
@@ -464,7 +458,6 @@ func (s *SourceList) renderForm() string {
 		lines = append(lines, fmt.Sprintf("%s: %s", s.Config.Field2Label, s.Inputs[1].View()))
 	}
 
-	// Help text
 	lines = append(lines, "")
 	if len(s.Inputs) > 1 {
 		lines = append(lines, "Enter=save Tab=next Esc=cancel")
@@ -475,7 +468,6 @@ func (s *SourceList) renderForm() string {
 	return strings.Join(lines, "\n")
 }
 
-// SetSize implements component.Model.
 func (s *SourceList) SetSize(width, height int) {
 	s.Base.SetSize(width, height)
 	// Adjust input width

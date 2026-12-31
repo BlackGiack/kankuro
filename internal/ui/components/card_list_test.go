@@ -34,7 +34,6 @@ func TestCardList_New(t *testing.T) {
 		t.Fatal("NewCardList returned nil")
 	}
 
-	// Check initial state
 	if c.Focused {
 		t.Error("CardList should not be focused initially")
 	}
@@ -53,7 +52,6 @@ func TestCardList_SetCards(t *testing.T) {
 
 	c.SetRows(cardRowsFromConfig(cards, skills, personas, nil))
 
-	// Verify internal state updated
 	if len(c.Cards()) != 2 {
 		t.Errorf("Expected 2 cards, got %d", len(c.Cards()))
 	}
@@ -98,7 +96,6 @@ func TestCardList_Selected(t *testing.T) {
 		t.Error("Selected should return false when no selection")
 	}
 
-	// Set cards and select first
 	cards := []config.IDCard{
 		{ID: "1", Name: "Test"},
 	}
@@ -130,14 +127,12 @@ func TestRenderCardItem(t *testing.T) {
 		{ID: "p1", Name: "Persona1"},
 	}
 
-	// Render unselected
 	row := cardRowsFromConfig([]config.IDCard{card}, skills, personas, nil)[0]
 	output := components.RenderCardItem(row, false, 50)
 	if output == "" {
 		t.Error("RenderCardItem returned empty string")
 	}
 
-	// Render selected
 	outputSel := components.RenderCardItem(row, true, 50)
 	if outputSel == "" {
 		t.Error("RenderCardItem (selected) returned empty string")
@@ -150,7 +145,6 @@ func TestRenderCardItem(t *testing.T) {
 }
 
 func TestRenderCardItemWithPills(t *testing.T) {
-	// Test with skills and personas
 	card := config.IDCard{
 		ID:         "1",
 		Name:       "Test Card",

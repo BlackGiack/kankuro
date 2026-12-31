@@ -181,7 +181,6 @@ func TestWorkspacePicker_EscapeBehavior(t *testing.T) {
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
 	setEditorData(e, editorTestData{Workspaces: []config.Workspace{{ID: "1", Name: "Alpha"}}})
 
-	// Open picker
 	e.CycleFocus(views.FocusWorkspace)
 	e.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 
@@ -211,7 +210,6 @@ func TestWorkspacePicker_QNonQuit(t *testing.T) {
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
 	setEditorData(e, editorTestData{Workspaces: []config.Workspace{{ID: "1", Name: "Alpha"}}})
 
-	// Open picker
 	e.CycleFocus(views.FocusWorkspace)
 	e.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 
@@ -229,7 +227,6 @@ func TestWorkspacePicker_DedicatedRendering(t *testing.T) {
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
 	e.SetSize(100, 50)
 
-	// Open picker
 	e.CycleFocus(views.FocusWorkspace)
 	e.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 
@@ -249,7 +246,6 @@ func TestWorkspacePicker_ReopenAfterSearch(t *testing.T) {
 	e := views.NewCardEditor(views.CardEditorCallbacks{})
 	e.SetSize(100, 50)
 
-	// Setup workspaces
 	workspaces := []config.Workspace{
 		{ID: "ws-1", Name: "Alpha Project", Path: "/path/alpha"},
 		{ID: "ws-2", Name: "Beta Project", Path: "/path/beta"},
@@ -259,7 +255,6 @@ func TestWorkspacePicker_ReopenAfterSearch(t *testing.T) {
 	}
 	setEditorData(e, editorTestData{Workspaces: workspaces})
 
-	// First open
 	e.CycleFocus(views.FocusWorkspace)
 	e.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 
@@ -273,7 +268,6 @@ func TestWorkspacePicker_ReopenAfterSearch(t *testing.T) {
 	// Select first filtered item
 	e.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 
-	// Verify selection was saved
 	if e.WorkspaceID() == "" {
 		t.Error("Workspace ID should be set after selection")
 	}
@@ -287,12 +281,10 @@ func TestWorkspacePicker_ReopenAfterSearch(t *testing.T) {
 		t.Error("Picker should be open after reopening")
 	}
 
-	// Verify search state was reset
 	if strings.Contains(view, "Search: a") {
 		t.Error("Search query should be reset after reopening")
 	}
 
-	// Verify selected workspace is highlighted
 	if !strings.Contains(view, e.WorkspaceSummary()) {
 		t.Error("Selected workspace should be visible in picker")
 	}
@@ -309,7 +301,6 @@ func TestWorkspacePicker_SizeRestoration(t *testing.T) {
 	}
 	setEditorData(e, editorTestData{Workspaces: workspaces})
 
-	// Open picker
 	e.CycleFocus(views.FocusWorkspace)
 	e.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 
@@ -379,7 +370,6 @@ func TestWorkspacePicker_SelectionRestoration(t *testing.T) {
 		t.Error("Should start with Alpha selected")
 	}
 
-	// Open picker
 	e.CycleFocus(views.FocusWorkspace)
 	e.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 
@@ -413,7 +403,6 @@ func TestWorkspacePicker_Filtering(t *testing.T) {
 	}
 	setEditorData(e, editorTestData{Workspaces: workspaces})
 
-	// Open picker
 	e.CycleFocus(views.FocusWorkspace)
 	e.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 
@@ -443,7 +432,6 @@ func TestWorkspacePicker_Filtering(t *testing.T) {
 		t.Error("Gamma should be filtered out")
 	}
 
-	// Clear search
 	e.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	view = e.View()
 

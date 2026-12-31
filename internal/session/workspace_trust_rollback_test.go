@@ -67,7 +67,6 @@ func TestNewLaunchRestoresMissingTrustRecordBeforePreparation(t *testing.T) {
 	}
 }
 
-//nolint:govet // Exercises failure, preservation, and recovery of both grants.
 func TestFailedLaunchRejectsSiblingTrustRecord(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -131,7 +130,6 @@ func TestFailedLaunchRejectsSiblingTrustRecord(t *testing.T) {
 	}
 }
 
-//nolint:govet // Assertions check failure and retained recovery evidence.
 func TestFailedLaunchRetainsWorkspaceWhenTrustRecordDisappearsAfterPreparation(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)

@@ -32,25 +32,27 @@ type AgentsMDEditorModal struct {
 // a blank, "Path:", the path input, a blank and the help line; the text area
 // takes whatever height is left.
 const (
-	agentsMDMinModalWidth = 50
-	agentsMDMarkerWidth   = 2 // "> " in front of the focused field
-	agentsMDBorder        = 2
-	agentsMDBoxChrome     = agentsMDBorder + 2*hPadding // columns the box takes from its width
-	agentsMDFixedRows     = 8
-	agentsMDMinEditorRows = 3
-	agentsMDTextInputPad  = 3 // a text input draws its "> " prompt and cursor beyond its width
+	agentsMDMinModalWidth    = 50
+	agentsMDWidthNumerator   = 4
+	agentsMDWidthDenominator = 5
+	agentsMDPreferredRows    = 10
+	agentsMDHeightDivisor    = 3
+	agentsMDMarkerWidth      = 2 // "> " in front of the focused field
+	agentsMDBorder           = 2
+	agentsMDBoxChrome        = agentsMDBorder + 2*hPadding // columns the box takes from its width
+	agentsMDFixedRows        = 8
+	agentsMDMinEditorRows    = 3
+	agentsMDTextInputPad     = 3 // a text input draws its "> " prompt and cursor beyond its width
 )
 
-// NewAgentsMDEditorModal creates a new agents.md editor.
 func NewAgentsMDEditorModal() *AgentsMDEditorModal {
 	const (
 		editorWidth  = 40
-		editorHeight = 10
 		modalPadding = 2
 	)
 	editor := textarea.New()
 	editor.SetWidth(editorWidth)
-	editor.SetHeight(editorHeight)
+	editor.SetHeight(agentsMDPreferredRows)
 	editor.Placeholder = "Enter AGENTS.md content..."
 
 	pathInput := textinput.New()
@@ -96,7 +98,7 @@ func (m *AgentsMDEditorModal) SetSize(width, height int) {
 
 	m.modalWidth = agentsMDMinModalWidth
 	if width > 0 {
-		m.modalWidth = min(width, max(agentsMDMinModalWidth, width*4/5)) //nolint:mnd // responsive sizing
+		m.modalWidth = min(width, max(agentsMDMinModalWidth, width*agentsMDWidthNumerator/agentsMDWidthDenominator))
 	}
 	inner := m.modalWidth - agentsMDBoxChrome
 	fieldWidth := max(1, inner-agentsMDMarkerWidth)
@@ -104,7 +106,7 @@ func (m *AgentsMDEditorModal) SetSize(width, height int) {
 	m.pathInput.SetWidth(max(1, fieldWidth-agentsMDTextInputPad))
 
 	chrome := agentsMDBorder + 2*vPadding + agentsMDFixedRows
-	editorHeight := max(agentsMDMinEditorRows, min(max(10, height/3), height-chrome)) //nolint:mnd // responsive sizing
+	editorHeight := max(agentsMDMinEditorRows, min(max(agentsMDPreferredRows, height/agentsMDHeightDivisor), height-chrome))
 	m.editor.SetHeight(editorHeight)
 }
 

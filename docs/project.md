@@ -1,9 +1,9 @@
 # project.md — Agent onboarding: KANKURO
 
 Use this file to understand the project, find the relevant code and avoid breaking
-its invariants. Read `AGENTS.md` for working instructions and `README.md` for
-installation. Product requirements live in `kankuro_specs.md`. The interactive
-code map and execution flows are in `appedia/`.
+its invariants. Read the workspace instructions and [README.md](../README.md) for
+installation. Product requirements live in [kankuro_specs.md](kankuro_specs.md). The interactive
+code map and execution flows are in [Appedia](appedia/index.html).
 
 Keep this file about the current project. Put task plans, review findings,
 acceptance results, investigation logs and temporary environment details in their
@@ -403,10 +403,10 @@ workspace MCP file is the source of endpoint/authentication configuration.
 | Document | Purpose |
 |---|---|
 | `AGENTS.md` | Current working instructions. |
-| `README.md` | Installation and local development entry points. |
-| `kankuro_specs.md` | Product behavior and interactions. |
-| `appedia/index.html` | Interactive package/type map, execution flows, rules and task entry points; open directly in a browser. |
-| `crow_puppet_theme.md` | Terminal theme specification. |
+| [README.md](../README.md) | Installation and local development entry points. |
+| [kankuro_specs.md](kankuro_specs.md) | Product behavior and interactions. |
+| [appedia/index.html](appedia/index.html) | Interactive package/type map, execution flows, rules and task entry points; open directly in a browser. |
+| [crow_puppet_theme.md](crow_puppet_theme.md) | Terminal theme specification. |
 | `kankuro_skills/` | Embedded agent-facing MCP usage and registration/reporting instructions. |
 
 Feature plans, review files and handoffs describe their own tasks. They are not

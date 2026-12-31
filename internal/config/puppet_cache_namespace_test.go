@@ -534,6 +534,10 @@ func TestUncleanConfigRootCannotMutateOtherRepository(t *testing.T) {
 
 func TestRestrictiveUmaskCacheReuse(t *testing.T) {
 	if root := os.Getenv("KANKURO_UMASK_TEST_ROOT"); root != "" {
+		if testing.CoverMode() != "" {
+			// Go needs owner read permission on its coverage files and directory after the child test returns.
+			defer unix.Umask(0o077)
+		}
 		err := cacheRepo(t, root).SyncPuppetsFromSources()
 		unsupported := runtime.GOOS != "linux" || errors.Is(err, unix.EOPNOTSUPP) || errors.Is(err, unix.ENOSYS)
 		if err != nil && unsupported && os.Getenv("KANKURO_UMASK_FRESH") == "1" {

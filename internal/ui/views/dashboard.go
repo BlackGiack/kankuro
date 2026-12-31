@@ -377,7 +377,6 @@ func (d *Dashboard) syncCenterSelection() {
 		return
 	}
 
-	// Check if current center session still exists
 	currentStillExists := false
 	var currentSession *models.SessionRow
 	if d.center.SessionID() != "" {
@@ -1093,7 +1092,6 @@ func (d *Dashboard) togglePane() {
 	d.syncCenterSelection()
 }
 
-// SetSize implements component.Model.
 func (d *Dashboard) SetSize(width, height int) {
 	d.Base.SetSize(width, height)
 	if d.cardImpactOpen || d.cardResultOpen {
@@ -1169,19 +1167,16 @@ func (d *Dashboard) View() string {
 
 // renderBase renders the three-pane layout.
 func (d *Dashboard) renderBase() string {
-	// Build panes
 	leftPane := d.renderCardsPane()
 	centerPane := d.renderCenterPane()
 	rightPane := d.renderSessionsPane()
 
-	// Join horizontally
 	body := lipgloss.JoinHorizontal(lipgloss.Top,
 		leftPane,
 		centerPane,
 		rightPane,
 	)
 
-	// Header
 	headerText := "K A N K U R O"
 	if d.dashboardName != "" {
 		headerText += " — " + components.DisplayText(d.dashboardName)
@@ -1197,7 +1192,6 @@ func (d *Dashboard) renderBase() string {
 		Bold(true).
 		Render(headerText)
 
-	// Footer
 	footer := d.renderFooter()
 
 	return header + "\n" + body + "\n" + footer
@@ -1417,7 +1411,7 @@ func (d *Dashboard) footerText(width int) string {
 }
 
 func dashboardModalInputWidth(width int) int {
-	modalWidth := min(width, max(40, width*3/5)) //nolint:mnd // matches Modal.SetSize responsive width
+	modalWidth := components.ModalWidth(width)
 	return max(1, min(renameInputMaxWidth, modalWidth-renameModalChromeWidth))
 }
 
@@ -1453,6 +1447,6 @@ func renderEmptySessionsState(width, height int) string {
 
 // Dashboard-specific theme colors.
 var (
-	normalBorderColor  = styles.Gray         //nolint:gochecknoglobals // UI theme colors
-	focusedBorderColor = styles.PrimaryColor //nolint:gochecknoglobals // UI theme colors
+	normalBorderColor  = styles.Gray
+	focusedBorderColor = styles.PrimaryColor
 )

@@ -39,7 +39,6 @@ func mustTerminalHelperWorkingDir() string {
 	return workingDir
 }
 
-//nolint:govet // Independent fixture assertions use scoped error variables.
 func TestTerminalLaunchThroughDashboard(t *testing.T) {
 	repo, err := newCurrentRepository(t.TempDir())
 	if err != nil {
@@ -160,7 +159,6 @@ func containsExact(values []string, want string) bool {
 	return slices.Contains(values, want)
 }
 
-//nolint:govet // Independent fixture assertions use scoped error variables.
 func TestTerminalLaunchReportsConfigurationAndLookupErrors(t *testing.T) {
 	repo, err := newCurrentRepository(t.TempDir())
 	if err != nil {

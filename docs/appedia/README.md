@@ -46,12 +46,12 @@ captures at 120×40 and 80×24 and the recorded model-free run.
 ## Updating the snapshot
 
 Edit `data/content.js` for explanations, flows and assessments. Run the
-create-appedia `appedia.mjs` workflow with `--action prepare --repo .`, review
-the generated impact report, then build with `--action rebuild --repo .` and
-accept with `--action finalize --repo . --jsdom <installation>`. Use
+create-appedia `appedia.mjs` workflow with `--action prepare --repo . --out docs/appedia`, review
+the generated impact report, then build with `--action rebuild --repo . --out docs/appedia` and
+accept with `--action finalize --repo . --out docs/appedia --jsdom <installation>`. Use
 `--test-evidence <snapshot>` on rebuild and finalize to retain curated terminal
 captures and bind current execution results to their source endpoint.
 
 Architecture diagrams, the source model and `data/content-index.json` are
 generated. Native model E2E runs require the approval described in
-[tests/e2e/AGENTS.md](../tests/e2e/AGENTS.md).
+[tests/e2e/AGENTS.md](../../tests/e2e/AGENTS.md).

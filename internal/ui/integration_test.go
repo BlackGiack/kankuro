@@ -379,7 +379,6 @@ func TestSessionActionsFlow(t *testing.T) {
 	msg := coord.RefreshData()()
 	coord.Update(msg)
 
-	// Test Attach on running session
 	// We need to simulate the Enter key on the session list
 	// but we can also test the callback directly via coordinator
 	callbacks := coord.DashboardCallbacks()
@@ -427,7 +426,6 @@ func TestSessionActionsFlow(t *testing.T) {
 	}
 	coord.Update(result)
 
-	// Verify session now uses new card
 	sess, ok := sm.GetSession(sessionID)
 	if !ok {
 		t.Fatalf("Session %s not found", sessionID)
@@ -546,8 +544,7 @@ func TestSessionLauncherBehavior(t *testing.T) {
 
 	card, _ := createCurrentCard(repo, config.IDCard{
 		Name:        "Test Card",
-		Driver:      "echo",
-		Model:       "test",
+		Driver:      "cat",
 		WorkspaceID: workspaces[0].ID,
 	})
 
@@ -593,7 +590,6 @@ func TestSessionLauncherBehavior(t *testing.T) {
 	}
 	coord.Update(nameResult)
 
-	// Verify session was created with correct name
 	sessions := sm.List()
 	if len(sessions) != 1 {
 		t.Fatalf("Expected 1 session, got %d", len(sessions))

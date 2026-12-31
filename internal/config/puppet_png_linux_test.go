@@ -50,7 +50,6 @@ func TestSyncPuppetPNGSkipsFIFO(t *testing.T) {
 	t.Fatal("valid sibling was not synced")
 }
 
-//nolint:govet // Scenario-scoped errors are checked immediately.
 func TestTextFIFORevealsPNGWinner(t *testing.T) {
 	root, source := t.TempDir(), t.TempDir()
 	var imageBytes bytes.Buffer

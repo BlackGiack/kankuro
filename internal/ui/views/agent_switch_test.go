@@ -91,7 +91,6 @@ func TestAgentSwitchView_Switch(t *testing.T) {
 	v.SetSession("s1", "Session 1")
 	v.SetRows([]models.CardRow{{ID: "c1", Name: "Alpha", Driver: "codex", Launch: contracts.Availability{Enabled: true}}})
 
-	// Press Enter
 	v.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 
 	if switchedSessionID != "s1" || switchedCardID != "c1" {

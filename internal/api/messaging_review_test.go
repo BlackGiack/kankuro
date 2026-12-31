@@ -430,7 +430,6 @@ func TestMessagingErrorsHaveStableInputAndRetryCodes(t *testing.T) {
 	}
 }
 
-//nolint:govet // Error variables are scoped to individual test assertions.
 func TestDeleteSessionReportsTrustCleanupWarningAndAllowsRetry(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)

@@ -20,6 +20,12 @@ type AgentSwitchCallbacks struct {
 	OnCancel func() tea.Cmd
 }
 
+const (
+	agentSwitchWidthDivisor = 2
+	agentSwitchMinWidth     = 35
+	agentSwitchMinHeight    = 8
+)
+
 // AgentSwitchView allows selecting a new agent for a terminated session.
 type AgentSwitchView struct {
 	component.Base
@@ -48,8 +54,8 @@ func NewAgentSwitchView(callbacks AgentSwitchCallbacks) *AgentSwitchView {
 	return &AgentSwitchView{
 		list:        l,
 		callbacks:   callbacks,
-		modalWidth:  35, //nolint:mnd // responsive sizing
-		modalHeight: 8,  //nolint:mnd // responsive sizing
+		modalWidth:  agentSwitchMinWidth,
+		modalHeight: agentSwitchMinHeight,
 	}
 }
 
@@ -199,11 +205,10 @@ func (v *AgentSwitchView) View() string {
 		Render(sb.String())
 }
 
-// SetSize implements component.Model.
 func (v *AgentSwitchView) SetSize(width, height int) {
 	v.Base.SetSize(width, height)
-	v.modalWidth = max(35, width/2) //nolint:mnd // responsive sizing
-	v.modalHeight = max(8, height)  //nolint:mnd // responsive sizing
+	v.modalWidth = max(agentSwitchMinWidth, width/agentSwitchWidthDivisor)
+	v.modalHeight = max(agentSwitchMinHeight, height)
 	v.list.SetSize(v.modalWidth-widthPadding*2, v.modalHeight-heightPadding*2-agentSwitchListHeightPadding)
 }
 

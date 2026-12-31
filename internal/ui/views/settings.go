@@ -20,6 +20,10 @@ import (
 
 const (
 	settingsBoxPadding               = 2
+	settingsMaxBoxWidth              = 80
+	settingsBorderColumns            = 2
+	settingsWidthNumerator           = 9
+	settingsWidthDenominator         = 10
 	settingsExplanationWide          = 40
 	settingsInventoryHorizontalInset = 6
 	settingsInventoryVerticalInset   = 10
@@ -563,7 +567,8 @@ func enabledLabel(enabled bool) string {
 
 func (s *SettingsView) SetSize(width, height int) {
 	s.Base.SetSize(width, height)
-	inputWidth := max(1, min(width*9/10, 80)-2*settingsBoxPadding-2) //nolint:mnd // include border and horizontal padding
+	boxWidth := min(width*settingsWidthNumerator/settingsWidthDenominator, settingsMaxBoxWidth)
+	inputWidth := max(1, boxWidth-2*settingsBoxPadding-settingsBorderColumns)
 	s.input.SetWidth(inputWidth)
 	s.terminalInput.SetWidth(inputWidth)
 	s.updateInventory()

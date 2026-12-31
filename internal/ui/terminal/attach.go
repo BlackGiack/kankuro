@@ -168,7 +168,13 @@ func (e *Command) pumpOutput(writeErr chan<- error) {
 	}
 }
 
-//nolint:gocognit // Complex event loop
+func (d *inputDecoder) flushExpired() error {
+	if len(d.pending) == 0 || time.Now().Before(d.deadline()) {
+		return nil
+	}
+	return d.flush()
+}
+
 func (e *Command) pumpInput(stdinFile *os.File, resizeCh <-chan os.Signal, writeErr <-chan error) error {
 	buf := make([]byte, inputBufferSize)
 	fdUint := stdinFile.Fd()
@@ -179,10 +185,8 @@ func (e *Command) pumpInput(stdinFile *os.File, resizeCh <-chan os.Signal, write
 	input := inputDecoder{command: e}
 
 	for {
-		if len(input.pending) > 0 && !time.Now().Before(input.deadline()) {
-			if err := input.flush(); err != nil {
-				return err
-			}
+		if err := input.flushExpired(); err != nil {
+			return err
 		}
 		select {
 		case err := <-writeErr:
@@ -194,18 +198,7 @@ func (e *Command) pumpInput(stdinFile *os.File, resizeCh <-chan os.Signal, write
 		default:
 		}
 
-		poll := []unix.PollFd{{Fd: fd, Events: unix.POLLIN}}
-		n, err := unix.Poll(poll, input.pollTimeout())
-		if err != nil {
-			if errors.Is(err, unix.EINTR) {
-				continue
-			}
-			return err
-		}
-		if n == 0 {
-			continue
-		}
-		readN, err := stdinFile.Read(buf)
+		readN, err := readReadyInput(stdinFile, fd, buf, input.pollTimeout())
 		if err != nil {
 			return err
 		}
@@ -219,6 +212,18 @@ func (e *Command) pumpInput(stdinFile *os.File, resizeCh <-chan os.Signal, write
 			return errForward
 		}
 	}
+}
+
+func readReadyInput(stdinFile *os.File, fd int32, buf []byte, timeout int) (int, error) {
+	poll := []unix.PollFd{{Fd: fd, Events: unix.POLLIN}}
+	n, err := unix.Poll(poll, timeout)
+	if errors.Is(err, unix.EINTR) {
+		return 0, nil
+	}
+	if err != nil || n == 0 {
+		return 0, err
+	}
+	return stdinFile.Read(buf)
 }
 
 // inputDecoder holds only a possible Kitty Ctrl+K prefix. A timeout releases

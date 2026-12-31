@@ -19,7 +19,6 @@ func TestCoordinator_NavigationKeys(t *testing.T) {
 	coord.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
 	openDefaultDashboard(coord)
 
-	// Test 'n' key - should navigate to CardEditor
 	_, cmd := coord.Update(tea.KeyPressMsg{Code: 0, Text: "n"})
 	// Execute the captured-context navigation command
 	if cmd != nil {
@@ -32,7 +31,6 @@ func TestCoordinator_NavigationKeys(t *testing.T) {
 	// Navigate back to dashboard
 	coord.Update(messages.ScopedNavigateMsg{View: messages.ViewDashboard, DashboardID: "default", Generation: 1})
 
-	// Test 'm' key - should navigate to MCPManager
 	_, cmd = coord.Update(tea.KeyPressMsg{Code: 0, Text: "M"})
 	// Execute the captured-context navigation command
 	if cmd != nil {
@@ -48,7 +46,6 @@ func TestCoordinator_NavigationKeys(t *testing.T) {
 	// Navigate back to dashboard
 	coord.Update(messages.ScopedNavigateMsg{View: messages.ViewDashboard, DashboardID: "default", Generation: 1})
 
-	// Test 'w' key - should navigate to SourceManagerWorkspaces
 	_, cmd = coord.Update(tea.KeyPressMsg{Code: 0, Text: "w"})
 	// Execute the captured-context navigation command
 	if cmd != nil {
@@ -64,7 +61,6 @@ func TestCoordinator_NavigationKeys(t *testing.T) {
 	// Navigate back to dashboard
 	coord.Update(messages.ScopedNavigateMsg{View: messages.ViewDashboard, DashboardID: "default", Generation: 1})
 
-	// Test 'c' key - should navigate to Settings
 	_, cmd = coord.Update(tea.KeyPressMsg{Code: 0, Text: "c"})
 	if cmd != nil {
 		msg := cmd()

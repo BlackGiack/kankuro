@@ -90,7 +90,6 @@ func TestCardEditor_Card(t *testing.T) {
 	e.SetWorkspaceID("ws-1")
 	e.SetPuppet("darth")
 
-	// Set up skills data
 	skills := []config.Skill{
 		{ID: "s1", Name: "Skill 1"},
 	}
@@ -316,7 +315,6 @@ func TestCardEditor_CycleFocus(t *testing.T) {
 		t.Errorf("Should wrap to 0, got %d", e.FocusIndex())
 	}
 
-	// Cycle backwards
 	e.CycleFocus(-1)
 	if e.FocusIndex() != views.FocusCount-1 {
 		t.Errorf("Should wrap to last, got %d", e.FocusIndex())
@@ -420,7 +418,6 @@ func TestCapabilityList_Toggle(t *testing.T) {
 		t.Error("s1 should be selected after toggle")
 	}
 
-	// Toggle again
 	list.ToggleSelected()
 	if list.IsSelected("s1") {
 		t.Error("s1 should be deselected after second toggle")
@@ -571,7 +568,6 @@ func TestPuppetSelector_Navigation(t *testing.T) {
 		t.Error("Should start at cursor 0")
 	}
 
-	// Right arrow
 	m.Update(tea.KeyPressMsg{Text: "", Code: tea.KeyRight})
 	if m.Cursor() != 1 {
 		t.Errorf("Expected cursor 1, got %d", m.Cursor())

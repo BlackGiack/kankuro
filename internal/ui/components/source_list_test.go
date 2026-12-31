@@ -106,7 +106,6 @@ func TestSourceList_Navigation(t *testing.T) {
 		t.Errorf("Initial cursor should be 0, got %d", sl.Cursor)
 	}
 
-	// Move down
 	sl.Update(tea.KeyPressMsg{Code: 0, Text: "j"})
 	if sl.Cursor != 1 {
 		t.Errorf("Cursor should be 1 after down, got %d", sl.Cursor)

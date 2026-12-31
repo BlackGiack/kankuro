@@ -174,5 +174,6 @@ func (m *MCPManager) View() string {
 func (m *MCPManager) SetSize(w, h int) {
 	m.Base.SetSize(w, h)
 	m.list.SetSize(w, h)
-	m.modal.SetSize(max(1, w-4), h) //nolint:mnd // Reserve room for the modal border
+	const modalHorizontalMargin = 4
+	m.modal.SetSize(max(1, w-modalHorizontalMargin), h)
 }

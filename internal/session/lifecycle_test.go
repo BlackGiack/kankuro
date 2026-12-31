@@ -124,12 +124,6 @@ func TestSessionLaunchAndKill(t *testing.T) {
 	}
 }
 
-// TestKillIsIdempotent checks the pre-existing early-return path in
-// GenericCLIDriver.Kill: by the time a second Kill runs, watchProcess has
-// already nilled d.cmd, so Kill returns nil at the "no process" guard. This
-// does not exercise the new [os.ErrProcessDone] mapping added in step 3 (see
-// TestKillPersistsTerminatedDespiteDriverError for that); it pins the
-// idempotency behavior a caller can observe either way.
 func TestKillIsIdempotent(t *testing.T) {
 	repo, _ := config.NewFileRepository(t.TempDir())
 	wd := t.TempDir()
@@ -171,12 +165,7 @@ func TestKillIsIdempotent(t *testing.T) {
 	}
 }
 
-// TestKillPersistsTerminatedDespiteDriverError pins the actual step 3 fix:
-// manager.Kill must mark the session Terminated and persist it even when the
-// driver's Kill returns an error, instead of bailing out before the state
-// update. Uses a stub driver (via WithDriverRegistry) whose Kill always
-// fails, so the outcome does not depend on the real process having already
-// exited.
+// A failing stub makes the outcome independent of process exit timing.
 func TestKillPersistsTerminatedDespiteDriverError(t *testing.T) {
 	repo, _ := config.NewFileRepository(t.TempDir())
 	wd := t.TempDir()
@@ -329,7 +318,7 @@ func TestSessionSwitchAgent(t *testing.T) {
 		Driver:      "cat",
 		WorkspaceID: workspaces[0].ID,
 	}
-	if errSwitch := testSwitchAgent(sm, sid, card2, nil, nil, nil); errSwitch != nil {
+	if errSwitch := testSwitchAgent(sm, sid, card2, nil, nil); errSwitch != nil {
 		t.Fatalf("switch: %v", errSwitch)
 	}
 	time.Sleep(100 * time.Millisecond)
@@ -391,7 +380,7 @@ func TestSessionSwitchAgentPreservesCustomName(t *testing.T) {
 		Driver:      "cat",
 		WorkspaceID: workspaces[0].ID,
 	}
-	if errSwitch := testSwitchAgent(sm, sid, card2, nil, nil, nil); errSwitch != nil {
+	if errSwitch := testSwitchAgent(sm, sid, card2, nil, nil); errSwitch != nil {
 		t.Fatalf("switch: %v", errSwitch)
 	}
 	time.Sleep(100 * time.Millisecond)
@@ -407,10 +396,6 @@ func TestSessionSwitchAgentPreservesCustomName(t *testing.T) {
 	_ = sm.Kill(sid)
 }
 
-// TestSetNamePropagatesPersistFailure pins the step-2 fix: a save failure
-// inside persistSessionLocked must propagate out of SetName rather than be
-// silently discarded. The sessions dir is made unwritable to force the
-// failure deterministically.
 func TestSetNamePropagatesPersistFailure(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("running as root: file permissions are not enforced")
@@ -758,7 +743,7 @@ func TestSwitchAgentDuringRelaunchRejected(t *testing.T) {
 	go func() { first <- testRelaunch(h.sm, sid, h.card) }()
 	waitSignal(t, entered, "Relaunch to enter Spawn")
 
-	if err := testSwitchAgent(h.sm, sid, h.card, nil, nil, nil); err == nil {
+	if err := testSwitchAgent(h.sm, sid, h.card, nil, nil); err == nil {
 		t.Fatal("SwitchAgent during an in-flight Relaunch must be rejected")
 	}
 
@@ -803,10 +788,10 @@ func TestFailedSwitchAgentReleasesReservation(t *testing.T) {
 	})
 	sid := h.launchTerminated(t)
 
-	if err := testSwitchAgent(h.sm, sid, h.card, nil, nil, nil); !errors.Is(err, errSpawn) {
+	if err := testSwitchAgent(h.sm, sid, h.card, nil, nil); !errors.Is(err, errSpawn) {
 		t.Fatalf("expected spawn error, got %v", err)
 	}
-	if err := testSwitchAgent(h.sm, sid, h.card, nil, nil, nil); err != nil {
+	if err := testSwitchAgent(h.sm, sid, h.card, nil, nil); err != nil {
 		t.Fatalf("SwitchAgent after a failed one must succeed, got %v", err)
 	}
 	_ = h.sm.Kill(sid)

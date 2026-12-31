@@ -27,7 +27,6 @@ type PuppetSelectorModal struct {
 	cellW, cellH int
 }
 
-// NewPuppetSelectorModal creates a new puppet selector.
 func NewPuppetSelectorModal() *PuppetSelectorModal {
 	cellW, cellH := components.PreferredArtworkWidth, components.PreferredArtworkHeight
 	return &PuppetSelectorModal{

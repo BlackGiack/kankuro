@@ -71,10 +71,9 @@ func testSwitchAgent(
 	id string,
 	card config.IDCard,
 	skills []config.Skill,
-	personas []config.Persona,
 	mcps []config.MCPServer,
 ) error {
-	return testSwitchAgentWithChoice(m, id, card, skills, personas, mcps, ConversationChoice{})
+	return testSwitchAgentWithChoice(m, id, card, skills, mcps, ConversationChoice{})
 }
 
 func testSwitchAgentWithChoice(
@@ -82,7 +81,6 @@ func testSwitchAgentWithChoice(
 	id string,
 	card config.IDCard,
 	skills []config.Skill,
-	personas []config.Persona,
 	mcps []config.MCPServer,
 	choice ConversationChoice,
 ) error {
@@ -91,7 +89,7 @@ func testSwitchAgentWithChoice(
 		id,
 		card,
 		skills,
-		personas,
+		nil,
 		mcps,
 		choice,
 		func([]Snapshot) error { return nil },

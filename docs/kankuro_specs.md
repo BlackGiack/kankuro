@@ -7,7 +7,7 @@ communication and session control.
 
 This file defines product behavior. Repository structure, implementation entry
 points and development practices are documented in [project.md](project.md).
-Installation is documented in [README.md](README.md).
+Installation is documented in [README.md](../README.md).
 
 ## 1. Core concepts and behavior
 
@@ -394,7 +394,7 @@ Do not store live bearer credentials in card, session or operation records.
 
 ### 5.1 Development and manual testing
 
-Installation and local development commands are in [README.md](README.md).
+Installation and local development commands are in [README.md](../README.md).
 Isolated manual runs, test cleanup and verification practices are in
 [project.md](project.md#7-build-test-lint-run). Product specifications do not serve
 as acceptance logs or a source of task-specific development instructions.

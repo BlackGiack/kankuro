@@ -79,7 +79,7 @@ func (d *killGateDriver) Kill() error {
 	return d.GenericCLIDriver.Kill()
 }
 
-//nolint:cyclop,gocognit,gocyclo,govet // Controlled kill interleavings exercise shared-config ownership for each selection mode.
+//nolint:cyclop,gocognit,gocyclo // Controlled kill interleavings exercise shared-config ownership for each selection mode.
 func TestOlderSharedWorkspaceCleanupPreservesNewerSelection(t *testing.T) {
 	for _, test := range []struct {
 		name         string
@@ -195,9 +195,9 @@ func TestOlderSharedWorkspaceCleanupPreservesNewerSelection(t *testing.T) {
 			}
 			releaseKill()
 			select {
-			case err := <-killResult:
-				if err != nil {
-					t.Fatalf("kill older activation: %v", err)
+			case killErr := <-killResult:
+				if killErr != nil {
+					t.Fatalf("kill older activation: %v", killErr)
 				}
 			case <-time.After(workspaceMCPInterleaveTimeout):
 				t.Fatal("older activation cleanup did not finish")
@@ -225,7 +225,6 @@ func TestOlderSharedWorkspaceCleanupPreservesNewerSelection(t *testing.T) {
 	}
 }
 
-//nolint:govet // Controlled launch synchronization asserts that failed cleanup preserves newer workspace state.
 func TestFailedOlderActivationCannotCleanupNewerWorkspaceConfig(t *testing.T) {
 	repo, err := config.NewFileRepository(t.TempDir())
 	if err != nil {

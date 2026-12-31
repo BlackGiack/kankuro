@@ -22,7 +22,6 @@ func TestSessionLauncher_LaunchFlow(t *testing.T) {
 		t.Errorf("Expected card ID c1, got %s", l.Card().ID)
 	}
 
-	// Set name
 	l.SetName("My Session")
 	if l.Input().Value() != "My Session" {
 		t.Errorf("Expected name 'My Session', got '%s'", l.Input().Value())

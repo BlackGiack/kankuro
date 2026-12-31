@@ -236,14 +236,12 @@ func TestMCPFormLabelsMatchPlaceholders(t *testing.T) {
 func TestMCPForm_Navigation(t *testing.T) {
 	f := views.NewMCPForm(views.MCPFormCallbacks{})
 
-	// Test Esc
 	_, cmd := f.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	msg := cmd()
 	if _, ok := msg.(messages.MCPFormBackMsg); !ok {
 		t.Errorf("Expected MCPFormBackMsg, got %T", msg)
 	}
 
-	// Test Tab
 	if !f.Inputs()[0].Focused() {
 		t.Error("First input should be focused")
 	}

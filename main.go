@@ -36,7 +36,6 @@ const mcpShutdownTimeout = 5 * time.Second
 func main() {
 	config.SetBuiltinMCPCLISkillContent(embeddedMCPCLISkill)
 	config.SetBuiltinKankuroPuppetSkillContent(embeddedKankuroPuppetSkill)
-	// Create and configure driver registry
 	registry := driver.NewBuiltinRegistry()
 
 	if err := run(registry); err != nil {

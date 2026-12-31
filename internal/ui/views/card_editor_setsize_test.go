@@ -21,7 +21,6 @@ func (i testCapItem) GetLabel() string       { return i.label }
 func (i testCapItem) GetDescription() string { return "description" }
 
 func TestCardEditor_SetSize_Idempotency(t *testing.T) {
-	// Setup
 	editor := views.NewCardEditor(views.CardEditorCallbacks{})
 
 	settings := config.DefaultAppSettings()
@@ -38,7 +37,6 @@ func TestCardEditor_SetSize_Idempotency(t *testing.T) {
 	editor.PersonaList().SetItems(items)
 	editor.MCPList().SetItems(items)
 
-	// First SetSize
 	width, height := 100, 40
 	editor.SetSize(width, height)
 
@@ -65,7 +63,6 @@ func TestCardEditor_SetSize_Idempotency(t *testing.T) {
 	personaHeight2 := lipgloss.Height(editor.PersonaList().View())
 	mcpHeight2 := lipgloss.Height(editor.MCPList().View())
 
-	// Assert idempotency
 	if skillHeight1 != skillHeight2 {
 		t.Errorf("Skill list height changed on second SetSize: %d -> %d", skillHeight1, skillHeight2)
 	}
@@ -84,7 +81,6 @@ func TestCardEditor_SetSize_Idempotency(t *testing.T) {
 }
 
 func TestCardEditor_SetSize_SmallTerminal(t *testing.T) {
-	// Setup
 	editor := views.NewCardEditor(views.CardEditorCallbacks{})
 
 	settings := config.DefaultAppSettings()

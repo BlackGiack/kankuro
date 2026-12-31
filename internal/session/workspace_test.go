@@ -64,7 +64,7 @@ func TestSessionAgentsMD(t *testing.T) {
 
 	// Switch agent with different content -> should REPLACE
 	card.AgentsMD = "# Second Content"
-	if errSwitch := testSwitchAgent(sm, sid, card, nil, nil, nil); errSwitch != nil {
+	if errSwitch := testSwitchAgent(sm, sid, card, nil, nil); errSwitch != nil {
 		t.Fatalf("switch agent: %v", errSwitch)
 	}
 	time.Sleep(100 * time.Millisecond)
@@ -123,7 +123,6 @@ func TestSessionAgentsMD(t *testing.T) {
 	}
 }
 
-//nolint:govet // Each lifecycle operation asserts its own error independently.
 func TestRelaunchPreservesAndEmptyCardSwitchReplacesPriorInstructions(t *testing.T) {
 	repo, err := config.NewFileRepository(t.TempDir())
 	if err != nil {
@@ -165,7 +164,7 @@ func TestRelaunchPreservesAndEmptyCardSwitchReplacesPriorInstructions(t *testing
 		t.Fatal(err)
 	}
 	cardB := config.IDCard{ID: "card-b", Name: "Card B", Driver: "cat", WorkspaceID: workspaces[0].ID}
-	if err := testSwitchAgent(manager, sessionID, cardB, nil, nil, nil); err != nil {
+	if err := testSwitchAgent(manager, sessionID, cardB, nil, nil); err != nil {
 		t.Fatalf("switch to empty card B: %v", err)
 	}
 	assertEmptyInstructionFile(t, instructionPath, "empty card B switch")
@@ -181,7 +180,7 @@ func TestRelaunchPreservesAndEmptyCardSwitchReplacesPriorInstructions(t *testing
 	}
 }
 
-//nolint:gocognit,govet // Table checks empty-card source and temp preservation after persisted reload.
+//nolint:gocognit // Table checks empty-card source and temp preservation after persisted reload.
 func TestEmptyCardRelaunchPreservesProjectInstructionsAcrossLoad(t *testing.T) {
 	for _, useTmp := range []bool{false, true} {
 		name := "source"
@@ -277,7 +276,7 @@ func TestEmptyCardSwitchPreservesUnmanagedProjectInstructions(t *testing.T) {
 		t.Fatal(err)
 	}
 	cardB := config.IDCard{ID: "empty-b", Name: "Empty B", Driver: "cat", WorkspaceID: workspaces[0].ID}
-	err = testSwitchAgent(manager, sessionID, cardB, nil, nil, nil)
+	err = testSwitchAgent(manager, sessionID, cardB, nil, nil)
 	if err != nil {
 		t.Fatalf("switch between empty cards: %v", err)
 	}
@@ -321,7 +320,7 @@ func TestFailedSwitchRestoresInstructionFile(t *testing.T) {
 		ID: "failed-b", Name: "Failed B", Driver: "missing-kankuro-test-executable",
 		WorkspaceID: workspaces[0].ID, AgentsMD: "FAILED_CARD_ROLE",
 	}
-	if switchErr := testSwitchAgent(manager, sessionID, failedCard, nil, nil, nil); switchErr == nil {
+	if switchErr := testSwitchAgent(manager, sessionID, failedCard, nil, nil); switchErr == nil {
 		t.Fatal("expected switch spawn to fail")
 	}
 	content, err := os.ReadFile(filepath.Join(workspace, "AGENTS.md"))
@@ -375,7 +374,7 @@ func TestDriverSwitchTracksInstructionFilesIndependently(t *testing.T) {
 		t.Fatal(killErr)
 	}
 	cardB := config.IDCard{ID: "claude-b", Name: "Claude B", Driver: "claude", WorkspaceID: workspaces[0].ID}
-	if switchErr := testSwitchAgent(manager, sessionID, cardB, nil, nil, nil); switchErr != nil {
+	if switchErr := testSwitchAgent(manager, sessionID, cardB, nil, nil); switchErr != nil {
 		t.Fatalf("switch to Claude: %v", switchErr)
 	}
 	content, err := os.ReadFile(filepath.Join(workspace, "CLAUDE.md"))
@@ -663,7 +662,6 @@ func TestSessionClaudeAgentsMD(t *testing.T) {
 	}
 	finalWD := s.WorkingDir
 
-	// Verify CLAUDE.md exists
 	content, errRead := os.ReadFile(filepath.Join(finalWD, "CLAUDE.md"))
 	if errRead != nil {
 		t.Fatalf("read CLAUDE.md: %v", errRead)
@@ -672,7 +670,6 @@ func TestSessionClaudeAgentsMD(t *testing.T) {
 		t.Fatalf("expected %q, got %q", "# Claude Content", string(content))
 	}
 
-	// Verify AGENTS.md does NOT exist
 	if _, errStat := os.Stat(filepath.Join(finalWD, "AGENTS.md")); !os.IsNotExist(errStat) {
 		t.Fatalf("expected AGENTS.md not to exist")
 	}
@@ -715,13 +712,11 @@ func TestSessionMCPs(t *testing.T) {
 	}
 	finalWD := s.WorkingDir
 
-	// Verify .kankuro/mcp-servers.json
 	configPath := filepath.Join(finalWD, ".kankuro", "mcp-servers.json")
 	if _, err = os.Stat(configPath); err != nil {
 		t.Fatalf("mcp-servers.json missing: %v", err)
 	}
 
-	// Verify AGENTS.md
 	agentsPath := filepath.Join(finalWD, "AGENTS.md")
 	content, errRead := os.ReadFile(agentsPath)
 	if errRead != nil {
@@ -762,7 +757,7 @@ func assertRelaunchPreservesWorkspace(t *testing.T, sm *session.Manager, sid str
 		t.Fatalf("kill after relaunch: %v", killErr)
 	}
 	card.AgentsMD = "same-card switch refresh"
-	if switchErr := testSwitchAgent(sm, sid, card, nil, nil, nil); switchErr != nil {
+	if switchErr := testSwitchAgent(sm, sid, card, nil, nil); switchErr != nil {
 		t.Fatalf("same-card switch: %v", switchErr)
 	}
 	assertFileContent(t, manual, "same-card switch refresh")
@@ -888,7 +883,7 @@ func TestRelaunchPreservesDeployedConfigurationAcrossRestart(t *testing.T) {
 	}
 }
 
-//nolint:gocognit,gocyclo,cyclop,govet // Exercises deployed credential authorization across lifecycle transitions and legacy loading.
+//nolint:gocognit,gocyclo,cyclop // Exercises deployed credential authorization across lifecycle transitions and legacy loading.
 func TestDashboardControlDeploymentAcrossRelaunchReloadAndSwitch(t *testing.T) {
 	skillContent, skillErr := os.ReadFile("../../kankuro_skills/mcp-cli/SKILL.md")
 	if skillErr != nil {
@@ -990,7 +985,7 @@ func TestDashboardControlDeploymentAcrossRelaunchReloadAndSwitch(t *testing.T) {
 	if err := manager.Kill(sessionID); err != nil {
 		t.Fatal(err)
 	}
-	if err := testSwitchAgent(manager, sessionID, card, nil, nil, config.BuiltinMCPs()); err != nil {
+	if err := testSwitchAgent(manager, sessionID, card, nil, config.BuiltinMCPs()); err != nil {
 		t.Fatalf("switch to same card with current opt-out: %v", err)
 	}
 	sameCardToken := readRelaunchToken(t, configPath)
@@ -1000,7 +995,7 @@ func TestDashboardControlDeploymentAcrossRelaunchReloadAndSwitch(t *testing.T) {
 	if err := manager.Kill(sessionID); err != nil {
 		t.Fatal(err)
 	}
-	if err := testSwitchAgent(manager, sessionID, secondCard, nil, nil, config.BuiltinMCPs()); err != nil {
+	if err := testSwitchAgent(manager, sessionID, secondCard, nil, config.BuiltinMCPs()); err != nil {
 		t.Fatalf("switch to opted-in card: %v", err)
 	}
 	secondToken := readRelaunchToken(t, configPath)

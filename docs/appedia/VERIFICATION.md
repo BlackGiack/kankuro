@@ -1,3 +1,25 @@
+# Appedia verification for the dependency and documentation update
+
+The guide now lives in `docs/appedia/`. The [dependency inventory](index.html#dependencies) reports all direct dependencies as current. The [filesystem map](index.html#filesystem) includes the relocated documentation and excludes the deleted `.leftover` directory.
+
+The full coverage run exercised **12,179 of 15,909 statements (76.55%)**. The model-free terminal suite passed after the dependency upgrades. Its run preceded the documentation move and the update to the onboarding reference in a test comment. Existing captures retain their original provenance.
+
+The offline smoke test passed with coverage required. Local Markdown links resolved from the new locations.
+
+---
+
+# Appedia verification for the comment cleanup
+
+The December 30, 2026 working-tree snapshot updates [terminal attachment](index.html#flow-attach) and [rename layout](index.html#flow-rename-layout). The [PTY assessment](index.html#tests-pty-detach/escape-timeout) links the test for a lone Escape key. Existing terminal captures retain their original provenance.
+
+The ordinary Go suite passed. The full coverage run exercised **12,177 of 15,909 statements (76.54%)** and included [the restrictive umask test](index.html#tests-source-png-restrictive-umask). The child runs the cache checks under umask 0400 and switches to 0077 before Go writes its coverage files.
+
+The lint configuration now scopes test error shadowing and shared UI style exceptions. Both ordinary lint and lint with the E2E build tag passed. The [lint rule](index.html#rules) describes the scope of each exception.
+
+The coverage-required offline smoke test passed and Appedia accepted the new baseline.
+
+---
+
 # Appedia verification for message feedback dismissal
 
 The guide records the application source at `ca7a0b8`, before squashing this update into the scheduled-messaging commit.
