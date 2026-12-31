@@ -30,7 +30,8 @@ func TestDeliveryFeedbackFitsMinimumDashboard(t *testing.T) {
 	if len(lines) > 24 {
 		t.Fatalf("dashboard has %d rows: %s", len(lines), rendered)
 	}
-	if !strings.Contains(rendered, "message submitted") || !strings.Contains(rendered, "m=Message") || !strings.Contains(rendered, "q=Quit") {
+	if !strings.Contains(rendered, "message submitted") || !strings.Contains(rendered, "m=Message") ||
+		!strings.Contains(rendered, "q=Quit") {
 		t.Fatalf("feedback or shortcuts missing: %s", rendered)
 	}
 }
@@ -77,7 +78,13 @@ func TestDeliveryFeedbackClearsOnDashboardExit(t *testing.T) {
 				c.Update(messages.NavigateBackMsg{})
 			} else {
 				c.Update(messages.DashboardListRequestedMsg{DashboardID: dashboardID, Generation: c.viewGeneration})
-				c.Update(messages.DashboardOpenRequestedMsg{DashboardID: dashboardID, DashboardState: contracts.DashboardActive, Generation: c.viewGeneration})
+				c.Update(
+					messages.DashboardOpenRequestedMsg{
+						DashboardID:    dashboardID,
+						DashboardState: contracts.DashboardActive,
+						Generation:     c.viewGeneration,
+					},
+				)
 			}
 			if c.currentView != ViewDashboard || strings.Contains(c.View(), "message submitted") {
 				t.Fatal("delivery feedback returned with the dashboard")

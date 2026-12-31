@@ -1,3 +1,4 @@
+//nolint:testpackage // Exercises private clock calculations and scheduler lifecycle state.
 package api
 
 import (
@@ -6,10 +7,11 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"time"
+
 	"github.com/BlackGiack/kankuro/internal/config"
 	"github.com/BlackGiack/kankuro/internal/session"
 	"github.com/google/uuid"
-	"time"
 )
 
 func TestPositiveMinutes(t *testing.T) {
@@ -23,9 +25,9 @@ func TestPositiveMinutes(t *testing.T) {
 	}
 }
 func TestNextClockTimeHandlesDaylightSaving(t *testing.T) {
-	loc, err := time.LoadLocation("America/New_York")
-	if err != nil {
-		t.Skip(err)
+	loc, locationErr := time.LoadLocation("America/New_York")
+	if locationErr != nil {
+		t.Skip(locationErr)
 	}
 	tests := []struct {
 		name  string
@@ -35,7 +37,12 @@ func TestNextClockTimeHandlesDaylightSaving(t *testing.T) {
 	}{
 		{"next day", time.Date(2026, 1, 1, 13, 0, 0, 0, loc), "12:00:00", time.Date(2026, 1, 2, 12, 0, 0, 0, loc)},
 		{"missing hour", time.Date(2026, 3, 8, 1, 0, 0, 0, loc), "02:30:00", time.Date(2026, 3, 9, 2, 30, 0, 0, loc)},
-		{"second occurrence", time.Date(2026, 11, 1, 5, 45, 0, 0, time.UTC).In(loc), "01:30:00", time.Date(2026, 11, 1, 6, 30, 0, 0, time.UTC)},
+		{
+			"second occurrence",
+			time.Date(2026, 11, 1, 5, 45, 0, 0, time.UTC).In(loc),
+			"01:30:00",
+			time.Date(2026, 11, 1, 6, 30, 0, 0, time.UTC),
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -91,7 +98,16 @@ func TestDelayedMessageUsesSharedDeliveryQueue(t *testing.T) {
 	unix.Store(start.UnixNano())
 	scheduler := newMessageScheduler(service, func() time.Time { return time.Unix(0, unix.Load()).UTC() })
 	t.Cleanup(scheduler.Close)
-	result, err := scheduler.Schedule(MessageRequest{DashboardID: target.DashboardID, SessionID: id, ActivationID: target.ProcessActivationID, Text: "scheduled prompt", Mode: MessageDelay, Value: "1"})
+	result, err := scheduler.Schedule(
+		MessageRequest{
+			DashboardID:  target.DashboardID,
+			SessionID:    id,
+			ActivationID: target.ProcessActivationID,
+			Text:         "scheduled prompt",
+			Mode:         MessageDelay,
+			Value:        "1",
+		},
+	)
 	if err != nil || !result.Due.Equal(start.Add(time.Minute)) {
 		t.Fatalf("schedule=%#v err=%v", result, err)
 	}
@@ -125,7 +141,14 @@ func TestRecurringScheduleSkipsMissedTicksOnRestart(t *testing.T) {
 	t.Cleanup(runner.Shutdown)
 	target, _ := manager.GetSession(id)
 	start := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
-	item := session.RecurringSchedule{ID: uuid.NewString(), DashboardID: target.DashboardID, SessionID: id, Text: "recurring prompt", Interval: 2 * time.Minute, NextDue: start.Add(time.Minute)}
+	item := session.RecurringSchedule{
+		ID:          uuid.NewString(),
+		DashboardID: target.DashboardID,
+		SessionID:   id,
+		Text:        "recurring prompt",
+		Interval:    2 * time.Minute,
+		NextDue:     start.Add(time.Minute),
+	}
 	if err = manager.Messages().AddRecurringSchedule(item); err != nil {
 		t.Fatal(err)
 	}
@@ -184,7 +207,16 @@ func TestRecurringMessageSkipsStoppedTickAndFollowsRelaunch(t *testing.T) {
 	unix.Store(start.UnixNano())
 	scheduler := newMessageScheduler(service, func() time.Time { return time.Unix(0, unix.Load()).UTC() })
 	t.Cleanup(scheduler.Close)
-	_, err = scheduler.Schedule(MessageRequest{DashboardID: target.DashboardID, SessionID: id, ActivationID: target.ProcessActivationID, Text: "again", Mode: MessageEvery, Value: "1"})
+	_, err = scheduler.Schedule(
+		MessageRequest{
+			DashboardID:  target.DashboardID,
+			SessionID:    id,
+			ActivationID: target.ProcessActivationID,
+			Text:         "again",
+			Mode:         MessageEvery,
+			Value:        "1",
+		},
+	)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -215,6 +247,17 @@ func TestRecurringMessageSkipsStoppedTickAndFollowsRelaunch(t *testing.T) {
 	}
 	unix.Store(start.Add(2 * time.Minute).UnixNano())
 	scheduler.signal()
+	assertRelaunchedRecurringReceipt(t, scheduler, manager, scheduleID, start)
+}
+
+func assertRelaunchedRecurringReceipt(
+	t *testing.T,
+	scheduler *MessageScheduler,
+	manager *session.Manager,
+	scheduleID string,
+	start time.Time,
+) {
+	t.Helper()
 	for {
 		select {
 		case event := <-scheduler.Events():
@@ -222,10 +265,11 @@ func TestRecurringMessageSkipsStoppedTickAndFollowsRelaunch(t *testing.T) {
 				t.Fatal(event.Err)
 			}
 			if event.Message == "message submitted" {
-				requestID := uuid.NewSHA1(uuid.NameSpaceURL, []byte("kankuro-schedule:"+scheduleID+":"+start.Add(2*time.Minute).UTC().Format(time.RFC3339Nano))).String()
-				receipt, found, err := manager.Messages().FindSend(humanOperationCaller, requestID)
-				if err != nil || !found || !receipt.Recurring {
-					t.Fatalf("recurring receipt = %#v, found=%v err=%v", receipt, found, err)
+				requestID := uuid.NewSHA1(uuid.NameSpaceURL, []byte("kankuro-schedule:"+scheduleID+":"+start.Add(2*time.Minute).UTC().Format(time.RFC3339Nano))).
+					String()
+				receipt, found, findErr := manager.Messages().FindSend(humanOperationCaller, requestID)
+				if findErr != nil || !found || !receipt.Recurring {
+					t.Fatalf("recurring receipt = %#v, found=%v err=%v", receipt, found, findErr)
 				}
 				return
 			}
@@ -237,6 +281,7 @@ func TestRecurringMessageSkipsStoppedTickAndFollowsRelaunch(t *testing.T) {
 
 type pausedInventoryRepository struct {
 	Repository
+
 	entered chan struct{}
 	release chan struct{}
 	blocked atomic.Bool
@@ -267,13 +312,26 @@ func TestRecoveryDoesNotRemoveNewSchedule(t *testing.T) {
 		}
 		scheduler.Close()
 	}()
-	card := saveCard(t, repo.FileRepository, config.IDCard{ID: "new-recovery-target", Name: "target", Driver: "cat", WorkspaceID: workspaceID})
+	card := saveCard(
+		t,
+		repo.FileRepository,
+		config.IDCard{ID: "new-recovery-target", Name: "target", Driver: "cat", WorkspaceID: workspaceID},
+	)
 	id, err := launchCardTest(service, card)
 	if err != nil {
 		t.Fatal(err)
 	}
 	target, _ := manager.GetSession(id)
-	if _, err = scheduler.Schedule(MessageRequest{DashboardID: target.DashboardID, SessionID: id, ActivationID: target.ProcessActivationID, Text: "work", Mode: MessageEvery, Value: "1"}); err != nil {
+	if _, err = scheduler.Schedule(
+		MessageRequest{
+			DashboardID:  target.DashboardID,
+			SessionID:    id,
+			ActivationID: target.ProcessActivationID,
+			Text:         "work",
+			Mode:         MessageEvery,
+			Value:        "1",
+		},
+	); err != nil {
 		t.Fatal(err)
 	}
 	close(gate.release)
@@ -300,7 +358,16 @@ func TestAtMessageRespondsToForwardClockChange(t *testing.T) {
 	unix.Store(start.UnixNano())
 	scheduler := newMessageScheduler(service, func() time.Time { return time.Unix(0, unix.Load()).UTC() })
 	t.Cleanup(scheduler.Close)
-	_, err = scheduler.Schedule(MessageRequest{DashboardID: target.DashboardID, SessionID: id, ActivationID: target.ProcessActivationID, Text: "clock prompt", Mode: MessageAt, Value: "10:30:00"})
+	_, err = scheduler.Schedule(
+		MessageRequest{
+			DashboardID:  target.DashboardID,
+			SessionID:    id,
+			ActivationID: target.ProcessActivationID,
+			Text:         "clock prompt",
+			Mode:         MessageAt,
+			Value:        "10:30:00",
+		},
+	)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -344,7 +411,16 @@ func TestSessionDeletionRemovesPendingOneShots(t *testing.T) {
 		if mode == MessageAt {
 			value = "10:01:00"
 		}
-		if _, err = scheduler.Schedule(MessageRequest{DashboardID: target.DashboardID, SessionID: id, ActivationID: target.ProcessActivationID, Text: "private", Mode: mode, Value: value}); err != nil {
+		if _, err = scheduler.Schedule(
+			MessageRequest{
+				DashboardID:  target.DashboardID,
+				SessionID:    id,
+				ActivationID: target.ProcessActivationID,
+				Text:         "private",
+				Mode:         mode,
+				Value:        value,
+			},
+		); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -374,7 +450,11 @@ func TestDashboardDeletionRemovesPendingOneShots(t *testing.T) {
 	runner := NewOperationRunner(repo.Dir(), service)
 	service.SetOperationRunner(runner)
 	t.Cleanup(runner.Shutdown)
-	card := saveCard(t, repo.FileRepository, config.IDCard{ID: "delete-dashboard-target", Name: "target", Driver: "cat", WorkspaceID: workspaceID})
+	card := saveCard(
+		t,
+		repo.FileRepository,
+		config.IDCard{ID: "delete-dashboard-target", Name: "target", Driver: "cat", WorkspaceID: workspaceID},
+	)
 	id, err := launchCardTest(service, card)
 	if err != nil {
 		t.Fatal(err)
@@ -382,7 +462,16 @@ func TestDashboardDeletionRemovesPendingOneShots(t *testing.T) {
 	target, _ := manager.GetSession(id)
 	scheduler := NewMessageScheduler(service)
 	t.Cleanup(scheduler.Close)
-	if _, err = scheduler.Schedule(MessageRequest{DashboardID: target.DashboardID, SessionID: id, ActivationID: target.ProcessActivationID, Text: "private", Mode: MessageDelay, Value: "1"}); err != nil {
+	if _, err = scheduler.Schedule(
+		MessageRequest{
+			DashboardID:  target.DashboardID,
+			SessionID:    id,
+			ActivationID: target.ProcessActivationID,
+			Text:         "private",
+			Mode:         MessageDelay,
+			Value:        "1",
+		},
+	); err != nil {
 		t.Fatal(err)
 	}
 	if err = manager.Messages().DeleteDashboard(target.DashboardID); err != nil {
@@ -398,7 +487,11 @@ func TestDashboardDeletionRemovesPendingOneShots(t *testing.T) {
 
 func TestNextOccurrenceUsesRemainingTimeAcrossClockDomains(t *testing.T) {
 	start := time.Date(2026, 1, 1, 10, 0, 0, 0, time.UTC)
-	delay := scheduledOccurrence{id: "delay", due: start.Add(time.Hour), one: &scheduledMessage{request: MessageRequest{Mode: MessageDelay}}}
+	delay := scheduledOccurrence{
+		id:  "delay",
+		due: start.Add(time.Hour),
+		one: &scheduledMessage{request: MessageRequest{Mode: MessageDelay}},
+	}
 	at := scheduledOccurrence{id: "at", due: start.Add(90 * time.Minute), one: &scheduledMessage{request: MessageRequest{Mode: MessageAt}}}
 	wall, elapsed := time.Duration(0), time.Duration(0)
 	remaining := func(deadline, sample time.Time) time.Duration {
@@ -432,7 +525,11 @@ func TestNextOccurrenceUsesRemainingTimeAcrossClockDomains(t *testing.T) {
 
 func TestOneShotsRejectUnavailableOperationJournal(t *testing.T) {
 	service, repo, manager, _, workspaceID := newServiceFixture(t)
-	card := saveCard(t, repo.FileRepository, config.IDCard{ID: "bad-journal-target", Name: "target", Driver: "cat", WorkspaceID: workspaceID})
+	card := saveCard(
+		t,
+		repo.FileRepository,
+		config.IDCard{ID: "bad-journal-target", Name: "target", Driver: "cat", WorkspaceID: workspaceID},
+	)
 	id, err := launchCardTest(service, card)
 	if err != nil {
 		t.Fatal(err)
@@ -457,7 +554,16 @@ func TestOneShotsRejectUnavailableOperationJournal(t *testing.T) {
 		mode  MessageMode
 		value string
 	}{{MessageNow, ""}, {MessageDelay, "1"}, {MessageAt, "12:00:00"}} {
-		_, err = scheduler.Schedule(MessageRequest{DashboardID: target.DashboardID, SessionID: id, ActivationID: target.ProcessActivationID, Text: "work", Mode: tc.mode, Value: tc.value})
+		_, err = scheduler.Schedule(
+			MessageRequest{
+				DashboardID:  target.DashboardID,
+				SessionID:    id,
+				ActivationID: target.ProcessActivationID,
+				Text:         "work",
+				Mode:         tc.mode,
+				Value:        tc.value,
+			},
+		)
 		requireRejectedCode(t, err, "journal_unavailable")
 	}
 	scheduler.mu.Lock()

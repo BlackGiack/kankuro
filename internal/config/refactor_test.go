@@ -10,58 +10,12 @@ import (
 	"github.com/BlackGiack/kankuro/internal/config"
 )
 
-//nolint:gocognit
 func TestUpsertDomainTypes(t *testing.T) {
 	repo, err := config.NewFileRepository(t.TempDir())
 	if err != nil {
 		t.Fatalf("new repo: %v", err)
 	}
 
-	// Test Skills
-	s1, err := repo.UpsertSkill(config.Skill{Name: "skill1"})
-	if err != nil || s1.ID == "" {
-		t.Fatalf("upsert skill: %v", err)
-	}
-	s1.Description = "updated"
-	s1Upd, err := repo.UpsertSkill(s1)
-	if err != nil || s1Upd.ID != s1.ID || s1Upd.Description != "updated" {
-		t.Fatalf("update skill: %v", err)
-	}
-	skills, _ := repo.ListSkills()
-	// Should have the custom skill and both built-ins.
-	if len(skills) != 3 {
-		t.Fatalf("expected 3 skills (skill1 + builtins), got %d", len(skills))
-	}
-	// Verify our custom skill is present
-	found := false
-	for _, s := range skills {
-		if s.Name == "skill1" {
-			found = true
-			if s.Description != "updated" {
-				t.Fatalf("expected updated description, got %s", s.Description)
-			}
-		}
-	}
-	if !found {
-		t.Fatalf("skill1 not found in skills list")
-	}
-
-	// Test Personas
-	p1, err := repo.UpsertPersona(config.Persona{Name: "persona1"})
-	if err != nil || p1.ID == "" {
-		t.Fatalf("upsert persona: %v", err)
-	}
-	p1.Source = "updated"
-	p1Upd, err := repo.UpsertPersona(p1)
-	if err != nil || p1Upd.ID != p1.ID || p1Upd.Source != "updated" {
-		t.Fatalf("update persona: %v", err)
-	}
-	personas, _ := repo.ListPersonas()
-	if len(personas) != 1 {
-		t.Fatalf("expected 1 persona, got %d", len(personas))
-	}
-
-	// Test MCPs
 	m1, err := repo.UpsertMCP(config.MCPServer{Name: "mcp1", Command: "cmd1"})
 	if err != nil || m1.ID == "" {
 		t.Fatalf("upsert mcp: %v", err)
@@ -121,7 +75,6 @@ func TestUpdateIDCardRefactored(t *testing.T) {
 		t.Fatalf("UpdatedAt did not increase: %v <= %v", updated.UpdatedAt, originalUpdatedAt)
 	}
 
-	// Test update unknown ID
 	unknownCard := updated
 	unknownCard.ID = "unknown"
 	_, err = repo.UpdateIDCard(unknownCard)
@@ -185,24 +138,26 @@ func TestValidateCardRefactored(t *testing.T) {
 		}
 		card.MCPIDs = nil
 	})
+}
 
-	t.Run("ValidCard", func(t *testing.T) {
-		skill, _ := repo.UpsertSkill(config.Skill{Name: "s"})
-		persona, _ := repo.UpsertPersona(config.Persona{Name: "p"})
-		mcp, _ := repo.UpsertMCP(config.MCPServer{Name: "m", Command: "c"})
+func TestValidateCardWithCapabilities(t *testing.T) {
+	repo, card := newRegistryIntegrityFixture(t)
+	skill := config.Skill{ID: "s", Name: "s"}
+	if writeErr := repo.WriteSkillsFile(config.SkillsFile{Skills: []config.Skill{skill}}); writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	persona := config.Persona{ID: "p", Name: "p"}
+	if writeErr := repo.WritePersonasFile(config.PersonasFile{Personas: []config.Persona{persona}}); writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	mcp, _ := repo.UpsertMCP(config.MCPServer{Name: "m", Command: "c"})
 
-		card := config.IDCard{
-			Name:        "N",
-			Driver:      "D",
-			WorkspaceID: wsID,
-			SkillIDs:    []string{skill.ID},
-			PersonaIDs:  []string{persona.ID},
-			MCPIDs:      []string{mcp.ID},
-		}
-		if vErr := repo.ValidateCard(card); vErr != nil {
-			t.Fatalf("unexpected validation error: %v", vErr)
-		}
-	})
+	card.SkillIDs = []string{skill.ID}
+	card.PersonaIDs = []string{persona.ID}
+	card.MCPIDs = []string{mcp.ID}
+	if vErr := repo.ValidateCard(card); vErr != nil {
+		t.Fatalf("unexpected validation error: %v", vErr)
+	}
 }
 
 func TestValidateCardRegistryIntegrity(t *testing.T) {

@@ -12,7 +12,6 @@ import (
 )
 
 func TestTmpWorkspaceLifecycle(t *testing.T) {
-	// Setup
 	tmpBase := t.TempDir()
 	configDir := filepath.Join(tmpBase, "config")
 	sourceDir := filepath.Join(tmpBase, "source")
@@ -20,13 +19,11 @@ func TestTmpWorkspaceLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Create a file in source
 	originalContent := []byte("original")
 	if err := os.WriteFile(filepath.Join(sourceDir, "data.txt"), originalContent, 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	// Set env var for tmp dir location
 	t.Setenv("KANKURO_TMP_DIR", filepath.Join(tmpBase, "sessions_tmp"))
 
 	repo, _ := config.NewFileRepository(configDir)
@@ -101,12 +98,10 @@ func TestTmpWorkspaceLifecycle(t *testing.T) {
 		t.Fatalf("session not found after relaunch")
 	}
 
-	// Verify same working dir
 	if s2.WorkingDir != s.WorkingDir {
 		t.Fatalf("expected same working dir on relaunch, got %s vs %s", s2.WorkingDir, s.WorkingDir)
 	}
 
-	// Verify modification persists
 	content2, errRead2 := os.ReadFile(filepath.Join(s2.WorkingDir, "data.txt"))
 	if errRead2 != nil {
 		t.Fatal(errRead2)
@@ -200,7 +195,7 @@ func TestSwitchAgentReplacesSkillsInTmpWorkspace(t *testing.T) {
 	skills2 := []config.Skill{
 		{ID: "s2", Name: "beta-skill", Source: skill2Dir},
 	}
-	if errSwitch := testSwitchAgent(sm, sid, card2, skills2, nil, nil); errSwitch != nil {
+	if errSwitch := testSwitchAgent(sm, sid, card2, skills2, nil); errSwitch != nil {
 		t.Fatalf("switch: %v", errSwitch)
 	}
 	time.Sleep(100 * time.Millisecond)

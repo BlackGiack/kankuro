@@ -20,6 +20,10 @@ import (
 
 const (
 	settingsBoxPadding               = 2
+	settingsMaxBoxWidth              = 80
+	settingsBorderColumns            = 2
+	settingsWidthNumerator           = 9
+	settingsWidthDenominator         = 10
 	settingsExplanationWide          = 40
 	settingsInventoryHorizontalInset = 6
 	settingsInventoryVerticalInset   = 10
@@ -190,16 +194,12 @@ func (s *SettingsView) updateDisplay(msg tea.Msg) (component.Model, tea.Cmd) {
 		s.startEdit()
 		return s, nil
 	default:
-		if len(keyMsg.Text) > 0 {
-			switch keyMsg.String() {
-			case "e":
-				if s.saving {
-					return s, nil
-				}
-				s.startEdit()
+		if len(keyMsg.Text) > 0 && keyMsg.String() == "e" {
+			if s.saving {
 				return s, nil
-
 			}
+			s.startEdit()
+			return s, nil
 		}
 	}
 
@@ -529,7 +529,6 @@ func (s *SettingsView) renderEdit() string {
 		"",
 		footer,
 	)
-
 }
 
 func (s *SettingsView) renderToggleLine(index int, label string, enabled bool) string {
@@ -568,7 +567,8 @@ func enabledLabel(enabled bool) string {
 
 func (s *SettingsView) SetSize(width, height int) {
 	s.Base.SetSize(width, height)
-	inputWidth := max(1, min(width*9/10, 80)-2*settingsBoxPadding-2) //nolint:mnd // include border and horizontal padding
+	boxWidth := min(width*settingsWidthNumerator/settingsWidthDenominator, settingsMaxBoxWidth)
+	inputWidth := max(1, boxWidth-2*settingsBoxPadding-settingsBorderColumns)
 	s.input.SetWidth(inputWidth)
 	s.terminalInput.SetWidth(inputWidth)
 	s.updateInventory()

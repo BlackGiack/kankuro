@@ -75,7 +75,7 @@ func (c *agyCapture) capturedArgs(index int) []string {
 	return slices.Clone(c.configs[index].Args)
 }
 
-//nolint:gocognit,govet,golines // One lifecycle integration keeps registration and per-card resume assertions together.
+//nolint:gocognit,golines // One lifecycle integration keeps registration and per-card resume assertions together.
 func TestAgyResumeLifecycleUsesSelectedNativeID(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	repo, workspaceID := workspaceValidationRepository(t)
@@ -107,16 +107,16 @@ func TestAgyResumeLifecycleUsesSelectedNativeID(t *testing.T) {
 	}
 	assertWorkspace := func(stage string) {
 		t.Helper()
-		current, found := manager.GetSession(sessionID)
-		if !found {
+		current, published := manager.GetSession(sessionID)
+		if !published {
 			t.Fatalf("%s: session was not published", stage)
 		}
 		if current.WorkingDir != originalWorkingDir {
 			t.Fatalf("%s: working directory = %q, want original %q", stage, current.WorkingDir, originalWorkingDir)
 		}
-		content, err := os.ReadFile(filepath.Join(current.WorkingDir, markerName))
-		if err != nil || string(content) != "keep" {
-			t.Fatalf("%s: workspace marker = %q, %v", stage, content, err)
+		content, markerErr := os.ReadFile(filepath.Join(current.WorkingDir, markerName))
+		if markerErr != nil || string(content) != "keep" {
+			t.Fatalf("%s: workspace marker = %q, %v", stage, content, markerErr)
 		}
 	}
 	token := tokenFromConfig(t, driver.MCPConfigPath(snapshot.WorkingDir))

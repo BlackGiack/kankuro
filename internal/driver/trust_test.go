@@ -16,7 +16,7 @@ import (
 	"github.com/pelletier/go-toml/v2"
 )
 
-//nolint:gocognit,nestif,govet // Covers preservation across both configuration formats.
+//nolint:gocognit,nestif // Covers preservation across both configuration formats.
 func TestTrustPreparation(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	ctx := context.Background()
@@ -112,7 +112,6 @@ func TestTrustInvalidConfigurationPreserved(t *testing.T) {
 	}
 }
 
-//nolint:govet // Test setup scopes errors at the operation under test.
 func TestConcurrentTrustUpdates(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	d := NewCodexCLIDriver()
@@ -145,7 +144,6 @@ func TestConcurrentTrustUpdates(t *testing.T) {
 	}
 }
 
-//nolint:govet // Test setup scopes errors at the operation under test.
 func TestGenericTrustPreparationAndCancellation(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -167,7 +165,6 @@ func TestGenericTrustPreparationAndCancellation(t *testing.T) {
 	}
 }
 
-//nolint:govet // Error variables are scoped to individual test assertions.
 func TestRemoveWorkspaceTrust(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -231,7 +228,6 @@ func TestRemoveWorkspaceTrust(t *testing.T) {
 	}
 }
 
-//nolint:govet // Error variables are scoped to individual test assertions.
 func TestRemoveTrustWriteFailurePreservesConfiguration(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("root bypasses directory write permissions")

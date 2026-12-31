@@ -120,7 +120,13 @@ func (c *Coordinator) dashboardCallbacks() views.DashboardCallbacks {
 		OnMessageSession: func(sessionID, activationID, name string) tea.Cmd {
 			dashboardID, generation := c.activeDashboard, c.viewGeneration
 			return func() tea.Msg {
-				return messageOpen{dashboardID: dashboardID, generation: generation, sessionID: sessionID, activationID: activationID, name: name}
+				return messageOpen{
+					dashboardID:  dashboardID,
+					generation:   generation,
+					sessionID:    sessionID,
+					activationID: activationID,
+					name:         name,
+				}
 			}
 		},
 

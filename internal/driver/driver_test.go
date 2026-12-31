@@ -137,7 +137,6 @@ func TestSelectMCPs(t *testing.T) {
 		t.Fatalf("failed to read mcp config: %v", err)
 	}
 
-	// Verify it's valid JSON and contains what we expect
 	var cfg struct {
 		MCPServers map[string]struct {
 			Command string            `json:"command"`
@@ -337,7 +336,6 @@ func TestSetSkillsBuiltinSkill(t *testing.T) {
 		t.Fatalf("failed to set builtin skills: %v", err)
 	}
 
-	// Verify the skill directory was created
 	skillPath := filepath.Join(wd, ".agents", "skills", "mcp-cli")
 	info, err := os.Stat(skillPath)
 	if err != nil {
@@ -347,7 +345,6 @@ func TestSetSkillsBuiltinSkill(t *testing.T) {
 		t.Fatalf("expected mcp-cli to be a directory")
 	}
 
-	// Verify SKILL.md was written with embedded content
 	skillFile := filepath.Join(skillPath, "SKILL.md")
 	content, err := os.ReadFile(skillFile)
 	if err != nil {
@@ -363,7 +360,6 @@ func TestSetSkillsMixedBuiltinAndRegular(t *testing.T) {
 	d := driver.NewGenericCLIDriver()
 	wd := t.TempDir()
 
-	// Create a regular skill source
 	skillSource := filepath.Join(t.TempDir(), "custom-skill")
 	if err := os.MkdirAll(skillSource, 0o755); err != nil {
 		t.Fatalf("mkdir: %v", err)
@@ -389,7 +385,6 @@ func TestSetSkillsMixedBuiltinAndRegular(t *testing.T) {
 		t.Fatalf("failed to set skills: %v", err)
 	}
 
-	// Verify both skills were created
 	for _, name := range []string{"mcp-cli", "custom-skill"} {
 		skillPath := filepath.Join(wd, ".agents", "skills", name)
 		info, errStat := os.Stat(skillPath)

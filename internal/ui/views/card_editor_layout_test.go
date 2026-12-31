@@ -413,13 +413,7 @@ func TestCardEditorListsKeepTheirPlace(t *testing.T) {
 		name   string
 		prefix string
 	}{{"skills", "skill"}, {"personas", "persona"}} {
-		if target.name == "personas" {
-			e.CycleFocus(1)
-		} else {
-			for e.FocusIndex() != views.FocusSkills {
-				e.CycleFocus(1)
-			}
-		}
+		focusCapabilityList(e, target.name)
 		check := func(state string) {
 			t.Helper()
 			if got := places(); got != base {
@@ -443,6 +437,16 @@ func TestCardEditorListsKeepTheirPlace(t *testing.T) {
 		check("search matching nothing")
 		pressKey(e, tea.KeyBackspace, len("zzz"))
 		check("search cleared")
+	}
+}
+
+func focusCapabilityList(e *views.CardEditor, name string) {
+	if name == "personas" {
+		e.CycleFocus(1)
+		return
+	}
+	for e.FocusIndex() != views.FocusSkills {
+		e.CycleFocus(1)
 	}
 }
 
@@ -1035,7 +1039,10 @@ func TestPuppetRasterFitsCardAndPhotoIndependently(t *testing.T) {
 	for i := range raster.Pixels {
 		raster.Pixels[i] = 0xff0000ff
 	}
-	card := ansi.Strip(components.RenderCardItem(models.CardRow{Name: "Card", PuppetRaster: raster}, false, 40))
+	list := components.NewCardList(components.CardListCallbacks{})
+	list.SetSize(40, components.CardDelegateHeight)
+	list.SetRows([]models.CardRow{{Name: "Card", PuppetRaster: raster}})
+	card := ansi.Strip(list.View())
 	if !strings.Contains(card, strings.Repeat("▀", 10)) || strings.Contains(card, strings.Repeat("▀", 11)) {
 		t.Fatalf("expected 10 dashboard art columns:\n%s", card)
 	}

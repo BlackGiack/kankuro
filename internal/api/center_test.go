@@ -59,8 +59,8 @@ func TestCenterReportsKeepAgentAttributionAcrossSwitches(t *testing.T) {
 	switchTo(cardA)
 
 	req := contracts.SessionReportsRequest{
-		ScopedSessionRequest: contracts.ScopedSessionRequest{DashboardID: DefaultDashboardID, SessionID: h.recipientID},
-		Limit:                2,
+		DashboardID: DefaultDashboardID, SessionID: h.recipientID,
+		Limit: 2,
 	}
 	got, err := h.service.ReadSessionReports(ctx, req)
 	if err != nil || len(got.Reports) != 2 || got.Reports[0].ID != b.ID || got.Reports[1].ID != a.ID ||

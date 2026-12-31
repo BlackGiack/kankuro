@@ -38,8 +38,8 @@ func TestPNGPuppetJourney(t *testing.T) {
 	)
 	source := t.TempDir()
 	fixture := image.NewRGBA(image.Rect(0, 0, 16, 16))
-	for y := 0; y < 16; y++ {
-		for x := 0; x < 16; x++ {
+	for y := range 16 {
+		for x := range 16 {
 			fixture.Set(x, y, color.RGBA{R: 255, G: 200, B: 0, A: 255})
 		}
 	}

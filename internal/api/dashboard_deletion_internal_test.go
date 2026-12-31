@@ -16,7 +16,7 @@ import (
 	"github.com/BlackGiack/kankuro/internal/session"
 )
 
-//nolint:govet,gocognit // This fixture exercises both sides of the pending-activation boundary.
+//nolint:gocognit // This fixture exercises both sides of the pending-activation boundary.
 func TestDashboardCascadeCancelsOwnedAndForeignPendingActivations(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -162,7 +162,6 @@ func TestDashboardCascadeRetriesAfterSessionRowWasRemoved(t *testing.T) {
 	}
 }
 
-//nolint:govet // The fixture exercises a restart after the durable intent boundary.
 func TestDashboardCascadeResumesAfterRestart(t *testing.T) {
 	service, repo, manager, _, workspaceID := newServiceFixture(t)
 	dashboards := "schema_version: 1\ndashboards:\n  - {id: a, name: A, state: active}\n  - {id: b, name: B, state: active}\n"
@@ -217,7 +216,6 @@ func TestDashboardCascadeResumesAfterRestart(t *testing.T) {
 	}
 }
 
-//nolint:govet // One scenario checks the cross-dashboard cascade and restart boundary.
 func TestDashboardCascadeDeletesOwnedSharedCardsAndPreservesForeignSession(t *testing.T) {
 	service, repo, manager, _, workspaceID := newServiceFixture(t)
 	dashboards := "schema_version: 1\ndashboards:\n  - {id: a, name: A, state: active}\n  - {id: b, name: B, state: active}\n"
@@ -336,7 +334,7 @@ func TestDashboardCascadeRetryAfterLaterStepPreservesTrustCheckpoint(t *testing.
 	}
 }
 
-//nolint:govet,gocognit // Two durable cascades share the same pending workspace identities.
+//nolint:gocognit // Two durable cascades share the same pending workspace identities.
 func TestOverlappingDashboardCascadesRetainSharedCheckpoints(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -454,7 +452,7 @@ func (r *finalizeCheckpointFaultRepository) FinalizeDashboardDeletion(id string)
 	return nil
 }
 
-//nolint:govet,gocognit // Exercises durable retirement after both reported failure and restart window.
+//nolint:gocognit // Exercises durable retirement after both reported failure and restart window.
 func TestDashboardFinalizedCheckpointRetirementCanRetry(t *testing.T) {
 	for _, mode := range []string{"permission", "restart"} {
 		t.Run(mode, func(t *testing.T) {
@@ -540,7 +538,6 @@ func TestDashboardFinalizedCheckpointRetirementCanRetry(t *testing.T) {
 	}
 }
 
-//nolint:govet // A legacy relative path survives manifest replay after an injected save failure.
 func TestDashboardLegacyRelativeWorkspaceRetry(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)

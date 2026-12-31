@@ -63,6 +63,8 @@ func TestBoundaryRuleFixtures(t *testing.T) {
 		{"clean graph", "internal/ui/views/view.go", "package views\ntype Row struct{ Label string }", ""},
 		{"forbidden direct import", "internal/ui/views/view.go", "package views\nimport \"github.com/BlackGiack/kankuro/internal/session\"", "frontend imports backend implementation"},
 		{"reverse backend import", "internal/api/service.go", "package api\nimport \"github.com/BlackGiack/kankuro/internal/ui/models\"", "backend imports frontend"},
+		{"config owns puppet cache", "internal/config/puppet_sources.go", "package config\nimport \"" + module + "internal/config/puppetcache\"", ""},
+		{"sibling package cannot import puppet cache", "internal/configstartup/startup.go", "package configstartup\nimport \"" + module + "internal/config/puppetcache\"", "only config imports puppetcache"},
 		{"child imports root", "internal/ui/views/view.go", "package views\nimport \"github.com/BlackGiack/kankuro/internal/ui\"", "child frontend imports root coordinator"},
 		{"framework contract import", "internal/api/contracts/types.go", "package contracts\nimport tea \"charm.land/bubbletea/v2\"\ntype Event tea.Msg", "contracts import implementation or presentation"},
 		{"artwork permits standard imports", "internal/artwork/raster.go", "package artwork\nimport \"image/png\"", ""},
@@ -1737,6 +1739,9 @@ func directFinding(rel, dep string) *finding {
 	if !isFrontend(rel) && !strings.HasPrefix(rel, "internal/api/contracts/") {
 		if isFrontendImport(dep) || forbiddenFramework(dep) {
 			return &finding{path: rel, symbol: "import", rule: "backend imports frontend", dependency: dep}
+		}
+		if dep == module+"internal/config/puppetcache" && filepath.ToSlash(filepath.Dir(rel)) != "internal/config" {
+			return &finding{path: rel, symbol: "import", rule: "only config imports puppetcache", dependency: dep}
 		}
 	}
 	return nil

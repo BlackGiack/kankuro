@@ -146,7 +146,6 @@ func readMCPBearer(t *testing.T, path string) string {
 	return token
 }
 
-//nolint:govet // Each request owns short-lived independent errors in the HTTP integration test.
 func TestStreamableMCPRegistrationAndAuthentication(t *testing.T) {
 	registrar := &testRegistrar{}
 	runtime, err := mcp.Start(registrar)
@@ -162,17 +161,17 @@ func TestStreamableMCPRegistrationAndAuthentication(t *testing.T) {
 	})
 
 	for _, authorization := range []string{"", "Bearer invalid-test-token"} {
-		request, err := http.NewRequest(http.MethodPost, runtime.Endpoint(), strings.NewReader(`{}`))
-		if err != nil {
-			t.Fatal(err)
+		request, requestErr := http.NewRequest(http.MethodPost, runtime.Endpoint(), strings.NewReader(`{}`))
+		if requestErr != nil {
+			t.Fatal(requestErr)
 		}
 		request.Header.Set("Content-Type", "application/json")
 		if authorization != "" {
 			request.Header.Set("Authorization", authorization)
 		}
-		response, err := http.DefaultClient.Do(request)
-		if err != nil {
-			t.Fatal(err)
+		response, responseErr := http.DefaultClient.Do(request)
+		if responseErr != nil {
+			t.Fatal(responseErr)
 		}
 		_, _ = io.Copy(io.Discard, response.Body)
 		_ = response.Body.Close()
@@ -1003,7 +1002,6 @@ func assertMCPErrorCode(t *testing.T, result *sdk.CallToolResult, want string) {
 	}
 }
 
-//nolint:govet // Each subtest builds an independent request and error value.
 func TestRejectsInvalidHostAndOrigin(t *testing.T) {
 	registrar := &testRegistrar{}
 	runtime, err := mcp.Start(registrar)
@@ -1025,9 +1023,9 @@ func TestRejectsInvalidHostAndOrigin(t *testing.T) {
 		{name: "origin", origin: "https://attacker.example"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			request, err := http.NewRequest(http.MethodPost, runtime.Endpoint(), strings.NewReader(`{}`))
-			if err != nil {
-				t.Fatal(err)
+			request, requestErr := http.NewRequest(http.MethodPost, runtime.Endpoint(), strings.NewReader(`{}`))
+			if requestErr != nil {
+				t.Fatal(requestErr)
 			}
 			request.Header.Set("Authorization", "Bearer valid-test-token")
 			if test.host != "" {
@@ -1036,9 +1034,9 @@ func TestRejectsInvalidHostAndOrigin(t *testing.T) {
 			if test.origin != "" {
 				request.Header.Set("Origin", test.origin)
 			}
-			response, err := http.DefaultClient.Do(request)
-			if err != nil {
-				t.Fatal(err)
+			response, responseErr := http.DefaultClient.Do(request)
+			if responseErr != nil {
+				t.Fatal(responseErr)
 			}
 			_, _ = io.Copy(io.Discard, response.Body)
 			_ = response.Body.Close()

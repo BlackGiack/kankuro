@@ -63,7 +63,7 @@ func (r *FileRepository) syncSkillsFromSourcesLocked() error {
 	}
 	// Merge built-in skills so they persist across refreshes
 	skills = MergeBuiltinSkills(skills)
-	return r.WriteSkillsFile(SkillsFile{SchemaVersion: SchemaVersion, Skills: skills})
+	return r.WriteSkillsFile(SkillsFile{Skills: skills})
 }
 
 func SkillIDFromSource(path string) string {

@@ -66,7 +66,6 @@ type CapabilityList struct {
 	selectedOnly   bool
 }
 
-// NewCapabilityList creates a new capability list.
 func NewCapabilityList(config CapabilityListConfig) *CapabilityList {
 	return &CapabilityList{
 		title:                  config.Title,
@@ -375,7 +374,7 @@ func (c *CapabilityList) resolveRenderedLabels(width int) {
 	}
 	slices.Sort(ids)
 	for index, id := range ids {
-		if counts[labels[id]] < 2 {
+		if counts[labels[id]] <= 1 {
 			continue
 		}
 		for n := index + 1; ; n++ {

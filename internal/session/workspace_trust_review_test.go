@@ -36,7 +36,6 @@ func reviewRegistry() *driver.MapRegistry {
 	return registry
 }
 
-//nolint:govet // Errors are scoped to test assertions.
 func TestTemporaryGenericTrustIgnoresAllMalformedSettings(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -58,7 +57,6 @@ func TestTemporaryGenericTrustIgnoresAllMalformedSettings(t *testing.T) {
 	}
 }
 
-//nolint:govet // Errors are scoped to test assertions.
 func TestTrackedTrustScopesErrorsAndRetries(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -92,7 +90,6 @@ func TestTrackedTrustScopesErrorsAndRetries(t *testing.T) {
 	}
 }
 
-//nolint:govet // Errors are scoped to test assertions.
 func TestLegacyTrustSweepAfterSwitchContinuesPastErrors(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -116,7 +113,7 @@ func TestLegacyTrustSweepAfterSwitchContinuesPastErrors(t *testing.T) {
 	}
 	card.ID = "generic"
 	card.Driver = "cat"
-	if err := testSwitchAgent(manager, id, card, nil, nil, nil); err != nil {
+	if err := testSwitchAgent(manager, id, card, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := manager.Kill(id); err != nil {
@@ -152,7 +149,6 @@ func TestLegacyTrustSweepAfterSwitchContinuesPastErrors(t *testing.T) {
 	}
 }
 
-//nolint:govet // Errors are scoped to test assertions.
 func TestTrustCleanupCheckpointSurvivesResidualRetry(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -212,7 +208,6 @@ func TestTrustCleanupCheckpointSurvivesResidualRetry(t *testing.T) {
 	}
 }
 
-//nolint:govet // Errors are scoped to test assertions.
 func TestUncertainPreparationKeepsTrustObligation(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -242,7 +237,7 @@ func TestUncertainPreparationKeepsTrustObligation(t *testing.T) {
 	}
 	card.ID = "uncertain"
 	card.Driver = "uncertain"
-	if err := testSwitchAgent(manager, id, card, nil, nil, nil); err == nil {
+	if err := testSwitchAgent(manager, id, card, nil, nil); err == nil {
 		t.Fatal("expected uncertain preparation failure")
 	}
 	path := filepath.Join(home, ".codex/config.toml")
@@ -274,7 +269,6 @@ func TestUncertainPreparationKeepsTrustObligation(t *testing.T) {
 	}
 }
 
-//nolint:govet // Errors are scoped to test assertions.
 func TestInvalidWorkspaceTrustRecordBlocksCleanup(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -309,7 +303,6 @@ func TestInvalidWorkspaceTrustRecordBlocksCleanup(t *testing.T) {
 	}
 }
 
-//nolint:govet // Errors are scoped to test assertions.
 func TestTrustIntentPersistenceFailurePrecedesPreparation(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -348,7 +341,7 @@ func TestTrustIntentPersistenceFailurePrecedesPreparation(t *testing.T) {
 	}
 	card.ID = "codex"
 	card.Driver = "trust-codex"
-	if err := testSwitchAgent(manager, id, card, nil, nil, nil); err == nil {
+	if err := testSwitchAgent(manager, id, card, nil, nil); err == nil {
 		t.Fatal("expected tracking persistence failure")
 	}
 	if _, err := os.Stat(filepath.Join(home, ".codex/config.toml")); !errors.Is(err, os.ErrNotExist) {
@@ -362,7 +355,6 @@ func TestTrustIntentPersistenceFailurePrecedesPreparation(t *testing.T) {
 	}
 }
 
-//nolint:govet // Each assertion checks a separate lifecycle effect.
 func TestTemporarySwitchClearsPriorDriverDeploymentDirectories(t *testing.T) {
 	repo, workspaceID := workspaceValidationRepository(t)
 	manager := newTestManager(t, repo.Dir(), repo)
@@ -388,7 +380,7 @@ func TestTemporarySwitchClearsPriorDriverDeploymentDirectories(t *testing.T) {
 		}
 	}
 	card.ID = "b"
-	if err := testSwitchAgent(manager, id, card, nil, nil, nil); err != nil {
+	if err := testSwitchAgent(manager, id, card, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	for _, relative := range []string{".agents/skills/old", ".claude/agents/old"} {

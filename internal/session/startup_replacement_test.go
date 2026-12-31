@@ -200,7 +200,7 @@ func TestRelaunchAndDistinctCardSwitchGateMessageDelivery(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitStartupSignal(t, thirdTimer.stopped)
-	runReplacement(t, func() error { return testSwitchAgent(f.manager, f.id, f.replacement, nil, nil, config.BuiltinMCPs()) })
+	runReplacement(t, func() error { return testSwitchAgent(f.manager, f.id, f.replacement, nil, config.BuiltinMCPs()) })
 	fourthTimer := nextReplacementTimer(t, f.clock)
 	fourth := assertReplacement(t, f, third, thirdTimer, fourthTimer, f.replacement.ID, "switch output marker")
 	if fourth.ActivationID == first.ActivationID {

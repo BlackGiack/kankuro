@@ -10,16 +10,19 @@ import (
 	"github.com/BlackGiack/kankuro/internal/ui/components"
 )
 
-func TestSimpleSourceItem(t *testing.T) {
-	item := components.SimpleSourceItem("/path/to/skills")
-
-	if item.Display() != "/path/to/skills" {
-		t.Errorf("Expected '/path/to/skills', got '%s'", item.Display())
+func TestPathSourceItem(t *testing.T) {
+	item := components.PathSourceItem{Path: "/path/to/skills", Identity: "skill-source"}
+	if item.Display() != item.Path || item.ID() != item.Identity {
+		t.Fatalf("unexpected source item: %v", item)
 	}
+}
 
-	if item.ID() != "" {
-		t.Error("components.Simplecomponents.SourceItem should have empty ID")
+func pathItems(paths []string) []components.SourceItem {
+	items := make([]components.SourceItem, len(paths))
+	for i, path := range paths {
+		items[i] = components.PathSourceItem{Path: path}
 	}
+	return items
 }
 
 func TestWorkspaceSourceItem(t *testing.T) {
@@ -50,21 +53,6 @@ func TestWorkspaceSourceItem(t *testing.T) {
 	}
 }
 
-func TestToSimpleItems(t *testing.T) {
-	sources := []string{"/path1", "/path2", "/path3"}
-	items := components.ToSimpleItems(sources)
-
-	if len(items) != 3 {
-		t.Fatalf("Expected 3 items, got %d", len(items))
-	}
-
-	for i, item := range items {
-		if item.Display() != sources[i] {
-			t.Errorf("Item %d: expected '%s', got '%s'", i, sources[i], item.Display())
-		}
-	}
-}
-
 func TestSourceList_New(t *testing.T) {
 	config := components.SourceListConfig{
 		Title:      "Test Sources",
@@ -92,8 +80,8 @@ func TestSourceList_SetItems(t *testing.T) {
 	sl := components.NewSourceList(config, callbacks)
 
 	items := []components.SourceItem{
-		components.SimpleSourceItem("/path1"),
-		components.SimpleSourceItem("/path2"),
+		components.PathSourceItem{Path: "/path1"},
+		components.PathSourceItem{Path: "/path2"},
 	}
 
 	sl.SetItems(items)
@@ -109,8 +97,8 @@ func TestSourceList_Navigation(t *testing.T) {
 
 	sl := components.NewSourceList(config, callbacks)
 	sl.SetItems([]components.SourceItem{
-		components.SimpleSourceItem("/path1"),
-		components.SimpleSourceItem("/path2"),
+		components.PathSourceItem{Path: "/path1"},
+		components.PathSourceItem{Path: "/path2"},
 	})
 
 	// Initial cursor at 0
@@ -118,7 +106,6 @@ func TestSourceList_Navigation(t *testing.T) {
 		t.Errorf("Initial cursor should be 0, got %d", sl.Cursor)
 	}
 
-	// Move down
 	sl.Update(tea.KeyPressMsg{Code: 0, Text: "j"})
 	if sl.Cursor != 1 {
 		t.Errorf("Cursor should be 1 after down, got %d", sl.Cursor)
@@ -142,7 +129,7 @@ func TestSourceList_OpenForm_New(t *testing.T) {
 	callbacks := components.SourceListCallbacks{}
 
 	sl := components.NewSourceList(config, callbacks)
-	sl.SetItems([]components.SourceItem{components.SimpleSourceItem("/existing")})
+	sl.SetItems([]components.SourceItem{components.PathSourceItem{Path: "/existing"}})
 
 	// Open form for new item (cursor at len(items))
 	sl.Cursor = 1
@@ -166,7 +153,7 @@ func TestSourceList_OpenForm_Edit(t *testing.T) {
 	callbacks := components.SourceListCallbacks{}
 
 	sl := components.NewSourceList(config, callbacks)
-	sl.SetItems([]components.SourceItem{components.SimpleSourceItem("/existing")})
+	sl.SetItems([]components.SourceItem{components.PathSourceItem{Path: "/existing"}})
 
 	// Open form for edit (cursor at 0)
 	sl.OpenForm(0)
@@ -270,8 +257,8 @@ func TestSourceList_HandleDelete(t *testing.T) {
 
 	sl := components.NewSourceList(config, callbacks)
 	sl.SetItems([]components.SourceItem{
-		components.SimpleSourceItem("/path1"),
-		components.SimpleSourceItem("/path2"),
+		components.PathSourceItem{Path: "/path1"},
+		components.PathSourceItem{Path: "/path2"},
 	})
 	sl.Cursor = 1
 
@@ -295,7 +282,7 @@ func TestSourceList_HandleDelete_CallbackError(t *testing.T) {
 		OnRefresh: func() tea.Cmd { refreshes++; return nil },
 		OnReload:  func() { reloads++ },
 	})
-	sl.SetItems(components.ToSimpleItems([]string{"/one", "/two"}))
+	sl.SetItems(pathItems([]string{"/one", "/two"}))
 	sl.Cursor = 1
 	_, cmd := sl.Update(tea.KeyPressMsg{Text: "d"})
 	if cmd != nil || calls != 1 || refreshes != 0 || reloads != 0 {
@@ -316,8 +303,8 @@ func TestSourceList_View_ListMode(t *testing.T) {
 
 	sl := components.NewSourceList(config, callbacks)
 	sl.SetItems([]components.SourceItem{
-		components.SimpleSourceItem("/path1"),
-		components.SimpleSourceItem("/path2"),
+		components.PathSourceItem{Path: "/path1"},
+		components.PathSourceItem{Path: "/path2"},
 	})
 
 	view := sl.View()

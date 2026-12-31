@@ -86,8 +86,9 @@ func (p *SessionCenter) View() string {
 	return ClampToSize(strings.Join(append(header, body...), "\n"), p.Width, p.Height)
 }
 
-//nolint:gocognit,mnd // Rendering preserves bounded, warning-aware panel layout.
+//nolint:gocognit // Rendering preserves bounded, warning-aware panel layout.
 func (p *SessionCenter) bodyRows(height int) []string {
+	const fullReportRows = 3
 	if height <= 0 {
 		return nil
 	}
@@ -105,29 +106,7 @@ func (p *SessionCenter) bodyRows(height int) []string {
 	for _, warning := range p.data.Warnings {
 		add("Warning: " + centerSafePath(warning))
 	}
-	// Retain the stale marker and a warning while reserving report rows.
-	if len(p.data.Reports) > 0 {
-		visibleWarnings := 0
-		if p.data.Stale {
-			visibleWarnings++
-		}
-		if len(p.data.Warnings) > 0 {
-			visibleWarnings++
-		}
-		reserved := 1
-		report := p.data.Reports[0]
-		author := reportAuthor(report)
-		preview := ansi.Strip(centerReportPreview(author, report, p.Width, false))
-		metadata := author + " " + report.CreatedAt.Local().Format("15:04")
-		body := strings.TrimSpace(strings.TrimPrefix(preview, metadata))
-		if author == "" || !strings.HasPrefix(preview, metadata) ||
-			(strings.TrimSpace(DisplayText(report.Text)) != "" && body == "") {
-			reserved = min(centerMinBodyRows, height-min(visibleWarnings, height-1))
-		}
-		lines = lines[:min(len(lines), height-reserved)]
-	} else if p.data.Workspace != nil && len(lines) > max(0, height-2) {
-		lines = lines[:max(0, height-2)]
-	}
+	lines = p.reserveBodyRows(lines, height)
 	switch {
 	case len(p.data.Reports) > 0:
 		for index, report := range p.data.Reports {
@@ -135,10 +114,10 @@ func (p *SessionCenter) bodyRows(height int) []string {
 			author := reportAuthor(report)
 			suffixWidth := ansi.StringWidth(" [" + DisplayText(report.Kind) + "] · " + report.CreatedAt.Local().Format("15:04"))
 			if remaining >= 2 && ansi.StringWidth(author)+suffixWidth > p.Width {
-				kindOnMetadata := remaining >= 3 && centerReportMetadataFits(report, p.Width)
+				kindOnMetadata := remaining >= fullReportRows && centerReportMetadataFits(report, p.Width)
 				header, hasKind := centerSplitReportHeader(author, report, p.Width, !kindOnMetadata)
 				lines = append(lines, header)
-				if remaining >= 3 {
+				if remaining >= fullReportRows {
 					lines = append(lines, centerSplitReportMetadata(report, p.Width))
 					add(report.Text)
 				} else {
@@ -164,6 +143,38 @@ func (p *SessionCenter) bodyRows(height int) []string {
 		add("Loading…")
 	default:
 		add("No workspace information")
+	}
+	return lines
+}
+
+func (p *SessionCenter) reserveBodyRows(lines []string, height int) []string {
+	// Retain the stale marker and a warning while reserving report rows.
+	if len(p.data.Reports) == 0 {
+		const workspaceMinimumRows = 2
+		if p.data.Workspace != nil && len(lines) > max(0, height-workspaceMinimumRows) {
+			lines = lines[:max(0, height-workspaceMinimumRows)]
+		}
+		return lines
+	}
+	{
+		visibleWarnings := 0
+		if p.data.Stale {
+			visibleWarnings++
+		}
+		if len(p.data.Warnings) > 0 {
+			visibleWarnings++
+		}
+		reserved := 1
+		report := p.data.Reports[0]
+		author := reportAuthor(report)
+		preview := ansi.Strip(centerReportPreview(author, report, p.Width, false))
+		metadata := author + " " + report.CreatedAt.Local().Format("15:04")
+		body := strings.TrimSpace(strings.TrimPrefix(preview, metadata))
+		if author == "" || !strings.HasPrefix(preview, metadata) ||
+			(strings.TrimSpace(DisplayText(report.Text)) != "" && body == "") {
+			reserved = min(centerMinBodyRows, height-min(visibleWarnings, height-1))
+		}
+		lines = lines[:min(len(lines), height-reserved)]
 	}
 	return lines
 }

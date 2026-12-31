@@ -40,14 +40,17 @@ func (s *Service) EnqueueHumanMessage(dashboardID, sessionID, activationID, requ
 }
 
 // Recurring calls are internal to the scheduler after it has claimed a deadline.
-func (s *Service) enqueueHumanMessage(dashboardID, sessionID, activationID, requestID, text string, recurring bool) (OperationResult, error) {
+func (s *Service) enqueueHumanMessage(
+	dashboardID, sessionID, activationID, requestID, text string,
+	recurring bool,
+) (OperationResult, error) {
 	parsed, err := uuid.Parse(requestID)
 	if err != nil {
 		return OperationResult{}, errors.New("request ID must be a UUID")
 	}
 	requestID = parsed.String()
-	if err := driver.ValidatePrompt(text); err != nil {
-		return OperationResult{}, err
+	if validationErr := driver.ValidatePrompt(text); validationErr != nil {
+		return OperationResult{}, validationErr
 	}
 	if s.operations == nil || s.sessions.Messages() == nil {
 		return OperationResult{}, errors.New("messaging is unavailable")
@@ -56,28 +59,37 @@ func (s *Service) enqueueHumanMessage(dashboardID, sessionID, activationID, requ
 		return OperationResult{}, errors.New("human operation namespace conflicts with a session identity")
 	}
 	scope := func() error { return s.CheckSessionInDashboard(dashboardID, sessionID) }
-	if err := scope(); err != nil {
-		return OperationResult{}, err
+	if scopeErr := scope(); scopeErr != nil {
+		return OperationResult{}, scopeErr
 	}
 	store := s.sessions.Messages()
 	fingerprint := session.SendFingerprint(sessionID, activationID, text)
-	receipt, found, err := store.FindSend(humanOperationCaller, requestID)
-	if err != nil {
+	if err = checkHumanMessageReceipt(store, requestID, fingerprint); err != nil {
 		return OperationResult{}, err
-	}
-	if found {
-		if receipt.Fingerprint != fingerprint {
-			return OperationResult{}, errors.New("request ID already used for a different message")
-		}
-		return OperationResult{}, errors.New("message was already accepted and will not be submitted again")
 	}
 	admission, err := s.sessions.ReserveHumanMessage(dashboardID, sessionID, activationID, scope)
 	if err != nil {
 		return OperationResult{}, err
 	}
 	messageID := uuid.NewSHA1(uuid.NameSpaceURL, []byte("kankuro-human-message:"+requestID)).String()
-	intent := session.MessageRecord{ID: messageID, Kind: driver.PromptHuman, Recurring: recurring, DashboardID: dashboardID, SenderSessionID: humanOperationCaller, RecipientSessionID: sessionID, RecipientActivationID: activationID, Text: text}
-	delivery := &preparedDelivery{service: s, store: store, admission: admission, intent: intent, requestID: requestID, fingerprint: fingerprint}
+	intent := session.MessageRecord{
+		ID:                    messageID,
+		Kind:                  driver.PromptHuman,
+		Recurring:             recurring,
+		DashboardID:           dashboardID,
+		SenderSessionID:       humanOperationCaller,
+		RecipientSessionID:    sessionID,
+		RecipientActivationID: activationID,
+		Text:                  text,
+	}
+	delivery := &preparedDelivery{
+		service:     s,
+		store:       store,
+		admission:   admission,
+		intent:      intent,
+		requestID:   requestID,
+		fingerprint: fingerprint,
+	}
 	defer delivery.releaseUnpublished()
 	args, err := json.Marshal(delivery.arguments())
 	if err != nil {
@@ -99,15 +111,47 @@ func (s *Service) enqueueHumanMessage(dashboardID, sessionID, activationID, requ
 	}
 	cancel := func(op Operation) {
 		delivery.cancel(op)
-		s.emitHumanEvent(MessageEvent{DashboardID: dashboardID, SessionID: sessionID, Err: errors.New("message canceled before submission")})
+		s.emitHumanEvent(
+			MessageEvent{DashboardID: dashboardID, SessionID: sessionID, Err: errors.New("message canceled before submission")},
+		)
 	}
-	op, _, err := s.operations.accept(humanOperationCaller, dashboardID, operationKey{caller: humanOperationCaller, request: requestID}, requestID, humanMessageOperation, sessionID, args,
-		operationFingerprint(humanMessageOperation, sessionID, args), humanMessageAuthority{s, dashboardID, sessionID, activationID}, apply, cancel, delivery.publish)
+	op, _, err := s.operations.accept(
+		humanOperationCaller,
+		dashboardID,
+		operationKey{caller: humanOperationCaller, request: requestID},
+		requestID,
+		humanMessageOperation,
+		sessionID,
+		args,
+		operationFingerprint(
+			humanMessageOperation,
+			sessionID,
+			args,
+		),
+		humanMessageAuthority{s, dashboardID, sessionID, activationID},
+		apply,
+		cancel,
+		delivery.publish,
+	)
 	result := operationResult(op)
 	if op.ID != "" && result.Result == nil {
 		result.Result = &OperationEffects{MessageID: messageID, Delivery: string(session.MessageAccepted)}
 	}
 	return result, err
+}
+
+func checkHumanMessageReceipt(store *session.MessageStore, requestID, fingerprint string) error {
+	receipt, found, err := store.FindSend(humanOperationCaller, requestID)
+	if err != nil {
+		return err
+	}
+	if found {
+		if receipt.Fingerprint != fingerprint {
+			return errors.New("request ID already used for a different message")
+		}
+		return errors.New("message was already accepted and will not be submitted again")
+	}
+	return nil
 }
 
 func (s *Service) emitHumanEvent(event MessageEvent) {

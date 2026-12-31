@@ -4,7 +4,7 @@ package ui
 // 1 (no tea.Cmd closure touches coordinator-goroutine state: c.views,
 // c.center, c.currentView, c.err, c.settings), in addition to the structural
 // rule (refresher and sessionActions hold no *Coordinator) and the greps in
-// project.md §6. It only means something under `go test -race`; without the
+// docs/project.md §6. It only means something under `go test -race`; without the
 // race detector it merely checks that the flows still complete.
 //
 // How it works: for each message that returns commands, Update runs on the

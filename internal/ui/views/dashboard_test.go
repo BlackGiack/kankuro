@@ -319,7 +319,6 @@ func TestDashboard_Search(t *testing.T) {
 	// Initialize the dashboard
 	d.Init()
 
-	// Activate search
 	keyMsg := tea.KeyPressMsg{Code: 0, Text: "/"}
 	d.Update(keyMsg)
 
@@ -338,7 +337,6 @@ func TestDashboard_Search(t *testing.T) {
 		t.Errorf("Expected query 'test', got '%s'", d.Search().CardsQuery)
 	}
 
-	// Exit search
 	keyMsg = tea.KeyPressMsg{Code: tea.KeyEsc}
 	d.Update(keyMsg)
 
@@ -566,7 +564,6 @@ func TestDashboard_DeleteModal(t *testing.T) {
 	d.Init()
 	d.SessionList().SetSelectedByID("s1")
 
-	// Trigger delete
 	keyMsg := tea.KeyPressMsg{Code: tea.KeyBackspace}
 	d.Update(keyMsg)
 
@@ -574,7 +571,6 @@ func TestDashboard_DeleteModal(t *testing.T) {
 		t.Error("Delete modal should be open")
 	}
 
-	// Confirm delete
 	keyMsg = tea.KeyPressMsg{Code: 0, Text: "y"}
 	d.Update(keyMsg)
 
@@ -609,7 +605,6 @@ func TestDashboard_DeleteModal_CancelWithEsc(t *testing.T) {
 	d.Init()
 	d.SessionList().SetSelectedByID("s1")
 
-	// Trigger delete
 	keyMsg := tea.KeyPressMsg{Code: tea.KeyBackspace}
 	d.Update(keyMsg)
 
@@ -638,7 +633,6 @@ func TestDashboard_SetSize_Flexible(t *testing.T) {
 			t.Errorf("width %d: cards=%d center=%d, want %d and %d", tc.width, d.CardsWidth(), d.CenterWidth(), tc.cards, tc.center)
 		}
 	}
-
 }
 
 func TestDashboard_PreviewPersistence(t *testing.T) {
@@ -649,7 +643,6 @@ func TestDashboard_PreviewPersistence(t *testing.T) {
 	s2 := session.Snapshot{ID: "s2", Name: "Session 2"}
 	cards := []config.IDCard{{ID: "c1", Name: "Card 1"}}
 
-	// Load sessions
 	setDashboardData(d, dashboardFixture{
 		Sessions: []session.Snapshot{s1, s2},
 		Cards:    cards,

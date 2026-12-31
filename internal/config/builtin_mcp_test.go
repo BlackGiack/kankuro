@@ -7,7 +7,6 @@ import (
 	"github.com/BlackGiack/kankuro/internal/config"
 )
 
-//nolint:govet // Each repository mutation asserts its own failure independently.
 func TestKankuroMCPIsOfferedOnceAndProtected(t *testing.T) {
 	repo, err := config.NewFileRepository(t.TempDir())
 	if err != nil {

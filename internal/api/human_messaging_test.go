@@ -1,3 +1,4 @@
+//nolint:testpackage // Exercises private delivery fixtures and operation completion directly.
 package api
 
 import (
@@ -49,13 +50,22 @@ func TestHumanDeliveryWithoutKankuroMCP(t *testing.T) {
 
 func TestHumanReservationInvalidatedByStop(t *testing.T) {
 	service, repo, manager, _, workspaceID := newServiceFixture(t, session.Option{ImmediateStartup: true})
-	card := saveCard(t, repo.FileRepository, config.IDCard{ID: "human-stop-target", Name: "target", Driver: "cat", WorkspaceID: workspaceID})
+	card := saveCard(
+		t,
+		repo.FileRepository,
+		config.IDCard{ID: "human-stop-target", Name: "target", Driver: "cat", WorkspaceID: workspaceID},
+	)
 	id, err := launchCardTest(service, card)
 	if err != nil {
 		t.Fatal(err)
 	}
 	target, _ := manager.GetSession(id)
-	admission, err := manager.ReserveHumanMessage(target.DashboardID, id, target.ProcessActivationID, func() error { return service.CheckSessionInDashboard(target.DashboardID, id) })
+	admission, err := manager.ReserveHumanMessage(
+		target.DashboardID,
+		id,
+		target.ProcessActivationID,
+		func() error { return service.CheckSessionInDashboard(target.DashboardID, id) },
+	)
 	if err != nil {
 		t.Fatal(err)
 	}

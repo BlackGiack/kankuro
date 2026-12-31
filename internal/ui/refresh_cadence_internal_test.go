@@ -182,11 +182,6 @@ func TestMutationRefreshDoesNotWaitForTick(t *testing.T) {
 	}
 }
 
-// TestIdleTickDoesNotTriggerSourceReload pins review finding 1: the idle
-// tick's sessions-only refresh must never reach a config-registry view like
-// SourceManager, whose SetData reloads its source files from disk regardless
-// of what changed. Before the fix, refreshSessions returned a DataLoadedMsg
-// broadcast to every DataReceiver, so this failed.
 func TestIdleTickDoesNotTriggerSourceReload(t *testing.T) {
 	c, repo, _ := newCountingCoordinator(t)
 
@@ -200,11 +195,6 @@ func TestIdleTickDoesNotTriggerSourceReload(t *testing.T) {
 	}
 }
 
-// TestFullRefreshSeedsFingerprintBaseline pins review finding 2: a
-// mutation-triggered refresh (refreshDataSeeded, used by Init and every
-// mutation path) must seed c.configFingerprint, so the very next idle tick
-// sees the baseline as unchanged and does not reload everything a second
-// time.
 func TestFullRefreshSeedsFingerprintBaseline(t *testing.T) {
 	c, repo, _ := newCountingCoordinator(t)
 
@@ -277,9 +267,6 @@ func TestNewerUnchangedRefreshInvalidatesOlderChangedResult(t *testing.T) {
 	}
 }
 
-// TestLaunchCardAbortsOnRegistryReadError pins review finding 4: a corrupt
-// registry must abort launchCard (no session created, an error surfaced via
-// SessionLaunchCompletedMsg) rather than launching capability-less.
 func TestLaunchCardAbortsOnRegistryReadError(t *testing.T) {
 	root := t.TempDir()
 	if err := configstartup.PrepareStartup(root); err != nil {
@@ -304,9 +291,9 @@ func TestLaunchCardAbortsOnRegistryReadError(t *testing.T) {
 		t.Fatalf("list workspaces: %v (%d)", err, len(workspaces))
 	}
 
-	skill, err := base.UpsertSkill(config.Skill{Name: "a skill"})
-	if err != nil {
-		t.Fatalf("upsert skill: %v", err)
+	skill := config.Skill{ID: "skill", Name: "a skill"}
+	if writeErr := base.WriteSkillsFile(config.SkillsFile{Skills: []config.Skill{skill}}); writeErr != nil {
+		t.Fatal(writeErr)
 	}
 
 	card, err := base.CreateIDCard(config.IDCard{

@@ -330,7 +330,8 @@ func atomicTrustWrite(path string, data []byte) (err error) {
 	if err = os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	mode := os.FileMode(0o600) //nolint:mnd // Private configuration for a newly created file.
+	const privateFileMode os.FileMode = 0o600
+	mode := privateFileMode
 	if info, statErr := os.Stat(path); statErr == nil {
 		mode = info.Mode().Perm()
 	} else if !errors.Is(statErr, os.ErrNotExist) {

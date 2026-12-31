@@ -59,7 +59,7 @@ func (d *earlyReportingDriver) Spawn(agentConfig driver.AgentConfig) (*driver.Se
 	return d.GenericCLIDriver.Spawn(agentConfig)
 }
 
-//nolint:cyclop,gocognit,gocyclo,govet // Exercises child-shell discovery, registration, persistence retry, revocation, and restart.
+//nolint:cyclop,gocognit,gocyclo // Exercises child-shell discovery, registration, persistence retry, revocation, and restart.
 func TestMCPCLIRegistersConversationForLiveActivation(t *testing.T) {
 	mcpCLI, err := exec.LookPath("mcp-cli")
 	if err != nil {
@@ -265,16 +265,16 @@ func TestMCPCLIRegistersConversationForLiveActivation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := testSwitchAgent(manager, sessionID, destination, nil, nil, nil); err != nil {
+	if err := testSwitchAgent(manager, sessionID, destination, nil, nil); err != nil {
 		t.Fatalf("switch to destination card: %v", err)
 	}
-	if current, ok := manager.GetSession(sessionID); !ok || len(current.Conversations[card.ID]) != 1 {
+	if current, published := manager.GetSession(sessionID); !published || len(current.Conversations[card.ID]) != 1 {
 		t.Fatal("switch lost the saved conversation binding")
 	}
 	if err := manager.Kill(sessionID); err != nil {
 		t.Fatal(err)
 	}
-	if err := testSwitchAgent(manager, sessionID, card, nil, nil, nil); err == nil ||
+	if err := testSwitchAgent(manager, sessionID, card, nil, nil); err == nil ||
 		!strings.Contains(err.Error(), "conversation selection required") {
 		t.Fatalf("card with saved conversations accepted an omitted selection: %v", err)
 	}
@@ -296,7 +296,7 @@ func TestMCPCLIRegistersConversationForLiveActivation(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := testSwitchAgentWithChoice(restored,
-		sessionID, card, nil, nil, selectedMCPs, session.ConversationChoice{New: true},
+		sessionID, card, nil, selectedMCPs, session.ConversationChoice{New: true},
 	); err != nil {
 		t.Fatalf("start a second conversation for the card: %v", err)
 	}
@@ -349,7 +349,7 @@ func tokenFromConfig(t *testing.T, path string) string {
 	return strings.TrimPrefix(config.MCPServers["kankuro"].Headers["Authorization"], "Bearer ")
 }
 
-//nolint:cyclop,gocognit,gocyclo,govet // Subtests exercise source/temp workspaces and both activation modes through a real child.
+//nolint:cyclop,gocognit,gocyclo // Subtests exercise source/temp workspaces and both activation modes through a real child.
 func TestLaunchEnvironmentDoesNotLeakReservedMCPCredentials(t *testing.T) {
 	for _, test := range []struct {
 		name          string
@@ -433,7 +433,7 @@ func TestLaunchEnvironmentDoesNotLeakReservedMCPCredentials(t *testing.T) {
 			var childEnv []byte
 			for time.Now().Before(deadline) {
 				childEnv, err = os.ReadFile(outputPath)
-				if err == nil {
+				if err == nil && len(childEnv) > 0 {
 					break
 				}
 				time.Sleep(10 * time.Millisecond)
@@ -469,13 +469,13 @@ func TestLaunchEnvironmentDoesNotLeakReservedMCPCredentials(t *testing.T) {
 			} else if len(workspaceConfig.MCPServers) != 0 {
 				t.Fatalf("unselected activation retained MCP entries: %#v", workspaceConfig.MCPServers)
 			}
-			if _, found := workspaceConfig.MCPServers["stale"]; found {
+			if _, hasStaleServer := workspaceConfig.MCPServers["stale"]; hasStaleServer {
 				t.Fatal("activation retained a server from the source workspace's old MCP config")
 			}
 			if test.useTmp {
-				sourceData, err := os.ReadFile(driver.MCPConfigPath(workspace))
-				if err != nil || !bytes.Equal(sourceData, staleMCPConfig) {
-					t.Fatalf("temporary activation modified source MCP config: %s, %v", sourceData, err)
+				sourceData, sourceErr := os.ReadFile(driver.MCPConfigPath(workspace))
+				if sourceErr != nil || !bytes.Equal(sourceData, staleMCPConfig) {
+					t.Fatalf("temporary activation modified source MCP config: %s, %v", sourceData, sourceErr)
 				}
 			}
 			if err := manager.Kill(sessionID); err != nil {
@@ -515,7 +515,7 @@ func waitForTestFile(t *testing.T, path string) []byte {
 	return nil
 }
 
-//nolint:gocognit,govet // Controlled spawn hooks cover both staged-report outcomes.
+//nolint:gocognit // Controlled spawn hooks cover both staged-report outcomes.
 func TestRegistrationBeforeSpawnPublicationIsCommittedOrDiscarded(t *testing.T) {
 	for _, test := range []struct {
 		name     string

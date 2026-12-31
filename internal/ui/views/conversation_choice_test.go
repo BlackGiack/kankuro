@@ -24,7 +24,7 @@ func TestConversationChoiceRequiresExplicitCompatibleChoice(t *testing.T) {
 		},
 	})
 	v.SetSize(100, 30)
-	setTestConversationContext(v, "session", "card", "claude", messages.ViewAgentSwitch, []testBinding{
+	setTestConversationContext(v, "claude", []testBinding{
 		{ID: "wrong-driver", Name: "Wrong", Driver: "codex"},
 		{ID: "right-driver", Name: "Right", Driver: "claude"},
 	})
@@ -35,7 +35,7 @@ func TestConversationChoiceRequiresExplicitCompatibleChoice(t *testing.T) {
 
 	// Return to the view and select the incompatible entry; it must remain
 	// visible but must never be submitted to the activation service.
-	setTestConversationContext(v, "session", "card", "claude", messages.ViewAgentSwitch, []testBinding{
+	setTestConversationContext(v, "claude", []testBinding{
 		{ID: "wrong-driver", Name: "Wrong", Driver: "codex"},
 	})
 	v.Update(tea.KeyPressMsg{Code: tea.KeyUp})
@@ -55,7 +55,7 @@ func TestConversationChoiceViewFitsMinimumTerminal(t *testing.T) {
 			Driver: "codex",
 		}
 	}
-	setTestConversationContext(v, "session", "card", "codex", messages.ViewAgentSwitch, bindings)
+	setTestConversationContext(v, "codex", bindings)
 	v.SetSize(80, 20)
 	uitest.AssertWithin(t, v.View(), 80, 20, "conversation choice minimum terminal")
 }
@@ -66,7 +66,7 @@ func TestConversationChoiceFitsAfterSelectionAndAdversarialFiltering(t *testing.
 		{ID: strings.Repeat("native-id-", 52), Name: "B long conversation", Driver: "codex"},
 	}
 	v := views.NewConversationChoiceView(views.ConversationChoiceCallbacks{})
-	setTestConversationContext(v, "session", "card", "codex", messages.ViewAgentSwitch, bindings)
+	setTestConversationContext(v, "codex", bindings)
 	v.SetSize(80, 20)
 	uitest.AssertWithin(t, v.View(), 80, 20, "short selected ID")
 	v.Update(tea.KeyPressMsg{Code: tea.KeyDown})
@@ -78,7 +78,7 @@ func TestConversationChoiceFitsAfterSelectionAndAdversarialFiltering(t *testing.
 		"filter\twith\ncontrols\x1b[31m",
 	} {
 		filterView := views.NewConversationChoiceView(views.ConversationChoiceCallbacks{})
-		setTestConversationContext(filterView, "session", "card", "codex", messages.ViewAgentSwitch, bindings)
+		setTestConversationContext(filterView, "codex", bindings)
 		filterView.SetSize(80, 20)
 		filterView.Update(tea.KeyPressMsg{Code: 0, Text: query})
 		uitest.AssertWithin(t, filterView.View(), 80, 20, "adversarial search query")
@@ -109,7 +109,7 @@ func TestConversationChoiceFitsMaximumUnbrokenIDAndScrollableDriverDetails(t *te
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			v := views.NewConversationChoiceView(views.ConversationChoiceCallbacks{})
-			setTestConversationContext(v, "session", "card", "cat", messages.ViewAgentSwitch, []testBinding{
+			setTestConversationContext(v, "cat", []testBinding{
 				{ID: test.firstID, Name: "A", Driver: "cat"},
 				{ID: test.secondID, Name: "B", Driver: test.secondDriver},
 			})
@@ -143,7 +143,7 @@ func TestConversationChoiceKeepsNewAvailableDuringFiltering(t *testing.T) {
 		OnSelect: func(_, _ string, _ bool, choice contracts.ConversationChoice) tea.Cmd { selected = choice; return nil },
 	})
 	v.SetSize(100, 30)
-	setTestConversationContext(v, "session", "card", "codex", messages.ViewAgentSwitch, []testBinding{
+	setTestConversationContext(v, "codex", []testBinding{
 		{ID: "conversation-id", Name: "Saved work", Driver: "codex"},
 	})
 	v.Update(tea.KeyPressMsg{Code: 0, Text: "no-match"})
@@ -163,7 +163,7 @@ func TestConversationChoiceCancelDoesNotActivate(t *testing.T) {
 		},
 	})
 	v.SetSize(80, 20)
-	setTestConversationContext(v, "session", "card", "codex", messages.ViewAgentSwitch, []testBinding{
+	setTestConversationContext(v, "codex", []testBinding{
 		{ID: "saved-id", Name: "Saved", Driver: "codex"},
 	})
 	_, cmd := v.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
@@ -181,7 +181,7 @@ func TestConversationChoiceCancelDoesNotActivate(t *testing.T) {
 func TestConversationChoiceRefreshPreservesSelectedBindingIdentity(t *testing.T) {
 	v := views.NewConversationChoiceView(views.ConversationChoiceCallbacks{})
 	v.SetSize(80, 20)
-	setTestConversationContext(v, "session", "card", "codex", messages.ViewAgentSwitch, []testBinding{
+	setTestConversationContext(v, "codex", []testBinding{
 		{ID: "first-id", Name: "A", Driver: "codex"},
 		{ID: "selected-id", Name: "B", Driver: "codex"},
 	})
@@ -218,14 +218,13 @@ func testConversationOptions(_, _, driverName string, bindings []testBinding) []
 	return options
 }
 
-//nolint:unparam // The helper mirrors the picker boundary for readable fixtures.
 func setTestConversationContext(
 	v *views.ConversationChoiceView,
-	sessionID, cardID, driverName string,
-	returnView messages.ViewType,
+	driverName string,
 	bindings []testBinding,
 ) {
-	v.SetContext(sessionID, cardID, returnView, testConversationOptions(sessionID, cardID, driverName, bindings))
+	const sessionID, cardID = "session", "card"
+	v.SetContext(sessionID, cardID, messages.ViewAgentSwitch, testConversationOptions(sessionID, cardID, driverName, bindings))
 }
 func refreshTestConversationContext(v *views.ConversationChoiceView, sessionID, cardID, driverName string, bindings []testBinding) {
 	v.RefreshContext(sessionID, cardID, testConversationOptions(sessionID, cardID, driverName, bindings))

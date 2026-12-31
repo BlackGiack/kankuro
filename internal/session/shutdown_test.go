@@ -111,7 +111,7 @@ func TestActivationAfterShutdownIsRefused(t *testing.T) {
 	if err := testRelaunch(h.sm, sid, h.card); !errors.Is(err, session.ErrManagerClosed) {
 		t.Fatalf("Relaunch: want ErrManagerClosed, got %v", err)
 	}
-	if err := testSwitchAgent(h.sm, sid, h.card, nil, nil, nil); !errors.Is(err, session.ErrManagerClosed) {
+	if err := testSwitchAgent(h.sm, sid, h.card, nil, nil); !errors.Is(err, session.ErrManagerClosed) {
 		t.Fatalf("SwitchAgent: want ErrManagerClosed, got %v", err)
 	}
 	if got := h.spawns.Load(); got != spawnsBefore {

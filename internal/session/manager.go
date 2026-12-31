@@ -478,7 +478,8 @@ func (m *Manager) deliveryAvailableLocked(s *Session) bool {
 }
 
 func (m *Manager) humanDeliveryAvailableLocked(s *Session) bool {
-	return m.liveDeliveryAvailableLocked(s) && (s.Status == StatusRunning || s.Status == StatusWaiting) && s.ProcessActivationID != "" && !m.dashboardDeletionWorkers[s.DashboardID]
+	return m.liveDeliveryAvailableLocked(s) && (s.Status == StatusRunning || s.Status == StatusWaiting) && s.ProcessActivationID != "" &&
+		!m.dashboardDeletionWorkers[s.DashboardID]
 }
 
 // LogMessageFailure records background delivery failures without logging prompt text.
@@ -487,7 +488,8 @@ func (m *Manager) LogMessageFailure(dashboardID, sessionID string, err error) {
 }
 
 func (m *Manager) liveDeliveryAvailableLocked(s *Session) bool {
-	if m.closed || s == nil || s.starting || s.activating || s.stopping || s.deleting || s.Status == StatusTerminated || s.Driver == nil || s.Done == nil {
+	if m.closed || s == nil || s.starting || s.activating || s.stopping || s.deleting || s.Status == StatusTerminated || s.Driver == nil ||
+		s.Done == nil {
 		return false
 	}
 	select {
